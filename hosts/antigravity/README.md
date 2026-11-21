@@ -3,7 +3,7 @@
 Antigravity dùng đường **mở thẳng thư mục repo**:
 
 ```bash
-git clone https://github.com/ducnguyen221/agent-writing-studio
+git clone https://github.com/OPC-VN/agent-writing-studio
 cd agent-writing-studio
 python studio.py install --host antigravity     # macOS: python3.12 studio.py …
 ```

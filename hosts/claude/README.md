@@ -5,7 +5,7 @@
 Terminal nào cũng được (PowerShell, Terminal của macOS):
 
 ```bash
-claude plugin marketplace add ducnguyen221/agent-writing-studio
+claude plugin marketplace add OPC-VN/agent-writing-studio
 claude plugin install agent-writing-studio@agent-writing-studio
 ```
 
@@ -17,7 +17,7 @@ thư mục nào. Mở phiên Claude Code mới rồi gõ `/agent-writing-studio:
 Khi đang sửa repo và muốn thử ngay mà không cài lại plugin:
 
 ```bash
-git clone https://github.com/ducnguyen221/agent-writing-studio
+git clone https://github.com/OPC-VN/agent-writing-studio
 cd agent-writing-studio
 python studio.py install --host claude     # dựng workspace/, in lệnh — không sửa cấu hình Claude; macOS: python3.12
 claude --plugin-dir .

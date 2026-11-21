@@ -55,7 +55,7 @@ AI app and let the agent do the steps. Works on **Windows and macOS** (Linux sho
 **Claude Code — install the plugin:**
 
 ```bash
-claude plugin marketplace add ducnguyen221/agent-writing-studio
+claude plugin marketplace add OPC-VN/agent-writing-studio
 claude plugin install agent-writing-studio@agent-writing-studio
 ```
 
@@ -65,7 +65,7 @@ data), so nothing is copied by hand. Codex, Antigravity, Claude Desktop: see [`h
 **Clone to develop, or to run from a checkout:**
 
 ```bash
-git clone https://github.com/ducnguyen221/agent-writing-studio
+git clone https://github.com/OPC-VN/agent-writing-studio
 cd agent-writing-studio
 python studio.py doctor        # macOS: python3.12 studio.py doctor
 ```

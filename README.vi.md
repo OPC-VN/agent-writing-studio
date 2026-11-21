@@ -126,7 +126,7 @@ dùng, agent tự làm các bước dưới. Chạy được trên **Windows và
 **Claude Code — cài plugin** (terminal nào cũng được):
 
 ```bash
-claude plugin marketplace add ducnguyen221/agent-writing-studio
+claude plugin marketplace add OPC-VN/agent-writing-studio
 claude plugin install agent-writing-studio@agent-writing-studio
 ```
 
@@ -137,7 +137,7 @@ Claude Desktop: xem [`hosts/`](hosts/README.md).
 **Clone để phát triển, hoặc chạy thẳng từ checkout:**
 
 ```bash
-git clone https://github.com/ducnguyen221/agent-writing-studio
+git clone https://github.com/OPC-VN/agent-writing-studio
 cd agent-writing-studio
 python studio.py doctor        # macOS: python3.12 studio.py doctor
 ```

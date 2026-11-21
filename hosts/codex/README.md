@@ -5,7 +5,7 @@ Codex (CLI và ứng dụng desktop) có hai đường, chọn **một**:
 ## A. Mở thẳng thư mục repo (không cần plugin)
 
 ```bash
-git clone https://github.com/ducnguyen221/agent-writing-studio
+git clone https://github.com/OPC-VN/agent-writing-studio
 cd agent-writing-studio
 python studio.py install --host codex     # macOS: python3.12 studio.py …
 ```
@@ -19,7 +19,7 @@ làm theo"*.
 
 Repo có manifest [`.codex-plugin/plugin.json`](../../.codex-plugin/plugin.json) (`skills: ./skills/`).
 Lệnh plugin của Codex khác nhau theo phiên bản — xem `codex plugin --help` trên máy bạn, thêm
-marketplace từ `ducnguyen221/agent-writing-studio` rồi cài plugin `agent-writing-studio`. Codex chưa
+marketplace từ `OPC-VN/agent-writing-studio` rồi cài plugin `agent-writing-studio`. Codex chưa
 nạp lệnh `commands/` như Claude Code; gọi lệnh bằng cách bảo agent đọc file lệnh như đường A.
 
 ## Lưu ý

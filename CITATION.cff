@@ -7,8 +7,8 @@ authors:
     website: "https://ducnguyen.vn"
 version: 0.4.3
 date-released: "2026-10-28"
-url: "https://github.com/ducnguyen221/agent-writing-studio"
-repository-code: "https://github.com/ducnguyen221/agent-writing-studio"
+url: "https://github.com/OPC-VN/agent-writing-studio"
+repository-code: "https://github.com/OPC-VN/agent-writing-studio"
 license: MIT
 keywords:
   - writing

@@ -1,7 +1,7 @@
 MIT License
 
 Copyright (c) 2026 Nguyễn Quang Đức (https://ducnguyen.vn)
-Project: https://github.com/ducnguyen221/agent-writing-studio
+Project: https://github.com/OPC-VN/agent-writing-studio
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -28,5 +28,5 @@ SOFTWARE.
 ---
 
 Non-binding request (not a license condition): if you build on or adapt this
-project, please reference https://github.com/ducnguyen221/agent-writing-studio
+project, please reference https://github.com/OPC-VN/agent-writing-studio
 so readers can find the original. See CITATION.cff for a citation format.
