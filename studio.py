@@ -309,7 +309,7 @@ def host_steps(host: str, action: str) -> list[str]:
         return {
             "install": [
                 "# Cài cố định (nạp từ GitHub, bản đã phát hành):",
-                f"claude plugin marketplace add ducnguyen221/{NAME}",
+                f"claude plugin marketplace add OPC-VN/{NAME}",
                 f"claude plugin install {ref}",
                 "# Hoặc chạy thẳng từ checkout này, mỗi phiên một lần:",
                 f'claude --plugin-dir "{ROOT}"',
