@@ -7,6 +7,7 @@ Chi tiết thiết kế và lý do nằm ở tài liệu tương ứng, không c
 
 ### Đổi
 
+- `ECOSYSTEM.md`: bỏ tên repo skill cũ đã gộp; `studio.py` in lệnh cài `claude plugin marketplace add OPC-VN/<repo>` (owner GitHub mới).
 - `CLAUDE.md` dời từ gốc sang `.claude/CLAUDE.md` (một dòng `@../AGENTS.md`): `claude plugin validate --strict` đỏ khi
   plugin có `CLAUDE.md` gốc («not loaded as project context»); `@import` tính đường từ file chứa nó, nên luật `AGENTS.md`
   nay được nạp thật khi mở repo trong Claude Code.
