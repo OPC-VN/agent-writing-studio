@@ -1,4 +1,4 @@
-"""Station `$WRITING_STUDIO_DATA` — đường mặc định có đi theo biến môi trường không?
+"""Station `<trạm>` — đường mặc định có đi theo biến môi trường không?
 
 Từ 31/08/2026 dữ liệu người thật (hồ sơ giọng, bài mẫu, ca chạy) không nằm trong repo nữa mà ở
 station ngoài repo. Hai script có ĐƯỜNG MẶC ĐỊNH phải đọc biến `WRITING_STUDIO_DATA`:
@@ -417,6 +417,36 @@ class TestCallersShareTheResolver(unittest.TestCase):
             self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn(WS_VAR, result.stderr)
             self.assertFalse((Path(tmp) / "tram-tuong-doi").exists(), "không được đoán rồi tạo thư mục")
+
+
+class TenBienCuTests(unittest.TestCase):
+    """0.5.0: đường thư mục trong tài liệu viết `<trạm>/…`, không viết `$` + tên biến cũ.
+
+    Tên biến cũ vẫn chạy (bí danh), nhưng tài liệu dạy nó như đường gốc thì agent trên máy chỉ có
+    biến mới sẽ đọc một biến rỗng và tìm sai chỗ. `AGENTS.md` là file luật — đổi ở TK12 (DN9); khi
+    đổi xong, gỡ nó khỏi `CHO_PHEP`.
+    """
+
+    CHO_PHEP = {"AGENTS.md"}
+
+    def test_khong_tai_lieu_nao_day_bien_cu_lam_duong_goc(self):
+        tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True,
+                                 encoding="utf-8")
+        if tracked.returncode != 0:
+            self.skipTest("không phải bản checkout git")
+        needle = "$" + "WRITING_STUDIO_DATA"
+        hits = []
+        for rel in tracked.stdout.splitlines():
+            path = ROOT / rel
+            if rel in self.CHO_PHEP or path.suffix not in {".md", ".py", ".html", ".json", ""} or not path.is_file():
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+            if needle in text:
+                hits.append(rel)
+        self.assertEqual(hits, [])
 
 
 if __name__ == "__main__":

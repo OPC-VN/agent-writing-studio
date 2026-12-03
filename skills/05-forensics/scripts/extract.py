@@ -7,7 +7,7 @@ extract.py — Bước 0: trích văn bản + metadata, gán ID/offset cho từn
 
 Sinh: <ca>/text.txt · <ca>/meta.json · <ca>/sentences.json
 
-Không truyền `--out` thì ghi vào `$WRITING_STUDIO_DATA/work/` nếu biến đó có, ngược lại
+Không truyền `--out` thì ghi vào `<trạm>/work/` khi có trạm (thứ tự ở `shared/scripts/station.py`), ngược lại
 `./workspace` trong thư mục đang đứng (còn `./.work` tên cũ mà chưa có `./workspace` thì đọc `./.work`,
 kèm cảnh báo — chạy `python studio.py migrate`).
 
@@ -158,7 +158,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("path")
     ap.add_argument("--out", default=None,
-                    help="thư mục ca chạy (mặc định: $WRITING_STUDIO_DATA/work, fallback ./workspace)")
+                    help="thư mục ca chạy (mặc định: <trạm>/work theo thứ tự ở shared/scripts/station.py, "
+                         "không đặt trạm thì ./workspace)")
     a = ap.parse_args()
     p = Path(a.path)
     try:

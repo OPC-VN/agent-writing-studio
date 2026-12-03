@@ -1,6 +1,6 @@
 # DỮ LIỆU BÀI ĐƯỢC GIÁM ĐỊNH — TUYỆT ĐỐI KHÔNG COMMIT
 # Chứa nguyên văn bài của người thật + metadata định danh.
-# `workspace/` là WORKSPACE mặc định của repo này: không đặt $WRITING_STUDIO_DATA thì mọi ca chạy
+# `workspace/` là WORKSPACE mặc định của repo này: không đặt biến trạm nào thì mọi ca chạy
 # nằm ở `<repo>/workspace/` — Git bỏ qua toàn bộ. Đặt biến thì dữ liệu ra station ngoài repo.
 # `.work/` là tên cũ trước 0.4.0 (`python studio.py migrate` đổi tên) — vẫn chặn.
 # Neo ở gốc (`/`): chỉ chặn thư mục dữ liệu của repo, không chặn thư mục cùng tên nằm sâu trong cây.

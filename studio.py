@@ -13,7 +13,7 @@ Repo này không có engine: skill là văn bản agent đọc, script trong `sh
 chỉ là lớp kiểm chứng. Vì vậy bộ vòng đời cố ý mỏng:
 
 - **install** chỉ dựng thư mục dữ liệu (workspace `workspace/` trong repo, hoặc station ngoài repo khi
-  có `WRITING_STUDIO_DATA` / `--station`) rồi **in** lệnh đăng ký plugin cho host. Nó không tự sửa
+  có `--station` hay biến trạm `WS_AGENT_WRITING_STUDIO`) rồi **in** lệnh đăng ký plugin cho host. Nó không tự sửa
   cấu hình của Claude, Codex hay Antigravity — người dùng hoặc agent chạy lệnh in ra, sau khi đọc.
 - **uninstall** chỉ in lệnh gỡ plugin. Nó **không bao giờ xoá dữ liệu**: `workspace/`, station và kho
   tri thức là của người dùng.

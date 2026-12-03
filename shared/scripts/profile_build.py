@@ -11,7 +11,7 @@ profile_build.py — dựng writer profile từ bài chính chủ. KHÔNG gọi 
 bằng `vi_segment.py` + `counters.py` của trục 5, rồi lấy **trung vị** làm vân tay. Xuất
 `<writers>/<slug>/profile.yaml` theo `shared/writers/writer.schema.json`.
 
-`<writers>` = `$WRITING_STUDIO_DATA/writers/` nếu biến môi trường đó có, ngược lại
+`<writers>` = `<trạm>/writers/` khi có trạm (thứ tự ở `shared/scripts/station.py`), ngược lại
 `shared/writers/` trong repo. `--samples-dir` / `--out` tường minh luôn thắng cả hai — và đó là
 cách dùng khi hồ sơ giọng, bài mẫu nằm trong kho tri thức cá nhân (`WRITING_STUDIO_KNOWLEDGE`).
 
@@ -439,7 +439,7 @@ def main():
         description="Dựng writer profile từ bài chính chủ. Không in nội dung bài."
     )
     parser.add_argument("--writer", required=True,
-                        help="Slug thư mục trong $WRITING_STUDIO_DATA/writers/ (fallback shared/writers/)")
+                        help="Slug thư mục trong <trạm>/writers/ (fallback shared/writers/)")
     parser.add_argument(
         "--samples-dir",
         help="Ghi đè đường dẫn samples/ (mặc định theo slug). Trỏ được vào thư mục bài mẫu trong "
