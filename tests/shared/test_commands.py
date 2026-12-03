@@ -151,6 +151,15 @@ class LenhGiaoDocxTests(unittest.TestCase):
         self.assertIn("--provenance", text)
         self.assertIn("xưởng cục bộ của agent", text)
 
+    def test_giao_noi_ro_out_delivery_va_hai_cho(self):
+        """0.5.0: `--out` là thư mục dự án → dòng `DELIVERY` trong `PROJECT.md`; ngoài hai chỗ bị từ chối."""
+        for ten in ("deliver-docx", "04-humanize"):
+            with self.subTest(lenh=ten):
+                text = doc(ten)
+                for needle in ("--out", "DELIVERY", "PROJECT.md", "<trạm>/out/"):
+                    self.assertIn(needle, text)
+        self.assertIn("hai chỗ", doc("deliver-docx"))
+
 
 if __name__ == "__main__":
     unittest.main()

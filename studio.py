@@ -58,6 +58,23 @@ WORKSPACE = ROOT / "workspace"
 LEGACY_WORKSPACE = ROOT / ".work"
 JOURNAL_NAME = ".studio-migrate.json"
 STATION_DIRS = ("work", "out", "corpus")
+# Trạm nằm trong cây trạm chung (`<...>/_STUDIOS/<tên repo>`) thì có thêm khung chung của cây đó:
+# mục lục và tờ khai repo. Chỉ tạo khi chưa có — người dùng sửa tay thì giữ nguyên.
+STUDIOS_DIR = STATION.STUDIOS_DIR
+STATION_INDEX = """# agent-writing-studio — trạm
+
+Mục lục trạm (do `python studio.py install` tạo một lần; sửa tay được, install không ghi đè).
+
+| Thư mục | Chứa |
+|---|---|
+| `work/` | thư mục ca `<slug>/` — xưởng của agent, mỗi bài một thư mục |
+| `out/` | bản giao khi lệnh giao không có `--out` |
+| `corpus/` | bài mẫu, tư liệu đối chiếu cho trục 5 |
+| `writers/`, `audiences/` | hồ sơ giọng, chân dung độc giả (khi không dùng kho tri thức riêng) |
+
+Bản giao cho một dự án đi thẳng vào thư mục dự án (`--out`), kèm một dòng `DELIVERY` trong
+`PROJECT.md` của dự án đó — không nằm lại trong trạm.
+"""
 
 AXES = ("01-context-architect", "02-cowriter", "03-critique", "04-humanizer", "05-forensics")
 SUB_SKILLS = ("05a-reading", "05b-scoring", "05c-reporting", "05d-calibration")
@@ -364,6 +381,13 @@ def write_workspace_gitignore(folder: Path) -> None:
         print(f"  cảnh báo    không ghi được {folder / '.gitignore'} ({error})", file=sys.stderr)
 
 
+def station_skeleton(root: Path) -> dict[Path, str]:
+    """File khung của trạm trong `_STUDIOS/`: đường → nội dung (chỉ dùng khi file chưa có)."""
+    version = json.loads((ROOT / VERSION_FILES[0]).read_text(encoding="utf-8")).get("version")
+    meta = json.dumps({"repoKey": NAME, "version": version}, ensure_ascii=False, indent=2) + "\n"
+    return {root / "INDEX.md": STATION_INDEX, root / "station.json": meta}
+
+
 def cmd_install(args) -> int:
     try:
         mode, root = resolve_data(args.station)
@@ -385,6 +409,7 @@ def cmd_install(args) -> int:
     else:
         targets = [root] if mode == "workspace" else [root / d for d in STATION_DIRS]
         print(f"Dữ liệu: {mode} {root}")
+    skeleton = station_skeleton(root) if mode == "station" and root.parent.name == STUDIOS_DIR else {}
     for target in targets:
         if target.is_dir():
             print(f"  giữ nguyên  {target}")
@@ -394,6 +419,14 @@ def cmd_install(args) -> int:
             target.mkdir(parents=True, exist_ok=True)
             if mode == "workspace":
                 write_workspace_gitignore(target)
+            print(f"  đã tạo      {target}")
+    for target, content in skeleton.items():
+        if target.exists():
+            print(f"  giữ nguyên  {target}")
+        elif args.dry_run:
+            print(f"  sẽ tạo      {target}")
+        else:
+            target.write_text(content, encoding="utf-8", newline="\n")
             print(f"  đã tạo      {target}")
     print(f"\nĐăng ký với {args.host} — chạy các lệnh dưới (installer không tự sửa cấu hình host):")
     for line in host_steps(args.host, "install"):

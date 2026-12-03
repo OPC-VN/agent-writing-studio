@@ -1,6 +1,6 @@
 ---
 description: Deliver the finished text as a Word .docx in the user own folder, with the provenance sidecar beside it
-argument-hint: "[slug ca hoặc file .md] [thư mục người dùng muốn nhận bản giao]"
+argument-hint: "[slug ca hoặc file .md] [thư mục dự án nhận bản giao (--out)]"
 ---
 
 Người dùng muốn **giao bản docx**: **$ARGUMENTS**
@@ -12,10 +12,19 @@ tiếng Việt (Times New Roman 13pt, giãn dòng 1,5, lề trên/dưới 2cm ·
 đậm 14–16), rồi **đặt bản giao vào đúng thư mục người dùng đang làm việc**.
 
 ```bash
-python shared/scripts/export_docx.py <file.md> --out "<thư-mục-người-dùng>" --provenance <sidecar.json>
+python shared/scripts/export_docx.py <file.md> --out "<thư-mục-dự-án>" --provenance <sidecar.json>
 ```
 
-`--out` nhận thư mục (tên file lấy theo file nguồn) hoặc đường dẫn `.docx` cụ thể.
+`--out` nhận thư mục (tên file lấy theo file nguồn) hoặc đường dẫn `.docx` cụ thể. Có `--out`, script
+nối **một dòng `DELIVERY`** vào `PROJECT.md` của thư mục đó (chưa có thì tạo):
+
+```
+- DELIVERY; studio=agent-writing-studio; date=<YYYY-MM-DD>; file=<tên>.docx; sha256=<băm file>; code=<NN.MM hoặc ->
+```
+
+`code` là mã phòng/nhóm khi đường nằm dưới `NN_<TÊN>/MM_<TÊN>` (ví dụ `03_MARKETING/01_CAMPAIGNS` →
+`03.01`); không nằm dưới phòng nào thì `-`. Không có `--out` → bản giao vào `<trạm>/out/`, không có
+`PROJECT.md`.
 
 ## Đầu vào
 
@@ -33,7 +42,11 @@ bản giao của studio phải mang theo bản tự khai nguồn gốc; đây l�
 
 ## Đích giao — chỗ hay làm sai nhất
 
-- Bản giao ghi **CHÍNH XÁC vào thư mục người dùng yêu cầu hoặc đang làm việc**, không phải station.
+- Bản giao ghi **CHÍNH XÁC vào thư mục người dùng yêu cầu hoặc đang làm việc** (`--out`), không phải station.
+- Chỉ có **hai chỗ** được ghi: thư mục `--out`, hoặc `<trạm>/out/`. Đích nằm trong trạm mà ngoài
+  `out/` (`work/`, `corpus/`…) hay nằm trong cây source của repo → script **từ chối, mã thoát 2,
+  không ghi gì**. Nói lại lý do cho người dùng, đừng tìm đường vòng. Riêng `<trạm>/_dev/` (vùng
+  UAT/QA của sprint) được nhận như một thư mục dự án thử.
 - `<trạm>` (`.writing`) là **xưởng cục bộ của agent**: mọi file làm việc ở lại đó, và
   **không bắt người dùng mò vào đó lấy bài**.
 - Người dùng chưa nói giao vào đâu → **hỏi một câu**. Chỉ khi họ nói không quan tâm mới để ở
@@ -43,8 +56,8 @@ bản giao của studio phải mang theo bản tự khai nguồn gốc; đây l�
 
 ## Đầu ra
 
-`<thư-mục-người-dùng>/<tên>.docx` + `<tên>.provenance.json` nằm cạnh nó. Cuối lượt in **đường dẫn
-tuyệt đối** của cả hai.
+`<thư-mục-dự-án>/<tên>.docx` + `<tên>.provenance.json` nằm cạnh nó + dòng `DELIVERY` trong
+`<thư-mục-dự-án>/PROJECT.md`. Cuối lượt in **đường dẫn tuyệt đối** của cả ba và nguyên dòng `DELIVERY`.
 
 ## Chỉ làm đúng bước này
 
@@ -56,4 +69,4 @@ lại, không tự chạy lại chuỗi để "cho chắc".
 - **Trục:** giao hàng (sau Y4)
 - **Làm gì:** md → docx đúng quy cách Việt, đặt vào thư mục người dùng, kèm sidecar provenance
 - **Cần đầu vào:** `polished.md` (nên có `polished.provenance.json`)
-- **Ra file:** `<tên>.docx` + `<tên>.provenance.json` trong thư mục người dùng
+- **Ra file:** `<tên>.docx` + `<tên>.provenance.json` trong thư mục dự án (`--out`) + dòng `DELIVERY` trong `PROJECT.md`; không `--out` → `<trạm>/out/`

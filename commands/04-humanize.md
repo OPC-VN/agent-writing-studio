@@ -51,7 +51,9 @@ Kiểm bằng `python skills/04-humanizer/scripts/polish_check.py` trước khi 
 
 ## Chỉ làm đúng bước này
 
-Không tự giám định, không tự xuất docx. Giao thành phẩm là `/agent-writing-studio:deliver-docx`.
+Không tự giám định, không tự xuất docx. Giao thành phẩm là `/agent-writing-studio:deliver-docx`
+— bước xuất bản đó nhận `--out <thư mục dự án>` (bản giao + sidecar + dòng `DELIVERY` trong
+`PROJECT.md`); không có `--out` thì vào `<trạm>/out/`. Không bao giờ ghi bản giao ra chỗ khác.
 
 ## Tóm tắt cho `/agent-writing-studio:list`
 
