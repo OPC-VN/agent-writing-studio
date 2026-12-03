@@ -9,6 +9,7 @@
   },
   "homepage": "https://github.com/OPC-VN/agent-writing-studio",
   "license": "MIT",
+  "skills": "./skills/",
   "keywords": [
     "writing",
     "vietnamese",

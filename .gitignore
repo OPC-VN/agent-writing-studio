@@ -6,6 +6,10 @@
 # Neo ở gốc (`/`): chỉ chặn thư mục dữ liệu của repo, không chặn thư mục cùng tên nằm sâu trong cây.
 /workspace/
 /.work/
+# Chuẩn repo v4: engine/model tải về (`runtime/`) và cây trạm dữ liệu chung (`workspaces/`)
+# không bao giờ vào git. Repo này không tạo hai thư mục đó; dòng ở đây là lưới an toàn.
+runtime/
+workspaces/
 *.docx
 *.pdf
 evidence.json
