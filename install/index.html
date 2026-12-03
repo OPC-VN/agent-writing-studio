@@ -105,8 +105,8 @@ python studio.py doctor                   # macOS: python3.12 studio.py …</cod
   <p>Mặc định: <code>workspace/&lt;tên-ca&gt;/</code> trong thư mục bạn mở — Git bỏ qua toàn bộ, không phải cấu hình
     gì. Muốn dữ liệu sống lâu hơn bản clone (nhiều máy, nhiều checkout) thì đặt một <strong>station</strong>
     riêng — tuỳ chọn:</p>
-<pre><code>setx WRITING_STUDIO_DATA "$HOME\.writing"                        # Windows, mở terminal mới sau đó
-echo 'export WRITING_STUDIO_DATA="$HOME/.writing"' &gt;&gt; ~/.zshrc   # macOS
+<pre><code>setx WS_AGENT_WRITING_STUDIO "$HOME\.writing"                        # Windows, mở terminal mới sau đó
+echo 'export WS_AGENT_WRITING_STUDIO="$HOME/.writing"' &gt;&gt; ~/.zshrc   # macOS
 python studio.py install                                          # dựng work/ out/ corpus/</code></pre>
   <p class="note">Bản giao <code>.docx</code> ghi vào thư mục bạn chỉ định, không nằm lẫn trong workspace hay
     station.</p>

@@ -206,7 +206,7 @@ Bước này cần thư viện `python-docx` ([mục 9](#9-thư-viện-phụ-tr�
 đúng câu lệnh cần chạy chứ không lặng lẽ giao bản khác. Giới hạn đã biết: **bảng Markdown không được
 dựng thành bảng Word** — bài có bảng thì dựng bảng trong Word sau.
 
-> **Bản giao nằm ở thư mục của bạn, không nằm trong station.** `$WRITING_STUDIO_DATA` (`.writing`) là
+> **Bản giao nằm ở thư mục của bạn, không nằm trong station.** `<trạm>` (`.writing`) là
 > **xưởng cục bộ của agent**: mọi file làm việc ở lại đó. Bản giao ghi **chính xác vào thư mục bạn
 > đang làm việc hoặc đã chỉ định** — không ai phải mò vào `.writing` để lấy bài.
 
@@ -215,7 +215,7 @@ dựng thành bảng Word** — bài có bảng thì dựng bảng trong Word sa
 Năm trục nối với nhau bằng **file**, không bằng trí nhớ hội thoại. Mỗi bài một **thư mục ca**:
 mặc định là `workspace/<tên-ca>/` ngay trong thư mục đang làm việc — mở chính thư mục repo thì đó là
 `<repo>/workspace/`, Git bỏ qua toàn bộ; đã dựng station riêng (mục dưới) thì là
-`$WRITING_STUDIO_DATA/work/<tên-ca>/`. Mỗi giai đoạn đọc sản phẩm của giai đoạn trước:
+`<trạm>/work/<tên-ca>/`. Mỗi giai đoạn đọc sản phẩm của giai đoạn trước:
 
 ```
 <thư-mục-ca>/bai-cua-toi/
@@ -234,23 +234,23 @@ mặc định là `workspace/<tên-ca>/` ngay trong thư mục đang làm việc
 **Bài của người thật không vào Git.** Không đặt biến nào thì `workspace/` là **workspace mặc định** —
 nằm trong thư mục bạn mở, bị `.gitignore` chặn, không phải cấu hình gì. **Tuỳ chọn:** muốn dữ liệu sống
 lâu hơn bản clone (nhiều máy, nhiều checkout) thì dựng một **station** riêng ngoài repo, trỏ bằng biến
-môi trường `WRITING_STUDIO_DATA`; hồ sơ giọng, bài mẫu và chân dung độc giả nên nằm trong kho tri thức
+môi trường `WS_AGENT_WRITING_STUDIO` (tên cũ `WRITING_STUDIO_DATA` vẫn chạy); hồ sơ giọng, bài mẫu và chân dung độc giả nên nằm trong kho tri thức
 cá nhân (mục *Ba tầng, ba chỗ*):
 
 ```powershell
 # Windows, đặt một lần cho tài khoản (mở cửa sổ mới sau khi chạy)
-setx WRITING_STUDIO_DATA "$HOME\.writing"
+setx WS_AGENT_WRITING_STUDIO "$HOME\.writing"
 ```
 
 ```bash
 # macOS / Linux — thêm vào ~/.zshrc hoặc ~/.bashrc rồi mở terminal mới
-export WRITING_STUDIO_DATA="$HOME/.writing"
+export WS_AGENT_WRITING_STUDIO="$HOME/.writing"
 ```
 
 `python studio.py install` dựng sẵn ba thư mục bắt buộc bên dưới, chạy lại không đè gì.
 
 ```
-$WRITING_STUDIO_DATA/
+<trạm>/
   work/<slug>/        thư mục từng ca chạy                      (bắt buộc)
   out/                bản giao                                  (bắt buộc)
   corpus/             bài hiệu chuẩn có provenance              (bắt buộc)
@@ -270,7 +270,7 @@ Không có gì tự dời, không mất dữ liệu:
 4. Có **cả hai** thư mục thì `doctor` báo `FAIL` và `migrate` từ chối — xưởng không tự gộp dữ liệu
    của bạn; cách xử lý ở [`docs/troubleshooting.md`](docs/troubleshooting.md).
 
-`WRITING_STUDIO_DATA` vẫn thắng cả hai thư mục. Tên biến kho tri thức cũ (trước 0.3.0) không còn được
+Trạm (biến nào trong thứ tự dưới) vẫn thắng cả hai thư mục — thứ tự: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (bí danh cũ, vẫn chạy) → `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio` → `workspace/` trong repo. Tên biến kho tri thức cũ (trước 0.3.0) không còn được
 đọc — đặt `WRITING_STUDIO_KNOWLEDGE` (xem [CHANGELOG](CHANGELOG.md)).
 
 ### Ba tầng, ba chỗ
@@ -285,7 +285,7 @@ Repo này là **một** trong ba tầng. Biết ranh giới thì không ai nhét
    chủ, chân dung độc giả dạng máy đọc. Trục 1 chỉ **trỏ** vào đó qua `brain_pointers[]` của
    `context.json`, không chép nội dung vào repo. Không có kho này thì tầng 2 rỗng và studio vẫn chạy,
    chỉ là bài ra mang giọng mặc định của thể loại.
-3. **Station** (`WRITING_STUDIO_DATA`) giữ **ca chạy và sản phẩm**: thư mục từng ca, bản giao, corpus
+3. **Station** (`WS_AGENT_WRITING_STUDIO`, bí danh `WRITING_STUDIO_DATA`) giữ **ca chạy và sản phẩm**: thư mục từng ca, bản giao, corpus
    hiệu chuẩn. Hồ sơ giọng đo được, bài mẫu, chân dung độc giả **nên** nằm trong kho tri thức cá nhân
    khi có; không có thì ở station (`writers/`, `audiences/`); script và agent phân giải theo thứ tự
    kho tri thức → station → repo. Không có station thì mọi script lui về đường mặc định trong repo.
@@ -295,14 +295,14 @@ mang danh tính người viết** — giọng, hồ sơ đo được, chân dung
 
 Đường dẫn trong `brain_pointers[].path` tính từ **gốc kho tri thức**, lui về gốc dự án nếu không
 khớp. `writer_profile_ref` (và `profile_used`) là đường **tương đối**, agent tự ghép theo thứ tự:
-(1) gốc kho tri thức `WRITING_STUDIO_KNOWLEDGE` → (2) gốc station `WRITING_STUDIO_DATA` → (3) gốc repo. Chuỗi
+(1) gốc kho tri thức `WRITING_STUDIO_KNOWLEDGE` → (2) gốc station `<trạm>` → (3) gốc repo. Chuỗi
 **không chứa `/`** là slug: `writers/<slug>/profile.yaml` ở (2), rồi `shared/writers/<slug>/profile.yaml`
 ở (3). `null` = giọng mặc định thể loại. Không bao giờ ghi đường tuyệt đối.
 
 Ai có pipeline sản phẩm khác — bản tin, kênh video, trang đăng bài — thì để pipeline đó đọc một
 **bản dẫn xuất** từ kho tri thức của mình. Repo này không quy định chỗ đó, và cũng không cần biết.
 
-Thứ tự ưu tiên của mọi script: **tham số dòng lệnh** → `WRITING_STUDIO_DATA` → đường mặc định cũ
+Thứ tự ưu tiên của mọi script: **tham số dòng lệnh** → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` → cây trạm chung `OPCOS_WORKSPACES` → đường mặc định cũ
 trong repo (`shared/writers/`, `./workspace/`). Không đặt biến thì repo vẫn chạy được — `.gitignore`
 vẫn chặn `workspace/`, `tests/fixtures/` và `shared/writers/**` làm lưới an toàn.
 
@@ -380,7 +380,7 @@ agent-writing-studio/
 Mỗi thư mục gốc có `README.md` riêng nói nó chứa gì và dùng khi nào.
 
 Hai thứ **không có trong cây này**: thư mục ca và corpus nằm ở `workspace/` (Git bỏ qua) hoặc
-station `$WRITING_STUDIO_DATA`, hồ sơ người viết ở kho tri thức hoặc station — đều ngoài Git (xem mục 3); còn nhật ký làm việc của xưởng — spec, danh sách task,
+station `<trạm>`, hồ sơ người viết ở kho tri thức hoặc station — đều ngoài Git (xem mục 3); còn nhật ký làm việc của xưởng — spec, danh sách task,
 nhật ký cổng duyệt, sổ đo thô của từng đợt xây — chỉ nằm trên máy tác giả, vì đó là ghi chép quy
 trình chứ không phải tài liệu người dùng. Những kết luận đáng giữ từ đó đã được viết lại vào README
 và `docs/`.

@@ -660,13 +660,13 @@
       <div class="reveal">
         <div class="code-card" style="margin-top:0">
           <div class="code-top">
-            <span class="fn">station tuỳ chọn · $WRITING_STUDIO_DATA</span>
+            <span class="fn">station tuỳ chọn · $WS_AGENT_WRITING_STUDIO</span>
             <button class="copy-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="lbl">Sao chép</span></button>
           </div>
-          <div class="code-scroll"><pre><code><span class="pr">setx</span> WRITING_STUDIO_DATA <span class="st">"$HOME\.writing"</span>          <span class="cm"># Windows</span>
-<span class="pr">export</span> WRITING_STUDIO_DATA=<span class="st">"$HOME/.writing"</span>      <span class="cm"># macOS, trong ~/.zshrc</span>
+          <div class="code-scroll"><pre><code><span class="pr">setx</span> WS_AGENT_WRITING_STUDIO <span class="st">"$HOME\.writing"</span>          <span class="cm"># Windows</span>
+<span class="pr">export</span> WS_AGENT_WRITING_STUDIO=<span class="st">"$HOME/.writing"</span>      <span class="cm"># macOS, trong ~/.zshrc</span>
 
-$WRITING_STUDIO_DATA/
+&lt;trạm&gt;/
   work/&lt;slug&gt;/        <span class="cm"># thư mục từng ca chạy</span>
   out/                <span class="cm"># bản giao</span>
   corpus/             <span class="cm"># bài hiệu chuẩn có provenance</span>
@@ -721,7 +721,7 @@ $WRITING_STUDIO_DATA/
       Word — bài có bảng thì dùng pandoc.</p>
     <div class="note reveal">
       <p><strong>Bản giao nằm ở thư mục của bạn, không nằm trong station.</strong>
-        <code class="inline">$WRITING_STUDIO_DATA</code> là <strong>xưởng cục bộ của agent</strong> — mọi
+        <code class="inline">&lt;trạm&gt;</code> là <strong>xưởng cục bộ của agent</strong> — mọi
         file làm việc ở lại đó. Bản giao ghi chính xác vào thư mục bạn đang làm việc hoặc đã chỉ định;
         không ai phải mò vào <code class="inline">.writing</code> để lấy bài.</p>
     </div>

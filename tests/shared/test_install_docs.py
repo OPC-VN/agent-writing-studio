@@ -62,8 +62,9 @@ class ReadmeInstallTests(unittest.TestCase):
             readme = read(rel)
             with self.subTest(file=rel):
                 self.assertIn(default_phrase, readme)
-                self.assertIn("setx WRITING_STUDIO_DATA", readme)
-                self.assertIn("export WRITING_STUDIO_DATA", readme)
+                self.assertIn("setx WS_AGENT_WRITING_STUDIO", readme)
+                self.assertIn("export WS_AGENT_WRITING_STUDIO", readme)
+                self.assertIn("WRITING_STUDIO_DATA", readme, "tên cũ vẫn được nhắc là bí danh còn chạy")
 
     def test_both_readmes_explain_the_workspace_migration(self):
         for rel, _, _ in README_INSTALL:

@@ -102,21 +102,25 @@ def sentences(text):
     assert_full_coverage(text, out)
     return out
 
-STATION_ENV = "WRITING_STUDIO_DATA"
+_STATION_PATH = Path(__file__).resolve().parents[3] / "shared" / "scripts" / "station.py"
+_STATION_SPEC = importlib.util.spec_from_file_location("writing_station", _STATION_PATH)
+_STATION = importlib.util.module_from_spec(_STATION_SPEC)
+_STATION_SPEC.loader.exec_module(_STATION)
+STATION_ENV = _STATION.STATION_ENV
 REPO_WORK_DIR = Path("workspace")
 # Tên trước 0.4.0: vẫn dùng khi chỉ có nó, kèm cảnh báo, cho tới khi người dùng chạy `studio.py migrate`.
 LEGACY_WORK_DIR = Path(".work")
 
 
 def default_work_dir() -> Path:
-    """Thư mục ca chạy mặc định: station `$WRITING_STUDIO_DATA/work` > `./workspace` trong repo.
+    """Thư mục ca chạy mặc định: `<trạm>/work` (thứ tự ở `shared/scripts/station.py`) > `./workspace`.
 
     Đọc env lúc gọi, không phải lúc nạp module (test monkeypatch được). `--out` luôn thắng.
     Chỉ có `./.work` (tên cũ) mà chưa có `./workspace` thì dùng `./.work` và cảnh báo ra stderr.
     """
-    station = (os.environ.get(STATION_ENV) or "").strip()
-    if station:
-        return Path(station) / "work"
+    _, station = _STATION.resolve_station()
+    if station is not None:
+        return station / "work"
     if LEGACY_WORK_DIR.is_dir() and not REPO_WORK_DIR.exists():
         print("CẢNH BÁO: đang dùng ./.work (tên cũ trước 0.4.0) — chạy `python studio.py migrate` "
               "để đổi sang ./workspace.", file=sys.stderr)
@@ -157,7 +161,11 @@ def main():
                     help="thư mục ca chạy (mặc định: $WRITING_STUDIO_DATA/work, fallback ./workspace)")
     a = ap.parse_args()
     p = Path(a.path)
-    out = Path(a.out) if a.out else default_work_dir()
+    try:
+        out = Path(a.out) if a.out else default_work_dir()
+    except _STATION.StationError as err:
+        print(f"Lỗi: {err}", file=sys.stderr)
+        sys.exit(2)
     out.mkdir(parents=True, exist_ok=True)
     ensure_workspace_gitignore(out)
     ext = p.suffix.lower()

@@ -89,14 +89,14 @@ opened — for a clone that is `<repo>/workspace/`, ignored by Git. A plain user
 no environment variable, no extra folder.
 
 Optional: keep data outside the clone (several machines or checkouts) in a **station** pointed to by
-`WRITING_STUDIO_DATA`, then run `python studio.py install` to create `work/`, `out/`, `corpus/`:
+`WS_AGENT_WRITING_STUDIO` (the old name `WRITING_STUDIO_DATA` still works), then run `python studio.py install` to create `work/`, `out/`, `corpus/`:
 
 ```powershell
-setx WRITING_STUDIO_DATA "$HOME\.writing"     # Windows — open a new terminal afterwards
+setx WS_AGENT_WRITING_STUDIO "$HOME\.writing"     # Windows — open a new terminal afterwards
 ```
 
 ```bash
-export WRITING_STUDIO_DATA="$HOME/.writing"    # macOS/Linux — add to ~/.zshrc, open a new terminal
+export WS_AGENT_WRITING_STUDIO="$HOME/.writing"    # macOS/Linux — add to ~/.zshrc, open a new terminal
 ```
 
 A personal **knowledge base** (voice profile, the author's own sample texts, reader personas) is also
@@ -116,7 +116,7 @@ Nothing moves by itself and nothing is lost:
 4. If **both** folders exist, `doctor` reports `FAIL` and `migrate` refuses — decide which to keep;
    see [`docs/troubleshooting.md`](docs/troubleshooting.md).
 
-`WRITING_STUDIO_DATA` still wins over both folders. The old knowledge variable from before 0.3.0 is no
+A station (any of the variables below) still wins over both folders — order: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (old alias, still works) → `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio` → `workspace/` in the repository. The old knowledge variable from before 0.3.0 is no
 longer read — set `WRITING_STUDIO_KNOWLEDGE` (see [`CHANGELOG.md`](CHANGELOG.md)).
 
 ---

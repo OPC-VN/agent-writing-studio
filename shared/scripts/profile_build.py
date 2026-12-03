@@ -55,19 +55,23 @@ FORENSICS_SCRIPTS = ROOT / "skills/05-forensics/scripts"
 
 # Đường mặc định trong repo. Chỉ dùng khi KHÔNG có station: người ngoài clone repo về vẫn chạy được.
 REPO_WRITERS_DIR = ROOT / "shared/writers"
-STATION_ENV = "WRITING_STUDIO_DATA"
+_STATION_SPEC = importlib.util.spec_from_file_location("writing_station", Path(__file__).with_name("station.py"))
+_STATION = importlib.util.module_from_spec(_STATION_SPEC)
+_STATION_SPEC.loader.exec_module(_STATION)
+STATION_ENV = _STATION.STATION_ENV
 
 
 def writers_dir() -> Path:
     """Thư mục hồ sơ người viết.
 
-    Thứ tự: tham số CLI tường minh (xử lý ở `main`) > station `$WRITING_STUDIO_DATA/writers` >
-    `shared/writers/` trong repo. Đọc env tại LÚC GỌI chứ không phải lúc nạp module, để test
-    monkeypatch được và để một tiến trình đổi env giữa chừng vẫn đúng.
+    Thứ tự: tham số CLI tường minh (xử lý ở `main`) > `<trạm>/writers` theo `station.resolve_station`
+    (`WS_AGENT_WRITING_STUDIO` → bí danh `WRITING_STUDIO_DATA` → cây trạm chung) > `shared/writers/` trong
+    repo. Đọc env tại LÚC GỌI chứ không phải lúc nạp module, để test monkeypatch được và để một tiến
+    trình đổi env giữa chừng vẫn đúng.
     """
-    station = (os.environ.get(STATION_ENV) or "").strip()
-    if station:
-        return Path(station) / "writers"
+    _, station = _STATION.resolve_station()
+    if station is not None:
+        return station / "writers"
     return REPO_WRITERS_DIR
 
 EXIT_OK, EXIT_WARN, EXIT_FAIL = 0, 1, 2

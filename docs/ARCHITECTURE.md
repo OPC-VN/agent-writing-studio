@@ -110,7 +110,7 @@ hình**, chỉ so tập hợp và đếm — nên kết quả của chúng tái 
 
 Hồ sơ nằm **ngoài repo** vì đây là văn bản của người thật, ở một trong ba gốc theo thứ tự phân giải của
 `writer_profile_ref`: (1) kho tri thức cá nhân `WRITING_STUDIO_KNOWLEDGE` — đường tương đối tuỳ kho; (2) station
-`$WRITING_STUDIO_DATA/writers/<slug>/profile.yaml` (+ `samples/`); (3) `shared/writers/<slug>/` trong
+`<trạm>/writers/<slug>/profile.yaml` (+ `samples/`); (3) `shared/writers/<slug>/` trong
 repo, chỗ đó vẫn gitignored. Luật đầy đủ ở `skills/01-context-architect/references/03-knowledge-bridge.md`.
 
 ```yaml
@@ -148,7 +148,7 @@ Một profile, bốn người dùng:
 ### 2.4 Hợp đồng dữ liệu giữa các giai đoạn (thư mục ca)
 
 Mỗi ca một thư mục làm việc — `workspace/<case>/` trong thư mục đang mở (mặc định), hoặc
-`$WRITING_STUDIO_DATA/work/<case>/` khi đã đặt station — mỗi giai đoạn đọc sản phẩm giai đoạn trước,
+`<trạm>/work/<case>/` khi đã đặt station — mỗi giai đoạn đọc sản phẩm giai đoạn trước,
 schema đặt tại `shared/schemas/`:
 
 ```
@@ -181,7 +181,7 @@ Y5 **không được tự đếm câu**. Ca `ca-mau-01` đã trả giá cho lu�
 
 Thư mục ca chứa văn của người thật, nên **không bao giờ vào Git**: không đặt biến thì nó ở workspace
 `workspace/` (Git bỏ qua toàn bộ, `tests/shared/test_repo_gates.py` đọc index để canh); đặt
-`$WRITING_STUDIO_DATA` thì nó ở station ngoài repo — cách cho dữ liệu sống lâu hơn bản clone.
+`<trạm>` thì nó ở station ngoài repo — cách cho dữ liệu sống lâu hơn bản clone.
 
 ### 2.5 Luật xung đột lợi ích (mới, bắt buộc)
 
@@ -329,5 +329,5 @@ agent-writing-studio/
   ở `references/06` là hướng mở rộng, không phải phần thân).
 - Không tự kết luận kỷ luật ai — mọi cổng Y5 giữ nguyên "người quyết định".
 - Không lưu bài của người thật vào git — chúng ở `workspace/` (gitignored) hoặc station
-  `$WRITING_STUDIO_DATA` ngoài repo; `tests/fixtures/`, `shared/writers/` gitignored làm lưới an toàn.
+  `<trạm>` ngoài repo; `tests/fixtures/`, `shared/writers/` gitignored làm lưới an toàn.
 - Không đẻ 25 skill, không đẻ router trước khi 5 skill sống thật.

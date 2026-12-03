@@ -60,7 +60,7 @@ WORKSPACES_VAR = s(79, 80, 67, 79, 83) + "_WORKSPACES"                          
 ECOSYSTEM_SITE = "opc-vn.github.io/" + s(111, 112, 99, 111, 115)                    # trang của hệ sinh thái
 ECOSYSTEM_DOCS = {"README.md", "README.vi.md", "ECOSYSTEM.md", "GUIDE.md", "GUIDE.vi.md", "docs/index.md",
                   "docs/index.vi.md", "AGENTS.md", "CHANGELOG.md", "index.html", "install/index.html"}
-WORKSPACES_CODE = {"studio.py", "tests/shared/test_station_paths.py"}
+WORKSPACES_CODE = {"studio.py", "shared/scripts/station.py", "tests/shared/test_station_paths.py"}
 ALLOWED_TOKENS = {**{rel: (ECOSYSTEM_SITE, WORKSPACES_VAR, ECOSYSTEM_NAME) for rel in ECOSYSTEM_DOCS},
                   **{rel: (WORKSPACES_VAR,) for rel in WORKSPACES_CODE}}
 

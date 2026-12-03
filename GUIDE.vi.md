@@ -101,12 +101,12 @@ dùng muốn dữ liệu ở ngoài repo (nhiều máy, nhiều bản clone) th�
 **sau khi họ đồng ý**:
 
 ```powershell
-setx WRITING_STUDIO_DATA "$HOME\.writing"          # Windows — mở terminal mới sau đó
+setx WS_AGENT_WRITING_STUDIO "$HOME\.writing"          # Windows — mở terminal mới sau đó
 ```
 
 ```bash
-echo 'export WRITING_STUDIO_DATA="$HOME/.writing"' >> ~/.zshrc   # macOS — mở terminal mới sau đó
-zsh -lic 'echo $WRITING_STUDIO_DATA'                              # macOS — kiểm: phải in ra đường vừa đặt
+echo 'export WS_AGENT_WRITING_STUDIO="$HOME/.writing"' >> ~/.zshrc   # macOS — mở terminal mới sau đó
+zsh -lic 'echo $WS_AGENT_WRITING_STUDIO'                              # macOS — kiểm: phải in ra đường vừa đặt
 ```
 
 Trên macOS, shell mà agent dùng để chạy lệnh có thể **không** đọc `~/.zshrc`, và ứng dụng mở từ Dock
@@ -261,7 +261,8 @@ lẫn lệnh chạy lẻ tương đương (`/agent-writing-studio:<lệnh>` tron
 Mỗi bài một **thư mục ca**, đặt tên ngắn không dấu, ví dụ `bai-luan-ai`. Nó nằm ở:
 
 - `workspace/bai-luan-ai/` trong thư mục bạn mở — mặc định, không cần cấu hình, Git bỏ qua;
-- hoặc `$WRITING_STUDIO_DATA/work/bai-luan-ai/` nếu bạn đã đặt station riêng.
+- hoặc `<trạm>/work/bai-luan-ai/` nếu bạn đã đặt station riêng — `<trạm>` là gốc station, tìm theo
+  thứ tự: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (bí danh cũ, vẫn chạy) → `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio` → `workspace/` trong repo. `python studio.py doctor` in bậc nào đã thắng (dòng `data-source`).
 
 Năm trục nói chuyện với nhau **bằng file trong thư mục này**, không bằng trí nhớ hội thoại — nên bạn có
 thể dừng giữa chừng, mở phiên mới hôm sau, hoặc đổi sang host khác mà không mất gì.

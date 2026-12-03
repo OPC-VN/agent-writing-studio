@@ -20,6 +20,7 @@ Dùng `patch.dict` chứ không dùng `monkeypatch` của pytest: bộ test này
 import contextlib
 import importlib.util
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -45,27 +46,33 @@ def load_module(name, path):
     return module
 
 
+def no_station_env():
+    """Môi trường không có biến trạm nào (định nghĩa lại đầy đủ ở dưới; dùng sớm ở các ca cũ)."""
+    names = ("WS_AGENT_WRITING_STUDIO", "WRITING_STUDIO_DATA", "OPCOS_WORKSPACES")
+    return {k: v for k, v in os.environ.items() if k not in names}
+
+
 class TestWritersDir(unittest.TestCase):
     def setUp(self):
         self.mod = load_module("station_profile_build", PROFILE_BUILD)
 
     def test_env_tro_station(self):
-        with mock.patch.dict(os.environ, {"WRITING_STUDIO_DATA": STATION}):
+        with mock.patch.dict(os.environ, dict(no_station_env(), WRITING_STUDIO_DATA=STATION), clear=True):
             self.assertEqual(self.mod.writers_dir(), Path(STATION) / "writers")
 
     def test_khong_env_lui_ve_repo(self):
-        env = {k: v for k, v in os.environ.items() if k != "WRITING_STUDIO_DATA"}
+        env = no_station_env()
         with mock.patch.dict(os.environ, env, clear=True):
             self.assertEqual(self.mod.writers_dir(), ROOT / "shared/writers")
 
     def test_env_rong_coi_nhu_khong_co(self):
-        with mock.patch.dict(os.environ, {"WRITING_STUDIO_DATA": "   "}):
+        with mock.patch.dict(os.environ, dict(no_station_env(), WRITING_STUDIO_DATA="   "), clear=True):
             self.assertEqual(self.mod.writers_dir(), ROOT / "shared/writers")
 
     def test_doc_env_luc_goi_khong_phai_luc_nap(self):
         with mock.patch.dict(os.environ, {"WRITING_STUDIO_DATA": STATION}):
             first = self.mod.writers_dir()
-        env = {k: v for k, v in os.environ.items() if k != "WRITING_STUDIO_DATA"}
+        env = no_station_env()
         with mock.patch.dict(os.environ, env, clear=True):
             second = self.mod.writers_dir()
         self.assertNotEqual(first, second)
@@ -76,11 +83,11 @@ class TestWorkDir(unittest.TestCase):
         self.mod = load_module("station_extract", EXTRACT)
 
     def test_env_tro_station(self):
-        with mock.patch.dict(os.environ, {"WRITING_STUDIO_DATA": STATION}):
+        with mock.patch.dict(os.environ, dict(no_station_env(), WRITING_STUDIO_DATA=STATION), clear=True):
             self.assertEqual(self.mod.default_work_dir(), Path(STATION) / "work")
 
     def test_khong_env_lui_ve_workspace(self):
-        env = {k: v for k, v in os.environ.items() if k != "WRITING_STUDIO_DATA"}
+        env = no_station_env()
         with mock.patch.dict(os.environ, env, clear=True), self.in_temp_cwd():
             self.assertEqual(self.mod.default_work_dir(), Path("workspace"))
 
@@ -95,7 +102,7 @@ class TestWorkDir(unittest.TestCase):
                 os.chdir(old)
 
     def test_chi_con_dot_work_cu_thi_doc_no_kem_canh_bao(self):
-        env = {k: v for k, v in os.environ.items() if k != "WRITING_STUDIO_DATA"}
+        env = no_station_env()
         with mock.patch.dict(os.environ, env, clear=True), self.in_temp_cwd() as tmp:
             (tmp / ".work").mkdir()
             err = io.StringIO()
@@ -131,7 +138,7 @@ class TestWorkspaceTuMangGitignore(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.tmp = Path(self._tmp.name)
         (self.tmp / "bai.txt").write_text(self.BAI, encoding="utf-8")
-        self.env = {k: v for k, v in os.environ.items() if k != "WRITING_STUDIO_DATA"}
+        self.env = no_station_env()
         self.env["PYTHONIOENCODING"] = "utf-8"
 
     def tearDown(self):
@@ -187,7 +194,8 @@ class TestRepoKhongConDuLieuNguoiThat(unittest.TestCase):
         con = sorted(p.name for p in (ROOT / "shared/writers").iterdir() if p.is_dir())
         self.assertEqual(con, [], f"còn thư mục hồ sơ người thật trong repo: {con}")
 
-    @unittest.skipUnless((os.environ.get("WRITING_STUDIO_DATA") or "").strip(),
+    @unittest.skipUnless(any((os.environ.get(v) or "").strip()
+                             for v in ("WS_AGENT_WRITING_STUDIO", "WRITING_STUDIO_DATA")),
                          "chưa đặt station — `workspace/` trong repo là workspace hợp lệ")
     def test_da_co_station_thi_khong_con_workspace_trong_repo(self):
         self.assertFalse((ROOT / "workspace").exists(), "`workspace/` phải nằm ở station, không ở repo")
@@ -196,12 +204,219 @@ class TestRepoKhongConDuLieuNguoiThat(unittest.TestCase):
         """Không có mặc định nào đoán trong home: HOME giả có sẵn `.writing` vẫn không được chọn."""
         writers = load_module("home_profile_build", PROFILE_BUILD)
         work = load_module("home_extract", EXTRACT)
-        env = {k: v for k, v in os.environ.items() if k != "WRITING_STUDIO_DATA"}
+        env = no_station_env()
         env.update({"HOME": STATION, "USERPROFILE": STATION})
         with mock.patch.dict(os.environ, env, clear=True):
             self.assertEqual(writers.writers_dir(), ROOT / "shared/writers")
             self.assertIn(work.default_work_dir(), (Path("workspace"), Path(".work")))
             self.assertFalse(work.default_work_dir().is_absolute(), "không đoán đường trong home")
+
+
+# ── 0.5.0: một hàm phân giải dùng chung, năm bậc (SPR-136 TK6) ─────────────────────────────────────────
+STATION_MODULE = ROOT / "shared/scripts/station.py"
+WS_VAR = "WS_AGENT_WRITING_STUDIO"
+ALIAS_VAR = "WRITING_STUDIO_DATA"
+TREE_VAR = "OPCOS_WORKSPACES"
+STATION_VARS = (WS_VAR, ALIAS_VAR, TREE_VAR)
+
+
+def clean_env(**extra):
+    """Môi trường không có biến trạm nào — máy chạy test có thể đặt cả ba ở biến User."""
+    env = {k: v for k, v in os.environ.items() if k not in STATION_VARS}
+    env.update(extra)
+    return env
+
+
+def abs_dir(name):
+    base = r"D:\tram-gia-lap" if os.name == "nt" else "/tmp/tram-gia-lap"
+    return str(Path(base) / name)
+
+
+class TestResolveStation(unittest.TestCase):
+    """Thứ tự cam kết (SPEC FR2): --station → WS_AGENT_WRITING_STUDIO → WRITING_STUDIO_DATA (bí danh) →
+    <OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio → workspace trong repo. Biến rỗng = không đặt;
+    biến là đường tương đối = lỗi rõ, không đoán."""
+
+    def setUp(self):
+        self.mod = load_module("station_shared", STATION_MODULE)
+
+    def resolve(self, arg=None, **env):
+        with mock.patch.dict(os.environ, clean_env(**env), clear=True):
+            return self.mod.resolve_station(arg)
+
+    def test_cli_thang_moi_bien(self):
+        got = self.resolve(abs_dir("cli"), **{WS_VAR: abs_dir("ws"), ALIAS_VAR: abs_dir("alias"),
+                                             TREE_VAR: abs_dir("tree")})
+        self.assertEqual(got, ("--station", Path(abs_dir("cli"))))
+
+    def test_bien_moi_thang_bi_danh_va_cay_chung(self):
+        got = self.resolve(**{WS_VAR: abs_dir("ws"), ALIAS_VAR: abs_dir("alias"), TREE_VAR: abs_dir("tree")})
+        self.assertEqual(got, (WS_VAR, Path(abs_dir("ws"))))
+
+    def test_bi_danh_khi_khong_co_bien_moi(self):
+        got = self.resolve(**{ALIAS_VAR: abs_dir("alias"), TREE_VAR: abs_dir("tree")})
+        self.assertEqual(got, (ALIAS_VAR, Path(abs_dir("alias"))))
+
+    def test_cay_chung_cho_ra_duong_studios(self):
+        got = self.resolve(**{TREE_VAR: abs_dir("tree")})
+        self.assertEqual(got, (TREE_VAR, Path(abs_dir("tree")) / "_STUDIOS" / "agent-writing-studio"))
+
+    def test_khong_co_gi_la_repo(self):
+        self.assertEqual(self.resolve(), ("repo", None))
+
+    def test_bien_moi_rong_coi_nhu_khong_dat(self):
+        got = self.resolve(**{WS_VAR: "   ", ALIAS_VAR: abs_dir("alias")})
+        self.assertEqual(got, (ALIAS_VAR, Path(abs_dir("alias"))))
+
+    def test_cay_chung_rong_coi_nhu_khong_dat(self):
+        self.assertEqual(self.resolve(**{TREE_VAR: ""}), ("repo", None))
+
+    def test_bien_tuong_doi_bao_loi_ro(self):
+        for var in STATION_VARS:
+            with self.subTest(var=var), self.assertRaises(self.mod.StationError) as caught:
+                self.resolve(**{var: "tram-tuong-doi"})
+            self.assertIn(var, str(caught.exception))
+            self.assertIn("tuyệt đối", str(caught.exception))
+
+    def test_dau_nga_duoc_mo_rong(self):
+        source, root = self.resolve(**{WS_VAR: "~/tram-viet"})
+        self.assertEqual(source, WS_VAR)
+        self.assertTrue(root.is_absolute())
+
+    def test_doc_bien_luc_goi(self):
+        first = self.resolve(**{WS_VAR: abs_dir("ws")})
+        second = self.resolve()
+        self.assertNotEqual(first, second)
+
+
+class TestStationWarnings(unittest.TestCase):
+    def setUp(self):
+        self.mod = load_module("station_shared_warn", STATION_MODULE)
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def warnings(self, source, root, workspace=None, **env):
+        with mock.patch.dict(os.environ, clean_env(**env), clear=True):
+            return self.mod.station_warnings(source, root, workspace or self.tmp / "khong-co-workspace")
+
+    def test_bi_danh_in_canh_bao_doi_ten(self):
+        root = self.tmp / "tram"
+        got = self.warnings(ALIAS_VAR, root, **{ALIAS_VAR: str(root)})
+        self.assertTrue(any(WS_VAR in w and ALIAS_VAR in w for w in got), got)
+
+    def test_hai_bien_lech_nhau(self):
+        a, b = self.tmp / "a", self.tmp / "b"
+        a.mkdir(), b.mkdir()
+        got = self.warnings(WS_VAR, a, **{WS_VAR: str(a), ALIAS_VAR: str(b)})
+        self.assertTrue(any("lệch" in w for w in got), got)
+
+    def test_hai_bien_cung_dich_khong_canh_bao(self):
+        a = self.tmp / "a"
+        a.mkdir()
+        got = self.warnings(WS_VAR, a, **{WS_VAR: str(a), ALIAS_VAR: str(a) + os.sep})
+        self.assertEqual(got, [])
+
+    @unittest.skipUnless(hasattr(os, "symlink"), "cần liên kết thư mục")
+    def test_bi_danh_qua_lien_ket_cung_dich_khong_canh_bao(self):
+        """Trạm thật: bí danh trỏ đường cũ là junction/symlink sang đích mới — cùng một nơi."""
+        real, link = self.tmp / "moi", self.tmp / "cu"
+        real.mkdir()
+        try:
+            os.symlink(real, link, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            try:  # Windows không quyền symlink: junction — đúng loại liên kết trạm thật đang dùng
+                import _winapi
+                _winapi.CreateJunction(str(real), str(link))
+            except (ImportError, OSError, AttributeError):
+                self.skipTest("máy không cho tạo symlink hay junction")
+        self.assertEqual(self.warnings(WS_VAR, real, **{WS_VAR: str(real), ALIAS_VAR: str(link)}), [])
+
+    def test_workspace_trong_repo_con_ca_khi_nguon_khac(self):
+        ws = self.tmp / "workspace"
+        (ws / "ca-cu").mkdir(parents=True)
+        (ws / ".gitignore").write_text("*\n", encoding="utf-8")
+        got = self.warnings(TREE_VAR, self.tmp / "tram", workspace=ws)
+        self.assertTrue(any("workspace" in w and "ca-cu" not in w for w in got), got)
+
+    def test_workspace_chi_co_gitignore_khong_canh_bao(self):
+        ws = self.tmp / "workspace"
+        ws.mkdir()
+        (ws / ".gitignore").write_text("*\n", encoding="utf-8")
+        self.assertEqual(self.warnings(WS_VAR, self.tmp / "tram", workspace=ws, **{WS_VAR: str(self.tmp / "tram")}), [])
+
+    def test_nguon_repo_khong_canh_bao_workspace(self):
+        ws = self.tmp / "workspace"
+        (ws / "ca").mkdir(parents=True)
+        self.assertEqual(self.warnings("repo", None, workspace=ws), [])
+
+
+class TestCallersShareTheResolver(unittest.TestCase):
+    """Ba nơi gọi dùng cùng thứ tự: biến mới và cây chung đi tới đúng thư mục con."""
+
+    def test_writers_va_work_theo_bien_moi(self):
+        writers = load_module("tk6_profile_build", PROFILE_BUILD)
+        work = load_module("tk6_extract", EXTRACT)
+        with mock.patch.dict(os.environ, clean_env(**{WS_VAR: abs_dir("ws")}), clear=True):
+            self.assertEqual(writers.writers_dir(), Path(abs_dir("ws")) / "writers")
+            self.assertEqual(work.default_work_dir(), Path(abs_dir("ws")) / "work")
+
+    def test_writers_va_work_theo_cay_chung(self):
+        writers = load_module("tk6_profile_build2", PROFILE_BUILD)
+        work = load_module("tk6_extract2", EXTRACT)
+        studio = Path(abs_dir("tree")) / "_STUDIOS" / "agent-writing-studio"
+        with mock.patch.dict(os.environ, clean_env(**{TREE_VAR: abs_dir("tree")}), clear=True):
+            self.assertEqual(writers.writers_dir(), studio / "writers")
+            self.assertEqual(work.default_work_dir(), studio / "work")
+
+    def doctor(self, **env):
+        run_env = clean_env(PYTHONIOENCODING="utf-8", **env)
+        result = subprocess.run([sys.executable, str(ROOT / "studio.py"), "doctor", "--json"], env=run_env,
+                                capture_output=True, text=True, encoding="utf-8")
+        return result, {row["check"]: row for row in json.loads(result.stdout or "[]")}
+
+    def test_doctor_in_nguon_tram_moi(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, rows = self.doctor(**{WS_VAR: tmp})
+        self.assertEqual(rows["data-source"]["status"], "PASS")
+        self.assertIn(WS_VAR, rows["data-source"]["detail"])
+
+    def test_doctor_canh_bao_bi_danh(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, rows = self.doctor(**{ALIAS_VAR: tmp})
+        self.assertEqual(rows["data-source"]["status"], "WARN")
+        self.assertIn(WS_VAR, rows["data-source"]["detail"])
+
+    def test_doctor_cay_chung_in_nguon_cay_chung(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, rows = self.doctor(**{TREE_VAR: tmp})
+        self.assertIn(TREE_VAR, rows["data-source"]["detail"])
+        self.assertIn("agent-writing-studio", rows["data"]["detail"])
+
+    def test_doctor_bien_tuong_doi_la_fail(self):
+        result, rows = self.doctor(**{WS_VAR: "tram-tuong-doi"})
+        self.assertEqual(rows["data-source"]["status"], "FAIL")
+        self.assertIn("tuyệt đối", rows["data-source"]["detail"])
+        self.assertEqual(result.returncode, 1)
+
+    def test_install_bien_tuong_doi_tu_choi(self):
+        result = subprocess.run([sys.executable, str(ROOT / "studio.py"), "install", "--dry-run"],
+                                env=clean_env(PYTHONIOENCODING="utf-8", **{WS_VAR: "tram-tuong-doi"}),
+                                capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn(WS_VAR, result.stderr)
+
+    def test_extract_bien_tuong_doi_thoat_ma_2(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "bai.txt").write_text("Một câu thử.\n", encoding="utf-8")
+            env = clean_env(**{WS_VAR: "tram-tuong-doi", "PYTHONIOENCODING": "utf-8"})
+            result = subprocess.run([sys.executable, str(EXTRACT), "bai.txt"], cwd=tmp, env=env,
+                                    capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn(WS_VAR, result.stderr)
+            self.assertFalse((Path(tmp) / "tram-tuong-doi").exists(), "không được đoán rồi tạo thư mục")
 
 
 if __name__ == "__main__":

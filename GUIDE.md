@@ -105,12 +105,12 @@ needed. If the user wants the data outside the repository (several machines or c
 a folder, then set the variable **after they agree**:
 
 ```powershell
-setx WRITING_STUDIO_DATA "$HOME\.writing"          # Windows — open a new terminal afterwards
+setx WS_AGENT_WRITING_STUDIO "$HOME\.writing"          # Windows — open a new terminal afterwards
 ```
 
 ```bash
-echo 'export WRITING_STUDIO_DATA="$HOME/.writing"' >> ~/.zshrc   # macOS — open a new terminal afterwards
-zsh -lic 'echo $WRITING_STUDIO_DATA'                              # macOS — check: must print the path
+echo 'export WS_AGENT_WRITING_STUDIO="$HOME/.writing"' >> ~/.zshrc   # macOS — open a new terminal afterwards
+zsh -lic 'echo $WS_AGENT_WRITING_STUDIO'                              # macOS — check: must print the path
 ```
 
 On macOS the shell the agent runs commands in may **not** read `~/.zshrc`, and apps opened from the Dock
@@ -273,7 +273,8 @@ the axis. Each step lists a sample request and the equivalent single-step comman
 Each piece gets a **case folder** with a short ASCII name, e.g. `bai-luan-ai`. It lives in:
 
 - `workspace/bai-luan-ai/` inside the folder you opened — the default, no configuration, ignored by Git;
-- or `$WRITING_STUDIO_DATA/work/bai-luan-ai/` if you set up a separate station.
+- or `<trạm>/work/bai-luan-ai/` if you set up a separate station — `<trạm>` is the station root,
+  resolved in this order: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (old alias, still works) → `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio` → `workspace/` in the repository. `python studio.py doctor` prints which one won (`data-source`).
 
 The five axes talk **through the files in this folder**, never through chat memory — you can stop
 halfway, open a new session tomorrow, or switch hosts without losing anything.

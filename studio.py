@@ -43,7 +43,13 @@ ROOT = Path(__file__).resolve().parent
 NAME = "agent-writing-studio"
 MIN_PYTHON = (3, 10)
 
-STATION_ENV = "WRITING_STUDIO_DATA"
+# Phân giải trạm dùng chung với profile_build.py, extract.py — một hàm, một thứ tự (0.5.0).
+_STATION_SPEC = importlib.util.spec_from_file_location("writing_station", ROOT / "shared" / "scripts" / "station.py")
+STATION = importlib.util.module_from_spec(_STATION_SPEC)
+_STATION_SPEC.loader.exec_module(STATION)
+STATION_ENV = STATION.STATION_ENV          # WS_AGENT_WRITING_STUDIO
+ALIAS_ENV = STATION.ALIAS_ENV              # WRITING_STUDIO_DATA — bí danh cũ
+WORKSPACES_ENV = STATION.WORKSPACES_ENV
 KNOWLEDGE_ENV = "WRITING_STUDIO_KNOWLEDGE"
 
 WORKSPACE = ROOT / "workspace"
@@ -93,16 +99,15 @@ def workspace_state() -> str:
 
 
 def resolve_data(station_arg: str | None = None) -> tuple[str, Path]:
-    """(chế độ, gốc dữ liệu). Thứ tự: --station → WRITING_STUDIO_DATA → workspace trong repo.
+    """(chế độ, gốc dữ liệu). Thứ tự ở `shared/scripts/station.py`: --station → WS_AGENT_WRITING_STUDIO →
+    WRITING_STUDIO_DATA (bí danh) → <OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio → workspace trong repo.
 
     Workspace trong repo là `workspace/`; chỉ khi repo còn `.work/` (tên cũ) mà CHƯA có `workspace/`
     thì đọc `.work/` — chế độ `legacy`, doctor báo WARN và chỉ lệnh `migrate`.
-    Không có mặc định nào đoán trong thư mục home: không đặt gì là workspace trong repo.
+    Không có mặc định nào đoán trong thư mục home. Biến trạm là đường tương đối → `STATION.StationError`.
     """
-    if station_arg:
-        return "station", Path(station_arg).expanduser()
-    station = env_path(STATION_ENV)
-    if station:
+    _, station = STATION.resolve_station(station_arg)
+    if station is not None:
         return "station", station
     if workspace_state() == "legacy":
         return "legacy", LEGACY_WORKSPACE
@@ -223,16 +228,32 @@ def check_samples():
     return PASS, "samples", "bài mẫu + context + critique kỳ vọng hợp lệ theo schema (offline)"
 
 
+def check_data_source():
+    """Dòng nguồn trạm: bậc nào của thứ tự phân giải đã thắng, kèm mọi cảnh báo lệch/bí danh."""
+    try:
+        source, root = STATION.resolve_station()
+    except STATION.StationError as error:
+        return FAIL, "data-source", str(error)
+    warnings = STATION.station_warnings(source, root, WORKSPACE)
+    label = "workspace trong repo (không đặt biến trạm nào)" if source == STATION.REPO else source
+    if warnings:
+        return WARN, "data-source", f"{label} — " + "; ".join(warnings)
+    return PASS, "data-source", label
+
+
 def check_data():
     if workspace_state() == "both":
         return FAIL, "data", BOTH_HINT
-    mode, root = resolve_data()
+    try:
+        mode, root = resolve_data()
+    except STATION.StationError as error:
+        return FAIL, "data", str(error)
     if mode == "legacy":
         return WARN, "data", f"đang đọc {root} (tên cũ trước 0.4.0) — {MIGRATE_HINT}"
     if mode == "workspace":
         return PASS, "data", f"workspace {root} (mặc định; Git bỏ qua) — đặt {STATION_ENV} nếu muốn station riêng"
     if not root.is_dir():
-        return WARN, "data", f"station {STATION_ENV}={root} chưa tồn tại — chạy `python studio.py install`"
+        return WARN, "data", f"station {root} chưa tồn tại — chạy `python studio.py install`"
     missing = [d for d in STATION_DIRS if not (root / d).is_dir()]
     if missing:
         return WARN, "data", f"station {root} thiếu {', '.join(missing)} — chạy `python studio.py install`"
@@ -282,7 +303,7 @@ def check_claude_plugin():
 
 def doctor_rows():
     rows = [check_python(), check_layout(), check_manifests(), check_genres(), check_samples(),
-            check_data(), check_knowledge()]
+            check_data_source(), check_data(), check_knowledge()]
     rows += check_optional_libs()
     rows.append(check_claude_plugin())
     rows.append((NOT_CHECKED, "host:codex", "kiểm bằng lệnh plugin của Codex đang cài (xem GUIDE, mục Codex)"))
@@ -344,7 +365,11 @@ def write_workspace_gitignore(folder: Path) -> None:
 
 
 def cmd_install(args) -> int:
-    mode, root = resolve_data(args.station)
+    try:
+        mode, root = resolve_data(args.station)
+    except STATION.StationError as error:
+        print(f"Từ chối: {error}.", file=sys.stderr)
+        return EXIT_REFUSED
     if mode == "station" and inside_source_tree(root):
         print(f"Từ chối: station {root} nằm trong cây source của repo. Chọn thư mục ngoài repo, "
               f"hoặc bỏ --station để dùng workspace {WORKSPACE}.", file=sys.stderr)
@@ -417,7 +442,10 @@ def cmd_uninstall(args) -> int:
     print(f"Gỡ khỏi {args.host} — chạy các lệnh dưới:")
     for line in host_steps(args.host, "uninstall"):
         print(f"  {line}")
-    mode, root = resolve_data()
+    try:
+        mode, root = resolve_data()
+    except STATION.StationError as error:
+        mode, root = "station (biến hỏng)", error
     print(f"\nDữ liệu KHÔNG bị đụng: {mode} {root}"
           + (f"; kho tri thức {resolve_knowledge()[1]}" if resolve_knowledge()[0] else "")
           + ". Muốn xoá dữ liệu thì tự xoá, sau khi đã sao lưu.")
@@ -441,8 +469,8 @@ def rename_or_report(source: Path, target: Path) -> bool:
 def cmd_migrate(args) -> int:
     """Dời `.work/` → `workspace/` (hoặc ngược lại với --undo) bằng một lần đổi tên thư mục."""
     journal = WORKSPACE / JOURNAL_NAME
-    if env_path(STATION_ENV):
-        print(f"Ghi chú: {STATION_ENV} đang đặt — migrate chỉ đổi tên thư mục trong repo, không đụng station.")
+    if any(env_path(name) for name in (STATION_ENV, ALIAS_ENV, WORKSPACES_ENV)):
+        print("Ghi chú: biến trạm đang đặt — migrate chỉ đổi tên thư mục trong repo, không đụng station.")
     if args.undo:
         return undo_migrate(args, journal)
     state = workspace_state()
@@ -517,7 +545,8 @@ def build_parser() -> argparse.ArgumentParser:
     doctor = sub.add_parser("doctor", help="kiểm, không sửa gì")
     doctor.add_argument("--json", action="store_true", help="in dạng JSON cho máy đọc")
     install = sub.add_parser("install", help="dựng thư mục dữ liệu + in lệnh đăng ký host")
-    install.add_argument("--station", help=f"station ngoài repo (mặc định: ${STATION_ENV}, rồi workspace/)")
+    install.add_argument("--station", help=f"station ngoài repo (mặc định: ${STATION_ENV}, ${ALIAS_ENV}, "
+                                           f"${WORKSPACES_ENV}/_STUDIOS/{NAME}, rồi workspace/)")
     install.add_argument("--host", choices=HOSTS, default="claude")
     install.add_argument("--dry-run", action="store_true", help="chỉ in, không tạo gì")
     update = sub.add_parser("update", help="git pull --ff-only khi checkout sạch")

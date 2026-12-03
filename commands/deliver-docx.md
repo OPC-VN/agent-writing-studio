@@ -19,7 +19,7 @@ python shared/scripts/export_docx.py <file.md> --out "<thư-mục-người-dùng
 
 ## Đầu vào
 
-Từ `$WRITING_STUDIO_DATA/work/<slug>/` (fallback `./workspace/<slug>/`):
+Từ `<trạm>/work/<slug>/` (fallback `./workspace/<slug>/`):
 
 - `polished.md` — bản đã biên tập; chưa có thì dùng `draft.md` và **nói rõ đang giao bản chưa biên
   tập**, kèm lệnh `/agent-writing-studio:04-humanize <slug>`;
@@ -34,10 +34,10 @@ bản giao của studio phải mang theo bản tự khai nguồn gốc; đây l�
 ## Đích giao — chỗ hay làm sai nhất
 
 - Bản giao ghi **CHÍNH XÁC vào thư mục người dùng yêu cầu hoặc đang làm việc**, không phải station.
-- `$WRITING_STUDIO_DATA` (`.writing`) là **xưởng cục bộ của agent**: mọi file làm việc ở lại đó, và
+- `<trạm>` (`.writing`) là **xưởng cục bộ của agent**: mọi file làm việc ở lại đó, và
   **không bắt người dùng mò vào đó lấy bài**.
 - Người dùng chưa nói giao vào đâu → **hỏi một câu**. Chỉ khi họ nói không quan tâm mới để ở
-  `$WRITING_STUDIO_DATA/out/` rồi báo đường dẫn tuyệt đối.
+  `<trạm>/out/` rồi báo đường dẫn tuyệt đối.
 - Thiếu `python-docx` → script báo `pip install python-docx`. Nói lại nguyên văn, đừng lặng lẽ giao
   bản `.md` thay thế.
 
