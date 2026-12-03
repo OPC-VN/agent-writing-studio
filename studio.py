@@ -63,7 +63,7 @@ MARKETPLACE = ".claude-plugin/marketplace.json"
 CITATION = "CITATION.cff"
 
 OPTIONAL_LIBS = (
-    ("jsonschema", "jsonschema", "kiểm schema của samples/ và test"),
+    ("jsonschema", "jsonschema", "kiểm schema của docs/samples/ và test"),
     ("yaml", "PyYAML", "đọc hồ sơ thể loại, dựng hồ sơ giọng"),
     ("underthesea", "underthesea", "tách từ tiếng Việt cho bộ đếm (thiếu thì đo ở mức âm tiết)"),
     ("docx", "python-docx", "giao bản .docx"),
@@ -202,7 +202,7 @@ def check_genres():
 
 
 def check_samples():
-    folder = ROOT / "samples"
+    folder = ROOT / "docs" / "samples"
     pairs = (("context.json", "context.schema.json"), ("critique.expected.json", "critique.schema.json"))
     missing = [name for name, _ in pairs if not (folder / name).is_file()]
     if missing or not (folder / "bai-mau.md").is_file():

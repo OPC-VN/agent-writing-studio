@@ -25,8 +25,8 @@ EXPECTED_ROOT = {
     ".claude", ".claude-plugin", ".codex-plugin", ".gitattributes", ".github", ".gitignore", ".mcp.json",
     "AGENTS.md", "CHANGELOG.md", "CITATION.cff", "ECOSYSTEM.md", "GEMINI.md", "GUIDE.md", "GUIDE.vi.md",
     "INSTALL.md", "LICENSE", "NOTICE", "README.md", "README.vi.md", "START-HERE.md",
-    "assets", "commands", "docs", "fixtures", "hosts", "index.html", "install", "provenance.json",
-    "requirements-dev.txt", "samples", "shared", "skills", "studio.py", "tests",
+    "assets", "commands", "docs", "hosts", "index.html", "install", "provenance.json",
+    "requirements-dev.txt", "shared", "skills", "studio.py", "tests",
 }
 
 SELF_LINK = re.compile(r"https://github\.com/OPC-VN/agent-writing-studio/(?:blob|tree)/main/([^\s\"')#?]+)")

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class FixtureManifestTests(unittest.TestCase):
     def setUp(self):
-        schema = json.loads((ROOT / "fixtures/manifest.schema.json").read_text(encoding="utf-8"))
+        schema = json.loads((ROOT / "tests/fixtures/manifest.schema.json").read_text(encoding="utf-8"))
         self.validator = Draft202012Validator(schema)
 
     def test_supervised_human_fixture_is_valid(self):

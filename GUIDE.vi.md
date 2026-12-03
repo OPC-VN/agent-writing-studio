@@ -199,12 +199,12 @@ Mười phút, không cần bài của chính bạn. Mở đúng chỗ: Claude C
 bạn muốn làm việc, gõ `/agent-writing-studio:list`; Codex, Antigravity hay bản clone → mở **chính thư
 mục repo**.
 
-[`samples/bai-mau.md`](samples/bai-mau.md) là một bài luận tự soạn, có **một** chỗ yếu cố ý. Nói với agent:
+[`docs/samples/bai-mau.md`](docs/samples/bai-mau.md) là một bài luận tự soạn, có **một** chỗ yếu cố ý. Nói với agent:
 
-> *"Chấm `samples/bai-mau.md` theo hồ sơ `essay`, dùng bối cảnh `samples/context.json`. Ghi
-> `critique.json` vào `workspace/mau/`. Đừng mở `samples/critique.expected.json` trước khi chấm xong."*
+> *"Chấm `docs/samples/bai-mau.md` theo hồ sơ `essay`, dùng bối cảnh `docs/samples/context.json`. Ghi
+> `critique.json` vào `workspace/mau/`. Đừng mở `docs/samples/critique.expected.json` trước khi chấm xong."*
 
-Chấm xong, mở [`samples/critique.expected.json`](samples/critique.expected.json) mà so. Điểm từng tiêu chí
+Chấm xong, mở [`docs/samples/critique.expected.json`](docs/samples/critique.expected.json) mà so. Điểm từng tiêu chí
 được phép lệch. Không được lệch: bắt được câu *"Hầu hết người đi làm…"* thiếu bằng chứng, không có điểm
 tổng, có dòng nói kết quả rà dẫn nguồn.
 

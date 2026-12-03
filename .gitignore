@@ -15,11 +15,14 @@ workspaces/
 evidence.json
 report.md
 
-# fixtures chứa bài thật của học viên — chỉ commit khi đã ẩn danh hoá
-fixtures/**
-!fixtures/README.md
-!fixtures/.gitkeep
-!fixtures/manifest.schema.json
+# fixtures chứa bài thật của học viên — chỉ commit khi đã ẩn danh hoá.
+# Từ 0.5.0 nằm ở `tests/fixtures/`; dòng `/fixtures/` cũ giữ làm lưới an toàn cho bản checkout
+# còn thư mục bài thật ở gốc (không bao giờ để bài học viên hiện ra như file mới).
+/fixtures/
+tests/fixtures/**
+!tests/fixtures/README.md
+!tests/fixtures/.gitkeep
+!tests/fixtures/manifest.schema.json
 
 # Writer baseline có thể nhận diện cá nhân; chỉ commit hướng dẫn và schema,
 # KHÔNG commit profile.yaml lẫn samples/. Ngoại lệ chỉ ở mức file ngay trong

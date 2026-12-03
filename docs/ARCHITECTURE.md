@@ -235,7 +235,7 @@ mình, và mọi lời hứa "Anti-AI-bias by design" của Y2 là khẩu hiệu
 | # | Việc | Vì sao đứng ở đây |
 |---|---|---|
 | 0 | `docs/` (tài liệu này + `SCORING.md`) | Khung trước, code sau |
-| 1 | **`fixtures/`** — ≥10 human + ≥10 AI + 10 mixed cho thể loại đầu tiên (chính luận/bài luận) | Việc quan trọng nhất của cả repo, v1 đã tự thừa nhận. Mọi con số của `SCORING.md` đứng hay đổ ở đây |
+| 1 | **`tests/fixtures/`** — ≥10 human + ≥10 AI + 10 mixed cho thể loại đầu tiên (chính luận/bài luận) | Việc quan trọng nhất của cả repo, v1 đã tự thừa nhận. Mọi con số của `SCORING.md` đứng hay đổ ở đây |
 | 2 | `shared/scripts/scoring.py` + nâng `05-forensics` xuất điểm tổng & %C theo `SCORING.md` | Trả đúng món nợ chủ repo yêu cầu; chạy lại được trên fixtures ngay khi có |
 | 3 | 5 + 4 hồ sơ thể loại `shared/genres/` (viết **§5 trước**, rồi §3) | §5 phục vụ G4 của Y5 đang chạy thật; §3 mở đường Y3 |
 | 4 | `03-critique` (Y3) | Tái dùng scoring engine + §3; khác Y5 ở rubric (chất lượng vs dấu hiệu) chứ không ở máy móc |
@@ -245,7 +245,7 @@ mình, và mọi lời hứa "Anti-AI-bias by design" của Y2 là khẩu hiệu
 | 8 | Router `writing-studio` *(tuỳ chọn)* | Chỉ khi 5 skill đã ổn định — đúng thang nâng cấp skill |
 
 **Đã đi tới đâu (30/08/2026):** bước 0 và 2–7 xong; bước 8 chưa (và chưa nên). **Bước 1 —
-`fixtures/` — vẫn chưa làm, và đó là món nợ lớn nhất còn lại.** Thứ tự "xây tầng đo trước tầng sinh"
+`tests/fixtures/` — vẫn chưa làm, và đó là món nợ lớn nhất còn lại.** Thứ tự "xây tầng đo trước tầng sinh"
 vì thế đã bị đảo một nửa: máy viết có rồi, máy đo có rồi, nhưng **thước chưa được neo**. Hệ quả cụ
 thể: 0/33 tell `calibrated` ⇒ trục 5 chỉ được NOTE, không được tạo finding; và ngưỡng trong
 ngưỡng trong `SCORING.md` vẫn là mốc n=1÷3. Datum hiệu chuẩn số 1 đã có
@@ -269,7 +269,7 @@ agent-writing-studio/
 ├─ README.md                          # ✅ viết lại 30/08 cho người không kỹ thuật
 ├─ LICENSE                            # ✅ MIT — Copyright 2026 Nguyễn Quang Đức
 ├─ index.html                         # ✅ trang giới thiệu tĩnh, mở thẳng bằng trình duyệt
-├─ .gitignore                         # ✅ workspace/ · fixtures/** · *.docx · shared/writers/**
+├─ .gitignore                         # ✅ workspace/ · tests/fixtures/** · *.docx · shared/writers/**
 │
 ├─ docs/
 │  ├─ ARCHITECTURE.md                    # ✅ (file này)
@@ -318,7 +318,7 @@ agent-writing-studio/
 │
 ├─ commands/                          # ✅ 7 lệnh chạy lẻ từng bước (v0.1.1; đánh số theo trục v0.1.2); bảng cho người đọc ở docs/commands.md
 ├─ tests/                             # ✅ forensics/ · genres/ · shared/ · skills/ (số test: chạy pytest)
-└─ fixtures/                          # ✅ gitignored trừ README; hiện CÒN RỖNG
+└─ tests/fixtures/                    # ✅ gitignored trừ README; hiện CÒN RỖNG
 ```
 
 ---
@@ -329,5 +329,5 @@ agent-writing-studio/
   ở `references/06` là hướng mở rộng, không phải phần thân).
 - Không tự kết luận kỷ luật ai — mọi cổng Y5 giữ nguyên "người quyết định".
 - Không lưu bài của người thật vào git — chúng ở `workspace/` (gitignored) hoặc station
-  `$WRITING_STUDIO_DATA` ngoài repo; `fixtures/`, `shared/writers/` gitignored làm lưới an toàn.
+  `$WRITING_STUDIO_DATA` ngoài repo; `tests/fixtures/`, `shared/writers/` gitignored làm lưới an toàn.
 - Không đẻ 25 skill, không đẻ router trước khi 5 skill sống thật.

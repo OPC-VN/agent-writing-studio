@@ -168,8 +168,7 @@ agent-writing-studio/
 ├─ commands/                  seven single-step commands
 ├─ shared/                    genres · rules · schemas · scripts · writer schemas
 ├─ hosts/                     per-app install notes
-├─ samples/                   a synthetic sample case, checked offline by doctor
-├─ docs/                      ARCHITECTURE · SCORING · GENRES · troubleshooting · original vision
+├─ docs/                      ARCHITECTURE · SCORING · GENRES · troubleshooting · samples/ (a synthetic case doctor checks offline)
 └─ tests/                     structure, data shape, links, public-boundary gates
 ```
 

@@ -207,15 +207,15 @@ Ten minutes, no text of your own needed. Open the right place: Claude Code with 
 session in the folder you want to work in, type `/agent-writing-studio:list`; Codex, Antigravity or a
 clone → open **the repository folder itself**.
 
-[`samples/bai-mau.md`](samples/bai-mau.md) is a self-written essay with **one** deliberate weak spot. Tell
+[`docs/samples/bai-mau.md`](docs/samples/bai-mau.md) is a self-written essay with **one** deliberate weak spot. Tell
 the agent (in Vietnamese — the studio works on Vietnamese text):
 
-> *"Chấm `samples/bai-mau.md` theo hồ sơ `essay`, dùng bối cảnh `samples/context.json`. Ghi
-> `critique.json` vào `workspace/mau/`. Đừng mở `samples/critique.expected.json` trước khi chấm xong."*
-> (Score `samples/bai-mau.md` with the `essay` profile using the context in `samples/context.json`. Write
+> *"Chấm `docs/samples/bai-mau.md` theo hồ sơ `essay`, dùng bối cảnh `docs/samples/context.json`. Ghi
+> `critique.json` vào `workspace/mau/`. Đừng mở `docs/samples/critique.expected.json` trước khi chấm xong."*
+> (Score `docs/samples/bai-mau.md` with the `essay` profile using the context in `docs/samples/context.json`. Write
 > `critique.json` to `workspace/mau/`. Don't open the expected file until you are done.)
 
-Then compare with [`samples/critique.expected.json`](samples/critique.expected.json). Per-criterion scores
+Then compare with [`docs/samples/critique.expected.json`](docs/samples/critique.expected.json). Per-criterion scores
 may differ. What must not differ: the sentence *"Hầu hết người đi làm…"* is flagged for lacking evidence,
 there is no total score, and there is a line on the source-attribution check.
 

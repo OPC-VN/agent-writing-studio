@@ -248,7 +248,7 @@ Mỗi thể loại có bốn nhánh:
    chèn đoạn người.
 
 Chia train/dev/test theo tác giả và họ prompt. Không để bài cùng tác giả hoặc cùng prompt template
-lọt qua nhiều split. Văn bản thật ở `fixtures/` và bị Git bỏ qua; Git chỉ nhận manifest/schema và số
+lọt qua nhiều split. Văn bản thật ở `tests/fixtures/` và bị Git bỏ qua; Git chỉ nhận manifest/schema và số
 liệu tổng hợp không chứa trích dẫn.
 
 ## 7. Metrics bắt buộc

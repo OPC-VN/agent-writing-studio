@@ -304,7 +304,7 @@ Ai có pipeline sản phẩm khác — bản tin, kênh video, trang đăng bài
 
 Thứ tự ưu tiên của mọi script: **tham số dòng lệnh** → `WRITING_STUDIO_DATA` → đường mặc định cũ
 trong repo (`shared/writers/`, `./workspace/`). Không đặt biến thì repo vẫn chạy được — `.gitignore`
-vẫn chặn `workspace/`, `fixtures/` và `shared/writers/**` làm lưới an toàn.
+vẫn chặn `workspace/`, `tests/fixtures/` và `shared/writers/**` làm lưới an toàn.
 
 Ba cổng cứng trong chuỗi, qua được mới đi tiếp:
 
@@ -331,7 +331,6 @@ agent-writing-studio/
 ├─ .claude-plugin/ .codex-plugin/  manifest plugin cho Claude Code và Codex (cùng một phiên bản)
 ├─ .github/workflows/           CI: Windows + macOS, Python 3.10 · 3.12 · 3.13
 ├─ hosts/                       cài và dùng theo từng ứng dụng AI
-├─ samples/                     một bài mẫu tổng hợp + context/critique kỳ vọng — doctor kiểm offline
 │
 ├─ skills/                      NĂM THƯ MỤC, CHÍN SKILL — nguồn duy nhất, plugin nạp từ đây
 │  ├─ 01-context-architect/       Y1 · phỏng vấn bối cảnh, chân dung người viết và độc giả
@@ -375,7 +374,7 @@ agent-writing-studio/
 │
 ├─ assets/                      ảnh dùng cho README và trang giới thiệu
 │
-└─ fixtures/                    bộ bài mẫu để hiệu chuẩn — GITIGNORED, hiện còn rỗng
+└─ tests/fixtures/              bộ bài mẫu để hiệu chuẩn — GITIGNORED, hiện còn rỗng
 ```
 
 Mỗi thư mục gốc có `README.md` riêng nói nó chứa gì và dùng khi nào.
@@ -523,7 +522,7 @@ bất cứ con số nào** ở trên.
    `shared/rules/vi-ai-tells.json` có 33 mục: 32 `candidate` (đã có ví dụ và phản chứng, nhưng chưa
    đo trên bài có nguồn gốc biết trước) và 1 `needs_corpus` (chưa đủ cơ sở để viết cả ví dụ). Theo
    luật của chính repo, **trục 5 không được dùng dấu hiệu `candidate` để tạo nghi vấn** — nên khi
-   chưa có bộ mẫu, trục 5 chỉ ghi chú chứ không kết luận. `fixtures/` hiện còn rỗng, và ngưỡng trong
+   chưa có bộ mẫu, trục 5 chỉ ghi chú chứ không kết luận. `tests/fixtures/` hiện còn rỗng, và ngưỡng trong
    `docs/SCORING.md` là **mốc tham chiếu với n rất nhỏ (1–3 văn bản)**, không phải phân vị của một
    cohort thật.
 
