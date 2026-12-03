@@ -49,7 +49,7 @@ the Vietnamese README explains why both are hard limits, with the measurement be
 
 ## 2. Install
 
-The easiest path: paste the prompt at the end of [`INSTALL.md`](INSTALL.md#prompt-copy-dán) into your
+The easiest path: paste the prompt from [`GUIDE.md`](GUIDE.md#copy-paste-prompts) into your
 AI app and let the agent do the steps. Works on **Windows and macOS** (Linux should work, untested).
 
 **Claude Code — install the plugin:**
@@ -60,7 +60,7 @@ claude plugin install agent-writing-studio@agent-writing-studio
 ```
 
 The plugin carries the **whole repository tree** (skills, `/agent-writing-studio:*` commands, shared
-data), so nothing is copied by hand. Codex, Antigravity, Claude Desktop: see [`hosts/`](hosts/README.md).
+data), so nothing is copied by hand. Codex, Antigravity, Claude Desktop: see [GUIDE — per AI app](GUIDE.md#per-ai-app).
 
 **Clone to develop, or to run from a checkout:**
 
@@ -158,9 +158,9 @@ counter-explanation. Full discussion, numbers and sources: [README.vi.md §5](RE
 ```
 agent-writing-studio/
 ├─ README.md / README.vi.md   this overview (English / Vietnamese, the Vietnamese one is fuller)
-├─ GUIDE.md / GUIDE.vi.md     one case through all five axes
-├─ INSTALL.md                 install guide for agents + copy-paste prompts
-├─ START-HERE.md              first exercise after installing
+├─ GUIDE.md / GUIDE.vi.md     install, per-app notes, first exercise, one case through all five axes
+├─ INSTALL.md                 pointer to GUIDE (kept so old install prompts still work)
+├─ START-HERE.md              pointer to GUIDE's first exercise (kept for old prompts)
 ├─ AGENTS.md                  canonical agent instructions (.claude/CLAUDE.md, GEMINI.md point here)
 ├─ studio.py                  doctor · install · update · uninstall · migrate
 ├─ NOTICE · provenance.json   third-party data and libraries, with licenses

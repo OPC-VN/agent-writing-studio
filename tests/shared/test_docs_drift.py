@@ -6,7 +6,7 @@ lỗi — họ chỉ thấy một phiên bản cũ, một lệnh thiếu, hay m�
 Khoá bốn thứ:
 1. **Phiên bản:** mục đầu của CHANGELOG = phiên bản trong manifest; ngày mục đó = `date-released` của
    CITATION. Không tài liệu nào (mọi `.md`/`.html` public, trừ CHANGELOG) ghi cứng số test.
-2. **Lệnh:** mọi lệnh con của `studio.py` được kể trong cả hai README và INSTALL; GUIDE kể đủ sáu lệnh
+2. **Lệnh:** mọi lệnh con của `studio.py` được kể trong cả hai README và cả hai GUIDE; GUIDE kể đủ sáu lệnh
    của chuỗi viết.
 3. **Cặp ngôn ngữ:** README và GUIDE mỗi bản trỏ sang bản ngôn ngữ kia.
 4. **Tên workspace:** trang chỉ đường (lệnh, host, START-HERE, GUIDE, web) nói `workspace/`, không còn
@@ -27,9 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 READMES = ("README.md", "README.vi.md")
 GUIDES = ("GUIDE.md", "GUIDE.vi.md")
 CHAIN = ("01-context", "02-draft", "03-critique", "04-humanize", "05-audit", "deliver-docx")
-NO_LEGACY_WORKSPACE = ["START-HERE.md", *GUIDES, "index.html", "install/index.html",
-                       "hosts/README.md", *[str(p.relative_to(ROOT).as_posix())
-                                            for p in sorted((ROOT / "hosts").glob("*/README.md"))],
+NO_LEGACY_WORKSPACE = ["START-HERE.md", "INSTALL.md", *GUIDES, "index.html", "install/index.html",
                        *[str(p.relative_to(ROOT).as_posix()) for p in sorted((ROOT / "commands").glob("*.md"))]]
 PUBLIC_DOCS = [*READMES, *GUIDES, "INSTALL.md", "START-HERE.md", "index.html", "install/index.html",
                "docs/troubleshooting.md", "tests/README.md"]
@@ -95,7 +93,7 @@ class VersionDriftTests(unittest.TestCase):
 
 class CommandDriftTests(unittest.TestCase):
     def test_every_studio_subcommand_is_documented(self):
-        for rel in (*READMES, "INSTALL.md"):
+        for rel in (*READMES, *GUIDES):
             text = read(rel)
             for sub in studio_subcommands():
                 with self.subTest(doc=rel, command=sub):
@@ -125,7 +123,7 @@ class WorkspaceNameDriftTests(unittest.TestCase):
                 self.assertNotIn(".work/", read(rel), f"{rel} còn chỉ tới workspace tên cũ")
 
     def test_migration_is_explained_where_the_old_name_appears(self):
-        for rel in (*READMES, "AGENTS.md", "INSTALL.md", "docs/troubleshooting.md"):
+        for rel in (*READMES, "AGENTS.md", "docs/troubleshooting.md"):
             text = read(rel)
             with self.subTest(doc=rel):
                 self.assertIn("workspace/", text)

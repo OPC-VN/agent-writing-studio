@@ -2,14 +2,14 @@
 
 Bước đầu tiên luôn là `python studio.py doctor` (macOS: `python3.12 studio.py doctor`) trong thư mục repo,
 rồi đọc dòng `FAIL` / `WARN`. `WARN` ở `lib:*` chỉ là thư viện tuỳ chọn chưa cài. Cài đặt từ đầu: xem
-[`INSTALL.md`](../INSTALL.md); theo từng ứng dụng AI: [`hosts/`](../hosts/README.md).
+[GUIDE mục Cài đặt](../GUIDE.vi.md#cài-đặt); theo từng ứng dụng AI: [GUIDE](../GUIDE.vi.md#theo-từng-ứng-dụng-ai).
 
 ## Lỗi hay gặp
 
 | Triệu chứng | Nguyên nhân | Cách xử lý |
 |---|---|---|
-| Gõ lệnh `/agent-writing-studio:01-boi-canh` vẫn chạy | plugin còn bản 0.1.x | cập nhật plugin ([INSTALL mục 6](../INSTALL.md#6-cập-nhật-và-gỡ)); tên mới là `01-context` |
-| `doctor` báo `host:claude WARN` | plugin cũ hơn repo | cập nhật plugin ([INSTALL mục 6](../INSTALL.md#6-cập-nhật-và-gỡ)) |
+| Gõ lệnh `/agent-writing-studio:01-boi-canh` vẫn chạy | plugin còn bản 0.1.x | cập nhật plugin ([GUIDE bước 6](../GUIDE.vi.md#bước-6--cập-nhật-và-gỡ)); tên mới là `01-context` |
+| `doctor` báo `host:claude WARN` | plugin cũ hơn repo | cập nhật plugin ([GUIDE bước 6](../GUIDE.vi.md#bước-6--cập-nhật-và-gỡ)) |
 | `doctor` báo `data WARN` … `station` | `WRITING_STUDIO_DATA` trỏ thư mục chưa có | `python studio.py install` |
 | `doctor` báo `data WARN` … `tên cũ trước 0.4.0` | repo còn workspace tên cũ `.work/` | xem mục *Dời `.work/` sang `workspace/`* dưới đây |
 | `doctor` báo `data FAIL` … `cả workspace/ lẫn .work/` | có cả hai thư mục | xem mục *Có cả hai thư mục* dưới đây |

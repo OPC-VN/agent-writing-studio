@@ -285,7 +285,7 @@ def doctor_rows():
             check_data(), check_knowledge()]
     rows += check_optional_libs()
     rows.append(check_claude_plugin())
-    rows.append((NOT_CHECKED, "host:codex", "kiểm bằng lệnh plugin của Codex đang cài (xem hosts/codex)"))
+    rows.append((NOT_CHECKED, "host:codex", "kiểm bằng lệnh plugin của Codex đang cài (xem GUIDE, mục Codex)"))
     return rows
 
 
@@ -320,7 +320,7 @@ def host_steps(host: str, action: str) -> list[str]:
     if host == "codex":
         return [
             "# Codex đọc .codex-plugin/plugin.json (skills: ./skills/).",
-            "# Lệnh plugin khác nhau theo bản Codex — xem `codex plugin --help`, rồi làm theo hosts/codex/README.md.",
+            "# Lệnh plugin khác nhau theo bản Codex — xem `codex plugin --help`, rồi làm theo GUIDE.md, mục Codex.",
         ]
     if host == "antigravity":
         return ["# Antigravity: mở chính thư mục repo; agent đọc GEMINI.md → AGENTS.md → skills/<trục>/SKILL.md."]

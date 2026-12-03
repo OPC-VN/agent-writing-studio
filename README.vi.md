@@ -120,7 +120,7 @@ Muốn thêm một thể loại? Xem `docs/GENRES.md`.
 
 ### Cài
 
-Cách dễ nhất: dán prompt ở cuối [`INSTALL.md`](INSTALL.md#prompt-copy-dán) vào ứng dụng AI bạn đang
+Cách dễ nhất: dán prompt trong [`GUIDE.vi.md`](GUIDE.vi.md#prompt-copy-dán) vào ứng dụng AI bạn đang
 dùng, agent tự làm các bước dưới. Chạy được trên **Windows và macOS** (Linux cũng được, chưa kiểm).
 
 **Claude Code — cài plugin** (terminal nào cũng được):
@@ -132,7 +132,7 @@ claude plugin install agent-writing-studio@agent-writing-studio
 
 Plugin mang **cả cây repo** — skill, lệnh `/agent-writing-studio:*` và dữ liệu dùng chung ở `shared/`
 (hồ sơ thể loại, quy tắc, schema) — nên không cần chép thư mục nào bằng tay. Codex, Antigravity và
-Claude Desktop: xem [`hosts/`](hosts/README.md).
+Claude Desktop: xem [GUIDE — theo từng ứng dụng AI](GUIDE.vi.md#theo-từng-ứng-dụng-ai).
 
 **Clone để phát triển, hoặc chạy thẳng từ checkout:**
 
@@ -319,9 +319,9 @@ Ba cổng cứng trong chuỗi, qua được mới đi tiếp:
 ```
 agent-writing-studio/
 ├─ README.md · README.vi.md     tổng quan tiếng Anh · file bạn đang đọc (bản đầy đủ)
-├─ GUIDE.md · GUIDE.vi.md       một ca đi trọn năm trục, từng bước
-├─ INSTALL.md                   hướng dẫn cài dành cho agent + prompt dán
-├─ START-HERE.md                bắt đầu sau khi cài: mở folder, chạy bài mẫu
+├─ GUIDE.md · GUIDE.vi.md       cài đặt, theo từng ứng dụng AI, bài đầu tiên, một ca đi trọn năm trục
+├─ INSTALL.md                   con trỏ sang GUIDE (giữ để prompt cài cũ vẫn chạy)
+├─ START-HERE.md                con trỏ sang «Bài đầu tiên» của GUIDE (giữ cho prompt cũ)
 ├─ AGENTS.md                    hướng dẫn chuẩn cho mọi agent (.claude/CLAUDE.md, GEMINI.md là con trỏ)
 ├─ studio.py                    doctor · install · update · uninstall · migrate (Python 3.10+)
 ├─ NOTICE · provenance.json     dữ liệu và thư viện bên thứ ba, kèm giấy phép
@@ -364,7 +364,7 @@ agent-writing-studio/
 │  └─ skills/                     bốn trục viết + kịch bản nghiệm thu dạng văn bản
 │
 ├─ index.html                   trang giới thiệu tĩnh — mở thẳng bằng trình duyệt
-├─ install/index.html           trang cài đặt (/install/) — cùng prompt với INSTALL.md
+├─ install/index.html           trang cài đặt (/install/) — cùng prompt với GUIDE
 │
 ├─ docs/
 │  ├─ ARCHITECTURE.md                kiến trúc: vì sao 5 skill chứ không 25, ai đọc gì của ai

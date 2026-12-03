@@ -1,4 +1,4 @@
-"""Tài liệu theo host: bốn trang có thật, và mọi lệnh chúng dạy đều có thật trong repo.
+"""Tài liệu theo host: bốn mục host trong GUIDE có thật, và mọi lệnh chúng dạy đều có thật trong repo.
 
 Hỏng kiểu này thì hỏng im lặng: một trang host dạy `studio.py <lệnh>` đã bị bỏ, `--host <tên>` không
 có trong `studio.py`, hay `/agent-writing-studio:<lệnh>` đã đổi tên — người đọc chỉ thấy lỗi khi gõ.
@@ -13,10 +13,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HOSTS = ("claude", "codex", "antigravity", "claude-desktop")
-HOST_PAGES = ["hosts/README.md"] + [f"hosts/{h}/README.md" for h in HOSTS]
+# Từ 0.5.0 hướng dẫn theo host là các mục `### <host>` trong cả hai GUIDE (trước đó: `hosts/<host>/README.md`).
+GUIDES = ("GUIDE.md", "GUIDE.vi.md")
+HOST_HEADINGS = {"claude": "### Claude Code", "codex": "### Codex", "antigravity": "### Antigravity",
+                 "claude-desktop": "### Claude Desktop"}
 # Tài liệu dạy lệnh cho người dùng hoặc agent. AGENTS.md có trong đây: nó là nguồn hướng dẫn chuẩn.
-TEACHING_DOCS = HOST_PAGES + ["AGENTS.md", "INSTALL.md", "START-HERE.md", "README.md", "README.vi.md",
-                              "GUIDE.md", "GUIDE.vi.md", "docs/troubleshooting.md"]
+TEACHING_DOCS = ["AGENTS.md", "INSTALL.md", "START-HERE.md", "README.md", "README.vi.md",
+                 *GUIDES, "docs/troubleshooting.md"]
 PLUGIN_REF = "agent-writing-studio@agent-writing-studio"
 
 
@@ -37,24 +40,32 @@ def subcommands(module):
     return set(action.choices)
 
 
+def host_section(text, heading):
+    start = text.index(heading)
+    rest = text[start + len(heading):]
+    end = re.search(r"(?m)^#{2,3} ", rest)
+    return rest[: end.start()] if end else rest
+
+
 class HostPageTests(unittest.TestCase):
-    def test_every_host_page_exists_and_names_doctor(self):
-        for rel in HOST_PAGES:
+    def test_every_guide_names_doctor(self):
+        for rel in GUIDES:
             with self.subTest(page=rel):
-                self.assertTrue((ROOT / rel).is_file())
                 self.assertIn("studio.py doctor", read(rel), f"{rel} không chỉ tới `studio.py doctor`")
 
-    def test_host_index_lists_every_host_page(self):
-        index = read("hosts/README.md")
-        for host in HOSTS:
-            with self.subTest(host=host):
-                self.assertIn(f"{host}/README.md", index)
+    def test_every_host_has_a_section_in_both_guides(self):
+        for rel in GUIDES:
+            text = read(rel)
+            for host, heading in HOST_HEADINGS.items():
+                with self.subTest(page=rel, host=host):
+                    self.assertIn(f"\n{heading}", text)
+                    self.assertTrue(host_section(text, heading).strip(), "mục host rỗng")
 
     def test_host_list_matches_studio(self):
         self.assertEqual(set(studio().HOSTS), set(HOSTS))
 
     def test_host_pages_do_not_teach_copying_skills(self):
-        for rel in HOST_PAGES:
+        for rel in GUIDES:
             text = read(rel)
             for banned in ("cp -r", "Copy-Item", "~/.claude/skills", "~/.codex/skills"):
                 with self.subTest(page=rel, banned=banned):
@@ -91,7 +102,7 @@ class CommandsAreRealTests(unittest.TestCase):
                 self.assertEqual(named - self.commands, set(), f"{rel} dạy lệnh / không có trong commands/")
 
     def test_plugin_install_lines_use_the_real_plugin_ref(self):
-        for rel in HOST_PAGES + ["INSTALL.md", "README.md", "README.vi.md"]:
+        for rel in [*GUIDES, "INSTALL.md", "README.md", "README.vi.md"]:
             for ref in re.findall(r"claude plugin (?:install|update|uninstall) (\S+)", read(rel)):
                 with self.subTest(doc=rel, ref=ref):
                     self.assertEqual(ref.strip("`.,;"), PLUGIN_REF)
