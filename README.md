@@ -6,6 +6,25 @@
 
 **An AI-agent writing studio for Vietnamese prose: from the blank page to an accepted delivery.**
 
+**What it gives you:** Vietnamese texts that still sound like you — an agent that asks before it writes,
+scores the draft against a rubric, edits toward your voice without touching facts, and declares which
+sentences the machine wrote.
+
+**Who it is for:** students and lecturers, writers and editors, content and communications teams who
+write in Vietnamese and work with an AI agent (Claude Code, Codex or Antigravity).
+
+**Three things you can ask:**
+
+1. *"Help me write a 1,200-word argumentative essay on AI in schools."* → interview, an outline you
+   approve, a draft, then a criterion-by-criterion critique.
+2. *"Edit this blog post so it sounds like me — do not change any facts."* → edits toward your voice,
+   each with a reason; facts and claim strength untouched.
+3. *"Check this report for passages that look machine-written."* → an audit: each suspect passage, a
+   counter-explanation and a question to verify — never a verdict.
+
+[**Install**](GUIDE.md#install) · [**Use**](GUIDE.md#first-exercise-ten-minutes) ·
+[**Website**](https://opc-vn.github.io/agent-writing-studio/) · [OpcOS ecosystem](ECOSYSTEM.md)
+
 This repository is not an app. It has no buttons and runs on no server. It is **a set of instructions
 for AI agents** (Claude Code, Codex, Antigravity) — folders of text files the agent reads and follows.
 You install it as an agent plugin (or open the repository folder directly), then talk to the agent in
@@ -178,12 +197,24 @@ Tests are for people changing the repository (Python 3.10+; CI runs Windows and 
 
 ---
 
+## OpcOS ecosystem
+
+agent-writing-studio is one studio of **OpcOS**, a shared ecosystem of agent plugins — teams that run a
+department's work and studios that make one kind of product. It installs and runs **on its own**:
+nothing in this repository needs OpcOS. Installed together with OpcOS, it finds its station in the shared
+workspace tree (`<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio`) and team repositories hand it work with
+`--out <project folder>`; the delivery lands in that folder with a `DELIVERY` line in its `PROJECT.md`.
+Role and handoffs: [`ECOSYSTEM.md`](ECOSYSTEM.md). Explore OpcOS: <https://opc-vn.github.io/opcos/>.
+
 ## 7. License and credits
 
 MIT — see [`LICENSE`](LICENSE). Third-party data and optional libraries: [`NOTICE`](NOTICE) and
 [`provenance.json`](provenance.json). The idiom list in `skills/04-humanizer/assets/idioms.json` is
 MIT-licensed data whose copyright and permission notices must stay in that file. How to cite:
 [`CITATION.cff`](CITATION.cff).
+
+Project home: <https://github.com/OPC-VN/agent-writing-studio>. Non-binding request (not a license condition): if you build on or adapt this
+project, please link back to it so readers can find the original.
 
 ## Author
 

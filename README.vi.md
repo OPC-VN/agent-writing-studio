@@ -6,6 +6,24 @@
 
 **Một xưởng viết bằng AI agent cho chữ tiếng Việt: từ lúc chưa có chữ nào đến lúc nghiệm thu bản giao.**
 
+**Dùng để làm gì:** viết bài tiếng Việt vẫn ra giọng của chính bạn — agent hỏi cho rõ rồi mới viết,
+chấm bản nháp theo barem, biên tập về giọng bạn mà không đụng dữ kiện, và tự khai câu nào do máy viết.
+
+**Cho ai:** sinh viên và giảng viên, người viết và biên tập viên, đội nội dung — truyền thông viết bằng
+tiếng Việt và làm việc với một AI agent (Claude Code, Codex hoặc Antigravity).
+
+**Ba ví dụ bạn có thể nhờ:**
+
+1. *«Giúp tôi viết bài nghị luận 1.200 chữ về AI trong trường học.»* → hỏi đề bài, dàn ý chờ bạn
+   duyệt, bản nháp, rồi phản biện từng tiêu chí.
+2. *«Sửa bài blog này cho giống giọng tôi, không đổi dữ kiện nào.»* → sửa về giọng bạn, mỗi nhát sửa
+   có lý do; dữ kiện và độ mạnh nhận định giữ nguyên.
+3. *«Xem báo cáo này có đoạn nào giống máy viết không.»* → báo cáo giám định: từng đoạn đáng ngờ, một
+   cách giải thích khác và câu hỏi để kiểm — không bao giờ kết tội.
+
+[**Cài đặt**](GUIDE.vi.md#cài-đặt) · [**Cách dùng**](GUIDE.vi.md#bài-đầu-tiên-mười-phút) ·
+[**Trang web**](https://opc-vn.github.io/agent-writing-studio/) · [Hệ sinh thái OpcOS](ECOSYSTEM.md)
+
 Repo này không phải một ứng dụng, không có nút bấm và không chạy trên máy chủ nào. Nó là **một bộ
 hướng dẫn cho AI agent** (Claude Code, Codex, Antigravity) — dạng thư mục chứa file văn bản mà agent
 đọc rồi làm theo. Bạn cài nó như một plugin của agent (hoặc mở thẳng thư mục repo), sau đó nói chuyện
@@ -499,6 +517,15 @@ liệu cấp phép MIT**, nên copyright notice và permission notice của ngu�
 Danh sách đầy đủ — dữ liệu đi kèm, thư viện tuỳ chọn và giấy phép của từng thứ — ở
 [`NOTICE`](NOTICE) và [`provenance.json`](provenance.json) (test `tests/shared/test_provenance.py` canh).
 
+### Hệ sinh thái OpcOS
+
+agent-writing-studio là một studio của **OpcOS** — hệ sinh thái chung gồm các plugin agent: *team* lo
+việc của một phòng ban, *studio* làm một loại sản phẩm. Repo **cài và chạy độc lập** được: không thứ gì
+trong repo cần OpcOS. Cài cùng OpcOS thì xưởng tự tìm trạm trong cây trạm chung
+(`<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio`) và repo team giao việc kèm `--out <thư mục dự án>`; bản giao
+nằm trong thư mục đó, kèm một dòng `DELIVERY` trong `PROJECT.md`. Vai và bàn giao:
+[`ECOSYSTEM.md`](ECOSYSTEM.md). Tìm hiểu OpcOS: <https://opc-vn.github.io/opcos/>.
+
 ### License & trích dẫn
 
 Repo này phát hành theo **giấy phép MIT** — nguyên văn ở file [`LICENSE`](LICENSE), *Copyright 2026
@@ -508,7 +535,7 @@ buộc **duy nhất**: mọi bản sao hay bản phái sinh phải **giữ nguy�
 notice** — đừng gỡ chúng khỏi file `LICENSE` cũng như khỏi `idioms.json`.
 
 Ngoài nghĩa vụ đó, tác giả **đề nghị nhưng không ràng buộc**: nếu công trình của bạn dựa trên repo
-này, xin dẫn về nó. Định dạng trích dẫn có sẵn ở [`CITATION.cff`](CITATION.cff) — trên GitHub bạn bấm
+này, xin dẫn về nó — trang dự án: <https://github.com/OPC-VN/agent-writing-studio>. Định dạng trích dẫn có sẵn ở [`CITATION.cff`](CITATION.cff) — trên GitHub bạn bấm
 nút *Cite this repository* ở cột phải là ra sẵn bản APA và BibTeX.
 
 ---

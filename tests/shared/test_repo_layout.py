@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 EXPECTED_ROOT = {
     ".claude", ".claude-plugin", ".codex-plugin", ".gitattributes", ".github", ".gitignore", ".mcp.json",
-    "AGENTS.md", "CHANGELOG.md", "CITATION.cff", "ECOSYSTEM.md", "GEMINI.md", "GUIDE.md", "GUIDE.vi.md",
+    "AGENTS.md", "CHANGELOG.md", "CITATION.cff", "CONTRIBUTING.md", "ECOSYSTEM.md", "GEMINI.md", "GUIDE.md", "GUIDE.vi.md",
     "INSTALL.md", "LICENSE", "NOTICE", "README.md", "README.vi.md", "START-HERE.md",
     "assets", "commands", "docs", "hosts", "index.html", "install", "provenance.json",
     "requirements-dev.txt", "shared", "skills", "studio.py", "tests",
@@ -86,6 +86,63 @@ class RepoLayoutTests(unittest.TestCase):
         targets = SELF_LINK.findall(sample)
         self.assertEqual(targets, ["hosts-removed/README.md"])
         self.assertFalse((ROOT / targets[0]).exists())
+
+
+class PagesCopyTests(unittest.TestCase):
+    """DN7 hai bước: trang web có ở CẢ gốc lẫn `docs/` cho tới khi nguồn Pages đổi sang `/docs` (TK11).
+
+    Hai bản lệch nhau là trang người dùng thấy đổi theo cài đặt Pages — khoá byte bằng nhau. Khi gỡ
+    bản ở gốc (commit sau TK11), lớp này đổi thành kiểm chỉ còn bản `docs/`.
+    """
+
+    PAIRS = (("index.html", "docs/index.html"), ("install/index.html", "docs/install/index.html"))
+
+    def test_ban_docs_trung_byte_voi_ban_goc(self):
+        for goc, ban_docs in self.PAIRS:
+            with self.subTest(file=ban_docs):
+                self.assertEqual((ROOT / ban_docs).read_bytes(), (ROOT / goc).read_bytes())
+
+    def test_docs_tat_jekyll(self):
+        self.assertTrue((ROOT / "docs" / ".nojekyll").is_file(), "Pages chạy Jekyll sẽ bỏ file bắt đầu bằng _")
+
+
+class ReadmeHeadTests(unittest.TestCase):
+    """US4: người lần đầu mở README thấy ngay dùng làm gì, cho ai, ví dụ và nút Cài · Dùng · Trang web."""
+
+    NEEDLES = {
+        "README.md": ("What it gives you", "Who it is for", "Three things you can ask", "GUIDE.md#install",
+                      "GUIDE.md#first-exercise-ten-minutes", "https://opc-vn.github.io/agent-writing-studio/"),
+        "README.vi.md": ("Dùng để làm gì", "Cho ai", "Ba ví dụ", "GUIDE.vi.md#cài-đặt",
+                         "GUIDE.vi.md#bài-đầu-tiên-mười-phút", "https://opc-vn.github.io/agent-writing-studio/"),
+    }
+
+    def test_ba_muc_va_nut_nam_trong_30_dong_dau(self):
+        for rel, needles in self.NEEDLES.items():
+            head = "\n".join((ROOT / rel).read_text(encoding="utf-8").splitlines()[:30])
+            for needle in needles:
+                with self.subTest(file=rel, needle=needle):
+                    self.assertIn(needle, head)
+
+    def test_ba_vi_du_danh_so(self):
+        for rel in self.NEEDLES:
+            head = (ROOT / rel).read_text(encoding="utf-8").splitlines()[:30]
+            with self.subTest(file=rel):
+                self.assertEqual(sum(1 for line in head if line[:3] in ("1. ", "2. ", "3. ")), 3)
+
+    def test_license_dung_khuon_mit(self):
+        """GitHub nhận `MIT` chỉ khi LICENSE không chen chữ lạ (dòng `Project:` cũ làm nó ra `Other`)."""
+        text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("MIT License\n\nCopyright (c) "))
+        self.assertNotIn("Project:", text)
+        self.assertTrue(text.rstrip().endswith("DEALINGS IN THE\nSOFTWARE."))
+        self.assertIn("github.com/OPC-VN/agent-writing-studio", (ROOT / "README.md").read_text(encoding="utf-8"))
+
+    def test_anh_mang_xa_hoi_dung_kich_thuoc(self):
+        png = (ROOT / "assets" / "social-preview.png").read_bytes()
+        self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+        width, height = int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")
+        self.assertEqual((width, height), (1280, 640))
+        self.assertLess(len(png), 1_000_000)
 
 
 if __name__ == "__main__":

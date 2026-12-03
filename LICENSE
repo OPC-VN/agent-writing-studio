@@ -1,7 +1,6 @@
 MIT License
 
 Copyright (c) 2026 Nguyễn Quang Đức (https://ducnguyen.vn)
-Project: https://github.com/OPC-VN/agent-writing-studio
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -13,10 +12,6 @@ furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-The bundled Vietnamese idiom dataset in skills/04-humanizer/assets/idioms.json
-contains data derived from a third-party MIT-licensed dataset; its required
-copyright and permission notice is preserved inside that file's attribution block.
-
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -24,9 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Non-binding request (not a license condition): if you build on or adapt this
-project, please reference https://github.com/OPC-VN/agent-writing-studio
-so readers can find the original. See CITATION.cff for a citation format.
