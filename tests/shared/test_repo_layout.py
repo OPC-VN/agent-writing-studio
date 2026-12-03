@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 EXPECTED_ROOT = {
     ".claude", ".claude-plugin", ".codex-plugin", ".gitattributes", ".github", ".gitignore", ".mcp.json",
-    "AGENTS.md", "CHANGELOG.md", "CITATION.cff", "CONTRIBUTING.md", "ECOSYSTEM.md", "GEMINI.md", "GUIDE.md", "GUIDE.vi.md",
+    "AGENTS.md", "CHANGELOG.md", "CITATION.cff", "ECOSYSTEM.md", "GEMINI.md", "GUIDE.md", "GUIDE.vi.md",
     "INSTALL.md", "LICENSE", "NOTICE", "README.md", "README.vi.md", "START-HERE.md",
     "assets", "commands", "docs", "hosts", "index.html", "install", "provenance.json",
     "requirements-dev.txt", "shared", "skills", "studio.py", "tests",
@@ -143,6 +143,19 @@ class ReadmeHeadTests(unittest.TestCase):
         width, height = int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")
         self.assertEqual((width, height), (1280, 640))
         self.assertLess(len(png), 1_000_000)
+
+
+class CommunityProfileTests(unittest.TestCase):
+    """DN4: hồ sơ cộng đồng GitHub. `CONTRIBUTING.md` ở `.github/` — GitHub nhận ở đó, gốc giữ đúng chuẩn."""
+
+    def test_huong_dan_dong_gop_va_hai_mau_issue(self):
+        self.assertTrue((ROOT / ".github" / "CONTRIBUTING.md").is_file())
+        self.assertFalse((ROOT / "CONTRIBUTING.md").exists(), "gốc repo theo chuẩn không có CONTRIBUTING.md")
+        for name in ("bug_report.md", "feature_request.md"):
+            with self.subTest(template=name):
+                text = (ROOT / ".github" / "ISSUE_TEMPLATE" / name).read_text(encoding="utf-8")
+                self.assertTrue(text.startswith("---\nname: "))
+                self.assertIn("người thật", text)
 
 
 if __name__ == "__main__":

@@ -20,9 +20,9 @@ thường là **báo lỗi có ví dụ** và **đề xuất thể loại** (m�
    python -m unittest discover -s tests -t .
    ```
 
-2. Giữ luật của repo ([`AGENTS.md`](AGENTS.md) mục 4): `SKILL.md` ≤ 550 từ, frontmatter tiếng Anh, thân
+2. Giữ luật của repo ([`AGENTS.md`](../AGENTS.md) mục 4): `SKILL.md` ≤ 550 từ, frontmatter tiếng Anh, thân
    tiếng Việt; mã chạy được trên Windows và macOS; không đưa tên người thật hay đường máy vào file.
 3. Mở pull request, nói ngắn đổi gì và vì sao. CI chạy trên Windows và macOS; chủ repo duyệt rồi mới
    gộp.
 
-Mọi đóng góp phát hành theo giấy phép MIT của repo ([`LICENSE`](LICENSE)).
+Mọi đóng góp phát hành theo giấy phép MIT của repo ([`LICENSE`](../LICENSE)).
