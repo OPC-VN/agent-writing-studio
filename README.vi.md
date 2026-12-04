@@ -387,8 +387,6 @@ agent-writing-studio/
 │  ├─ media/                      ảnh cho README, trang web và ảnh xem trước khi chia sẻ
 │  └─ index.html · install/ · site.json  trang GitHub Pages (giới thiệu và cài đặt)
 │
-├─ index.html · install/        bản sao trang web ở gốc, gỡ khi Pages chuyển sang docs/
-│
 └─ tests/                       canh cấu trúc skill, hình dạng dữ liệu, liên kết, ranh giới public
    ├─ forensics/                  hành vi trục 5 (có từ bản v1)
    ├─ genres/                     hồ sơ thể loại đúng schema, slug khớp hai chiều
@@ -611,8 +609,8 @@ Website: https://ducnguyen.vn · GitHub: [@ducnguyen221](https://github.com/ducn
 
 Khai thác hay phát triển tiếp thì xem mục 7, tiểu mục *License & trích dẫn*.
 
-**Trang web giới thiệu:** mở `index.html` ở thư mục gốc bằng trình duyệt, hoặc xem bản đã đăng qua
-GitHub Pages.
+**Trang web giới thiệu:** xem bản đã đăng ở https://opc-vn.github.io/agent-writing-studio/, hoặc mở
+`docs/index.html` bằng trình duyệt.
 
 ---
 

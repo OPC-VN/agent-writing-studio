@@ -25,7 +25,7 @@ EXPECTED_ROOT = {
     ".claude", ".claude-plugin", ".codex-plugin", ".gitattributes", ".github", ".gitignore", ".mcp.json",
     "AGENTS.md", "CHANGELOG.md", "CITATION.cff", "ECOSYSTEM.md", "GUIDE.md", "GUIDE.vi.md",
     "LICENSE", "NOTICE", "README.md", "README.vi.md",
-    "commands", "docs", "index.html", "install", "provenance.json",
+    "commands", "docs", "provenance.json",
     "requirements-dev.txt", "shared", "skills", "studio.py", "tests",
 }
 
@@ -89,18 +89,18 @@ class RepoLayoutTests(unittest.TestCase):
 
 
 class PagesCopyTests(unittest.TestCase):
-    """DN7 hai bước: trang web có ở CẢ gốc lẫn `docs/` cho tới khi nguồn Pages đổi sang `/docs` (TK11).
+    """DN7 bước hai (sau TK11): nguồn Pages là `/docs`, trang web chỉ còn ở `docs/`.
 
-    Hai bản lệch nhau là trang người dùng thấy đổi theo cài đặt Pages — khoá byte bằng nhau. Khi gỡ
-    bản ở gốc (commit sau TK11), lớp này đổi thành kiểm chỉ còn bản `docs/`.
+    Hồi quy nó bắt: ai đó dựng lại bản sao ở gốc — hai bản trôi lệch, người sửa nhầm bản không ai thấy.
     """
 
-    PAIRS = (("index.html", "docs/index.html"), ("install/index.html", "docs/install/index.html"))
-
-    def test_ban_docs_trung_byte_voi_ban_goc(self):
-        for goc, ban_docs in self.PAIRS:
-            with self.subTest(file=ban_docs):
-                self.assertEqual((ROOT / ban_docs).read_bytes(), (ROOT / goc).read_bytes())
+    def test_trang_web_chi_o_docs(self):
+        for rel in ("docs/index.html", "docs/install/index.html"):
+            with self.subTest(file=rel):
+                self.assertTrue((ROOT / rel).is_file())
+        for rel in ("index.html", "install"):
+            with self.subTest(file=rel):
+                self.assertFalse((ROOT / rel).exists(), f"{rel} ở gốc đã gỡ — trang web chỉ sống ở docs/")
 
     def test_docs_tat_jekyll(self):
         self.assertTrue((ROOT / "docs" / ".nojekyll").is_file(), "Pages chạy Jekyll sẽ bỏ file bắt đầu bằng _")

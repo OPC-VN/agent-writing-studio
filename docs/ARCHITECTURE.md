@@ -268,7 +268,6 @@ studio làm **văn hay hơn**, không làm **dịch vụ né máy chấm**.
 agent-writing-studio/
 ├─ README.md                          # ✅ viết lại 30/08 cho người không kỹ thuật
 ├─ LICENSE                            # ✅ MIT — Copyright 2026 Nguyễn Quang Đức
-├─ index.html                         # ✅ trang giới thiệu tĩnh, mở thẳng bằng trình duyệt
 ├─ .gitignore                         # ✅ workspace/ · tests/fixtures/** · *.docx · shared/writers/**
 │
 ├─ docs/

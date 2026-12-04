@@ -27,9 +27,9 @@ ROOT = Path(__file__).resolve().parents[2]
 READMES = ("README.md", "README.vi.md")
 GUIDES = ("GUIDE.md", "GUIDE.vi.md")
 CHAIN = ("01-context", "02-draft", "03-critique", "04-humanize", "05-audit", "deliver-docx")
-NO_LEGACY_WORKSPACE = [*GUIDES, "index.html", "install/index.html",
+NO_LEGACY_WORKSPACE = [*GUIDES, "docs/index.html", "docs/install/index.html",
                        *[str(p.relative_to(ROOT).as_posix()) for p in sorted((ROOT / "commands").glob("*.md"))]]
-PUBLIC_DOCS = [*READMES, *GUIDES, "index.html", "install/index.html",
+PUBLIC_DOCS = [*READMES, *GUIDES, "docs/index.html", "docs/install/index.html",
                "docs/troubleshooting.md", "tests/README.md"]
 # Thư mục KHÔNG thuộc cây public (dữ liệu người dùng, nhật ký nội bộ) — gitignored, có thể có trên máy.
 NOT_PUBLIC = {"workspace", ".work", ".venv", ".git", "fixtures", "node_modules", ".pytest_cache"}
