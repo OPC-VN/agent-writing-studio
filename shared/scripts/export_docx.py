@@ -436,6 +436,21 @@ def kiem_dich(dich_docx):
                      f"của agent; bỏ --out để ghi vào {out}")
 
 
+def la_thu_muc_du_an(thu_muc):
+    """Thư mục dự án = đã có `PROJECT.md`, hoặc nằm trong cây trạm chung, hoặc trong `<trạm>/_dev/`.
+
+    Thư mục thường của người dùng (`--out D:/thu-muc-cua-toi`) không phải thư mục dự án: giao docx vào
+    đó mà không đẻ thêm `PROJECT.md` người dùng không hề yêu cầu.
+    """
+    if (Path(thu_muc) / "PROJECT.md").is_file():
+        return True
+    goc = goc_cay_tram()
+    if goc is not None and _ben_trong(thu_muc, goc):
+        return True
+    _, tram = STATION.resolve_station()
+    return tram is not None and _ben_trong(thu_muc, tram / DEV_DIR)
+
+
 def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None):
     """Giao một bản: kiểm đích → xuất docx (+ sidecar) → dòng `DELIVERY` khi có thư mục dự án.
 
@@ -446,6 +461,8 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None):
     kiem_dich(dich)
     if co_du_an and _ben_trong(dich, mac_dinh_out()):
         co_du_an = False  # `--out` trỏ đúng out/ của trạm: không phải thư mục dự án
+    if co_du_an and not la_thu_muc_du_an(dich.parent):
+        co_du_an = False  # thư mục riêng của người dùng: chỉ giao docx, không tự tạo PROJECT.md
     if co_du_an and (dich.parent / "PROJECT.md").is_file():
         doc_project(dich.parent / "PROJECT.md")  # hỏng thì dừng ở đây, chưa ghi gì
     dich = xuat(nguon, dich, provenance, quy_cach)

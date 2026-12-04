@@ -32,7 +32,11 @@ không đổi; biến `WRITING_STUDIO_DATA` vẫn chạy (bí danh).
   `docs/media/`, trang web có bản ở `docs/` (Pages đổi nguồn sang `/docs` ở bước phát hành).
 - `LICENSE` đúng khuôn MIT để GitHub nhận đúng giấy phép.
 - `AGENTS.md`: bảng ranh giới theo `<trạm>` 5 bậc, dòng giao nêu `DELIVERY`, mục cài trỏ GUIDE.
-
+- **Đổi mặc định:** máy có `OPCOS_WORKSPACES` mà không đặt biến trạm nào → ca mới vào
+  `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio`, không còn vào `workspace/` của repo; ca cũ ở
+  `workspace/` vẫn nằm đó và `doctor` báo `WARN` để bạn dời.
+- `install` từ chối dựng lại thư mục cũ khi bí danh `WRITING_STUDIO_DATA` trỏ chỗ đã dời mà trạm
+  trong cây chung có thật (tránh tách đôi dữ liệu); `doctor` chỉ cách đặt biến mới.
 - `ECOSYSTEM.md`: bỏ tên repo skill cũ đã gộp; `studio.py` in lệnh cài `claude plugin marketplace add OPC-VN/<repo>` (owner GitHub mới).
 - `CLAUDE.md` dời từ gốc sang `.claude/CLAUDE.md` (một dòng `@../AGENTS.md`): `claude plugin validate --strict` đỏ khi
   plugin có `CLAUDE.md` gốc («not loaded as project context»); `@import` tính đường từ file chứa nó, nên luật `AGENTS.md`

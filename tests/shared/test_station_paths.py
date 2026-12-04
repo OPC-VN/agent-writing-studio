@@ -408,6 +408,44 @@ class TestCallersShareTheResolver(unittest.TestCase):
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn(WS_VAR, result.stderr)
 
+    def tach_doi(self, tmp):
+        """Trạm đã dời vào cây chung; tiến trình chỉ còn bí danh trỏ chỗ cũ (đã gỡ)."""
+        moi = Path(tmp) / "tree" / "_STUDIOS" / "agent-writing-studio"
+        moi.mkdir(parents=True)
+        cu = Path(tmp) / "writing"
+        return cu, {ALIAS_VAR: str(cu), TREE_VAR: str(Path(tmp) / "tree")}
+
+    def test_install_tu_choi_dung_lai_tram_cu_khi_tram_da_doi(self):
+        """Review TK10 (NS1/F3): `install` dựng lại `writing` rỗng = tách đôi dữ liệu."""
+        with tempfile.TemporaryDirectory() as tmp:
+            cu, env = self.tach_doi(tmp)
+            result = subprocess.run([sys.executable, str(ROOT / "studio.py"), "install"],
+                                    env=clean_env(PYTHONIOENCODING="utf-8", **env),
+                                    capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertIn(WS_VAR, result.stderr)
+            self.assertFalse(cu.exists(), "không được dựng lại trạm cũ")
+
+    def test_doctor_tram_da_doi_khong_khuyen_install(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, env = self.tach_doi(tmp)
+            _, rows = self.doctor(**env)
+        self.assertEqual(rows["data"]["status"], "WARN")
+        self.assertIn("ĐỪNG chạy install", rows["data"]["detail"])
+        self.assertIn(WS_VAR, rows["data"]["detail"])
+
+    def test_profile_build_bien_tuong_doi_thoat_ma_2(self):
+        """Review TK10 (Tech B F1): cùng lối thoát với extract/export_docx, không traceback."""
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "mau").mkdir()
+            env = clean_env(**{WS_VAR: "tram-tuong-doi", "PYTHONIOENCODING": "utf-8"})
+            result = subprocess.run([sys.executable, str(PROFILE_BUILD), "--writer", "x", "--samples-dir", "mau",
+                                     "--dry-run"], cwd=tmp, env=env, capture_output=True, text=True,
+                                    encoding="utf-8")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertIn(WS_VAR, result.stderr)
+
     def test_extract_bien_tuong_doi_thoat_ma_2(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "bai.txt").write_text("Một câu thử.\n", encoding="utf-8")

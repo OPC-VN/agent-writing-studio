@@ -267,6 +267,23 @@ class GiaoTests(unittest.TestCase):
             XD.giao(self.nguon, du_an)
         self.assertFalse((du_an / "polished.docx").exists())
 
+    @unittest.skipUnless(CO_DOCX, "cần python-docx")
+    def test_thu_muc_rieng_khong_phai_du_an_thi_khong_de_project_md(self):
+        """Review TK10 (NS2): `--out D:/thu-muc-cua-toi` chỉ nhận docx, không thêm file lạ."""
+        rieng = self.tmp / "thu-muc-cua-toi"
+        dich, dong = XD.giao(self.nguon, rieng, provenance=self.sidecar)
+        self.assertTrue(dich.is_file())
+        self.assertIsNone(dong)
+        self.assertFalse((rieng / "PROJECT.md").exists())
+
+    @unittest.skipUnless(CO_DOCX, "cần python-docx")
+    def test_thu_muc_rieng_da_co_project_md_thi_van_noi_dong(self):
+        rieng = self.tmp / "thu-muc-cua-toi"
+        rieng.mkdir()
+        (rieng / "PROJECT.md").write_text("# Dự án\n", encoding="utf-8")
+        _, dong = XD.giao(self.nguon, rieng, hom_nay="2026-12-04")
+        self.assertIn(dong, (rieng / "PROJECT.md").read_text(encoding="utf-8"))
+
     def test_cli_tu_choi_tra_ma_2(self):
         err = io.StringIO()
         with redirect_stderr(err), redirect_stdout(io.StringIO()):
@@ -306,6 +323,7 @@ class GiaoTests(unittest.TestCase):
 
     @unittest.skipUnless(CO_DOCX, "cần python-docx")
     def test_out_la_file_docx_thi_project_md_o_thu_muc_cha(self):
+        os.environ[WORKSPACES_VAR] = str(self.tmp / "khach")
         du_an = self.tmp / "khach" / "du-an"
         dich, _ = XD.giao(self.nguon, du_an / "ban-giao.docx", hom_nay="2026-12-04")
         self.assertEqual(dich.name, "ban-giao.docx")
@@ -328,6 +346,7 @@ class GiaoTests(unittest.TestCase):
 
     @unittest.skipUnless(CO_DOCX, "cần python-docx")
     def test_cli_co_out_in_dong_delivery(self):
+        os.environ[WORKSPACES_VAR] = str(self.tmp / "khach")
         du_an = self.tmp / "khach" / "du-an"
         out = io.StringIO()
         with redirect_stdout(out), redirect_stderr(io.StringIO()):

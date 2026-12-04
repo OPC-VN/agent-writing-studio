@@ -11,6 +11,7 @@ rồi đọc dòng `FAIL` / `WARN`. `WARN` ở `lib:*` chỉ là thư viện tu�
 | Gõ lệnh `/agent-writing-studio:01-boi-canh` vẫn chạy | plugin còn bản 0.1.x | cập nhật plugin ([GUIDE bước 6](../GUIDE.vi.md#bước-6--cập-nhật-và-gỡ)); tên mới là `01-context` |
 | `doctor` báo `host:claude WARN` | plugin cũ hơn repo | cập nhật plugin ([GUIDE bước 6](../GUIDE.vi.md#bước-6--cập-nhật-và-gỡ)) |
 | `doctor` báo `data WARN` … `station` | biến trạm (`WS_AGENT_WRITING_STUDIO` hay bí danh `WRITING_STUDIO_DATA`) trỏ thư mục chưa có | `python studio.py install` |
+| `doctor` báo `data WARN` … `trạm đã dời` | bí danh `WRITING_STUDIO_DATA` trỏ chỗ cũ đã gỡ, trạm nay ở cây trạm chung | đặt `WS_AGENT_WRITING_STUDIO` tới chỗ mới (hoặc gỡ bí danh), mở terminal mới; **không** chạy `install` (`install` cũng từ chối, mã 2) |
 | `doctor` báo `data WARN` … `tên cũ trước 0.4.0` | repo còn workspace tên cũ `.work/` | xem mục *Dời `.work/` sang `workspace/`* dưới đây |
 | `doctor` báo `data FAIL` … `cả workspace/ lẫn .work/` | có cả hai thư mục | xem mục *Có cả hai thư mục* dưới đây |
 | `install` thoát mã 2 | station đặt bên trong cây source, hoặc có cả hai thư mục workspace | chọn thư mục ngoài repo / bỏ `--station`; hoặc xử lý hai thư mục trước |

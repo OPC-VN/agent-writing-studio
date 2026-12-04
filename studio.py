@@ -269,6 +269,10 @@ def check_data():
         return WARN, "data", f"đang đọc {root} (tên cũ trước 0.4.0) — {MIGRATE_HINT}"
     if mode == "workspace":
         return PASS, "data", f"workspace {root} (mặc định; Git bỏ qua) — đặt {STATION_ENV} nếu muốn station riêng"
+    moved = STATION.moved_alias(*STATION.resolve_station())
+    if moved is not None:
+        return WARN, "data", (f"bí danh {STATION.ALIAS_ENV} trỏ {root} không còn; trạm đã dời tới {moved} — "
+                              f"đặt {STATION.STATION_ENV} (hoặc gỡ bí danh) rồi mở terminal mới; ĐỪNG chạy install")
     if not root.is_dir():
         return WARN, "data", f"station {root} chưa tồn tại — chạy `python studio.py install`"
     missing = [d for d in STATION_DIRS if not (root / d).is_dir()]
@@ -396,6 +400,12 @@ def cmd_install(args) -> int:
         mode, root = resolve_data(args.station)
     except STATION.StationError as error:
         print(f"Từ chối: {error}.", file=sys.stderr)
+        return EXIT_REFUSED
+    moved = STATION.moved_alias(*STATION.resolve_station(args.station))
+    if moved is not None:
+        print(f"Từ chối: bí danh {STATION.ALIAS_ENV} trỏ {root} không còn, còn trạm đã dời tới {moved}. "
+              f"Dựng lại {root} sẽ tách đôi dữ liệu. Đặt {STATION.STATION_ENV}={moved} (hoặc gỡ bí danh) "
+              f"rồi mở terminal mới.", file=sys.stderr)
         return EXIT_REFUSED
     if mode == "station" and inside_source_tree(root):
         print(f"Từ chối: station {root} nằm trong cây source của repo. Chọn thư mục ngoài repo, "

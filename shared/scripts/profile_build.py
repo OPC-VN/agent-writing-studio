@@ -466,7 +466,11 @@ def main():
     args = parser.parse_args()
 
     slug = args.writer
-    base_dir = writers_dir()
+    try:
+        base_dir = writers_dir()
+    except _STATION.StationError as error:
+        print(f"Từ chối: {error}", file=sys.stderr)
+        return EXIT_FAIL
     samples_dir = Path(args.samples_dir) if args.samples_dir else base_dir / slug / "samples"
     paths = collect_samples(samples_dir)
     if not paths:

@@ -507,7 +507,7 @@ Cả repo này được thiết kế xung quanh hai con số đó.
 
 agent-writing-studio là một studio của **OpcOS** — hệ sinh thái chung gồm các plugin agent: *team* lo
 việc của một phòng ban, *studio* làm một loại sản phẩm. Repo **cài riêng và chạy độc lập** được: không thứ gì
-trong repo cần OpcOS. Cài cùng OpcOS thì xưởng tự tìm trạm trong cây trạm chung
+trong repo cần OpcOS (bộ chuyển tài liệu MCP trong `.mcp.json` là tuỳ chọn: cần đường runtime đặt như GUIDE hướng dẫn). Cài cùng OpcOS thì xưởng tự tìm trạm trong cây trạm chung
 (`<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio`) và repo team giao việc kèm `--out <thư mục dự án>`; bản giao
 nằm trong thư mục đó, kèm một dòng `DELIVERY` trong `PROJECT.md`. Vai và bàn giao:
 [`ECOSYSTEM.md`](ECOSYSTEM.md). Tìm hiểu OpcOS: <https://opc-vn.github.io/opcos/>.

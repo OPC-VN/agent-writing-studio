@@ -15,8 +15,10 @@ tiếng Việt (Times New Roman 13pt, giãn dòng 1,5, lề trên/dưới 2cm ·
 python shared/scripts/export_docx.py <file.md> --out "<thư-mục-dự-án>" --provenance <sidecar.json>
 ```
 
-`--out` nhận thư mục (tên file lấy theo file nguồn) hoặc đường dẫn `.docx` cụ thể. Có `--out`, script
-nối **một dòng `DELIVERY`** vào `PROJECT.md` của thư mục đó (chưa có thì tạo):
+`--out` nhận thư mục (tên file lấy theo file nguồn) hoặc đường dẫn `.docx` cụ thể. Khi `--out` là
+**thư mục dự án** — đã có `PROJECT.md`, hoặc nằm trong cây trạm chung của hệ sinh thái, hoặc trong
+`<trạm>/_dev/` — script nối **một dòng `DELIVERY`** vào `PROJECT.md` (chưa có thì tạo). Thư mục riêng
+khác chỉ nhận docx + sidecar, không bị thêm `PROJECT.md`:
 
 ```
 - DELIVERY; studio=agent-writing-studio; date=<YYYY-MM-DD>; file=<tên>.docx; sha256=<băm file>; code=<NN.MM hoặc ->

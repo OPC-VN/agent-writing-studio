@@ -58,6 +58,19 @@ def resolve_station(station_arg: str | None = None) -> tuple[str, Path | None]:
     return REPO, None
 
 
+def moved_alias(source: str, root: Path | None) -> Path | None:
+    """Trạm đã dời mà tiến trình còn bí danh cũ: bí danh trỏ chỗ không còn, trạm trong cây chung có thật.
+
+    Trả gốc trạm chung để báo người dùng; `None` khi không phải ca đó. Ca này mà chạy `install` sẽ dựng
+    lại thư mục cũ rỗng — tách đôi trạm — nên `install` từ chối và doctor không khuyên `install`.
+    """
+    if source != ALIAS_ENV or root is None or root.exists():
+        return None
+    tree = _env_dir(WORKSPACES_ENV)
+    shared = tree / STUDIOS_DIR / STUDIO_KEY if tree is not None else None
+    return shared if shared is not None and shared.is_dir() else None
+
+
 def _same_place(a: Path, b: Path) -> bool:
     """Cùng một thư mục thật — đi qua junction/symlink, không phân biệt hoa thường trên Windows."""
     def norm(p: Path) -> str:
