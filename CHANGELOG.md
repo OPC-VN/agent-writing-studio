@@ -16,7 +16,8 @@ không đổi; biến `WRITING_STUDIO_DATA` vẫn chạy (bí danh).
   `WARN` khi hai biến trỏ hai nơi khác nhau. Tài liệu viết đường là `<trạm>/…`.
 - **Giao vào thư mục dự án:** `deliver-docx --out <thư mục dự án>` ghi `.docx` + sidecar vào đó và nối
   một dòng `DELIVERY` (tên file, `sha256`, ngày, mã phòng) vào `PROJECT.md` — chỉ nối thêm, giữ kiểu
-  xuống dòng của file. Không `--out` → `<trạm>/out/`. Đích nằm trong repo hay trong trạm ngoài
+  xuống dòng của file. Thư mục dự án = đã có `PROJECT.md`, nằm trong cây trạm chung, hoặc trong
+  `<trạm>/_dev/`; thư mục riêng khác chỉ nhận docx + sidecar. Không `--out` → `<trạm>/out/`. Đích nằm trong repo hay trong trạm ngoài
   `out/`, `_dev/` → từ chối, mã thoát 2, không ghi gì; `PROJECT.md` không phải UTF-8 → từ chối trước khi ghi.
 - `studio.py install` vào trạm trong `_STUDIOS/` dựng khung `INDEX.md` + `station.json` khi còn thiếu (không ghi đè).
 - Hồ sơ cộng đồng GitHub: `.github/CONTRIBUTING.md`, hai mẫu issue; ảnh mạng xã hội 1280×640

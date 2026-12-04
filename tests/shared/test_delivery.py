@@ -277,6 +277,14 @@ class GiaoTests(unittest.TestCase):
         self.assertFalse((rieng / "PROJECT.md").exists())
 
     @unittest.skipUnless(CO_DOCX, "cần python-docx")
+    def test_cli_thu_muc_rieng_bao_khong_ghi_delivery(self):
+        out = io.StringIO()
+        with redirect_stdout(out), redirect_stderr(io.StringIO()):
+            code = XD.main([str(self.nguon), "--out", str(self.tmp / "thu-muc-cua-toi")])
+        self.assertEqual(code, 0)
+        self.assertIn("Không ghi dòng DELIVERY", out.getvalue())
+
+    @unittest.skipUnless(CO_DOCX, "cần python-docx")
     def test_thu_muc_rieng_da_co_project_md_thi_van_noi_dong(self):
         rieng = self.tmp / "thu-muc-cua-toi"
         rieng.mkdir()

@@ -533,6 +533,9 @@ def main(argv=None):
     print(f"Đã xuất: {dich.resolve()}")
     if dong:
         print(f"Đã ghi vào {(dich.parent / 'PROJECT.md').resolve()}:\n  {dong}")
+    elif tham_so.out:
+        print("Không ghi dòng DELIVERY: thư mục này không phải thư mục dự án (chưa có PROJECT.md, "
+              "ngoài cây trạm chung).")
     if tham_so.provenance:
         print(f"Sidecar provenance: {dich.with_name(dich.stem + '.provenance.json').resolve()}")
     else:

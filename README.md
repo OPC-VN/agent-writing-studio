@@ -202,7 +202,8 @@ agent-writing-studio is one studio of **OpcOS**, a shared ecosystem of agent plu
 department's work and studios that make one kind of product. It installs and runs **on its own** (standalone):
 nothing in this repository needs OpcOS (the document-converter MCP in `.mcp.json` is optional: it needs a runtime path set as GUIDE describes). Installed together with OpcOS, it finds its station in the shared
 workspace tree (`<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio`) and team repositories hand it work with
-`--out <project folder>`; the delivery lands in that folder with a `DELIVERY` line in its `PROJECT.md`.
+`--out <project folder>`; the delivery lands in that folder with a `DELIVERY` line in its `PROJECT.md`
+(a plain folder of your own gets only the `.docx`).
 Role and handoffs: [`ECOSYSTEM.md`](ECOSYSTEM.md). Explore OpcOS: <https://opc-vn.github.io/opcos/>.
 
 ## 7. License and credits
