@@ -147,18 +147,30 @@ class InstallSkeletonTests(unittest.TestCase):
 # ── 2. mã phòng và dòng DELIVERY (hàm thuần) ────────────────────────────────────────────────────
 
 class MaPhongTests(unittest.TestCase):
+    GOC = Path(tempfile.gettempdir()) / "ws-goc"
+
     def test_phong_va_nhom_thanh_ma_co_dau_cham(self):
-        path = Path("ws") / "03_MARKETING" / "_PROJECTS" / "acme" / "202612_bai" / "01_CAMPAIGNS"
-        self.assertEqual(XD.ma_phong(path), "03.01")
+        path = self.GOC / "03_MARKETING" / "_PROJECTS" / "acme" / "202612_bai" / "01_CAMPAIGNS"
+        self.assertEqual(XD.ma_phong(path, self.GOC), "03.01")
 
     def test_chi_co_phong(self):
-        self.assertEqual(XD.ma_phong(Path("ws") / "10_ACADEMY" / "_PROJECTS" / "acme"), "10")
+        self.assertEqual(XD.ma_phong(self.GOC / "10_ACADEMY" / "_PROJECTS" / "acme", self.GOC), "10")
 
     def test_khong_nam_duoi_phong_nao(self):
-        self.assertIsNone(XD.ma_phong(Path("ws") / "khach" / "du-an"))
+        self.assertIsNone(XD.ma_phong(self.GOC / "khach" / "du-an", self.GOC))
 
     def test_thu_muc_thang_nam_khong_bi_nham_la_phong(self):
-        self.assertIsNone(XD.ma_phong(Path("ws") / "202612_BAI" / "x"))
+        self.assertIsNone(XD.ma_phong(self.GOC / "202612_BAI" / "x", self.GOC))
+
+    def test_thu_muc_danh_so_phia_tren_cay_tram_khong_tinh(self):
+        """F4: ổ `01_DATA/…/02_X` ở trên gốc cây trạm không phải phòng."""
+        goc = Path(tempfile.gettempdir()) / "01_DATA" / "khach" / "02_X"
+        self.assertEqual(XD.ma_phong(goc / "03_MARKETING" / "01_C", goc), "03.01")
+
+    def test_khong_co_goc_hay_ngoai_goc_thi_khong_co_ma(self):
+        path = self.GOC / "03_MARKETING" / "01_C"
+        self.assertIsNone(XD.ma_phong(path, None))
+        self.assertIsNone(XD.ma_phong(Path(tempfile.gettempdir()) / "khac" / "03_MARKETING", self.GOC))
 
     def test_dong_delivery_du_truong(self):
         dong = XD.dong_delivery("bai.docx", "ab" * 32, "2026-12-04", "03.01")
@@ -176,6 +188,17 @@ class MaPhongTests(unittest.TestCase):
             XD.ghi_delivery(du_an, dong)
             text = (du_an / "PROJECT.md").read_text(encoding="utf-8")
             self.assertEqual(text.count("- DELIVERY;"), 1)
+
+    def test_ghi_delivery_giu_kieu_xuong_dong_crlf(self):
+        """F2: nối thêm, không ghi đè — file CRLF của người dùng giữ nguyên byte phần cũ."""
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "PROJECT.md"
+            project.write_bytes("# Dự án\r\nKhách: ACME\r\n".encode("utf-8"))
+            XD.ghi_delivery(Path(tmp), XD.dong_delivery("bai.docx", "aa" * 32, "2026-12-04", None))
+            data = project.read_bytes()
+            self.assertTrue(data.startswith("# Dự án\r\nKhách: ACME\r\n".encode("utf-8")))
+            self.assertTrue(data.endswith(b"code=-\r\n"))
+            self.assertNotIn(b"\n- DELIVERY", data.replace(b"\r\n", b""))
 
     def test_ghi_delivery_giu_noi_dung_cu(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -235,6 +258,15 @@ class GiaoTests(unittest.TestCase):
         with mock.patch.dict(os.environ, clean_env(), clear=True):
             XD.kiem_dich(ROOT / "workspace" / "out" / "bai.docx")  # không ném
 
+    def test_project_md_khong_phai_utf8_thi_tu_choi_truoc_khi_ghi_docx(self):
+        """F3: không được giao dở — có docx mà thiếu dòng DELIVERY."""
+        du_an = self.tmp / "khach" / "du-an"
+        du_an.mkdir(parents=True)
+        (du_an / "PROJECT.md").write_bytes("# Dự án".encode("utf-16"))
+        with self.assertRaises(XD.TuChoi):
+            XD.giao(self.nguon, du_an)
+        self.assertFalse((du_an / "polished.docx").exists())
+
     def test_cli_tu_choi_tra_ma_2(self):
         err = io.StringIO()
         with redirect_stderr(err), redirect_stdout(io.StringIO()):
@@ -259,6 +291,7 @@ class GiaoTests(unittest.TestCase):
 
     @unittest.skipUnless(CO_DOCX, "cần python-docx")
     def test_out_du_an_ghi_docx_sidecar_va_mot_dong_delivery_sha_khop(self):
+        os.environ[WORKSPACES_VAR] = str(self.tmp / "ws")
         du_an = self.tmp / "ws" / "03_MARKETING" / "_PROJECTS" / "acme" / "202612_bai" / "01_CAMPAIGNS"
         dich, dong = XD.giao(self.nguon, du_an, provenance=self.sidecar, hom_nay="2026-12-04")
         self.assertEqual(dich, du_an / "polished.docx")

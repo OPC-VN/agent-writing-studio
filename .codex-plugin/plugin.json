@@ -1,7 +1,7 @@
 {
   "name": "agent-writing-studio",
   "version": "0.4.3",
-  "description": "A Vietnamese writing studio an AI agent runs from blank page to delivery: context interview, co-writing with self-declared machine spans, per-criterion critique against a genre rubric, voice-preserving edit, and forensic review. Genres are data files; nine profiles included. Skills and shared data run from this repository; case files stay in the ignored workspace/ folder or an external WRITING_STUDIO_DATA station.",
+  "description": "A Vietnamese writing studio an AI agent runs from blank page to delivery: context interview, co-writing with self-declared machine spans, per-criterion critique against a genre rubric, voice-preserving edit, and forensic review. Genres are data files; nine profiles included. Skills and shared data run from this repository; case files stay in the ignored workspace/ folder or an external station (WS_AGENT_WRITING_STUDIO).",
   "author": {
     "name": "Nguyễn Quang Đức",
     "email": "ducnguyen.ams@gmail.com",

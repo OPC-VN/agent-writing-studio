@@ -350,9 +350,16 @@ class TuChoi(ValueError):
 PHONG = re.compile(r"^(\d{2})_[A-Z][A-Z0-9_]*$")
 
 
-def ma_phong(thu_muc):
-    """Mã phòng của một đường: `NN.MM` khi có phòng rồi nhóm, `NN` khi chỉ có phòng, None khi không có."""
-    ma = [khop.group(1) for khop in (PHONG.match(phan) for phan in Path(thu_muc).parts) if khop]
+def ma_phong(thu_muc, goc=None):
+    """Mã phòng: `NN.MM` khi có phòng rồi nhóm, `NN` khi chỉ có phòng, None khi không có.
+
+    Chỉ xét phần đường **dưới gốc cây trạm chung** `goc` — thư mục đánh số ở phía trên cây (ổ dữ liệu
+    `01_DATA/…`) không phải phòng. Không có `goc`, hay đường nằm ngoài nó → None (ghi `code=-`).
+    """
+    if goc is None or not _ben_trong(thu_muc, goc):
+        return None
+    tuong_doi = Path(os.path.realpath(str(thu_muc))).relative_to(Path(os.path.realpath(str(goc))))
+    ma = [khop.group(1) for khop in (PHONG.match(phan) for phan in tuong_doi.parts) if khop]
     if not ma:
         return None
     return ".".join(ma[:2])
@@ -367,16 +374,35 @@ def dong_delivery(ten_file, sha256, ngay, ma):
 def ghi_delivery(thu_muc_du_an, dong):
     """Nối `dong` vào `<dự án>/PROJECT.md`; chưa có file thì tạo; dòng trùng y hệt thì không nhân đôi."""
     project = Path(thu_muc_du_an) / "PROJECT.md"
-    cu = project.read_text(encoding="utf-8") if project.is_file() else "# PROJECT\n\n"
+    if not project.is_file():
+        project.write_text("# PROJECT\n\n" + dong + "\n", encoding="utf-8", newline="\n")
+        return project
+    cu = doc_project(project)
     if dong in cu.splitlines():
         return project
-    if not cu.endswith("\n"):
-        cu += "\n"
-    project.write_text(cu + dong + "\n", encoding="utf-8", newline="\n")
+    xuong_dong = "\r\n" if "\r\n" in cu else "\n"  # giữ kiểu xuống dòng của file người dùng
+    with open(project, "a", encoding="utf-8", newline="") as tep:
+        tep.write(("" if cu.endswith(("\n", "\r")) else xuong_dong) + dong + xuong_dong)
     return project
 
 
+def doc_project(project):
+    """Đọc `PROJECT.md` (giữ nguyên `\r\n`); không phải UTF-8 → `TuChoi`, để bước giao dừng TRƯỚC khi ghi docx."""
+    try:
+        with open(project, encoding="utf-8", newline="") as tep:
+            return tep.read()
+    except UnicodeDecodeError:
+        raise TuChoi(f"{project} không phải UTF-8 — không nối được dòng DELIVERY; lưu lại file dạng UTF-8 "
+                     f"rồi giao lại") from None
+
+
 DEV_DIR = "_dev"  # khung trạm chung: UAT/QA sprint, dọn khi đóng sprint
+
+
+def goc_cay_tram():
+    """Gốc cây trạm chung (biến đọc lúc gọi); không đặt → None."""
+    gia_tri = os.environ.get(STATION.WORKSPACES_ENV, "").strip()
+    return Path(gia_tri) if gia_tri and Path(gia_tri).is_absolute() else None
 
 
 def mac_dinh_out():
@@ -420,12 +446,14 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None):
     kiem_dich(dich)
     if co_du_an and _ben_trong(dich, mac_dinh_out()):
         co_du_an = False  # `--out` trỏ đúng out/ của trạm: không phải thư mục dự án
+    if co_du_an and (dich.parent / "PROJECT.md").is_file():
+        doc_project(dich.parent / "PROJECT.md")  # hỏng thì dừng ở đây, chưa ghi gì
     dich = xuat(nguon, dich, provenance, quy_cach)
     if not co_du_an:
         return dich, None
     sha = hashlib.sha256(dich.read_bytes()).hexdigest()
     ngay = hom_nay or datetime.date.today().isoformat()
-    dong = dong_delivery(dich.name, sha, ngay, ma_phong(dich.parent))
+    dong = dong_delivery(dich.name, sha, ngay, ma_phong(dich.parent, goc_cay_tram()))
     ghi_delivery(dich.parent, dong)
     return dich, dong
 

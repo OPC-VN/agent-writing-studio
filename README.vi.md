@@ -504,6 +504,15 @@ Cả repo này được thiết kế xung quanh hai con số đó.
 
 ---
 
+## Hệ sinh thái OpcOS
+
+agent-writing-studio là một studio của **OpcOS** — hệ sinh thái chung gồm các plugin agent: *team* lo
+việc của một phòng ban, *studio* làm một loại sản phẩm. Repo **cài riêng và chạy độc lập** được: không thứ gì
+trong repo cần OpcOS. Cài cùng OpcOS thì xưởng tự tìm trạm trong cây trạm chung
+(`<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio`) và repo team giao việc kèm `--out <thư mục dự án>`; bản giao
+nằm trong thư mục đó, kèm một dòng `DELIVERY` trong `PROJECT.md`. Vai và bàn giao:
+[`ECOSYSTEM.md`](ECOSYSTEM.md). Tìm hiểu OpcOS: <https://opc-vn.github.io/opcos/>.
+
 ## 7. Ghi nhận nguồn
 
 Repo này **không vendor, không chép code** từ nguồn nào. Nó *đọc để chưng cất phương pháp*, rồi tự
@@ -516,15 +525,6 @@ liệu cấp phép MIT**, nên copyright notice và permission notice của ngu�
 
 Danh sách đầy đủ — dữ liệu đi kèm, thư viện tuỳ chọn và giấy phép của từng thứ — ở
 [`NOTICE`](NOTICE) và [`provenance.json`](provenance.json) (test `tests/shared/test_provenance.py` canh).
-
-### Hệ sinh thái OpcOS
-
-agent-writing-studio là một studio của **OpcOS** — hệ sinh thái chung gồm các plugin agent: *team* lo
-việc của một phòng ban, *studio* làm một loại sản phẩm. Repo **cài và chạy độc lập** được: không thứ gì
-trong repo cần OpcOS. Cài cùng OpcOS thì xưởng tự tìm trạm trong cây trạm chung
-(`<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio`) và repo team giao việc kèm `--out <thư mục dự án>`; bản giao
-nằm trong thư mục đó, kèm một dòng `DELIVERY` trong `PROJECT.md`. Vai và bàn giao:
-[`ECOSYSTEM.md`](ECOSYSTEM.md). Tìm hiểu OpcOS: <https://opc-vn.github.io/opcos/>.
 
 ### License & trích dẫn
 

@@ -382,7 +382,10 @@ def write_workspace_gitignore(folder: Path) -> None:
 
 
 def station_skeleton(root: Path) -> dict[Path, str]:
-    """File khung của trạm trong `_STUDIOS/`: đường → nội dung (chỉ dùng khi file chưa có)."""
+    """File khung của trạm trong `_STUDIOS/`: đường → nội dung (chỉ dùng khi file chưa có).
+
+    `station.json.version` là phiên bản **lúc dựng khung**, không cập nhật theo bản cài sau đó.
+    """
     version = json.loads((ROOT / VERSION_FILES[0]).read_text(encoding="utf-8")).get("version")
     meta = json.dumps({"repoKey": NAME, "version": version}, ensure_ascii=False, indent=2) + "\n"
     return {root / "INDEX.md": STATION_INDEX, root / "station.json": meta}

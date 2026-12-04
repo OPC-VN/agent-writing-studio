@@ -46,7 +46,8 @@ bản giao của studio phải mang theo bản tự khai nguồn gốc; đây l�
 - Chỉ có **hai chỗ** được ghi: thư mục `--out`, hoặc `<trạm>/out/`. Đích nằm trong trạm mà ngoài
   `out/` (`work/`, `corpus/`…) hay nằm trong cây source của repo → script **từ chối, mã thoát 2,
   không ghi gì**. Nói lại lý do cho người dùng, đừng tìm đường vòng. Riêng `<trạm>/_dev/` (vùng
-  UAT/QA của sprint) được nhận như một thư mục dự án thử.
+  UAT/QA của sprint) được nhận như một thư mục dự án thử — **chỉ cho ca thử khi sửa repo; không
+  giao bài thật vào đó** (vùng này bị dọn khi đóng sprint).
 - `<trạm>` (`.writing`) là **xưởng cục bộ của agent**: mọi file làm việc ở lại đó, và
   **không bắt người dùng mò vào đó lấy bài**.
 - Người dùng chưa nói giao vào đâu → **hỏi một câu**. Chỉ khi họ nói không quan tâm mới để ở

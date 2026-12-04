@@ -448,6 +448,24 @@ class TenBienCuTests(unittest.TestCase):
                 hits.append(rel)
         self.assertEqual(hits, [])
 
+    def test_json_khong_day_ten_bien_cu_lam_bac_tram(self):
+        """Schema và manifest (agent đọc như tài liệu) chỉ được nhắc tên cũ khi gọi rõ là bí danh."""
+        tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files", "*.json"], capture_output=True,
+                                 text=True, encoding="utf-8")
+        if tracked.returncode != 0:
+            self.skipTest("không phải bản checkout git")
+        ten_cu = "WRITING_STUDIO" + "_DATA"
+        hits = []
+        for rel in tracked.stdout.splitlines():
+            path = ROOT / rel
+            if not path.is_file():
+                continue
+            for so, dong in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                for doan in dong.split(ten_cu)[:-1]:
+                    if not doan.rstrip().lower().endswith(("bí danh", "alias", "tên cũ")):
+                        hits.append(f"{rel}:{so}")
+        self.assertEqual(hits, [])
+
 
 if __name__ == "__main__":
     unittest.main()

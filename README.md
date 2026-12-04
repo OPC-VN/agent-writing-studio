@@ -200,7 +200,7 @@ Tests are for people changing the repository (Python 3.10+; CI runs Windows and 
 ## OpcOS ecosystem
 
 agent-writing-studio is one studio of **OpcOS**, a shared ecosystem of agent plugins — teams that run a
-department's work and studios that make one kind of product. It installs and runs **on its own**:
+department's work and studios that make one kind of product. It installs and runs **on its own** (standalone):
 nothing in this repository needs OpcOS. Installed together with OpcOS, it finds its station in the shared
 workspace tree (`<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio`) and team repositories hand it work with
 `--out <project folder>`; the delivery lands in that folder with a `DELIVERY` line in its `PROJECT.md`.
