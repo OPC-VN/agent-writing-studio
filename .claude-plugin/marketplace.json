@@ -10,7 +10,7 @@
     {
       "name": "agent-writing-studio",
       "description": "Five-axis Vietnamese writing pipeline: context interview, co-writing with self-declared machine spans, per-criterion critique, voice-preserving edit, and forensic review. Genre knowledge lives in data files; nine genres included.",
-      "version": "0.4.3",
+      "version": "0.5.0",
       "source": "./",
       "license": "MIT",
       "author": {

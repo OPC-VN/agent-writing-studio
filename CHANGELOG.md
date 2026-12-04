@@ -3,9 +3,35 @@
 Chỉ ghi thứ **người dùng repo nhìn thấy**: tên lệnh, tên file, hợp đồng dữ liệu, hành vi mặc định.
 Chi tiết thiết kế và lý do nằm ở tài liệu tương ứng, không chép lại ở đây.
 
-## [Chưa phát hành]
+## [0.5.0] — 2026-12-04
+
+Bản chuẩn hoá theo chuẩn repo v4 và hệ sinh thái OpcOS. Bài, ca viết và hợp đồng dữ liệu của 5 trục
+không đổi; biến `WRITING_STUDIO_DATA` vẫn chạy (bí danh).
+
+### Thêm
+
+- **Trạm tìm theo 5 bậc** (`shared/scripts/station.py`, mọi script dùng chung): `--station` →
+  `WS_AGENT_WRITING_STUDIO` → bí danh `WRITING_STUDIO_DATA` → `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio`
+  → không có trạm (dùng `workspace/` của repo). `python studio.py doctor` in trạm lấy từ nguồn nào và
+  `WARN` khi hai biến trỏ hai nơi khác nhau. Tài liệu viết đường là `<trạm>/…`.
+- **Giao vào thư mục dự án:** `deliver-docx --out <thư mục dự án>` ghi `.docx` + sidecar vào đó và nối
+  một dòng `DELIVERY` (tên file, `sha256`, ngày, mã phòng) vào `PROJECT.md` — chỉ nối thêm, giữ kiểu
+  xuống dòng của file. Không `--out` → `<trạm>/out/`. Đích nằm trong repo hay trong trạm ngoài
+  `out/`, `_dev/` → từ chối, mã thoát 2, không ghi gì; `PROJECT.md` không phải UTF-8 → từ chối trước khi ghi.
+- `studio.py install` vào trạm trong `_STUDIOS/` dựng khung `INDEX.md` + `station.json` khi còn thiếu (không ghi đè).
+- Hồ sơ cộng đồng GitHub: `.github/CONTRIBUTING.md`, hai mẫu issue; ảnh mạng xã hội 1280×640
+  `docs/media/social-preview.png`; đầu README nói dùng để làm gì, cho ai, ba ví dụ và nút Cài · Dùng · Trang web;
+  mục «Hệ sinh thái OpcOS» ở hai README; `ECOSYSTEM.md` theo chuẩn v4.
 
 ### Đổi
+
+- **Cài và dùng gom về `GUIDE.md` / `GUIDE.vi.md`.** `hosts/` đã gộp vào GUIDE (mỗi host một mục) và
+  **bị gỡ**: link cũ tới `hosts/…` (kể cả bản phát hành v0.4.2) không còn đích — mở `GUIDE.md#install`.
+  `INSTALL.md`, `START-HERE.md` còn lại làm con trỏ cho prompt cài đã phát tán.
+- Dời thư mục: `samples/` → `docs/samples/`, test fixtures → `tests/fixtures/`, ảnh README `assets/` →
+  `docs/media/`, trang web có bản ở `docs/` (Pages đổi nguồn sang `/docs` ở bước phát hành).
+- `LICENSE` đúng khuôn MIT để GitHub nhận đúng giấy phép.
+- `AGENTS.md`: bảng ranh giới theo `<trạm>` 5 bậc, dòng giao nêu `DELIVERY`, mục cài trỏ GUIDE.
 
 - `ECOSYSTEM.md`: bỏ tên repo skill cũ đã gộp; `studio.py` in lệnh cài `claude plugin marketplace add OPC-VN/<repo>` (owner GitHub mới).
 - `CLAUDE.md` dời từ gốc sang `.claude/CLAUDE.md` (một dòng `@../AGENTS.md`): `claude plugin validate --strict` đỏ khi
