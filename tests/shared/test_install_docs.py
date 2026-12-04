@@ -184,21 +184,21 @@ class WebInstallTests(unittest.TestCase):
     """Trang giới thiệu và trang `/install/` nói cùng một đường cài với GUIDE."""
 
     def test_landing_page_does_not_teach_copying_skills(self):
-        page = read("index.html")
+        page = read("docs/index.html")
         for banned in ("cp -r", "Copy-Item"):
             with self.subTest(banned=banned):
                 self.assertNotIn(banned, page)
         self.assertIn('href="install/"', page)
 
     def test_install_page_carries_the_same_prompts_as_install_md(self):
-        page = html.unescape(read("install/index.html"))
+        page = html.unescape(read("docs/install/index.html"))
         page_text = " ".join(re.sub(r"<[^>]+>", "", page).split())
         for block in FENCE.findall(section(read("GUIDE.vi.md"), "## Prompt copy-dán")):
             with self.subTest(prompt=block[:30]):
                 self.assertIn(" ".join(block.split()), page_text)
 
     def test_install_page_is_static(self):
-        page = read("install/index.html")
+        page = read("docs/install/index.html")
         self.assertNotIn("<script", page)
         self.assertIn("prefers-color-scheme:dark", page)
 
@@ -206,7 +206,7 @@ class WebInstallTests(unittest.TestCase):
 # Trang người dùng mở ra rồi gõ lệnh theo. Mac: `python` thường không có, `python3` của hệ thống có thể
 # là 3.9 (studio.py cần 3.10+) — trang nào dạy `python studio.py` phải nói tên macOS là `python3.12`.
 ENTRY_PAGES = ("README.md", "README.vi.md", "GUIDE.md", "GUIDE.vi.md",
-               "index.html", "install/index.html", "docs/troubleshooting.md")
+               "docs/index.html", "docs/install/index.html", "docs/troubleshooting.md")
 BARE_PYTHON3 = re.compile(r"\bpython3\b(?![.\d])")
 
 
