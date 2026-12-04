@@ -7,7 +7,7 @@
 <meta name="description" content="Cài xưởng viết tiếng Việt cho AI agent: dán một prompt cho agent tự cài, hoặc tự cài plugin Claude Code, hay mở thẳng thư mục repo trong Codex và Antigravity.">
 <meta name="theme-color" content="#2f6df6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0f13" media="(prefers-color-scheme: dark)">
-<link rel="canonical" href="https://ducnguyen.vn/agent-writing-studio/install/">
+<link rel="canonical" href="https://opc-vn.github.io/agent-writing-studio/install/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232f6df6'/%3E%3Cpath d='M8.6 23.4 19.8 8.2l3.9 2.9L12.5 26.3l-4.9 1.1z' fill='%23fff'/%3E%3Ccircle cx='23.6' cy='23.6' r='4.1' fill='%23c0433a'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -57,28 +57,28 @@
 
   <h2 id="prompt">1. Dán prompt cho agent</h2>
   <h3>Tiếng Việt</h3>
-<pre><code>Cài agent-writing-studio cho tôi. Đọc và làm theo đúng
-https://github.com/OPC-VN/agent-writing-studio/blob/main/INSTALL.md
+<pre><code>Cài agent-writing-studio cho tôi. Đọc và làm theo đúng mục «Cài đặt» trong
+https://github.com/OPC-VN/agent-writing-studio/blob/main/GUIDE.vi.md
 Trước khi cài phần mềm, đặt biến môi trường hay clone repo, hãy nói rõ bạn
 sẽ làm gì và chờ tôi đồng ý. Không mở file bí mật. Cài xong, chạy
-`python studio.py doctor`, chép nguyên kết quả, rồi hướng dẫn tôi làm bài mẫu
-trong START-HERE.md.</code></pre>
+`python studio.py doctor`, chép nguyên kết quả, rồi hướng dẫn tôi làm
+«Bài đầu tiên» trong cùng trang.</code></pre>
   <h3>English</h3>
-<pre><code>Install agent-writing-studio for me. Read and follow exactly
-https://github.com/OPC-VN/agent-writing-studio/blob/main/INSTALL.md
+<pre><code>Install agent-writing-studio for me. Read and follow exactly the Install
+section of https://github.com/OPC-VN/agent-writing-studio/blob/main/GUIDE.md
 Before installing software, setting environment variables or cloning, tell
 me what you will do and wait for my approval. Do not open secret files.
 When done, run `python studio.py doctor`, paste its output verbatim, then walk
-me through the sample in START-HERE.md.</code></pre>
+me through the First exercise on the same page.</code></pre>
 
   <h2 id="host">2. Hoặc tự cài theo ứng dụng</h2>
   <div class="tbl-wrap" role="region" aria-label="Bảng cách cài theo ứng dụng AI" tabindex="0">
     <table>
       <thead><tr><th>Ứng dụng</th><th>Cách cài</th><th>Chi tiết</th></tr></thead>
       <tbody>
-        <tr><td>Claude Code</td><td>plugin</td><td><a href="https://github.com/OPC-VN/agent-writing-studio/blob/main/hosts/claude/README.md">hosts/claude</a></td></tr>
-        <tr><td>Codex (CLI, desktop)</td><td>mở thư mục repo, hoặc plugin</td><td><a href="https://github.com/OPC-VN/agent-writing-studio/blob/main/hosts/codex/README.md">hosts/codex</a></td></tr>
-        <tr><td>Google Antigravity</td><td>mở thư mục repo</td><td><a href="https://github.com/OPC-VN/agent-writing-studio/blob/main/hosts/antigravity/README.md">hosts/antigravity</a></td></tr>
+        <tr><td>Claude Code</td><td>plugin</td><td><a href="https://github.com/OPC-VN/agent-writing-studio/blob/main/GUIDE.vi.md#claude-code">GUIDE — Claude Code</a></td></tr>
+        <tr><td>Codex (CLI, desktop)</td><td>mở thư mục repo, hoặc plugin</td><td><a href="https://github.com/OPC-VN/agent-writing-studio/blob/main/GUIDE.vi.md#codex">GUIDE — Codex</a></td></tr>
+        <tr><td>Google Antigravity</td><td>mở thư mục repo</td><td><a href="https://github.com/OPC-VN/agent-writing-studio/blob/main/GUIDE.vi.md#antigravity">GUIDE — Antigravity</a></td></tr>
         <tr><td>Claude Desktop, tab chat</td><td>chưa hỗ trợ</td><td>dùng Claude Code hoặc tab Code</td></tr>
       </tbody>
     </table>
@@ -105,8 +105,8 @@ python studio.py doctor                   # macOS: python3.12 studio.py …</cod
   <p>Mặc định: <code>workspace/&lt;tên-ca&gt;/</code> trong thư mục bạn mở — Git bỏ qua toàn bộ, không phải cấu hình
     gì. Muốn dữ liệu sống lâu hơn bản clone (nhiều máy, nhiều checkout) thì đặt một <strong>station</strong>
     riêng — tuỳ chọn:</p>
-<pre><code>setx WRITING_STUDIO_DATA "$HOME\.writing"                        # Windows, mở terminal mới sau đó
-echo 'export WRITING_STUDIO_DATA="$HOME/.writing"' &gt;&gt; ~/.zshrc   # macOS
+<pre><code>setx WS_AGENT_WRITING_STUDIO "$HOME\.writing"                        # Windows, mở terminal mới sau đó
+echo 'export WS_AGENT_WRITING_STUDIO="$HOME/.writing"' &gt;&gt; ~/.zshrc   # macOS
 python studio.py install                                          # dựng work/ out/ corpus/</code></pre>
   <p class="note">Bản giao <code>.docx</code> ghi vào thư mục bạn chỉ định, không nằm lẫn trong workspace hay
     station.</p>
@@ -119,7 +119,7 @@ python studio.py install                                          # dựng work/
       Bản clone: <code>python studio.py update --yes</code> (chỉ <code>git pull --ff-only</code>, từ chối khi có sửa dở).</li>
     <li>Gỡ: <code>python studio.py uninstall</code> in lệnh gỡ; không xoá dữ liệu của bạn.</li>
   </ul>
-  <p>Bài thực hành đầu tiên: <a href="https://github.com/OPC-VN/agent-writing-studio/blob/main/START-HERE.md">START-HERE.md</a>.</p>
+  <p>Bài thực hành đầu tiên: <a href="https://github.com/OPC-VN/agent-writing-studio/blob/main/GUIDE.vi.md#bài-đầu-tiên-mười-phút">GUIDE — Bài đầu tiên</a>.</p>
 </main>
 </body>
 </html>

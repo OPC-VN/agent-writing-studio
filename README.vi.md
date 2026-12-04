@@ -1,10 +1,28 @@
 # agent-writing-studio
 
-![agent-writing-studio](assets/banner.svg)
+![agent-writing-studio](docs/media/banner.svg)
 
 [English](README.md) · **Tiếng Việt**
 
 **Một xưởng viết bằng AI agent cho chữ tiếng Việt: từ lúc chưa có chữ nào đến lúc nghiệm thu bản giao.**
+
+**Dùng để làm gì:** viết bài tiếng Việt vẫn ra giọng của chính bạn — agent hỏi cho rõ rồi mới viết,
+chấm bản nháp theo barem, biên tập về giọng bạn mà không đụng dữ kiện, và tự khai câu nào do máy viết.
+
+**Cho ai:** sinh viên và giảng viên, người viết và biên tập viên, đội nội dung — truyền thông viết bằng
+tiếng Việt và làm việc với một AI agent (Claude Code, Codex hoặc Antigravity).
+
+**Ba ví dụ bạn có thể nhờ:**
+
+1. *«Giúp tôi viết bài nghị luận 1.200 chữ về AI trong trường học.»* → hỏi đề bài, dàn ý chờ bạn
+   duyệt, bản nháp, rồi phản biện từng tiêu chí.
+2. *«Sửa bài blog này cho giống giọng tôi, không đổi dữ kiện nào.»* → sửa về giọng bạn, mỗi nhát sửa
+   có lý do; dữ kiện và độ mạnh nhận định giữ nguyên.
+3. *«Xem báo cáo này có đoạn nào giống máy viết không.»* → báo cáo giám định: từng đoạn đáng ngờ, một
+   cách giải thích khác và câu hỏi để kiểm — không bao giờ kết tội.
+
+[**Cài đặt**](GUIDE.vi.md#cài-đặt) · [**Cách dùng**](GUIDE.vi.md#bài-đầu-tiên-mười-phút) ·
+[**Trang web**](https://opc-vn.github.io/agent-writing-studio/) · [Hệ sinh thái OpcOS](ECOSYSTEM.md)
 
 Repo này không phải một ứng dụng, không có nút bấm và không chạy trên máy chủ nào. Nó là **một bộ
 hướng dẫn cho AI agent** (Claude Code, Codex, Antigravity) — dạng thư mục chứa file văn bản mà agent
@@ -52,7 +70,7 @@ thích vì sao đó là ranh giới cứng chứ không phải lời khuyên.
 
 ## 2. Ma trận 5 trục × 9 hồ sơ thể loại — và trạng thái thật
 
-Tài liệu tầm nhìn gốc của chủ repo (`docs/agent-writing-studio.md`) mô tả một ma trận **5 giai đoạn ×
+Tài liệu tầm nhìn gốc của chủ repo ([`docs/VISION.md`](docs/VISION.md)) mô tả một ma trận **5 giai đoạn ×
 5 loại hình = 25 giao điểm**. Bản triển khai giữ nguyên ma trận đó nhưng **không đẻ ra 25 skill**.
 
 ### Vì sao là "5 skill × dữ liệu thể loại", không phải 25 skill
@@ -120,7 +138,7 @@ Muốn thêm một thể loại? Xem `docs/GENRES.md`.
 
 ### Cài
 
-Cách dễ nhất: dán prompt ở cuối [`INSTALL.md`](INSTALL.md#prompt-copy-dán) vào ứng dụng AI bạn đang
+Cách dễ nhất: dán prompt trong [`GUIDE.vi.md`](GUIDE.vi.md#prompt-copy-dán) vào ứng dụng AI bạn đang
 dùng, agent tự làm các bước dưới. Chạy được trên **Windows và macOS** (Linux cũng được, chưa kiểm).
 
 **Claude Code — cài plugin** (terminal nào cũng được):
@@ -132,7 +150,7 @@ claude plugin install agent-writing-studio@agent-writing-studio
 
 Plugin mang **cả cây repo** — skill, lệnh `/agent-writing-studio:*` và dữ liệu dùng chung ở `shared/`
 (hồ sơ thể loại, quy tắc, schema) — nên không cần chép thư mục nào bằng tay. Codex, Antigravity và
-Claude Desktop: xem [`hosts/`](hosts/README.md).
+Claude Desktop: xem [GUIDE — theo từng ứng dụng AI](GUIDE.vi.md#theo-từng-ứng-dụng-ai).
 
 **Clone để phát triển, hoặc chạy thẳng từ checkout:**
 
@@ -206,7 +224,7 @@ Bước này cần thư viện `python-docx` ([mục 9](#9-thư-viện-phụ-tr�
 đúng câu lệnh cần chạy chứ không lặng lẽ giao bản khác. Giới hạn đã biết: **bảng Markdown không được
 dựng thành bảng Word** — bài có bảng thì dựng bảng trong Word sau.
 
-> **Bản giao nằm ở thư mục của bạn, không nằm trong station.** `$WRITING_STUDIO_DATA` (`.writing`) là
+> **Bản giao nằm ở thư mục của bạn, không nằm trong station.** `<trạm>` (`.writing`) là
 > **xưởng cục bộ của agent**: mọi file làm việc ở lại đó. Bản giao ghi **chính xác vào thư mục bạn
 > đang làm việc hoặc đã chỉ định** — không ai phải mò vào `.writing` để lấy bài.
 
@@ -215,7 +233,7 @@ dựng thành bảng Word** — bài có bảng thì dựng bảng trong Word sa
 Năm trục nối với nhau bằng **file**, không bằng trí nhớ hội thoại. Mỗi bài một **thư mục ca**:
 mặc định là `workspace/<tên-ca>/` ngay trong thư mục đang làm việc — mở chính thư mục repo thì đó là
 `<repo>/workspace/`, Git bỏ qua toàn bộ; đã dựng station riêng (mục dưới) thì là
-`$WRITING_STUDIO_DATA/work/<tên-ca>/`. Mỗi giai đoạn đọc sản phẩm của giai đoạn trước:
+`<trạm>/work/<tên-ca>/`. Mỗi giai đoạn đọc sản phẩm của giai đoạn trước:
 
 ```
 <thư-mục-ca>/bai-cua-toi/
@@ -234,23 +252,23 @@ mặc định là `workspace/<tên-ca>/` ngay trong thư mục đang làm việc
 **Bài của người thật không vào Git.** Không đặt biến nào thì `workspace/` là **workspace mặc định** —
 nằm trong thư mục bạn mở, bị `.gitignore` chặn, không phải cấu hình gì. **Tuỳ chọn:** muốn dữ liệu sống
 lâu hơn bản clone (nhiều máy, nhiều checkout) thì dựng một **station** riêng ngoài repo, trỏ bằng biến
-môi trường `WRITING_STUDIO_DATA`; hồ sơ giọng, bài mẫu và chân dung độc giả nên nằm trong kho tri thức
+môi trường `WS_AGENT_WRITING_STUDIO` (tên cũ `WRITING_STUDIO_DATA` vẫn chạy); hồ sơ giọng, bài mẫu và chân dung độc giả nên nằm trong kho tri thức
 cá nhân (mục *Ba tầng, ba chỗ*):
 
 ```powershell
 # Windows, đặt một lần cho tài khoản (mở cửa sổ mới sau khi chạy)
-setx WRITING_STUDIO_DATA "$HOME\.writing"
+setx WS_AGENT_WRITING_STUDIO "$HOME\.writing"
 ```
 
 ```bash
 # macOS / Linux — thêm vào ~/.zshrc hoặc ~/.bashrc rồi mở terminal mới
-export WRITING_STUDIO_DATA="$HOME/.writing"
+export WS_AGENT_WRITING_STUDIO="$HOME/.writing"
 ```
 
 `python studio.py install` dựng sẵn ba thư mục bắt buộc bên dưới, chạy lại không đè gì.
 
 ```
-$WRITING_STUDIO_DATA/
+<trạm>/
   work/<slug>/        thư mục từng ca chạy                      (bắt buộc)
   out/                bản giao                                  (bắt buộc)
   corpus/             bài hiệu chuẩn có provenance              (bắt buộc)
@@ -270,7 +288,7 @@ Không có gì tự dời, không mất dữ liệu:
 4. Có **cả hai** thư mục thì `doctor` báo `FAIL` và `migrate` từ chối — xưởng không tự gộp dữ liệu
    của bạn; cách xử lý ở [`docs/troubleshooting.md`](docs/troubleshooting.md).
 
-`WRITING_STUDIO_DATA` vẫn thắng cả hai thư mục. Tên biến kho tri thức cũ (trước 0.3.0) không còn được
+Trạm (biến nào trong thứ tự dưới) vẫn thắng cả hai thư mục — thứ tự: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (bí danh cũ, vẫn chạy) → `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio` → `workspace/` trong repo. Tên biến kho tri thức cũ (trước 0.3.0) không còn được
 đọc — đặt `WRITING_STUDIO_KNOWLEDGE` (xem [CHANGELOG](CHANGELOG.md)).
 
 ### Ba tầng, ba chỗ
@@ -285,7 +303,7 @@ Repo này là **một** trong ba tầng. Biết ranh giới thì không ai nhét
    chủ, chân dung độc giả dạng máy đọc. Trục 1 chỉ **trỏ** vào đó qua `brain_pointers[]` của
    `context.json`, không chép nội dung vào repo. Không có kho này thì tầng 2 rỗng và studio vẫn chạy,
    chỉ là bài ra mang giọng mặc định của thể loại.
-3. **Station** (`WRITING_STUDIO_DATA`) giữ **ca chạy và sản phẩm**: thư mục từng ca, bản giao, corpus
+3. **Station** (`WS_AGENT_WRITING_STUDIO`, bí danh `WRITING_STUDIO_DATA`) giữ **ca chạy và sản phẩm**: thư mục từng ca, bản giao, corpus
    hiệu chuẩn. Hồ sơ giọng đo được, bài mẫu, chân dung độc giả **nên** nằm trong kho tri thức cá nhân
    khi có; không có thì ở station (`writers/`, `audiences/`); script và agent phân giải theo thứ tự
    kho tri thức → station → repo. Không có station thì mọi script lui về đường mặc định trong repo.
@@ -295,16 +313,16 @@ mang danh tính người viết** — giọng, hồ sơ đo được, chân dung
 
 Đường dẫn trong `brain_pointers[].path` tính từ **gốc kho tri thức**, lui về gốc dự án nếu không
 khớp. `writer_profile_ref` (và `profile_used`) là đường **tương đối**, agent tự ghép theo thứ tự:
-(1) gốc kho tri thức `WRITING_STUDIO_KNOWLEDGE` → (2) gốc station `WRITING_STUDIO_DATA` → (3) gốc repo. Chuỗi
+(1) gốc kho tri thức `WRITING_STUDIO_KNOWLEDGE` → (2) gốc station `<trạm>` → (3) gốc repo. Chuỗi
 **không chứa `/`** là slug: `writers/<slug>/profile.yaml` ở (2), rồi `shared/writers/<slug>/profile.yaml`
 ở (3). `null` = giọng mặc định thể loại. Không bao giờ ghi đường tuyệt đối.
 
 Ai có pipeline sản phẩm khác — bản tin, kênh video, trang đăng bài — thì để pipeline đó đọc một
 **bản dẫn xuất** từ kho tri thức của mình. Repo này không quy định chỗ đó, và cũng không cần biết.
 
-Thứ tự ưu tiên của mọi script: **tham số dòng lệnh** → `WRITING_STUDIO_DATA` → đường mặc định cũ
+Thứ tự ưu tiên của mọi script: **tham số dòng lệnh** → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` → cây trạm chung `OPCOS_WORKSPACES` → đường mặc định cũ
 trong repo (`shared/writers/`, `./workspace/`). Không đặt biến thì repo vẫn chạy được — `.gitignore`
-vẫn chặn `workspace/`, `fixtures/` và `shared/writers/**` làm lưới an toàn.
+vẫn chặn `workspace/`, `tests/fixtures/` và `shared/writers/**` làm lưới an toàn.
 
 Ba cổng cứng trong chuỗi, qua được mới đi tiếp:
 
@@ -319,19 +337,19 @@ Ba cổng cứng trong chuỗi, qua được mới đi tiếp:
 ```
 agent-writing-studio/
 ├─ README.md · README.vi.md     tổng quan tiếng Anh · file bạn đang đọc (bản đầy đủ)
-├─ GUIDE.md · GUIDE.vi.md       một ca đi trọn năm trục, từng bước
-├─ INSTALL.md                   hướng dẫn cài dành cho agent + prompt dán
-├─ START-HERE.md                bắt đầu sau khi cài: mở folder, chạy bài mẫu
-├─ AGENTS.md                    hướng dẫn chuẩn cho mọi agent (.claude/CLAUDE.md, GEMINI.md là con trỏ)
+├─ GUIDE.md · GUIDE.vi.md       cài đặt, theo từng ứng dụng AI, bài đầu tiên, một ca đi trọn năm trục
+├─ AGENTS.md                    hướng dẫn chuẩn cho mọi agent — Codex và Antigravity đọc thẳng;
+│                               .claude/CLAUDE.md là con trỏ một dòng cho Claude Code
+├─ ECOSYSTEM.md                 repo này đứng ở đâu giữa các repo OpcOS khác
+├─ CHANGELOG.md                 nhật ký thay đổi theo phiên bản
 ├─ studio.py                    doctor · install · update · uninstall · migrate (Python 3.10+)
 ├─ NOTICE · provenance.json     dữ liệu và thư viện bên thứ ba, kèm giấy phép
 ├─ LICENSE                      MIT
 ├─ CITATION.cff                 định dạng trích dẫn (nút "Cite this repository" trên GitHub)
 ├─ requirements-dev.txt         thư viện để chạy test
 ├─ .claude-plugin/ .codex-plugin/  manifest plugin cho Claude Code và Codex (cùng một phiên bản)
-├─ .github/workflows/           CI: Windows + macOS, Python 3.10 · 3.12 · 3.13
-├─ hosts/                       cài và dùng theo từng ứng dụng AI
-├─ samples/                     một bài mẫu tổng hợp + context/critique kỳ vọng — doctor kiểm offline
+├─ .mcp.json                    máy chủ MarkItDown tuỳ chọn (đổi file sang Markdown cho trục 5)
+├─ .github/                     CI Windows + macOS (Python 3.10 · 3.12 · 3.13) · CONTRIBUTING.md · mẫu issue
 │
 ├─ skills/                      NĂM THƯ MỤC, CHÍN SKILL — nguồn duy nhất, plugin nạp từ đây
 │  ├─ 01-context-architect/       Y1 · phỏng vấn bối cảnh, chân dung người viết và độc giả
@@ -354,34 +372,36 @@ agent-writing-studio/
 │  ├─ genres/                     9 hồ sơ thể loại + _schema.md (hợp đồng hình dạng file)
 │  ├─ schemas/                    5 schema JSON: context · draft · critique · polish · provenance
 │  ├─ rules/                      quy tắc máy đọc được: 33 dấu hiệu tiếng Việt, bảng chấm điểm
-│  ├─ scripts/                    script dùng lại: đo, đối chiếu, dựng hồ sơ, xuất docx
+│  ├─ scripts/                    script dùng lại: đo, đối chiếu, dựng hồ sơ, xuất docx, tìm trạm
 │  └─ writers/                    CHỈ schema + hướng dẫn; hồ sơ người thật ở kho tri thức hoặc station
 │
-├─ tests/                       canh cấu trúc skill, hình dạng dữ liệu, liên kết, ranh giới public
-│  ├─ forensics/                  hành vi trục 5 (có từ bản v1)
-│  ├─ genres/                     hồ sơ thể loại đúng schema, slug khớp hai chiều
-│  ├─ shared/                     schema, quy tắc, hàng rào de-name
-│  └─ skills/                     bốn trục viết + kịch bản nghiệm thu dạng văn bản
-│
-├─ index.html                   trang giới thiệu tĩnh — mở thẳng bằng trình duyệt
-├─ install/index.html           trang cài đặt (/install/) — cùng prompt với INSTALL.md
-│
-├─ docs/
-│  ├─ ARCHITECTURE.md                kiến trúc: vì sao 5 skill chứ không 25, ai đọc gì của ai
-│  ├─ SCORING.md                thang điểm S và C, cách đo thang đó, mẫu báo cáo giám định
+├─ docs/                        MỌI TÀI LIỆU CHI TIẾT — index.vi.md là mục lục
+│  ├─ index.md · index.vi.md      mục lục tài liệu (tiếng Anh · tiếng Việt)
+│  ├─ ARCHITECTURE.md             kiến trúc: vì sao 5 skill chứ không 25, ai đọc gì của ai
+│  ├─ SCORING.md                  thang điểm S và C, cách đo thang đó, mẫu báo cáo giám định
 │  ├─ GENRES.md                   cách soạn một hồ sơ thể loại mới
+│  ├─ VISION.md                   tầm nhìn gốc của chủ repo (ma trận 5×5)
+│  ├─ commands.md                 bảng mọi lệnh, sinh từ commands/
 │  ├─ troubleshooting.md          lỗi hay gặp và cách xử lý
-│  └─ agent-writing-studio.md     tầm nhìn gốc của chủ repo (ma trận 5×5)
+│  ├─ samples/                    một ca mẫu tổng hợp kèm bản chấm kỳ vọng, doctor kiểm offline
+│  ├─ media/                      ảnh cho README, trang web và ảnh xem trước khi chia sẻ
+│  └─ index.html · install/ · site.json  trang GitHub Pages (giới thiệu và cài đặt)
 │
-├─ assets/                      ảnh dùng cho README và trang giới thiệu
+├─ index.html · install/        bản sao trang web ở gốc, gỡ khi Pages chuyển sang docs/
 │
-└─ fixtures/                    bộ bài mẫu để hiệu chuẩn — GITIGNORED, hiện còn rỗng
+└─ tests/                       canh cấu trúc skill, hình dạng dữ liệu, liên kết, ranh giới public
+   ├─ forensics/                  hành vi trục 5 (có từ bản v1)
+   ├─ genres/                     hồ sơ thể loại đúng schema, slug khớp hai chiều
+   ├─ shared/                     schema, quy tắc, trạm, giao docx, hàng rào de-name
+   ├─ skills/                     bốn trục viết + kịch bản nghiệm thu dạng văn bản
+   └─ fixtures/                   schema manifest bộ bài hiệu chuẩn — bài mẫu GITIGNORED
 ```
 
-Mỗi thư mục gốc có `README.md` riêng nói nó chứa gì và dùng khi nào.
+`skills/`, `shared/`, `shared/writers/`, `tests/`, `tests/fixtures/` và `docs/samples/` có `README.md`
+riêng nói thư mục chứa gì và dùng khi nào; `commands/` tự mô tả qua [`docs/commands.md`](docs/commands.md).
 
 Hai thứ **không có trong cây này**: thư mục ca và corpus nằm ở `workspace/` (Git bỏ qua) hoặc
-station `$WRITING_STUDIO_DATA`, hồ sơ người viết ở kho tri thức hoặc station — đều ngoài Git (xem mục 3); còn nhật ký làm việc của xưởng — spec, danh sách task,
+station `<trạm>`, hồ sơ người viết ở kho tri thức hoặc station — đều ngoài Git (xem mục 3); còn nhật ký làm việc của xưởng — spec, danh sách task,
 nhật ký cổng duyệt, sổ đo thô của từng đợt xây — chỉ nằm trên máy tác giả, vì đó là ghi chép quy
 trình chứ không phải tài liệu người dùng. Những kết luận đáng giữ từ đó đã được viết lại vào README
 và `docs/`.
@@ -487,6 +507,15 @@ Cả repo này được thiết kế xung quanh hai con số đó.
 
 ---
 
+## Hệ sinh thái OpcOS
+
+agent-writing-studio là một studio của **OpcOS** — hệ sinh thái chung gồm các plugin agent: *team* lo
+việc của một phòng ban, *studio* làm một loại sản phẩm. Repo **cài riêng và chạy độc lập** được: không thứ gì
+trong repo cần OpcOS (bộ chuyển tài liệu MCP trong `.mcp.json` là tuỳ chọn: cần đường runtime đặt như GUIDE hướng dẫn). Cài cùng OpcOS thì xưởng tự tìm trạm trong cây trạm chung
+(`<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio`) và repo team giao việc kèm `--out <thư mục dự án>`; bản giao
+nằm trong thư mục đó, kèm một dòng `DELIVERY` trong `PROJECT.md` (thư mục riêng thường chỉ nhận `.docx`). Vai và bàn giao:
+[`ECOSYSTEM.md`](ECOSYSTEM.md). Tìm hiểu OpcOS: <https://opc-vn.github.io/opcos/>.
+
 ## 7. Ghi nhận nguồn
 
 Repo này **không vendor, không chép code** từ nguồn nào. Nó *đọc để chưng cất phương pháp*, rồi tự
@@ -509,7 +538,7 @@ buộc **duy nhất**: mọi bản sao hay bản phái sinh phải **giữ nguy�
 notice** — đừng gỡ chúng khỏi file `LICENSE` cũng như khỏi `idioms.json`.
 
 Ngoài nghĩa vụ đó, tác giả **đề nghị nhưng không ràng buộc**: nếu công trình của bạn dựa trên repo
-này, xin dẫn về nó. Định dạng trích dẫn có sẵn ở [`CITATION.cff`](CITATION.cff) — trên GitHub bạn bấm
+này, xin dẫn về nó — trang dự án: <https://github.com/OPC-VN/agent-writing-studio>. Định dạng trích dẫn có sẵn ở [`CITATION.cff`](CITATION.cff) — trên GitHub bạn bấm
 nút *Cite this repository* ở cột phải là ra sẵn bản APA và BibTeX.
 
 ---
@@ -523,7 +552,7 @@ bất cứ con số nào** ở trên.
    `shared/rules/vi-ai-tells.json` có 33 mục: 32 `candidate` (đã có ví dụ và phản chứng, nhưng chưa
    đo trên bài có nguồn gốc biết trước) và 1 `needs_corpus` (chưa đủ cơ sở để viết cả ví dụ). Theo
    luật của chính repo, **trục 5 không được dùng dấu hiệu `candidate` để tạo nghi vấn** — nên khi
-   chưa có bộ mẫu, trục 5 chỉ ghi chú chứ không kết luận. `fixtures/` hiện còn rỗng, và ngưỡng trong
+   chưa có bộ mẫu, trục 5 chỉ ghi chú chứ không kết luận. `tests/fixtures/` hiện còn rỗng, và ngưỡng trong
    `docs/SCORING.md` là **mốc tham chiếu với n rất nhỏ (1–3 văn bản)**, không phải phân vị của một
    cohort thật.
 

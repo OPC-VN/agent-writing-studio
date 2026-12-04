@@ -1,8 +1,8 @@
 # Sổ corpus hiệu chuẩn — datum và kế hoạch
 
 > Chỉ số liệu tổng hợp + `sentence_id`. **Không chép văn bản thật** vào đây (luật `docs/SCORING.md` phần II
-> và `fixtures/README.md`). Mỗi datum là một dòng của manifest `fixtures/manifest.schema.json` cộng
-> kết quả Y5 tại thời điểm đo; văn bản nằm ở thư mục ca `$WRITING_STUDIO_DATA/work/<case>/`
+> và `tests/fixtures/README.md`). Mỗi datum là một dòng của manifest `tests/fixtures/manifest.schema.json` cộng
+> kết quả Y5 tại thời điểm đo; văn bản nằm ở thư mục ca `<trạm>/work/<case>/`
 > (fallback `workspace/<case>/`) — ngoài git.
 
 ## 0. Cách đọc sổ này
@@ -20,7 +20,7 @@
 
 ### Datum #1 — `ca-mau-01` (30/08/2026)
 
-Manifest (theo `fixtures/manifest.schema.json`):
+Manifest (theo `tests/fixtures/manifest.schema.json`):
 
 | Khoá | Giá trị |
 |---|---|

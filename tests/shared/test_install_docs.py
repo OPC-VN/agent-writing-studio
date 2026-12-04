@@ -41,12 +41,12 @@ class ReadmeInstallTests(unittest.TestCase):
                     self.assertNotIn(banned, install)
 
     def test_skills_readme_does_not_copy_skills_by_hand(self):
-        """`skills/README.md` từng dạy chép sang `~/.claude/skills/` — trái `hosts/README.md`."""
+        """`skills/README.md` từng dạy chép sang `~/.claude/skills/` — trái hướng dẫn theo host trong GUIDE."""
         text = read("skills/README.md")
         for banned in ("cp -r", "Copy-Item", "~/.claude/skills", "~/.codex/skills"):
             with self.subTest(banned=banned):
                 self.assertNotIn(banned, text)
-        self.assertIn("hosts/README.md", text, "trỏ về hướng dẫn cài theo host")
+        self.assertIn("GUIDE.vi.md", text, "trỏ về hướng dẫn cài theo host")
 
     def test_install_section_names_the_plugin_path_and_the_clone_path(self):
         for rel, heading, _ in README_INSTALL:
@@ -62,8 +62,9 @@ class ReadmeInstallTests(unittest.TestCase):
             readme = read(rel)
             with self.subTest(file=rel):
                 self.assertIn(default_phrase, readme)
-                self.assertIn("setx WRITING_STUDIO_DATA", readme)
-                self.assertIn("export WRITING_STUDIO_DATA", readme)
+                self.assertIn("setx WS_AGENT_WRITING_STUDIO", readme)
+                self.assertIn("export WS_AGENT_WRITING_STUDIO", readme)
+                self.assertIn("WRITING_STUDIO_DATA", readme, "tên cũ vẫn được nhắc là bí danh còn chạy")
 
     def test_both_readmes_explain_the_workspace_migration(self):
         for rel, _, _ in README_INSTALL:
@@ -73,67 +74,99 @@ class ReadmeInstallTests(unittest.TestCase):
                     self.assertIn(needle, readme)
 
 
-class InstallGuideTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.text = read("INSTALL.md")
+# Hướng dẫn cài sống trong GUIDE (0.5.0 gộp INSTALL.md, START-HERE.md, hosts/ vào đây).
+# (file, mục cài, mục prompt, bước plugin, mục lỗi) — mỗi bản ngôn ngữ một bộ tiêu đề.
+GUIDE_INSTALL = (("GUIDE.vi.md", "## Cài đặt", "## Prompt copy-dán", "### Bước 3a", "## Lỗi hay gặp"),
+                 ("GUIDE.md", "## Install", "## Copy-paste prompts", "### Step 3a", "## Common problems"))
 
+
+class InstallGuideTests(unittest.TestCase):
     def test_prompts_exist_in_two_languages_and_stay_short(self):
-        prompts = section(self.text, "## Prompt copy-dán")
-        blocks = FENCE.findall(prompts)
-        self.assertEqual(len(blocks), 2, "cần đúng hai prompt: tiếng Việt và tiếng Anh")
-        for block in blocks:
-            with self.subTest(prompt=block[:30]):
-                lines = [line for line in block.splitlines() if line.strip()]
-                self.assertLessEqual(len(lines), 12)
-                self.assertIn("INSTALL.md", block)
-                self.assertIn("studio.py doctor", block)
+        for rel, _, prompts_heading, _, _ in GUIDE_INSTALL:
+            blocks = FENCE.findall(section(read(rel), prompts_heading))
+            with self.subTest(file=rel):
+                self.assertEqual(len(blocks), 2, "cần đúng hai prompt: tiếng Việt và tiếng Anh")
+            for block in blocks:
+                with self.subTest(file=rel, prompt=block[:30]):
+                    lines = [line for line in block.splitlines() if line.strip()]
+                    self.assertLessEqual(len(lines), 12)
+                    self.assertRegex(block, r"/blob/main/GUIDE(\.vi)?\.md")
+                    self.assertIn("studio.py doctor", block)
 
     def test_every_lifecycle_command_is_documented(self):
-        for command in SUBCOMMANDS:
-            with self.subTest(command=command):
-                self.assertIn(f"studio.py {command}", self.text)
+        for rel, *_ in GUIDE_INSTALL:
+            for command in SUBCOMMANDS:
+                with self.subTest(file=rel, command=command):
+                    self.assertIn(f"studio.py {command}", read(rel))
 
     def test_both_operating_systems_are_covered(self):
-        for word in ("Windows", "macOS", "winget", "brew"):
-            with self.subTest(word=word):
-                self.assertIn(word, self.text)
+        for rel, *_ in GUIDE_INSTALL:
+            for word in ("Windows", "macOS", "winget", "brew"):
+                with self.subTest(file=rel, word=word):
+                    self.assertIn(word, read(rel))
 
     def test_macos_gaps_are_closed(self):
         """Ba chỗ hổng macOS: tên Python có số phiên bản, kiểm biến qua login shell, plugin vẫn cần clone."""
-        self.assertIn("python3.12", self.text)
-        self.assertIn("zsh -lic", self.text)
-        plugin = section(self.text, "### 3a.")
-        self.assertIn("3b", plugin, "đường plugin phải nói cách có studio.py cho bước doctor")
-        self.assertIn("doctor", plugin)
+        for rel, _, _, plugin_heading, _ in GUIDE_INSTALL:
+            text = read(rel)
+            with self.subTest(file=rel):
+                self.assertIn("python3.12", text)
+                self.assertIn("zsh -lic", text)
+                plugin = section(text, plugin_heading)
+                self.assertIn("3b", plugin, "đường plugin phải nói cách có studio.py cho bước doctor")
+                self.assertIn("doctor", plugin)
 
     def test_error_table_lives_in_troubleshooting(self):
-        self.assertIn("docs/troubleshooting.md", section(self.text, "## Lỗi hay gặp"))
-        self.assertNotIn("| Triệu chứng |", self.text, "bảng lỗi đã dời sang docs/troubleshooting.md")
+        for rel, _, _, _, errors_heading in GUIDE_INSTALL:
+            text = read(rel)
+            with self.subTest(file=rel):
+                self.assertIn("docs/troubleshooting.md", section(text, errors_heading))
+                self.assertNotIn("| Triệu chứng |", text, "bảng lỗi đã dời sang docs/troubleshooting.md")
         self.assertIn("| Triệu chứng |", read("docs/troubleshooting.md"))
 
     def test_every_documented_flag_exists_in_studio(self):
         source = read("studio.py")
-        for flag in set(re.findall(r"studio\.py \w+[^\n`]*?(--[a-z-]+)", self.text)):
-            with self.subTest(flag=flag):
-                self.assertIn(f'"{flag}"', source)
+        for rel, *_ in GUIDE_INSTALL:
+            for flag in set(re.findall(r"studio\.py \w+[^\n`]*?(--[a-z-]+)", read(rel))):
+                with self.subTest(file=rel, flag=flag):
+                    self.assertIn(f'"{flag}"', source)
+
+
+class GuideIsTheOnlyEntryTests(unittest.TestCase):
+    """0.5.0, trước khi ra public (chủ repo chốt): gốc repo không còn file con trỏ — `INSTALL.md`,
+    `START-HERE.md`, `GEMINI.md` đã gỡ; cài và bài đầu tiên chỉ sống ở GUIDE. Hồi quy nó bắt: ai đó dựng lại
+    một bản hướng dẫn thứ hai ở gốc, rồi nó trôi khỏi GUIDE."""
+
+    def test_no_pointer_files_at_root(self):
+        for rel in ("INSTALL.md", "START-HERE.md", "GEMINI.md"):
+            with self.subTest(file=rel):
+                self.assertFalse((ROOT / rel).exists(), f"{rel} đã gộp vào GUIDE/AGENTS — đừng dựng lại")
+
+    def test_guide_anchors_used_by_readme_and_agents_exist(self):
+        for rel, heading in (("GUIDE.vi.md", "## Cài đặt"), ("GUIDE.vi.md", "## Bài đầu tiên (mười phút)"),
+                             ("GUIDE.md", "## Install"), ("GUIDE.md", "## First exercise (ten minutes)")):
+            with self.subTest(file=rel, heading=heading):
+                self.assertIn(f"\n{heading}\n", read(rel))
+
+
+HOST_HEADINGS = {"claude": "### Claude Code", "codex": "### Codex", "antigravity": "### Antigravity",
+                 "claude-desktop": "### Claude Desktop"}
 
 
 class HostAndPointerTests(unittest.TestCase):
-    def test_every_host_has_a_readme(self):
-        for host in HOSTS:
-            with self.subTest(host=host):
-                self.assertTrue((ROOT / "hosts" / host / "README.md").is_file())
-        index = read("hosts/README.md")
-        for host in HOSTS:
-            self.assertIn(f"{host}/README.md", index)
+    def test_every_host_has_a_section_in_both_guides(self):
+        """Trước 0.5.0 mỗi host một `hosts/<host>/README.md`; nay mỗi host một mục trong cả hai GUIDE."""
+        self.assertEqual(set(HOST_HEADINGS), set(HOSTS))
+        for rel in ("GUIDE.md", "GUIDE.vi.md"):
+            lines = read(rel).splitlines()
+            for host, heading in HOST_HEADINGS.items():
+                with self.subTest(file=rel, host=host):
+                    self.assertTrue(any(line.startswith(heading) for line in lines))
 
-    def test_claude_and_gemini_files_only_point_to_agents(self):
-        for name in (".claude/CLAUDE.md", "GEMINI.md"):
-            with self.subTest(file=name):
-                text = read(name)
-                self.assertIn("AGENTS.md", text)
-                self.assertLess(len(text.split()), 80, f"{name} là con trỏ, không chứa luật riêng")
+    def test_claude_md_only_points_to_agents(self):
+        text = read(".claude/CLAUDE.md")
+        self.assertIn("AGENTS.md", text)
+        self.assertLess(len(text.split()), 80, ".claude/CLAUDE.md là con trỏ, không chứa luật riêng")
 
     def test_claude_md_lives_in_dot_claude_and_imports_agents_md(self):
         # `claude plugin validate --strict` đỏ khi có `CLAUDE.md` ở gốc plugin; `@import` tính đường từ file chứa nó.
@@ -148,7 +181,7 @@ class HostAndPointerTests(unittest.TestCase):
 
 
 class WebInstallTests(unittest.TestCase):
-    """Trang giới thiệu và trang `/install/` nói cùng một đường cài với INSTALL.md."""
+    """Trang giới thiệu và trang `/install/` nói cùng một đường cài với GUIDE."""
 
     def test_landing_page_does_not_teach_copying_skills(self):
         page = read("index.html")
@@ -160,7 +193,7 @@ class WebInstallTests(unittest.TestCase):
     def test_install_page_carries_the_same_prompts_as_install_md(self):
         page = html.unescape(read("install/index.html"))
         page_text = " ".join(re.sub(r"<[^>]+>", "", page).split())
-        for block in FENCE.findall(section(read("INSTALL.md"), "## Prompt copy-dán")):
+        for block in FENCE.findall(section(read("GUIDE.vi.md"), "## Prompt copy-dán")):
             with self.subTest(prompt=block[:30]):
                 self.assertIn(" ".join(block.split()), page_text)
 
@@ -172,9 +205,8 @@ class WebInstallTests(unittest.TestCase):
 
 # Trang người dùng mở ra rồi gõ lệnh theo. Mac: `python` thường không có, `python3` của hệ thống có thể
 # là 3.9 (studio.py cần 3.10+) — trang nào dạy `python studio.py` phải nói tên macOS là `python3.12`.
-ENTRY_PAGES = ("README.md", "README.vi.md", "GUIDE.md", "GUIDE.vi.md", "INSTALL.md", "START-HERE.md",
-               "index.html", "install/index.html", "docs/troubleshooting.md", "hosts/README.md",
-               *[f"hosts/{host}/README.md" for host in HOSTS])
+ENTRY_PAGES = ("README.md", "README.vi.md", "GUIDE.md", "GUIDE.vi.md",
+               "index.html", "install/index.html", "docs/troubleshooting.md")
 BARE_PYTHON3 = re.compile(r"\bpython3\b(?![.\d])")
 
 

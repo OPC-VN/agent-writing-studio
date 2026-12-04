@@ -23,10 +23,10 @@ ROOT = Path(__file__).resolve().parents[2]
 # từ v0.1.2 chúng bị `.gitignore` chặn khỏi repo, nhưng vẫn nằm trên đĩa máy tác giả (và chính
 # chúng ghi lại quá trình de-name, nên có tên nguồn). Loại ra để test đo đúng cây public.
 # `commands/` vào hàng rào từ v0.1.1: nó cũng được clone/cài, nên cũng phải sạch tên nguồn.
-PUBLIC_DIRS = ("skills", "shared", "docs", "commands", "hosts", "samples", ".github",
+PUBLIC_DIRS = ("skills", "shared", "docs", "commands", ".github",
                ".claude-plugin", ".codex-plugin")
 PUBLIC_FILES = ("README.md", "README.vi.md", "GUIDE.md", "GUIDE.vi.md", "NOTICE", "provenance.json",
-                "AGENTS.md", ".claude/CLAUDE.md", "GEMINI.md", "INSTALL.md", "START-HERE.md",
+                "AGENTS.md", ".claude/CLAUDE.md",
                 "studio.py", "CHANGELOG.md", "CITATION.cff")
 EXCLUDED_PREFIXES = ("docs/plans/", "docs/results/")
 SCANNED_SUFFIXES = {".md", ".json", ".py", ".txt", ".yaml", ".yml"}

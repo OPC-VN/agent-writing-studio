@@ -1,0 +1,9 @@
+{
+  "name": "Agent Writing Studio",
+  "tagline": "A Vietnamese writing studio an AI agent runs, from blank page to provenance-audited delivery",
+  "languages": [
+    "en",
+    "vi"
+  ],
+  "publishable": false
+}

@@ -14,10 +14,18 @@ Nam; đổi nó là đổi một hằng số ở một chỗ, không phải sử
 
 Cách chạy:
 
-    python export_docx.py bai.md --out "C:/thu-muc-cua-nguoi-dung"
+    python export_docx.py bai.md --out "C:/thu-muc-du-an"
     python export_docx.py bai.md --out "C:/thu-muc/ten-ban-giao.docx" --provenance ca/polished.provenance.json
+    python export_docx.py bai.md --provenance ca/polished.provenance.json      # không --out → <trạm>/out/
 
 `--out` nhận **thư mục** (đặt tên file theo tên file nguồn) hoặc **đường dẫn `.docx`** cụ thể.
+
+GIAO CHỈ VÀO HAI CHỖ (0.5.0). Có `--out` → thư mục dự án đó: docx + sidecar, và **một dòng
+`DELIVERY`** nối vào `PROJECT.md` của thư mục đó (studio, ngày, file, sha256, mã phòng `NN.MM` khi
+đường nằm dưới `NN_<TÊN>/MM_<TÊN>`). Không có `--out` → `out/` của trạm (`station.py`, thứ tự 5 bậc;
+không đặt trạm thì `workspace/out/` trong repo). Đích nằm trong trạm mà ngoài `out/` (xưởng `work/`,
+`corpus/`…) hoặc nằm trong cây source của repo → **từ chối trước khi ghi bất cứ thứ gì**. Riêng
+`<trạm>/_dev/` (vùng UAT/QA của sprint) được nhận như một thư mục dự án thử.
 `--provenance` chép sidecar tự khai nguồn gốc sang **cạnh** file docx, đúng luật "provenance đi theo
 bản giao" (`docs/ARCHITECTURE.md` §2.5 mục 5). Không có sidecar thì bản giao không tự chứng minh được
 nguồn gốc — script chỉ cảnh báo, không tự bịa ra một file tự khai.
@@ -31,15 +39,27 @@ GIỚI HẠN ĐÃ BIẾT, ghi ra để không ai đọc nhầm: **bảng Markdow
 dòng `| … |` đi ra ở dạng đoạn nguyên văn, đọc được nhưng không đẹp. Bài giao có bảng thì dùng
 pandoc, hoặc dựng bảng trong Word sau. Ảnh, footnote và HTML thô cũng không được dịch.
 
-Mã thoát: 0 = xong · 1 = lỗi (thiếu `python-docx`, không thấy file nguồn, `--out` sai kiểu).
+Mã thoát: 0 = xong · 1 = lỗi (thiếu `python-docx`, không thấy file nguồn, `--out` sai kiểu) ·
+2 = từ chối (đích ngoài hai chỗ được giao, hoặc biến trạm hỏng).
 """
 import argparse
+import datetime
+import hashlib
+import importlib.util
+import os
 import re
 import shutil
 import sys
 from pathlib import Path
 
-EXIT_OK, EXIT_LOI = 0, 1
+EXIT_OK, EXIT_LOI, EXIT_TU_CHOI = 0, 1, 2
+STUDIO = "agent-writing-studio"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+# Phân giải trạm dùng chung với studio.py, profile_build.py, extract.py — một hàm, một thứ tự.
+_STATION_SPEC = importlib.util.spec_from_file_location("writing_station", Path(__file__).with_name("station.py"))
+STATION = importlib.util.module_from_spec(_STATION_SPEC)
+_STATION_SPEC.loader.exec_module(STATION)
 
 QUY_CACH = {
     "font": "Times New Roman",
@@ -321,6 +341,140 @@ def duong_dan_dich(nguon, out):
     return dich / (Path(nguon).stem + ".docx")
 
 
+class TuChoi(ValueError):
+    """Đích giao nằm ngoài hai chỗ được ghi — báo trước khi đụng tới đĩa."""
+
+
+# Thư mục phòng/nhóm theo chuẩn workspaces: hai chữ số, gạch dưới, tên CHỮ HOA (`03_MARKETING`).
+# Thư mục tháng `202612_bai` không khớp vì có sáu chữ số.
+PHONG = re.compile(r"^(\d{2})_[A-Z][A-Z0-9_]*$")
+
+
+def ma_phong(thu_muc, goc=None):
+    """Mã phòng: `NN.MM` khi có phòng rồi nhóm, `NN` khi chỉ có phòng, None khi không có.
+
+    Chỉ xét phần đường **dưới gốc cây trạm chung** `goc` — thư mục đánh số ở phía trên cây (ổ dữ liệu
+    `01_DATA/…`) không phải phòng. Không có `goc`, hay đường nằm ngoài nó → None (ghi `code=-`).
+    """
+    if goc is None or not _ben_trong(thu_muc, goc):
+        return None
+    tuong_doi = Path(os.path.realpath(str(thu_muc))).relative_to(Path(os.path.realpath(str(goc))))
+    ma = [khop.group(1) for khop in (PHONG.match(phan) for phan in tuong_doi.parts) if khop]
+    if not ma:
+        return None
+    return ".".join(ma[:2])
+
+
+def dong_delivery(ten_file, sha256, ngay, ma):
+    """Một dòng `DELIVERY` của `PROJECT.md`: trường cách nhau bằng `; ` để tên file có dấu cách vẫn đọc được."""
+    return (f"- DELIVERY; studio={STUDIO}; date={ngay}; file={ten_file}; sha256={sha256}; "
+            f"code={ma or '-'}")
+
+
+def ghi_delivery(thu_muc_du_an, dong):
+    """Nối `dong` vào `<dự án>/PROJECT.md`; chưa có file thì tạo; dòng trùng y hệt thì không nhân đôi."""
+    project = Path(thu_muc_du_an) / "PROJECT.md"
+    if not project.is_file():
+        project.write_text("# PROJECT\n\n" + dong + "\n", encoding="utf-8", newline="\n")
+        return project
+    cu = doc_project(project)
+    if dong in cu.splitlines():
+        return project
+    xuong_dong = "\r\n" if "\r\n" in cu else "\n"  # giữ kiểu xuống dòng của file người dùng
+    with open(project, "a", encoding="utf-8", newline="") as tep:
+        tep.write(("" if cu.endswith(("\n", "\r")) else xuong_dong) + dong + xuong_dong)
+    return project
+
+
+def doc_project(project):
+    """Đọc `PROJECT.md` (giữ nguyên `\r\n`); không phải UTF-8 → `TuChoi`, để bước giao dừng TRƯỚC khi ghi docx."""
+    try:
+        with open(project, encoding="utf-8", newline="") as tep:
+            return tep.read()
+    except UnicodeDecodeError:
+        raise TuChoi(f"{project} không phải UTF-8 — không nối được dòng DELIVERY; lưu lại file dạng UTF-8 "
+                     f"rồi giao lại") from None
+
+
+DEV_DIR = "_dev"  # khung trạm chung: UAT/QA sprint, dọn khi đóng sprint
+
+
+def goc_cay_tram():
+    """Gốc cây trạm chung (biến đọc lúc gọi); không đặt → None."""
+    gia_tri = os.environ.get(STATION.WORKSPACES_ENV, "").strip()
+    return Path(gia_tri) if gia_tri and Path(gia_tri).is_absolute() else None
+
+
+def mac_dinh_out():
+    """`out/` của trạm; không đặt trạm thì `workspace/out/` trong repo (Git bỏ qua)."""
+    _, tram = STATION.resolve_station()
+    return (tram if tram is not None else REPO_ROOT / "workspace") / "out"
+
+
+def _ben_trong(duong, goc):
+    duong = os.path.normcase(os.path.realpath(str(duong)))
+    goc = os.path.normcase(os.path.realpath(str(goc)))
+    try:
+        return os.path.commonpath([duong, goc]) == goc
+    except ValueError:  # khác ổ đĩa trên Windows
+        return False
+
+
+def kiem_dich(dich_docx):
+    """Đích có thuộc một trong hai chỗ được ghi không? Ném `TuChoi` kèm lý do nếu không."""
+    out = mac_dinh_out()
+    if _ben_trong(dich_docx, out):
+        return
+    if _ben_trong(dich_docx, REPO_ROOT):
+        raise TuChoi(f"đích {dich_docx} nằm trong cây source của repo — giao vào thư mục dự án, "
+                     f"hoặc bỏ --out để ghi vào {out}")
+    _, tram = STATION.resolve_station()
+    if tram is not None and _ben_trong(dich_docx, tram / DEV_DIR):
+        return  # vùng UAT/QA của sprint trong trạm: được dùng như một thư mục dự án thử
+    if tram is not None and _ben_trong(dich_docx, tram):
+        raise TuChoi(f"đích {dich_docx} nằm trong trạm {tram} nhưng ngoài out/ — work/, corpus/… là xưởng "
+                     f"của agent; bỏ --out để ghi vào {out}")
+
+
+def la_thu_muc_du_an(thu_muc):
+    """Thư mục dự án = đã có `PROJECT.md`, hoặc nằm trong cây trạm chung, hoặc trong `<trạm>/_dev/`.
+
+    Thư mục thường của người dùng (`--out D:/thu-muc-cua-toi`) không phải thư mục dự án: giao docx vào
+    đó mà không đẻ thêm `PROJECT.md` người dùng không hề yêu cầu.
+    """
+    if (Path(thu_muc) / "PROJECT.md").is_file():
+        return True
+    goc = goc_cay_tram()
+    if goc is not None and _ben_trong(thu_muc, goc):
+        return True
+    _, tram = STATION.resolve_station()
+    return tram is not None and _ben_trong(thu_muc, tram / DEV_DIR)
+
+
+def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None):
+    """Giao một bản: kiểm đích → xuất docx (+ sidecar) → dòng `DELIVERY` khi có thư mục dự án.
+
+    Trả `(đường docx, dòng DELIVERY hoặc None)`. Không `--out` → `out/` của trạm, không ghi `PROJECT.md`.
+    """
+    co_du_an = out is not None
+    dich = duong_dan_dich(nguon, out if co_du_an else mac_dinh_out())
+    kiem_dich(dich)
+    if co_du_an and _ben_trong(dich, mac_dinh_out()):
+        co_du_an = False  # `--out` trỏ đúng out/ của trạm: không phải thư mục dự án
+    if co_du_an and not la_thu_muc_du_an(dich.parent):
+        co_du_an = False  # thư mục riêng của người dùng: chỉ giao docx, không tự tạo PROJECT.md
+    if co_du_an and (dich.parent / "PROJECT.md").is_file():
+        doc_project(dich.parent / "PROJECT.md")  # hỏng thì dừng ở đây, chưa ghi gì
+    dich = xuat(nguon, dich, provenance, quy_cach)
+    if not co_du_an:
+        return dich, None
+    sha = hashlib.sha256(dich.read_bytes()).hexdigest()
+    ngay = hom_nay or datetime.date.today().isoformat()
+    dong = dong_delivery(dich.name, sha, ngay, ma_phong(dich.parent, goc_cay_tram()))
+    ghi_delivery(dich.parent, dong)
+    return dich, dong
+
+
 def xuat(nguon, out, provenance=None, quy_cach=None):
     """Chạy trọn một lượt: đọc md ➜ dựng docx ➜ ghi đĩa (+ chép sidecar). Trả về đường dẫn docx."""
     nguon = Path(nguon)
@@ -348,8 +502,9 @@ def main(argv=None):
     bo_doc.add_argument("nguon", help="file .md cần xuất")
     bo_doc.add_argument(
         "--out",
-        required=True,
-        help="thư mục của người dùng, hoặc đường dẫn .docx cụ thể",
+        default=None,
+        help="thư mục dự án (ghi thêm dòng DELIVERY vào PROJECT.md), hoặc đường dẫn .docx cụ thể; "
+             "bỏ trống → out/ của trạm",
     )
     bo_doc.add_argument(
         "--provenance",
@@ -367,12 +522,20 @@ def main(argv=None):
         return EXIT_LOI
 
     try:
-        dich = xuat(nguon, tham_so.out, tham_so.provenance)
+        dich, dong = giao(nguon, tham_so.out, tham_so.provenance)
+    except (TuChoi, STATION.StationError) as loi:
+        print(f"Từ chối: {loi}.", file=sys.stderr)
+        return EXIT_TU_CHOI
     except (RuntimeError, ValueError) as loi:
         print(str(loi), file=sys.stderr)
         return EXIT_LOI
 
     print(f"Đã xuất: {dich.resolve()}")
+    if dong:
+        print(f"Đã ghi vào {(dich.parent / 'PROJECT.md').resolve()}:\n  {dong}")
+    elif tham_so.out:
+        print("Không ghi dòng DELIVERY: thư mục này không phải thư mục dự án (chưa có PROJECT.md, "
+              "ngoài cây trạm chung).")
     if tham_so.provenance:
         print(f"Sidecar provenance: {dich.with_name(dich.stem + '.provenance.json').resolve()}")
     else:

@@ -90,8 +90,16 @@ class HopDongThanBaiTests(unittest.TestCase):
         for ten in CHUOI:
             with self.subTest(lenh=ten):
                 text = doc(ten)
-                self.assertIn("$WRITING_STUDIO_DATA/work/", text)
+                self.assertIn("<trạm>/work/", text)  # 0.5.0: gốc trạm theo thứ tự 5 bậc, định nghĩa ở list.md
                 self.assertIn("workspace/", text, f"{ten}.md thiếu đường lui khi chưa đặt station")
+
+    def test_tram_duoc_dinh_nghia_mot_cho(self):
+        """`<trạm>` trong các lệnh là gốc station theo 5 bậc — `list.md` nói thứ tự và cách hỏi `doctor`."""
+        text = doc("list")
+        for needle in ("`<trạm>`", "WS_AGENT_WRITING_STUDIO", "WRITING_STUDIO_DATA", "_STUDIOS/agent-writing-studio",
+                       "data-source"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
 
     def test_lenh_trong_chuoi_deu_co_o_tom_tat_cho_danh_sach(self):
         """`list` đọc đúng khối này; thiếu nó là bảng thủng một dòng."""
@@ -142,6 +150,15 @@ class LenhGiaoDocxTests(unittest.TestCase):
         text = doc("deliver-docx")
         self.assertIn("--provenance", text)
         self.assertIn("xưởng cục bộ của agent", text)
+
+    def test_giao_noi_ro_out_delivery_va_hai_cho(self):
+        """0.5.0: `--out` là thư mục dự án → dòng `DELIVERY` trong `PROJECT.md`; ngoài hai chỗ bị từ chối."""
+        for ten in ("deliver-docx", "04-humanize"):
+            with self.subTest(lenh=ten):
+                text = doc(ten)
+                for needle in ("--out", "DELIVERY", "PROJECT.md", "<trạm>/out/"):
+                    self.assertIn(needle, text)
+        self.assertIn("hai chỗ", doc("deliver-docx"))
 
 
 if __name__ == "__main__":

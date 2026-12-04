@@ -11,11 +11,11 @@ không có cả hai; thứ tự tra đầy đủ ba gốc ở đoạn cuối m�
 
 - **kho tri thức cá nhân** (`WRITING_STUDIO_KNOWLEDGE`) — nên dùng khi có kho, vì hồ sơ
   giọng mang danh tính người viết và dùng lại được ngoài xưởng viết;
-- **station** (`WRITING_STUDIO_DATA`) khi không có kho:
+- **station** (`WS_AGENT_WRITING_STUDIO`, bí danh `WRITING_STUDIO_DATA`) khi không có kho:
 
 ```
-$WRITING_STUDIO_DATA/writers/<slug>/profile.yaml
-$WRITING_STUDIO_DATA/writers/<slug>/samples/
+<trạm>/writers/<slug>/profile.yaml
+<trạm>/writers/<slug>/samples/
 ```
 
 `writer_profile_ref` của `context.json` là đường **tương đối**, phân giải theo thứ tự: (1) gốc kho tri
@@ -24,7 +24,7 @@ thức → (2) gốc station → (3) gốc repo; chuỗi không chứa `/` là s
 `skills/01-context-architect/references/03-knowledge-bridge.md`.
 
 Thứ tự ưu tiên của mọi script: **tham số CLI tường minh** (`--samples-dir`, `--out`) → biến
-`WRITING_STUDIO_DATA` → `shared/writers/<slug>/` trong repo. Vế cuối chỉ là lưới an toàn cho người
+station (`WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` → cây trạm chung) → `shared/writers/<slug>/` trong repo. Vế cuối chỉ là lưới an toàn cho người
 clone repo về mà chưa dựng station; `.gitignore` vẫn chặn `shared/writers/**` để một lần đặt nhầm
 chỗ không thành một lần commit nhầm. Dựng station: xem `README.md` trong chính thư mục station.
 

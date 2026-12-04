@@ -2,21 +2,22 @@
 
 Bước đầu tiên luôn là `python studio.py doctor` (macOS: `python3.12 studio.py doctor`) trong thư mục repo,
 rồi đọc dòng `FAIL` / `WARN`. `WARN` ở `lib:*` chỉ là thư viện tuỳ chọn chưa cài. Cài đặt từ đầu: xem
-[`INSTALL.md`](../INSTALL.md); theo từng ứng dụng AI: [`hosts/`](../hosts/README.md).
+[GUIDE mục Cài đặt](../GUIDE.vi.md#cài-đặt); theo từng ứng dụng AI: [GUIDE](../GUIDE.vi.md#theo-từng-ứng-dụng-ai).
 
 ## Lỗi hay gặp
 
 | Triệu chứng | Nguyên nhân | Cách xử lý |
 |---|---|---|
-| Gõ lệnh `/agent-writing-studio:01-boi-canh` vẫn chạy | plugin còn bản 0.1.x | cập nhật plugin ([INSTALL mục 6](../INSTALL.md#6-cập-nhật-và-gỡ)); tên mới là `01-context` |
-| `doctor` báo `host:claude WARN` | plugin cũ hơn repo | cập nhật plugin ([INSTALL mục 6](../INSTALL.md#6-cập-nhật-và-gỡ)) |
-| `doctor` báo `data WARN` … `station` | `WRITING_STUDIO_DATA` trỏ thư mục chưa có | `python studio.py install` |
+| Gõ lệnh `/agent-writing-studio:01-boi-canh` vẫn chạy | plugin còn bản 0.1.x | cập nhật plugin ([GUIDE bước 6](../GUIDE.vi.md#bước-6--cập-nhật-và-gỡ)); tên mới là `01-context` |
+| `doctor` báo `host:claude WARN` | plugin cũ hơn repo | cập nhật plugin ([GUIDE bước 6](../GUIDE.vi.md#bước-6--cập-nhật-và-gỡ)) |
+| `doctor` báo `data WARN` … `station` | biến trạm (`WS_AGENT_WRITING_STUDIO` hay bí danh `WRITING_STUDIO_DATA`) trỏ thư mục chưa có | `python studio.py install` |
+| `doctor` báo `data WARN` … `trạm đã dời` | bí danh `WRITING_STUDIO_DATA` trỏ chỗ cũ đã gỡ, trạm nay ở cây trạm chung | đặt `WS_AGENT_WRITING_STUDIO` tới chỗ mới (hoặc gỡ bí danh), mở terminal mới; **không** chạy `install` (`install` cũng từ chối, mã 2) |
 | `doctor` báo `data WARN` … `tên cũ trước 0.4.0` | repo còn workspace tên cũ `.work/` | xem mục *Dời `.work/` sang `workspace/`* dưới đây |
 | `doctor` báo `data FAIL` … `cả workspace/ lẫn .work/` | có cả hai thư mục | xem mục *Có cả hai thư mục* dưới đây |
 | `install` thoát mã 2 | station đặt bên trong cây source, hoặc có cả hai thư mục workspace | chọn thư mục ngoài repo / bỏ `--station`; hoặc xử lý hai thư mục trước |
 | `python` không chạy trên macOS | máy chỉ có `python3`, hoặc `python3` là bản 3.9 của hệ thống | cài `brew install python@3.12` rồi dùng `python3.12 studio.py …` |
 | `python` mở Microsoft Store trên Windows | máy chưa có Python thật | `winget install --id Python.Python.3.12 -e --scope user`, mở terminal mới |
-| Biến vừa đặt mà `doctor` vẫn không thấy | terminal/ứng dụng AI mở trước khi đặt biến | mở cửa sổ mới; macOS kiểm bằng `zsh -lic 'echo $WRITING_STUDIO_DATA'` |
+| Biến vừa đặt mà `doctor` vẫn không thấy | terminal/ứng dụng AI mở trước khi đặt biến | mở cửa sổ mới; macOS kiểm bằng `zsh -lic 'echo $WS_AGENT_WRITING_STUDIO'` |
 | `knowledge NOT_CHECKED` dù trước đây có kho tri thức | bản 0.4.0 bỏ tên biến kho tri thức cũ | đặt `WRITING_STUDIO_KNOWLEDGE` trỏ gốc kho (xem [CHANGELOG](../CHANGELOG.md)) |
 
 ## Dời `.work/` sang `workspace/`

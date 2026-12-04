@@ -1,10 +1,29 @@
 # agent-writing-studio
 
-![agent-writing-studio](assets/banner.svg)
+![agent-writing-studio](docs/media/banner.svg)
 
 **English** · [Tiếng Việt](README.vi.md)
 
 **An AI-agent writing studio for Vietnamese prose: from the blank page to an accepted delivery.**
+
+**What it gives you:** Vietnamese texts that still sound like you — an agent that asks before it writes,
+scores the draft against a rubric, edits toward your voice without touching facts, and declares which
+sentences the machine wrote.
+
+**Who it is for:** students and lecturers, writers and editors, content and communications teams who
+write in Vietnamese and work with an AI agent (Claude Code, Codex or Antigravity).
+
+**Three things you can ask:**
+
+1. *"Help me write a 1,200-word argumentative essay on AI in schools."* → interview, an outline you
+   approve, a draft, then a criterion-by-criterion critique.
+2. *"Edit this blog post so it sounds like me — do not change any facts."* → edits toward your voice,
+   each with a reason; facts and claim strength untouched.
+3. *"Check this report for passages that look machine-written."* → an audit: each suspect passage, a
+   counter-explanation and a question to verify — never a verdict.
+
+[**Install**](GUIDE.md#install) · [**Use**](GUIDE.md#first-exercise-ten-minutes) ·
+[**Website**](https://opc-vn.github.io/agent-writing-studio/) · [OpcOS ecosystem](ECOSYSTEM.md)
 
 This repository is not an app. It has no buttons and runs on no server. It is **a set of instructions
 for AI agents** (Claude Code, Codex, Antigravity) — folders of text files the agent reads and follows.
@@ -49,7 +68,7 @@ the Vietnamese README explains why both are hard limits, with the measurement be
 
 ## 2. Install
 
-The easiest path: paste the prompt at the end of [`INSTALL.md`](INSTALL.md#prompt-copy-dán) into your
+The easiest path: paste the prompt from [`GUIDE.md`](GUIDE.md#copy-paste-prompts) into your
 AI app and let the agent do the steps. Works on **Windows and macOS** (Linux should work, untested).
 
 **Claude Code — install the plugin:**
@@ -60,7 +79,7 @@ claude plugin install agent-writing-studio@agent-writing-studio
 ```
 
 The plugin carries the **whole repository tree** (skills, `/agent-writing-studio:*` commands, shared
-data), so nothing is copied by hand. Codex, Antigravity, Claude Desktop: see [`hosts/`](hosts/README.md).
+data), so nothing is copied by hand. Codex, Antigravity, Claude Desktop: see [GUIDE — per AI app](GUIDE.md#per-ai-app).
 
 **Clone to develop, or to run from a checkout:**
 
@@ -89,14 +108,14 @@ opened — for a clone that is `<repo>/workspace/`, ignored by Git. A plain user
 no environment variable, no extra folder.
 
 Optional: keep data outside the clone (several machines or checkouts) in a **station** pointed to by
-`WRITING_STUDIO_DATA`, then run `python studio.py install` to create `work/`, `out/`, `corpus/`:
+`WS_AGENT_WRITING_STUDIO` (the old name `WRITING_STUDIO_DATA` still works), then run `python studio.py install` to create `work/`, `out/`, `corpus/`:
 
 ```powershell
-setx WRITING_STUDIO_DATA "$HOME\.writing"     # Windows — open a new terminal afterwards
+setx WS_AGENT_WRITING_STUDIO "$HOME\.writing"     # Windows — open a new terminal afterwards
 ```
 
 ```bash
-export WRITING_STUDIO_DATA="$HOME/.writing"    # macOS/Linux — add to ~/.zshrc, open a new terminal
+export WS_AGENT_WRITING_STUDIO="$HOME/.writing"    # macOS/Linux — add to ~/.zshrc, open a new terminal
 ```
 
 A personal **knowledge base** (voice profile, the author's own sample texts, reader personas) is also
@@ -116,7 +135,7 @@ Nothing moves by itself and nothing is lost:
 4. If **both** folders exist, `doctor` reports `FAIL` and `migrate` refuses — decide which to keep;
    see [`docs/troubleshooting.md`](docs/troubleshooting.md).
 
-`WRITING_STUDIO_DATA` still wins over both folders. The old knowledge variable from before 0.3.0 is no
+A station (any of the variables below) still wins over both folders — order: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (old alias, still works) → `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio` → `workspace/` in the repository. The old knowledge variable from before 0.3.0 is no
 longer read — set `WRITING_STUDIO_KNOWLEDGE` (see [`CHANGELOG.md`](CHANGELOG.md)).
 
 ---
@@ -158,19 +177,27 @@ counter-explanation. Full discussion, numbers and sources: [README.vi.md §5](RE
 ```
 agent-writing-studio/
 ├─ README.md / README.vi.md   this overview (English / Vietnamese, the Vietnamese one is fuller)
-├─ GUIDE.md / GUIDE.vi.md     one case through all five axes
-├─ INSTALL.md                 install guide for agents + copy-paste prompts
-├─ START-HERE.md              first exercise after installing
-├─ AGENTS.md                  canonical agent instructions (.claude/CLAUDE.md, GEMINI.md point here)
-├─ studio.py                  doctor · install · update · uninstall · migrate
+├─ GUIDE.md / GUIDE.vi.md     install, per-app notes, first exercise, one case through all five axes
+├─ AGENTS.md                  canonical agent instructions; Codex and Antigravity read it directly,
+│                             .claude/CLAUDE.md is the one-line pointer for Claude Code
+├─ ECOSYSTEM.md               where this repo sits among the other OpcOS repositories
+├─ CHANGELOG.md · CITATION.cff · LICENSE (MIT)
 ├─ NOTICE · provenance.json   third-party data and libraries, with licenses
+├─ studio.py                  doctor · install · update · uninstall · migrate
+├─ requirements-dev.txt       libraries for running the tests
+├─ .claude-plugin/ .codex-plugin/  plugin manifests for Claude Code and Codex (one version)
+├─ .mcp.json                  optional MarkItDown server (file → Markdown for axis 5)
+├─ .github/                   CI (Windows + macOS) · CONTRIBUTING.md · issue templates
 ├─ skills/                    five axes, nine skills — the single source the plugin loads
 ├─ commands/                  seven single-step commands
-├─ shared/                    genres · rules · schemas · scripts · writer schemas
-├─ hosts/                     per-app install notes
-├─ samples/                   a synthetic sample case, checked offline by doctor
-├─ docs/                      ARCHITECTURE · SCORING · GENRES · troubleshooting · original vision
-└─ tests/                     structure, data shape, links, public-boundary gates
+├─ shared/                    genres · rules · schemas · scripts · writers (schema only)
+├─ docs/                      every detailed document — index.md is the table of contents:
+│                             ARCHITECTURE · SCORING · GENRES · VISION · commands · troubleshooting,
+│                             samples/ (a synthetic case doctor checks offline), media/ (images),
+│                             index.html + install/ + site.json (the GitHub Pages site)
+├─ index.html · install/      copy of the site served from the root until Pages moves to docs/
+└─ tests/                     structure, data shape, links, public-boundary gates;
+                              fixtures/ holds the calibration manifest schema (samples are gitignored)
 ```
 
 Tests are for people changing the repository (Python 3.10+; CI runs Windows and macOS on 3.10, 3.12,
@@ -179,6 +206,16 @@ Tests are for people changing the repository (Python 3.10+; CI runs Windows and 
 
 ---
 
+## OpcOS ecosystem
+
+agent-writing-studio is one studio of **OpcOS**, a shared ecosystem of agent plugins — teams that run a
+department's work and studios that make one kind of product. It installs and runs **on its own** (standalone):
+nothing in this repository needs OpcOS (the document-converter MCP in `.mcp.json` is optional: it needs a runtime path set as GUIDE describes). Installed together with OpcOS, it finds its station in the shared
+workspace tree (`<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio`) and team repositories hand it work with
+`--out <project folder>`; the delivery lands in that folder with a `DELIVERY` line in its `PROJECT.md`
+(a plain folder of your own gets only the `.docx`).
+Role and handoffs: [`ECOSYSTEM.md`](ECOSYSTEM.md). Explore OpcOS: <https://opc-vn.github.io/opcos/>.
+
 ## 7. License and credits
 
 MIT — see [`LICENSE`](LICENSE). Third-party data and optional libraries: [`NOTICE`](NOTICE) and
@@ -186,12 +223,11 @@ MIT — see [`LICENSE`](LICENSE). Third-party data and optional libraries: [`NOT
 MIT-licensed data whose copyright and permission notices must stay in that file. How to cite:
 [`CITATION.cff`](CITATION.cff).
 
+Project home: <https://github.com/OPC-VN/agent-writing-studio>. Non-binding request (not a license condition): if you build on or adapt this
+project, please link back to it so readers can find the original.
+
 ## Author
 
 **Nguyễn Quang Đức** — founder and CEO of KPIM and co-founder of COMPA Class; Data/AI practitioner and instructor in Vietnam.
 
 Website: https://ducnguyen.vn · GitHub: [@ducnguyen221](https://github.com/ducnguyen221) · Contact: ducnguyen.ams@gmail.com
-
-## 🤝 ACD Ecosystem Integration
-
-Khai báo vai của repo trong hệ thống nhiều repo ACD (Role, Upstream, Downstream, Bundles, Handoff) tại [ECOSYSTEM.md](ECOSYSTEM.md).

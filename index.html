@@ -10,7 +10,8 @@
 <meta property="og:title" content="agent-writing-studio · xưởng viết bằng AI agent cho chữ tiếng Việt">
 <meta property="og:description" content="5 trục quy trình × 9 hồ sơ thể loại. Viết, phản biện, biên tập và giám định nguồn gốc trong cùng một chuỗi có ghi vết. Mã nguồn mở, MIT.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://ducnguyen.vn/agent-writing-studio/">
+<meta property="og:url" content="https://opc-vn.github.io/agent-writing-studio/">
+<meta property="og:image" content="https://opc-vn.github.io/agent-writing-studio/media/social-preview.png">
 <meta property="og:locale" content="vi_VN">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232f6df6'/%3E%3Cpath d='M8.6 23.4 19.8 8.2l3.9 2.9L12.5 26.3l-4.9 1.1z' fill='%23fff'/%3E%3Ccircle cx='23.6' cy='23.6' r='4.1' fill='%23c0433a'/%3E%3C/svg%3E">
@@ -660,13 +661,13 @@
       <div class="reveal">
         <div class="code-card" style="margin-top:0">
           <div class="code-top">
-            <span class="fn">station tuỳ chọn · $WRITING_STUDIO_DATA</span>
+            <span class="fn">station tuỳ chọn · $WS_AGENT_WRITING_STUDIO</span>
             <button class="copy-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="lbl">Sao chép</span></button>
           </div>
-          <div class="code-scroll"><pre><code><span class="pr">setx</span> WRITING_STUDIO_DATA <span class="st">"$HOME\.writing"</span>          <span class="cm"># Windows</span>
-<span class="pr">export</span> WRITING_STUDIO_DATA=<span class="st">"$HOME/.writing"</span>      <span class="cm"># macOS, trong ~/.zshrc</span>
+          <div class="code-scroll"><pre><code><span class="pr">setx</span> WS_AGENT_WRITING_STUDIO <span class="st">"$HOME\.writing"</span>          <span class="cm"># Windows</span>
+<span class="pr">export</span> WS_AGENT_WRITING_STUDIO=<span class="st">"$HOME/.writing"</span>      <span class="cm"># macOS, trong ~/.zshrc</span>
 
-$WRITING_STUDIO_DATA/
+&lt;trạm&gt;/
   work/&lt;slug&gt;/        <span class="cm"># thư mục từng ca chạy</span>
   out/                <span class="cm"># bản giao</span>
   corpus/             <span class="cm"># bài hiệu chuẩn có provenance</span>
@@ -721,7 +722,7 @@ $WRITING_STUDIO_DATA/
       Word — bài có bảng thì dùng pandoc.</p>
     <div class="note reveal">
       <p><strong>Bản giao nằm ở thư mục của bạn, không nằm trong station.</strong>
-        <code class="inline">$WRITING_STUDIO_DATA</code> là <strong>xưởng cục bộ của agent</strong> — mọi
+        <code class="inline">&lt;trạm&gt;</code> là <strong>xưởng cục bộ của agent</strong> — mọi
         file làm việc ở lại đó. Bản giao ghi chính xác vào thư mục bạn đang làm việc hoặc đã chỉ định;
         không ai phải mò vào <code class="inline">.writing</code> để lấy bài.</p>
     </div>

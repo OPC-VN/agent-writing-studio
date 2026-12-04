@@ -1,28 +1,33 @@
 # DỮ LIỆU BÀI ĐƯỢC GIÁM ĐỊNH — TUYỆT ĐỐI KHÔNG COMMIT
 # Chứa nguyên văn bài của người thật + metadata định danh.
-# `workspace/` là WORKSPACE mặc định của repo này: không đặt $WRITING_STUDIO_DATA thì mọi ca chạy
+# `workspace/` là WORKSPACE mặc định của repo này: không đặt biến trạm nào thì mọi ca chạy
 # nằm ở `<repo>/workspace/` — Git bỏ qua toàn bộ. Đặt biến thì dữ liệu ra station ngoài repo.
 # `.work/` là tên cũ trước 0.4.0 (`python studio.py migrate` đổi tên) — vẫn chặn.
 # Neo ở gốc (`/`): chỉ chặn thư mục dữ liệu của repo, không chặn thư mục cùng tên nằm sâu trong cây.
 /workspace/
 /.work/
+# Chuẩn repo v4: engine/model tải về (`runtime/`) và cây trạm dữ liệu chung (`workspaces/`)
+# không bao giờ vào git. Repo này không tạo hai thư mục đó; dòng ở đây là lưới an toàn.
+runtime/
+workspaces/
 *.docx
 *.pdf
 evidence.json
 report.md
 
-# fixtures chứa bài thật của học viên — chỉ commit khi đã ẩn danh hoá
-fixtures/**
-!fixtures/README.md
-!fixtures/.gitkeep
-!fixtures/manifest.schema.json
+# fixtures chứa bài thật của học viên — chỉ commit khi đã ẩn danh hoá.
+# Từ 0.5.0 nằm ở `tests/fixtures/`; dòng `/fixtures/` cũ giữ làm lưới an toàn cho bản checkout
+# còn thư mục bài thật ở gốc (không bao giờ để bài học viên hiện ra như file mới).
+/fixtures/
+tests/fixtures/**
+!tests/fixtures/README.md
+!tests/fixtures/manifest.schema.json
 
 # Writer baseline có thể nhận diện cá nhân; chỉ commit hướng dẫn và schema,
 # KHÔNG commit profile.yaml lẫn samples/. Ngoại lệ chỉ ở mức file ngay trong
 # shared/writers/; mọi thứ trong shared/writers/<slug>/ vẫn bị bỏ qua.
 shared/writers/**
 !shared/writers/README.md
-!shared/writers/.gitkeep
 !shared/writers/writer.schema.json
 !shared/writers/audience.schema.json
 

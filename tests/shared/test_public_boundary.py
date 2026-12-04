@@ -48,8 +48,33 @@ LEGACY_ALLOWED = {
     "CHANGELOG.md": "ghi chú bỏ tên biến cũ ở 0.4.0 — người nâng cấp cần đọc thấy",
     "tests/shared/test_studio_lifecycle.py": "test chứng minh tên biến cũ không còn được đọc",
     ".mcp.json": "MCP gắn theo plugin: đường runtime lấy từ biến môi trường của hệ điều phối",
-    "INSTALL.md": "tài liệu cài nói rõ biến môi trường mà .mcp.json cần",
+    "GUIDE.md": "mục cài (gộp từ INSTALL.md ở 0.5.0) nói rõ biến môi trường mà .mcp.json cần",
+    "GUIDE.vi.md": "mục cài (gộp từ INSTALL.md ở 0.5.0) nói rõ biến môi trường mà .mcp.json cần",
 }
+# DN5 (0.5.0): repo thuộc một hệ sinh thái, và chuẩn repo bắt `ECOSYSTEM.md` nêu tên hệ sinh thái đó.
+# Cho phép ĐÚNG các token dưới, ĐÚNG ở các file dưới — mọi dạng khác của chữ (tên biến cũ, viết thường,
+# viết hoa toàn bộ) vẫn bị bắt, kể cả trong file được phép. Các luật 2–5 (kho riêng, đường home,
+# danh sách cấm riêng) không đọc danh sách này: file được phép vẫn bị quét đủ.
+ECOSYSTEM_NAME = s(79, 112, 99, 79, 83)                                            # tên hệ sinh thái
+WORKSPACES_VAR = s(79, 80, 67, 79, 83) + "_WORKSPACES"                             # biến cây trạm chung
+ECOSYSTEM_SITE = "opc-vn.github.io/" + s(111, 112, 99, 111, 115)                    # trang của hệ sinh thái
+ECOSYSTEM_DOCS = {"README.md", "README.vi.md", "ECOSYSTEM.md", "GUIDE.md", "GUIDE.vi.md", "docs/index.md",
+                  "docs/index.vi.md", "AGENTS.md", "CHANGELOG.md", "index.html", "install/index.html",
+                  "docs/index.html", "docs/install/index.html"}  # trang web ở docs/ (DN7, TK9)
+WORKSPACES_CODE = {"studio.py", "shared/scripts/station.py", "tests/shared/test_station_paths.py"}
+ALLOWED_TOKENS = {**{rel: (ECOSYSTEM_SITE, WORKSPACES_VAR, ECOSYSTEM_NAME) for rel in ECOSYSTEM_DOCS},
+                  **{rel: (WORKSPACES_VAR,) for rel in WORKSPACES_CODE}}
+
+
+def legacy_hit(rel: str, text: str) -> bool:
+    """Chữ hệ riêng còn lại sau khi gỡ đúng các token được phép của file đó."""
+    if rel in LEGACY_ALLOWED:
+        return False
+    for token in ALLOWED_TOKENS.get(rel, ()):
+        text = text.replace(token, "")
+    return bool(LEGACY_PATTERN.search(text))
+
+
 REAL_HOME = re.compile(r"[A-Za-z]:\\Users\\(?![.<])[A-Za-z]|/Users/(?![.<])[A-Za-z]|/home/(?![.<])[a-z]")
 TEXT_SUFFIXES = {".md", ".json", ".py", ".html", ".yml", ".yaml", ".cff", ".txt", ".svg", ".toml",
                  ".cfg", ".ini", ".sh", ".ps1", ".css", ".js", ".example", ""}
@@ -107,8 +132,7 @@ class PublicBoundaryTests(unittest.TestCase):
         self.assertIn("README.md", self.files)
 
     def test_legacy_names_only_where_allowed(self):
-        hits = sorted(rel for rel, text in self.files.items()
-                      if LEGACY_PATTERN.search(text) and rel not in LEGACY_ALLOWED)
+        hits = sorted(rel for rel, text in self.files.items() if legacy_hit(rel, text))
         self.assertEqual(hits, [], "tên hệ riêng/biến cũ lọt ra ngoài danh sách cho phép")
 
     def test_allowlist_is_not_stale(self):
@@ -116,6 +140,28 @@ class PublicBoundaryTests(unittest.TestCase):
         stale = [rel for rel in LEGACY_ALLOWED
                  if rel in self.files and not LEGACY_PATTERN.search(self.files[rel])]
         self.assertEqual(stale, [])
+        missing = sorted(rel for rel in ALLOWED_TOKENS if rel not in self.files)
+        self.assertEqual(missing, [], "file được phép (DN5) không còn trong cây — gỡ khỏi danh sách")
+
+    def test_ecosystem_allowance_is_narrow(self):
+        """Ca âm DN5: file được phép chỉ được đúng token; dạng khác của chữ vẫn bị bắt."""
+        doc, code = "ECOSYSTEM.md", "studio.py"
+        self.assertFalse(legacy_hit(doc, f"Thuộc hệ sinh thái {ECOSYSTEM_NAME}: https://{ECOSYSTEM_SITE}/"))
+        self.assertTrue(legacy_hit(doc, s(79, 80, 67, 79, 83) + "_KNOWLEDGE"), "tên biến cũ vẫn bị bắt")
+        self.assertTrue(legacy_hit(doc, s(111, 112, 99, 111, 115) + " root"), "viết thường vẫn bị bắt")
+        self.assertFalse(legacy_hit(code, f'os.environ.get("{WORKSPACES_VAR}")'))
+        self.assertTrue(legacy_hit(code, f"# chạy trong {ECOSYSTEM_NAME}"), "mã không được nhắc tên hệ sinh thái")
+        self.assertTrue(legacy_hit("skills/02-cowriter/SKILL.md", ECOSYSTEM_NAME), "file ngoài danh sách")
+
+    def test_allowed_files_are_still_scanned_by_the_other_rules(self):
+        """Ca âm DN5: tên kho riêng, đường home thật, cụm cấm riêng vẫn bị bắt trong file được phép."""
+        doc = "README.md"
+        self.assertIn(doc, ALLOWED_TOKENS)
+        text = f"{ECOSYSTEM_NAME} · ghi vào {VAULT_NAME}/ · " + "C:" + "\\Users\\somebody\\x · Ca-Gia-Lap-XYZ"
+        self.assertFalse(legacy_hit(doc, text))
+        self.assertTrue(VAULT_PATTERN.search(text))
+        self.assertTrue(REAL_HOME.search(text))
+        self.assertEqual(denylist_hits({doc: text}, ["Ca-Gia-Lap-XYZ"]), [f"{doc}:1 [cụm #1]"])
 
     def test_knowledge_variable_is_documented_where_the_resolution_rule_lives(self):
         for rel in ("skills/01-context-architect/references/03-knowledge-bridge.md", "README.md",

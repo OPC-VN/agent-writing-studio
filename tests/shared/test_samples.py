@@ -1,4 +1,4 @@
-"""`samples/` — ca mẫu công khai mà `studio.py doctor` kiểm offline.
+"""`docs/samples/` — ca mẫu công khai mà `studio.py doctor` kiểm offline.
 
 Ca mẫu là **hợp đồng kỳ vọng**: người mới chạy trục 3 trên `bai-mau.md` rồi so với
 `critique.expected.json`. Nếu bản kỳ vọng tự nó sai schema, trỏ tiêu chí không có trong hồ sơ, hay trích
@@ -15,7 +15,7 @@ from jsonschema import Draft202012Validator
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SAMPLES = ROOT / "samples"
+SAMPLES = ROOT / "docs" / "samples"
 SCHEMAS = ROOT / "shared" / "schemas"
 
 

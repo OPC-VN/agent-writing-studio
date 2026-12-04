@@ -76,7 +76,7 @@ bất thường mạnh (thực đo: 7 lần/18k ký tự).
 
 Cơ sở: AI ≈ 5,8 gloss/1000, người chuyên nghiệp ≈ 0,26/1000 (chênh 22×). ⚠️ **Hiệu chỉnh writer
 profile:** nếu có hồ sơ giọng chính chủ (phân giải `writer_profile_ref`: kho tri thức `WRITING_STUDIO_KNOWLEDGE`
-→ station `$WRITING_STUDIO_DATA/writers/` → `shared/writers/`) và gloss baseline chính chủ ≥3/1000 (dân kỹ thuật viết vậy thật), hạ một bậc điểm
+→ station `<trạm>/writers/` → `shared/writers/`) và gloss baseline chính chủ ≥3/1000 (dân kỹ thuật viết vậy thật), hạ một bậc điểm
 gloss. Nếu khuôn lặp trùng `pet_templates` của chính chủ, hạ một bậc điểm khuôn ở G1. Việc hạ bậc là
 **tất định theo profile**, không tuỳ nghi.
 
@@ -248,7 +248,7 @@ Mỗi thể loại có bốn nhánh:
    chèn đoạn người.
 
 Chia train/dev/test theo tác giả và họ prompt. Không để bài cùng tác giả hoặc cùng prompt template
-lọt qua nhiều split. Văn bản thật ở `fixtures/` và bị Git bỏ qua; Git chỉ nhận manifest/schema và số
+lọt qua nhiều split. Văn bản thật ở `tests/fixtures/` và bị Git bỏ qua; Git chỉ nhận manifest/schema và số
 liệu tổng hợp không chứa trích dẫn.
 
 ## 7. Metrics bắt buộc

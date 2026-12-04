@@ -5,8 +5,8 @@ authors:
   - family-names: "Nguyễn"
     given-names: "Quang Đức"
     website: "https://ducnguyen.vn"
-version: 0.4.3
-date-released: "2026-10-28"
+version: 0.5.0
+date-released: "2026-12-04"
 url: "https://github.com/OPC-VN/agent-writing-studio"
 repository-code: "https://github.com/OPC-VN/agent-writing-studio"
 license: MIT

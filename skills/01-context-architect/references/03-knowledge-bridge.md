@@ -72,7 +72,7 @@ Không có kho thì chúng ở station (`writers/`, `audiences/`).
 
 **Luật phân giải `writer_profile_ref` (và `profile_used` của `draft.meta.json`).** Đường **tương
 đối**, agent tự ghép — cùng cơ chế với `brain_pointers[].path`. Thứ tự: (1) gốc kho tri thức cá nhân
-`WRITING_STUDIO_KNOWLEDGE` → (2) gốc station `WRITING_STUDIO_DATA` → (3) gốc repo.
+`WRITING_STUDIO_KNOWLEDGE` → (2) gốc station (`WS_AGENT_WRITING_STUDIO`, bí danh `WRITING_STUDIO_DATA`) → (3) gốc repo.
 Chuỗi **không chứa `/`** là slug: `writers/<slug>/profile.yaml` ở (2), rồi
 `shared/writers/<slug>/profile.yaml` ở (3). `null` = giọng mặc định thể loại. Không bao giờ ghi
 đường tuyệt đối.

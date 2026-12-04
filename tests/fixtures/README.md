@@ -7,7 +7,7 @@ tên cuộc thi, ngày tháng cụ thể, và mọi metadata file.
 ## Cấu trúc cần dựng
 
 ```
-fixtures/
+tests/fixtures/
 ├─ human/          bài chắc chắn do người viết (ưu tiên trước 2022, hoặc viết có giám sát)
 ├─ ai/             bài sinh thuần bằng LLM, nhiều model + nhiều prompt style
 ├─ mixed-edited/   AI sinh rồi người sửa · người viết rồi AI trau chuốt

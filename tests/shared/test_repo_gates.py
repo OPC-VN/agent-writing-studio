@@ -39,9 +39,11 @@ IGNORE_CASES = (
     (".env.example", False),
     ("auth.json", True),
     ("secrets/ca.pem", True),
-    ("fixtures/bai-hoc-vien.md", True),
-    ("fixtures/README.md", False),
-    ("fixtures/manifest.schema.json", False),
+    ("tests/fixtures/bai-hoc-vien.md", True),
+    ("tests/fixtures/README.md", False),
+    ("tests/fixtures/manifest.schema.json", False),
+    ("fixtures/bai-hoc-vien.md", True),          # chỗ cũ trước 0.5.0 — vẫn chặn
+    ("fixtures/README.md", True),
     ("shared/writers/nguoi-a/profile.yaml", True),
     ("shared/writers/nguoi-a/samples/bai-1.md", True),
     ("shared/writers/README.md", False),
@@ -74,10 +76,9 @@ FORBIDDEN_TRACKED = ("workspace/*", ".work/*", ".venv/*", "docs/plans/*", "docs/
                      "*.credentials.json", "oauth_creds.json", "*.docx", "*.pdf")
 ALLOWED_TRACKED = {".env.example"}
 DATA_ROOTS = {
-    "fixtures/": {"fixtures/README.md", "fixtures/manifest.schema.json", "fixtures/.gitkeep"},
+    "tests/fixtures/": {"tests/fixtures/README.md", "tests/fixtures/manifest.schema.json"},
     "shared/writers/": {
         "shared/writers/README.md",
-        "shared/writers/.gitkeep",
         "shared/writers/writer.schema.json",
         "shared/writers/audience.schema.json",
     },
