@@ -10,7 +10,7 @@ Khoá bốn thứ:
    của chuỗi viết.
 3. **Cặp ngôn ngữ:** README và GUIDE mỗi bản trỏ sang bản ngôn ngữ kia.
 4. **Tên workspace:** trang chỉ đường (lệnh, host, GUIDE, web) nói `workspace/`, không còn
-   `.work/`. Tên cũ chỉ được nhắc ở chỗ giải thích việc dời (README, AGENTS, INSTALL,
+   `.work/`. Tên cũ chỉ được nhắc ở chỗ giải thích việc dời (README, AGENTS,
    troubleshooting) — và ở đó phải kèm lệnh `studio.py migrate`.
 
 Liên kết tương đối trong mọi file `.md` đã có `tests/forensics/test_markdown_links.py` canh.

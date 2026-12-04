@@ -194,7 +194,7 @@ agent-writing-studio/
 ├─ docs/                      every detailed document — index.md is the table of contents:
 │                             ARCHITECTURE · SCORING · GENRES · VISION · commands · troubleshooting,
 │                             samples/ (a synthetic case doctor checks offline), media/ (images),
-│                             index.html + install/ (the GitHub Pages site)
+│                             index.html + install/ + site.json (the GitHub Pages site)
 ├─ index.html · install/      copy of the site served from the root until Pages moves to docs/
 └─ tests/                     structure, data shape, links, public-boundary gates;
                               fixtures/ holds the calibration manifest schema (samples are gitignored)
