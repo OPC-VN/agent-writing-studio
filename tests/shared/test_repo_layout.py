@@ -25,7 +25,7 @@ EXPECTED_ROOT = {
     ".claude", ".claude-plugin", ".codex-plugin", ".gitattributes", ".github", ".gitignore", ".mcp.json",
     "AGENTS.md", "CHANGELOG.md", "CITATION.cff", "ECOSYSTEM.md", "GEMINI.md", "GUIDE.md", "GUIDE.vi.md",
     "INSTALL.md", "LICENSE", "NOTICE", "README.md", "README.vi.md", "START-HERE.md",
-    "assets", "commands", "docs", "hosts", "index.html", "install", "provenance.json",
+    "commands", "docs", "index.html", "install", "provenance.json",
     "requirements-dev.txt", "shared", "skills", "studio.py", "tests",
 }
 
@@ -138,7 +138,7 @@ class ReadmeHeadTests(unittest.TestCase):
         self.assertIn("github.com/OPC-VN/agent-writing-studio", (ROOT / "README.md").read_text(encoding="utf-8"))
 
     def test_anh_mang_xa_hoi_dung_kich_thuoc(self):
-        png = (ROOT / "assets" / "social-preview.png").read_bytes()
+        png = (ROOT / "docs" / "media" / "social-preview.png").read_bytes()
         self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
         width, height = int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")
         self.assertEqual((width, height), (1280, 640))

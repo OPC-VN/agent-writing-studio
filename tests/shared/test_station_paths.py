@@ -423,11 +423,11 @@ class TenBienCuTests(unittest.TestCase):
     """0.5.0: đường thư mục trong tài liệu viết `<trạm>/…`, không viết `$` + tên biến cũ.
 
     Tên biến cũ vẫn chạy (bí danh), nhưng tài liệu dạy nó như đường gốc thì agent trên máy chỉ có
-    biến mới sẽ đọc một biến rỗng và tìm sai chỗ. `AGENTS.md` là file luật — đổi ở TK12 (DN9); khi
-    đổi xong, gỡ nó khỏi `CHO_PHEP`.
+    biến mới sẽ đọc một biến rỗng và tìm sai chỗ. Không còn file nào được miễn (`AGENTS.md` đổi ở
+    TK12, DN9).
     """
 
-    CHO_PHEP = {"AGENTS.md"}
+    CHO_PHEP = set()
 
     def test_khong_tai_lieu_nao_day_bien_cu_lam_duong_goc(self):
         tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True,

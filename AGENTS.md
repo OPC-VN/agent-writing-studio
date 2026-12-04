@@ -11,9 +11,9 @@ vào phần Git theo dõi.**
 
 | Nơi | Chứa | Không chứa |
 |---|---|---|
-| **Source** (Git theo dõi) | `skills/`, `commands/`, `shared/` (genres · rules · schemas · scripts), `samples/` tự soạn, tài liệu, test | bài, hồ sơ giọng, chân dung độc giả của người thật |
-| **Workspace** `workspace/` trong thư mục đang mở | thư mục ca `<slug>/` khi **không** đặt `WRITING_STUDIO_DATA` — Git bỏ qua toàn bộ (tên cũ trước 0.4.0: `.work/`, xem §3) | bản sao skill hay script |
-| **Station** `$WRITING_STUDIO_DATA` (tuỳ chọn) | `work/<slug>/`, `out/`, `corpus/`; `writers/`, `audiences/` khi không có kho tri thức | bản sao skill hay script |
+| **Source** (Git theo dõi) | `skills/`, `commands/`, `shared/` (genres · rules · schemas · scripts), `docs/samples/` tự soạn, tài liệu, test | bài, hồ sơ giọng, chân dung độc giả của người thật |
+| **Workspace** `workspace/` trong thư mục đang mở | thư mục ca `<slug>/` khi **không có trạm nào** — Git bỏ qua toàn bộ (tên cũ trước 0.4.0: `.work/`, xem §3) | bản sao skill hay script |
+| **Station** `<trạm>` (tuỳ chọn) | `work/<slug>/`, `out/`, `corpus/`, `_dev/` (ca thử khi sửa repo); `writers/`, `audiences/` khi không có kho tri thức. Thứ tự tìm: `--station` → `WS_AGENT_WRITING_STUDIO` → bí danh `WRITING_STUDIO_DATA` → `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio` → không có (xem [`shared/scripts/station.py`](shared/scripts/station.py)) | bản sao skill hay script |
 | **Kho tri thức** `$WRITING_STUDIO_KNOWLEDGE` (tuỳ chọn) | hồ sơ giọng, bài mẫu chính chủ, chân dung độc giả — agent chỉ **trỏ** vào, không chép | — |
 
 Agent chỉ ghi vào source khi người dùng giao **sửa chính repo** (code, tài liệu, test, hồ sơ thể
@@ -33,7 +33,7 @@ trước khi làm; tài liệu dài nằm trong `references/` của chính skill
 | phản biện, chấm theo barem | [`skills/03-critique/SKILL.md`](skills/03-critique/SKILL.md) | `03-critique` | `critique.json` |
 | biên tập về giọng tác giả | [`skills/04-humanizer/SKILL.md`](skills/04-humanizer/SKILL.md) | `04-humanize` | `polished.md` · `polish.diff.json` |
 | giám định dấu hiệu máy viết | [`skills/05-forensics/SKILL.md`](skills/05-forensics/SKILL.md) | `05-audit` | `evidence.json` · `report.md` |
-| giao bản Word | [`commands/deliver-docx.md`](commands/deliver-docx.md) | `deliver-docx` | `<tên>.docx` + sidecar |
+| giao bản Word | [`commands/deliver-docx.md`](commands/deliver-docx.md) | `deliver-docx` | `<tên>.docx` + sidecar; `--out <thư mục dự án>` thêm một dòng `DELIVERY` vào `PROJECT.md` |
 | xem mọi lệnh | [`commands/list.md`](commands/list.md) | `list` | — |
 
 Host có plugin (Claude Code) gọi lệnh dạng `/agent-writing-studio:<lệnh>`. Host không nạp lệnh thì
@@ -52,8 +52,8 @@ Host có plugin (Claude Code) gọi lệnh dạng `/agent-writing-studio:<lệnh
 
 ## 3. Cài, kiểm, cập nhật
 
-Hướng dẫn cài cho agent: [`INSTALL.md`](INSTALL.md). Sau khi cài: [`START-HERE.md`](START-HERE.md).
-Theo từng host: [`hosts/`](hosts/README.md). Kiểm máy bất cứ lúc nào:
+Hướng dẫn cài (cho người và agent, có mục riêng từng host) và bài đầu tiên:
+[`GUIDE.md#install`](GUIDE.md#install) · [`GUIDE.vi.md#cài-đặt`](GUIDE.vi.md#cài-đặt). Kiểm máy bất cứ lúc nào:
 
 ```
 python studio.py doctor        # macOS: python3.12, không có lệnh đó (Python cài qua uv) thì gọi Python của venv bằng đường đầy đủ

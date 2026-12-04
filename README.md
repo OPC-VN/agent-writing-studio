@@ -1,6 +1,6 @@
 # agent-writing-studio
 
-![agent-writing-studio](assets/banner.svg)
+![agent-writing-studio](docs/media/banner.svg)
 
 **English** · [Tiếng Việt](README.vi.md)
 
@@ -186,8 +186,7 @@ agent-writing-studio/
 ├─ skills/                    five axes, nine skills — the single source the plugin loads
 ├─ commands/                  seven single-step commands
 ├─ shared/                    genres · rules · schemas · scripts · writer schemas
-├─ hosts/                     per-app install notes
-├─ docs/                      ARCHITECTURE · SCORING · GENRES · troubleshooting · samples/ (a synthetic case doctor checks offline)
+├─ docs/                      ARCHITECTURE · SCORING · GENRES · troubleshooting · samples/ (a synthetic case doctor checks offline) · media/ (README images)
 └─ tests/                     structure, data shape, links, public-boundary gates
 ```
 

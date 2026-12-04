@@ -1,6 +1,6 @@
 # agent-writing-studio
 
-![agent-writing-studio](assets/banner.svg)
+![agent-writing-studio](docs/media/banner.svg)
 
 [English](README.md) · **Tiếng Việt**
 
@@ -348,7 +348,6 @@ agent-writing-studio/
 ├─ requirements-dev.txt         thư viện để chạy test
 ├─ .claude-plugin/ .codex-plugin/  manifest plugin cho Claude Code và Codex (cùng một phiên bản)
 ├─ .github/workflows/           CI: Windows + macOS, Python 3.10 · 3.12 · 3.13
-├─ hosts/                       cài và dùng theo từng ứng dụng AI
 │
 ├─ skills/                      NĂM THƯ MỤC, CHÍN SKILL — nguồn duy nhất, plugin nạp từ đây
 │  ├─ 01-context-architect/       Y1 · phỏng vấn bối cảnh, chân dung người viết và độc giả
@@ -390,7 +389,7 @@ agent-writing-studio/
 │  ├─ troubleshooting.md          lỗi hay gặp và cách xử lý
 │  └─ agent-writing-studio.md     tầm nhìn gốc của chủ repo (ma trận 5×5)
 │
-├─ assets/                      ảnh dùng cho README và trang giới thiệu
+├─ docs/media/                  ảnh dùng cho README và trang giới thiệu
 │
 └─ tests/fixtures/              bộ bài mẫu để hiệu chuẩn — GITIGNORED, hiện còn rỗng
 ```
