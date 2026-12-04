@@ -178,16 +178,26 @@ counter-explanation. Full discussion, numbers and sources: [README.vi.md §5](RE
 agent-writing-studio/
 ├─ README.md / README.vi.md   this overview (English / Vietnamese, the Vietnamese one is fuller)
 ├─ GUIDE.md / GUIDE.vi.md     install, per-app notes, first exercise, one case through all five axes
-├─ INSTALL.md                 pointer to GUIDE (kept so old install prompts still work)
-├─ START-HERE.md              pointer to GUIDE's first exercise (kept for old prompts)
-├─ AGENTS.md                  canonical agent instructions (.claude/CLAUDE.md, GEMINI.md point here)
-├─ studio.py                  doctor · install · update · uninstall · migrate
+├─ AGENTS.md                  canonical agent instructions; Codex and Antigravity read it directly,
+│                             .claude/CLAUDE.md is the one-line pointer for Claude Code
+├─ ECOSYSTEM.md               where this repo sits among the other OpcOS repositories
+├─ CHANGELOG.md · CITATION.cff · LICENSE (MIT)
 ├─ NOTICE · provenance.json   third-party data and libraries, with licenses
+├─ studio.py                  doctor · install · update · uninstall · migrate
+├─ requirements-dev.txt       libraries for running the tests
+├─ .claude-plugin/ .codex-plugin/  plugin manifests for Claude Code and Codex (one version)
+├─ .mcp.json                  optional MarkItDown server (file → Markdown for axis 5)
+├─ .github/                   CI (Windows + macOS) · CONTRIBUTING.md · issue templates
 ├─ skills/                    five axes, nine skills — the single source the plugin loads
 ├─ commands/                  seven single-step commands
-├─ shared/                    genres · rules · schemas · scripts · writer schemas
-├─ docs/                      ARCHITECTURE · SCORING · GENRES · troubleshooting · samples/ (a synthetic case doctor checks offline) · media/ (README images)
-└─ tests/                     structure, data shape, links, public-boundary gates
+├─ shared/                    genres · rules · schemas · scripts · writers (schema only)
+├─ docs/                      every detailed document — index.md is the table of contents:
+│                             ARCHITECTURE · SCORING · GENRES · VISION · commands · troubleshooting,
+│                             samples/ (a synthetic case doctor checks offline), media/ (images),
+│                             index.html + install/ (the GitHub Pages site)
+├─ index.html · install/      copy of the site served from the root until Pages moves to docs/
+└─ tests/                     structure, data shape, links, public-boundary gates;
+                              fixtures/ holds the calibration manifest schema (samples are gitignored)
 ```
 
 Tests are for people changing the repository (Python 3.10+; CI runs Windows and macOS on 3.10, 3.12,

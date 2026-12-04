@@ -21,7 +21,6 @@ report.md
 /fixtures/
 tests/fixtures/**
 !tests/fixtures/README.md
-!tests/fixtures/.gitkeep
 !tests/fixtures/manifest.schema.json
 
 # Writer baseline có thể nhận diện cá nhân; chỉ commit hướng dẫn và schema,
@@ -29,7 +28,6 @@ tests/fixtures/**
 # shared/writers/; mọi thứ trong shared/writers/<slug>/ vẫn bị bỏ qua.
 shared/writers/**
 !shared/writers/README.md
-!shared/writers/.gitkeep
 !shared/writers/writer.schema.json
 !shared/writers/audience.schema.json
 

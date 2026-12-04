@@ -365,7 +365,7 @@ def host_steps(host: str, action: str) -> list[str]:
             "# Lệnh plugin khác nhau theo bản Codex — xem `codex plugin --help`, rồi làm theo GUIDE.md, mục Codex.",
         ]
     if host == "antigravity":
-        return ["# Antigravity: mở chính thư mục repo; agent đọc GEMINI.md → AGENTS.md → skills/<trục>/SKILL.md."]
+        return ["# Antigravity: mở chính thư mục repo; agent đọc AGENTS.md → skills/<trục>/SKILL.md."]
     return ["# Claude Desktop (tab chat) không nạp skill từ repo — dùng Claude Code, Codex hoặc Antigravity."]
 
 

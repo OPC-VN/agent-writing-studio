@@ -19,5 +19,14 @@ bằng nguồn gốc văn bản thay vì điểm của máy dò.
 | [`GENRES.md`](GENRES.md) | Cách soạn một hồ sơ thể loại mới |
 | [`commands.md`](commands.md) | Bảy lệnh chạy lẻ từng bước và thứ tự chạy |
 | [`samples/`](samples/README.md) | Một ca mẫu tổng hợp kèm bản chấm kỳ vọng, `doctor` kiểm offline |
+| [`VISION.md`](VISION.md) | Tầm nhìn gốc của chủ repo: ma trận 5 giai đoạn × 5 loại hình, viết trước khi có dòng code nào |
 
 Tài liệu tham khảo hiện viết bằng tiếng Việt; GUIDE và README có cả hai ngôn ngữ.
+
+## Không có ở đây
+
+`plans/` và `results/` là **nhật ký làm việc của xưởng** (spec từng đợt, danh sách việc, nhật ký cổng
+duyệt, số đo thô). Chúng nằm ở sổ riêng của tác giả, ngoài repo; `.gitignore` chặn hai tên này để chúng
+không lọt vào repo public. Đó là ghi chép quy trình, không phải tài liệu người dùng — kết luận đáng giữ
+đã viết lại vào README, `ARCHITECTURE.md` và `SCORING.md`. Khi một tài liệu nhắc «nhật ký cổng nội bộ»
+hay «sổ đo nội bộ», đó là con trỏ tới hai thư mục này, cố ý không đặt liên kết.

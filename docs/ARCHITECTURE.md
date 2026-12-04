@@ -275,8 +275,8 @@ agent-writing-studio/
 │  ├─ ARCHITECTURE.md                    # ✅ (file này)
 │  ├─ SCORING.md                    # ✅ thang S/C + cách đo + mẫu báo cáo (gộp 3 file cũ, 31/08)
 │  ├─ GENRES.md                       # ✅ cách soạn hồ sơ thể loại mới
-│  └─ agent-writing-studio.md         # ✅ tầm nhìn gốc của chủ repo
-│     (plans/ · results/ không nằm trong repo — sổ riêng của tác giả, xem docs/README.md)
+│  └─ VISION.md                       # ✅ tầm nhìn gốc của chủ repo
+│     (plans/ · results/ không nằm trong repo — sổ riêng của tác giả, xem docs/index.vi.md)
 │
 ├─ shared/
 │  ├─ scripts/

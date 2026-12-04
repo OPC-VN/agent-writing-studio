@@ -19,5 +19,14 @@ voice, and review with provenance instead of a detector score.
 | [`GENRES.md`](GENRES.md) | How to write a new genre profile |
 | [`commands.md`](commands.md) | The seven single-step commands and their order |
 | [`samples/`](samples/README.md) | A synthetic sample case with the expected critique, checked offline by `doctor` |
+| [`VISION.md`](VISION.md) | The owner's original vision: a 5-stage × 5-genre matrix, written before any code |
 
 The reference pages are written in Vietnamese for now; the guide and README come in both languages.
+
+## Not in this folder
+
+`plans/` and `results/` are the studio's **working logs** (per-round specs, task lists, gate logs, raw
+measurements). They live in the author's own records, outside the repository; `.gitignore` blocks both
+names so they never reach the public repository. They record process, not usage — the conclusions worth
+keeping were rewritten into the README, `ARCHITECTURE.md` and `SCORING.md`. When a page mentions an
+"internal gate log" or "internal measurement log", it points there, deliberately without a link.

@@ -89,7 +89,7 @@ sửa cấu hình host. Đọc các dòng in ra, làm theo nếu người dùng 
 
 - **Codex:** mở chính thư mục `~/agent-writing-studio` — ứng dụng desktop: *Open folder* rồi tin cậy thư
   mục; CLI: chạy `codex` bên trong thư mục đó. Codex đọc `AGENTS.md` ở gốc repo; không cần plugin.
-- **Antigravity:** mở chính thư mục đó; agent đọc `GEMINI.md` → `AGENTS.md`.
+- **Antigravity:** mở chính thư mục đó; agent đọc `AGENTS.md` ở gốc repo.
 - Repo bản cũ (trước 0.4.0) còn workspace tên cũ? `install` giữ nguyên nó và không tạo `workspace/`.
   Chạy `python studio.py migrate` để xem kế hoạch dời, rồi `--yes` **sau khi** người dùng đồng ý — xem
   [`docs/troubleshooting.md`](docs/troubleshooting.md#dời-work-sang-workspace).
@@ -184,7 +184,7 @@ của Codex.
 ### Antigravity
 
 Mở thẳng thư mục repo sau `python studio.py install --host antigravity`. Agent đọc
-[`GEMINI.md`](GEMINI.md) → [`AGENTS.md`](AGENTS.md); bảng *Chọn skill theo việc* dẫn tới
+[`AGENTS.md`](AGENTS.md) ở gốc repo; bảng *Chọn skill theo việc* dẫn tới
 `skills/<trục>/SKILL.md`. Lệnh chạy lẻ: bảo agent đọc file tương ứng trong [`commands/`](commands/).
 
 ### Claude Desktop (tab chat)

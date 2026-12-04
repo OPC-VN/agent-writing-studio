@@ -18,7 +18,7 @@ GUIDES = ("GUIDE.md", "GUIDE.vi.md")
 HOST_HEADINGS = {"claude": "### Claude Code", "codex": "### Codex", "antigravity": "### Antigravity",
                  "claude-desktop": "### Claude Desktop"}
 # Tài liệu dạy lệnh cho người dùng hoặc agent. AGENTS.md có trong đây: nó là nguồn hướng dẫn chuẩn.
-TEACHING_DOCS = ["AGENTS.md", "INSTALL.md", "START-HERE.md", "README.md", "README.vi.md",
+TEACHING_DOCS = ["AGENTS.md", "README.md", "README.vi.md",
                  *GUIDES, "docs/troubleshooting.md"]
 PLUGIN_REF = "agent-writing-studio@agent-writing-studio"
 
@@ -102,7 +102,7 @@ class CommandsAreRealTests(unittest.TestCase):
                 self.assertEqual(named - self.commands, set(), f"{rel} dạy lệnh / không có trong commands/")
 
     def test_plugin_install_lines_use_the_real_plugin_ref(self):
-        for rel in [*GUIDES, "INSTALL.md", "README.md", "README.vi.md"]:
+        for rel in [*GUIDES, "README.md", "README.vi.md"]:
             for ref in re.findall(r"claude plugin (?:install|update|uninstall) (\S+)", read(rel)):
                 with self.subTest(doc=rel, ref=ref):
                     self.assertEqual(ref.strip("`.,;"), PLUGIN_REF)

@@ -28,7 +28,11 @@ không đổi; biến `WRITING_STUDIO_DATA` vẫn chạy (bí danh).
 
 - **Cài và dùng gom về `GUIDE.md` / `GUIDE.vi.md`.** `hosts/` đã gộp vào GUIDE (mỗi host một mục) và
   **bị gỡ**: link cũ tới `hosts/…` (kể cả bản phát hành v0.4.2) không còn đích — mở `GUIDE.md#install`.
-  `INSTALL.md`, `START-HERE.md` còn lại làm con trỏ cho prompt cài đã phát tán.
+  `INSTALL.md`, `START-HERE.md` cũng **bị gỡ** — cài và bài đầu tiên chỉ còn ở GUIDE; prompt cài cũ trỏ
+  `INSTALL.md` cần đổi sang `GUIDE.md#install`.
+- **Gỡ `GEMINI.md`.** Antigravity đọc thẳng `AGENTS.md`; `.claude/CLAUDE.md` là con trỏ duy nhất còn lại.
+- **Tài liệu chi tiết gom về `docs/`.** `docs/agent-writing-studio.md` đổi tên thành `docs/VISION.md`;
+  `docs/README.md` gộp vào mục lục `docs/index.md` / `docs/index.vi.md`; bỏ các file `.gitkeep` rỗng.
 - Dời thư mục: `samples/` → `docs/samples/`, test fixtures → `tests/fixtures/`, ảnh README `assets/` →
   `docs/media/`, trang web có bản ở `docs/` (Pages đổi nguồn sang `/docs` ở bước phát hành).
 - `LICENSE` đúng khuôn MIT để GitHub nhận đúng giấy phép.

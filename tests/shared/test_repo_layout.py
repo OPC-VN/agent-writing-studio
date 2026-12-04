@@ -6,7 +6,7 @@ Ba thứ:
    chuẩn (repo-standard v4 đếm mục gốc lạ thành Ghi chú).
 2. **Link GitHub tuyệt đối tới chính repo** (`github.com/OPC-VN/agent-writing-studio/blob|tree/main/<đường>`)
    trong mọi `.md`/`.html` public phải trỏ tới đường còn có trong cây. Hồi quy nó bắt: dời/bỏ một file
-   (vd `hosts/`, `START-HERE.md`) làm gãy link trên trang web và trong prompt cài đã phát tán — thứ
+   (vd `hosts/`, `INSTALL.md`) làm gãy link trên trang web và trong prompt cài đã phát tán — thứ
    `test_markdown_links.py` (chỉ link tương đối trong `.md`) không thấy.
 3. **Link tương đối trong `.html`** (`href`, `src`) phải trỏ tới file/thư mục có thật. Hồi quy nó bắt:
    dời trang web (`index.html`, `install/`) sang `docs/` mà quên ảnh, CSS hay trang con.
@@ -23,8 +23,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 EXPECTED_ROOT = {
     ".claude", ".claude-plugin", ".codex-plugin", ".gitattributes", ".github", ".gitignore", ".mcp.json",
-    "AGENTS.md", "CHANGELOG.md", "CITATION.cff", "ECOSYSTEM.md", "GEMINI.md", "GUIDE.md", "GUIDE.vi.md",
-    "INSTALL.md", "LICENSE", "NOTICE", "README.md", "README.vi.md", "START-HERE.md",
+    "AGENTS.md", "CHANGELOG.md", "CITATION.cff", "ECOSYSTEM.md", "GUIDE.md", "GUIDE.vi.md",
+    "LICENSE", "NOTICE", "README.md", "README.vi.md",
     "commands", "docs", "index.html", "install", "provenance.json",
     "requirements-dev.txt", "shared", "skills", "studio.py", "tests",
 }

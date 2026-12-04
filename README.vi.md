@@ -70,7 +70,7 @@ thích vì sao đó là ranh giới cứng chứ không phải lời khuyên.
 
 ## 2. Ma trận 5 trục × 9 hồ sơ thể loại — và trạng thái thật
 
-Tài liệu tầm nhìn gốc của chủ repo (`docs/agent-writing-studio.md`) mô tả một ma trận **5 giai đoạn ×
+Tài liệu tầm nhìn gốc của chủ repo ([`docs/VISION.md`](docs/VISION.md)) mô tả một ma trận **5 giai đoạn ×
 5 loại hình = 25 giao điểm**. Bản triển khai giữ nguyên ma trận đó nhưng **không đẻ ra 25 skill**.
 
 ### Vì sao là "5 skill × dữ liệu thể loại", không phải 25 skill
@@ -338,16 +338,18 @@ Ba cổng cứng trong chuỗi, qua được mới đi tiếp:
 agent-writing-studio/
 ├─ README.md · README.vi.md     tổng quan tiếng Anh · file bạn đang đọc (bản đầy đủ)
 ├─ GUIDE.md · GUIDE.vi.md       cài đặt, theo từng ứng dụng AI, bài đầu tiên, một ca đi trọn năm trục
-├─ INSTALL.md                   con trỏ sang GUIDE (giữ để prompt cài cũ vẫn chạy)
-├─ START-HERE.md                con trỏ sang «Bài đầu tiên» của GUIDE (giữ cho prompt cũ)
-├─ AGENTS.md                    hướng dẫn chuẩn cho mọi agent (.claude/CLAUDE.md, GEMINI.md là con trỏ)
+├─ AGENTS.md                    hướng dẫn chuẩn cho mọi agent — Codex và Antigravity đọc thẳng;
+│                               .claude/CLAUDE.md là con trỏ một dòng cho Claude Code
+├─ ECOSYSTEM.md                 repo này đứng ở đâu giữa các repo OpcOS khác
+├─ CHANGELOG.md                 nhật ký thay đổi theo phiên bản
 ├─ studio.py                    doctor · install · update · uninstall · migrate (Python 3.10+)
 ├─ NOTICE · provenance.json     dữ liệu và thư viện bên thứ ba, kèm giấy phép
 ├─ LICENSE                      MIT
 ├─ CITATION.cff                 định dạng trích dẫn (nút "Cite this repository" trên GitHub)
 ├─ requirements-dev.txt         thư viện để chạy test
 ├─ .claude-plugin/ .codex-plugin/  manifest plugin cho Claude Code và Codex (cùng một phiên bản)
-├─ .github/workflows/           CI: Windows + macOS, Python 3.10 · 3.12 · 3.13
+├─ .mcp.json                    máy chủ MarkItDown tuỳ chọn (đổi file sang Markdown cho trục 5)
+├─ .github/                     CI Windows + macOS (Python 3.10 · 3.12 · 3.13) · CONTRIBUTING.md · mẫu issue
 │
 ├─ skills/                      NĂM THƯ MỤC, CHÍN SKILL — nguồn duy nhất, plugin nạp từ đây
 │  ├─ 01-context-architect/       Y1 · phỏng vấn bối cảnh, chân dung người viết và độc giả
@@ -370,31 +372,33 @@ agent-writing-studio/
 │  ├─ genres/                     9 hồ sơ thể loại + _schema.md (hợp đồng hình dạng file)
 │  ├─ schemas/                    5 schema JSON: context · draft · critique · polish · provenance
 │  ├─ rules/                      quy tắc máy đọc được: 33 dấu hiệu tiếng Việt, bảng chấm điểm
-│  ├─ scripts/                    script dùng lại: đo, đối chiếu, dựng hồ sơ, xuất docx
+│  ├─ scripts/                    script dùng lại: đo, đối chiếu, dựng hồ sơ, xuất docx, tìm trạm
 │  └─ writers/                    CHỈ schema + hướng dẫn; hồ sơ người thật ở kho tri thức hoặc station
 │
-├─ tests/                       canh cấu trúc skill, hình dạng dữ liệu, liên kết, ranh giới public
-│  ├─ forensics/                  hành vi trục 5 (có từ bản v1)
-│  ├─ genres/                     hồ sơ thể loại đúng schema, slug khớp hai chiều
-│  ├─ shared/                     schema, quy tắc, hàng rào de-name
-│  └─ skills/                     bốn trục viết + kịch bản nghiệm thu dạng văn bản
-│
-├─ index.html                   trang giới thiệu tĩnh — mở thẳng bằng trình duyệt
-├─ install/index.html           trang cài đặt (/install/) — cùng prompt với GUIDE
-│
-├─ docs/
-│  ├─ ARCHITECTURE.md                kiến trúc: vì sao 5 skill chứ không 25, ai đọc gì của ai
-│  ├─ SCORING.md                thang điểm S và C, cách đo thang đó, mẫu báo cáo giám định
+├─ docs/                        MỌI TÀI LIỆU CHI TIẾT — index.vi.md là mục lục
+│  ├─ index.md · index.vi.md      mục lục tài liệu (tiếng Anh · tiếng Việt)
+│  ├─ ARCHITECTURE.md             kiến trúc: vì sao 5 skill chứ không 25, ai đọc gì của ai
+│  ├─ SCORING.md                  thang điểm S và C, cách đo thang đó, mẫu báo cáo giám định
 │  ├─ GENRES.md                   cách soạn một hồ sơ thể loại mới
+│  ├─ VISION.md                   tầm nhìn gốc của chủ repo (ma trận 5×5)
+│  ├─ commands.md                 bảng mọi lệnh, sinh từ commands/
 │  ├─ troubleshooting.md          lỗi hay gặp và cách xử lý
-│  └─ agent-writing-studio.md     tầm nhìn gốc của chủ repo (ma trận 5×5)
+│  ├─ samples/                    một ca mẫu tổng hợp kèm bản chấm kỳ vọng, doctor kiểm offline
+│  ├─ media/                      ảnh cho README, trang web và ảnh xem trước khi chia sẻ
+│  └─ index.html · install/ · site.json  trang GitHub Pages (giới thiệu và cài đặt)
 │
-├─ docs/media/                  ảnh dùng cho README và trang giới thiệu
+├─ index.html · install/        bản sao trang web ở gốc, gỡ khi Pages chuyển sang docs/
 │
-└─ tests/fixtures/              bộ bài mẫu để hiệu chuẩn — GITIGNORED, hiện còn rỗng
+└─ tests/                       canh cấu trúc skill, hình dạng dữ liệu, liên kết, ranh giới public
+   ├─ forensics/                  hành vi trục 5 (có từ bản v1)
+   ├─ genres/                     hồ sơ thể loại đúng schema, slug khớp hai chiều
+   ├─ shared/                     schema, quy tắc, trạm, giao docx, hàng rào de-name
+   ├─ skills/                     bốn trục viết + kịch bản nghiệm thu dạng văn bản
+   └─ fixtures/                   schema manifest bộ bài hiệu chuẩn — bài mẫu GITIGNORED
 ```
 
-Mỗi thư mục gốc có `README.md` riêng nói nó chứa gì và dùng khi nào.
+`skills/`, `shared/`, `shared/writers/`, `tests/`, `tests/fixtures/` và `docs/samples/` có `README.md`
+riêng nói thư mục chứa gì và dùng khi nào; `commands/` tự mô tả qua [`docs/commands.md`](docs/commands.md).
 
 Hai thứ **không có trong cây này**: thư mục ca và corpus nằm ở `workspace/` (Git bỏ qua) hoặc
 station `<trạm>`, hồ sơ người viết ở kho tri thức hoặc station — đều ngoài Git (xem mục 3); còn nhật ký làm việc của xưởng — spec, danh sách task,

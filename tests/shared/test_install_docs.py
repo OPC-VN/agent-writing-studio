@@ -132,23 +132,17 @@ class InstallGuideTests(unittest.TestCase):
                     self.assertIn(f'"{flag}"', source)
 
 
-class LegacyPointerTests(unittest.TestCase):
-    """`INSTALL.md`, `START-HERE.md` là con trỏ GIỮ VÔ THỜI HẠN: prompt cài đã phát tán trỏ `blob/main/INSTALL.md`
-    và bảo agent làm bài mẫu «trong START-HERE.md». Hồi quy nó bắt: ai đó xoá con trỏ, hoặc con trỏ phình lại
-    thành bản hướng dẫn thứ hai trôi khỏi GUIDE."""
+class GuideIsTheOnlyEntryTests(unittest.TestCase):
+    """0.5.0, trước khi ra public (chủ repo chốt): gốc repo không còn file con trỏ — `INSTALL.md`,
+    `START-HERE.md`, `GEMINI.md` đã gỡ; cài và bài đầu tiên chỉ sống ở GUIDE. Hồi quy nó bắt: ai đó dựng lại
+    một bản hướng dẫn thứ hai ở gốc, rồi nó trôi khỏi GUIDE."""
 
-    def test_pointers_exist_are_short_and_lead_to_both_guides(self):
-        for rel, anchor_vi, anchor_en in (("INSTALL.md", "GUIDE.vi.md#cài-đặt", "GUIDE.md#install"),
-                                          ("START-HERE.md", "GUIDE.vi.md#bài-đầu-tiên-mười-phút",
-                                           "GUIDE.md#first-exercise-ten-minutes")):
-            text = read(rel)
+    def test_no_pointer_files_at_root(self):
+        for rel in ("INSTALL.md", "START-HERE.md", "GEMINI.md"):
             with self.subTest(file=rel):
-                self.assertLessEqual(len([l for l in text.splitlines() if l.strip()]), 6)
-                self.assertIn(f"]({anchor_vi})", text)
-                self.assertIn(f"]({anchor_en})", text)
-                self.assertNotIn("```", text, "con trỏ không chứa lệnh — lệnh chỉ sống ở GUIDE")
+                self.assertFalse((ROOT / rel).exists(), f"{rel} đã gộp vào GUIDE/AGENTS — đừng dựng lại")
 
-    def test_pointer_anchors_exist_in_the_guides(self):
+    def test_guide_anchors_used_by_readme_and_agents_exist(self):
         for rel, heading in (("GUIDE.vi.md", "## Cài đặt"), ("GUIDE.vi.md", "## Bài đầu tiên (mười phút)"),
                              ("GUIDE.md", "## Install"), ("GUIDE.md", "## First exercise (ten minutes)")):
             with self.subTest(file=rel, heading=heading):
@@ -169,12 +163,10 @@ class HostAndPointerTests(unittest.TestCase):
                 with self.subTest(file=rel, host=host):
                     self.assertTrue(any(line.startswith(heading) for line in lines))
 
-    def test_claude_and_gemini_files_only_point_to_agents(self):
-        for name in (".claude/CLAUDE.md", "GEMINI.md"):
-            with self.subTest(file=name):
-                text = read(name)
-                self.assertIn("AGENTS.md", text)
-                self.assertLess(len(text.split()), 80, f"{name} là con trỏ, không chứa luật riêng")
+    def test_claude_md_only_points_to_agents(self):
+        text = read(".claude/CLAUDE.md")
+        self.assertIn("AGENTS.md", text)
+        self.assertLess(len(text.split()), 80, ".claude/CLAUDE.md là con trỏ, không chứa luật riêng")
 
     def test_claude_md_lives_in_dot_claude_and_imports_agents_md(self):
         # `claude plugin validate --strict` đỏ khi có `CLAUDE.md` ở gốc plugin; `@import` tính đường từ file chứa nó.
@@ -213,7 +205,7 @@ class WebInstallTests(unittest.TestCase):
 
 # Trang người dùng mở ra rồi gõ lệnh theo. Mac: `python` thường không có, `python3` của hệ thống có thể
 # là 3.9 (studio.py cần 3.10+) — trang nào dạy `python studio.py` phải nói tên macOS là `python3.12`.
-ENTRY_PAGES = ("README.md", "README.vi.md", "GUIDE.md", "GUIDE.vi.md", "INSTALL.md", "START-HERE.md",
+ENTRY_PAGES = ("README.md", "README.vi.md", "GUIDE.md", "GUIDE.vi.md",
                "index.html", "install/index.html", "docs/troubleshooting.md")
 BARE_PYTHON3 = re.compile(r"\bpython3\b(?![.\d])")
 

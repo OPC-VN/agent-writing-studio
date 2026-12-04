@@ -92,7 +92,7 @@ follow them if the user agrees.
 
 - **Codex:** open the `~/agent-writing-studio` folder itself — desktop app: *Open folder* and trust it;
   CLI: run `codex` inside that folder. Codex reads `AGENTS.md` at the repository root; no plugin needed.
-- **Antigravity:** open that same folder; the agent reads `GEMINI.md` → `AGENTS.md`.
+- **Antigravity:** open that same folder; the agent reads `AGENTS.md` at the repository root.
 - An old checkout (before 0.4.0) still has the workspace under its old name? `install` leaves it alone
   and does not create `workspace/`. Run `python studio.py migrate` to preview the move, then `--yes`
   **after** the user agrees — see
@@ -191,7 +191,7 @@ check with Codex's own plugin command.
 ### Antigravity
 
 Open the repository folder after `python studio.py install --host antigravity`. The agent reads
-[`GEMINI.md`](GEMINI.md) → [`AGENTS.md`](AGENTS.md); its routing table leads to
+[`AGENTS.md`](AGENTS.md) at the repository root; its routing table leads to
 `skills/<axis>/SKILL.md`. To run one step, ask the agent to read the matching file in
 [`commands/`](commands/).
 

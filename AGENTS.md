@@ -1,8 +1,8 @@
 # AGENTS.md — agent-writing-studio
 
 > File hướng dẫn **chuẩn** cho mọi AI agent (Claude Code · Codex · Antigravity · tool nào đọc
-> `AGENTS.md`). `.claude/CLAUDE.md` (một dòng `@../AGENTS.md`) và `GEMINI.md` chỉ là con trỏ về file
-> này — sửa **ở đây**.
+> `AGENTS.md`). Codex và Antigravity đọc thẳng file này; `.claude/CLAUDE.md` (một dòng `@../AGENTS.md`)
+> là con trỏ duy nhất, cho Claude Code — sửa **ở đây**.
 
 ## 0. Ranh giới source và dữ liệu
 
