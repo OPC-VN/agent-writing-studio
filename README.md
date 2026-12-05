@@ -229,4 +229,4 @@ project, please link back to it so readers can find the original.
 
 **Nguyễn Quang Đức** — founder and CEO of KPIM and co-founder of COMPA Class; Data/AI practitioner and instructor in Vietnam.
 
-Website: https://ducnguyen.vn · GitHub: [@ducnguyen221](https://github.com/ducnguyen221) · Contact: ducnguyen.ams@gmail.com
+Website: https://opc-os.one/ · GitHub: [OPC-VN](https://github.com/OPC-VN) · Contact: ducnguyen.ams@gmail.com
