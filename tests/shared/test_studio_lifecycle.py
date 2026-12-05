@@ -15,10 +15,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.shared.test_station_paths import ROOT_VAR
+
 
 ROOT = Path(__file__).resolve().parents[2]
 STUDIO = ROOT / "studio.py"
-VARS = ("WS_AGENT_WRITING_STUDIO", "WRITING_STUDIO_DATA", "OPCOS_WORKSPACES", "WRITING_STUDIO_KNOWLEDGE",
+VARS = ("WS_AGENT_WRITING_STUDIO", "WRITING_STUDIO_DATA", "OPCOS_WORKSPACES", ROOT_VAR, "WRITING_STUDIO_KNOWLEDGE",
         "OPCOS_BRAIN_PATH")
 STATUSES = {"PASS", "WARN", "FAIL", "NOT_CHECKED"}
 
@@ -194,6 +196,7 @@ class MigrationTests(StudioCase):
         (self.repo / "shared" / "scripts").mkdir(parents=True)
         shutil.copyfile(STUDIO.parent / "shared" / "scripts" / "station.py",
                         self.repo / "shared" / "scripts" / "station.py")
+        shutil.copyfile(ROOT / "workspace.station.json", self.repo / "workspace.station.json")
         self.old, self.new = self.repo / ".work", self.repo / "workspace"
 
     def studio(self, *args):
@@ -299,6 +302,7 @@ class UpdateTests(StudioCase):
         (checkout / "shared" / "scripts").mkdir(parents=True)  # 0.5.0: bộ phân giải trạm dùng chung
         shutil.copyfile(STUDIO.parent / "shared" / "scripts" / "station.py",
                         checkout / "shared" / "scripts" / "station.py")
+        shutil.copyfile(ROOT / "workspace.station.json", checkout / "workspace.station.json")
         (checkout / "README.md").write_text("bản đầu\n", encoding="utf-8")
         ident = ["-c", "user.name=test", "-c", "user.email=test@example.invalid"]
         for argv in (["init", "-q"], ["add", "-A"], [*ident, "commit", "-q", "-m", "init"]):

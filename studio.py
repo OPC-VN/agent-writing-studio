@@ -117,13 +117,17 @@ def workspace_state() -> str:
 
 def resolve_data(station_arg: str | None = None) -> tuple[str, Path]:
     """(chế độ, gốc dữ liệu). Thứ tự ở `shared/scripts/station.py`: --station → WS_AGENT_WRITING_STUDIO →
-    WRITING_STUDIO_DATA (bí danh) → <OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio → workspace trong repo.
+    WRITING_STUDIO_DATA (bí danh) → bộ phân giải trạm chung → workspace trong repo.
 
     Workspace trong repo là `workspace/`; chỉ khi repo còn `.work/` (tên cũ) mà CHƯA có `workspace/`
     thì đọc `.work/` — chế độ `legacy`, doctor báo WARN và chỉ lệnh `migrate`.
     Không có mặc định nào đoán trong thư mục home. Biến trạm là đường tương đối → `STATION.StationError`.
     """
     _, station = STATION.resolve_station(station_arg)
+    return _data_at(station)
+
+
+def _data_at(station: Path | None) -> tuple[str, Path]:
     if station is not None:
         return "station", station
     if workspace_state() == "legacy":
@@ -262,14 +266,15 @@ def check_data():
     if workspace_state() == "both":
         return FAIL, "data", BOTH_HINT
     try:
-        mode, root = resolve_data()
+        source, station = STATION.resolve_station()
+        mode, root = _data_at(station)
+        moved = STATION.moved_alias(source, station)
     except STATION.StationError as error:
         return FAIL, "data", str(error)
     if mode == "legacy":
         return WARN, "data", f"đang đọc {root} (tên cũ trước 0.4.0) — {MIGRATE_HINT}"
     if mode == "workspace":
         return PASS, "data", f"workspace {root} (mặc định; Git bỏ qua) — đặt {STATION_ENV} nếu muốn station riêng"
-    moved = STATION.moved_alias(*STATION.resolve_station())
     if moved is not None:
         return WARN, "data", (f"bí danh {STATION.ALIAS_ENV} trỏ {root} không còn; trạm đã dời tới {moved} — "
                               f"đặt {STATION.STATION_ENV} (hoặc gỡ bí danh) rồi mở terminal mới; ĐỪNG chạy install")
@@ -397,11 +402,15 @@ def station_skeleton(root: Path) -> dict[Path, str]:
 
 def cmd_install(args) -> int:
     try:
-        mode, root = resolve_data(args.station)
+        source, station = STATION.resolve_station(args.station)
+        mode, root = _data_at(station)
+        moved = STATION.moved_alias(source, station)
+    except STATION.StationResolverError as error:
+        sys.stderr.write(str(error))
+        return EXIT_REFUSED
     except STATION.StationError as error:
         print(f"Từ chối: {error}.", file=sys.stderr)
         return EXIT_REFUSED
-    moved = STATION.moved_alias(*STATION.resolve_station(args.station))
     if moved is not None:
         print(f"Từ chối: bí danh {STATION.ALIAS_ENV} trỏ {root} không còn, còn trạm đã dời tới {moved}. "
               f"Dựng lại {root} sẽ tách đôi dữ liệu. Đặt {STATION.STATION_ENV}={moved} (hoặc gỡ bí danh) "
@@ -515,7 +524,7 @@ def rename_or_report(source: Path, target: Path) -> bool:
 def cmd_migrate(args) -> int:
     """Dời `.work/` → `workspace/` (hoặc ngược lại với --undo) bằng một lần đổi tên thư mục."""
     journal = WORKSPACE / JOURNAL_NAME
-    if any(env_path(name) for name in (STATION_ENV, ALIAS_ENV, WORKSPACES_ENV)):
+    if any(env_path(name) for name in (STATION_ENV, ALIAS_ENV, STATION.ROOT_ENV, WORKSPACES_ENV)):
         print("Ghi chú: biến trạm đang đặt — migrate chỉ đổi tên thư mục trong repo, không đụng station.")
     if args.undo:
         return undo_migrate(args, journal)
@@ -592,7 +601,7 @@ def build_parser() -> argparse.ArgumentParser:
     doctor.add_argument("--json", action="store_true", help="in dạng JSON cho máy đọc")
     install = sub.add_parser("install", help="dựng thư mục dữ liệu + in lệnh đăng ký host")
     install.add_argument("--station", help=f"station ngoài repo (mặc định: ${STATION_ENV}, ${ALIAS_ENV}, "
-                                           f"${WORKSPACES_ENV}/_STUDIOS/{NAME}, rồi workspace/)")
+                                           "bộ phân giải trạm chung, rồi workspace/)")
     install.add_argument("--host", choices=HOSTS, default="claude")
     install.add_argument("--dry-run", action="store_true", help="chỉ in, không tạo gì")
     update = sub.add_parser("update", help="git pull --ff-only khi checkout sạch")

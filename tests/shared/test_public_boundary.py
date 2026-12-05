@@ -57,13 +57,14 @@ LEGACY_ALLOWED = {
 # danh sách cấm riêng) không đọc danh sách này: file được phép vẫn bị quét đủ.
 ECOSYSTEM_NAME = s(79, 112, 99, 79, 83)                                            # tên hệ sinh thái
 WORKSPACES_VAR = s(79, 80, 67, 79, 83) + "_WORKSPACES"                             # biến cây trạm chung
+ROOT_VAR = s(79, 80, 67, 79, 83) + "_ROOT"                                        # biến gốc hệ điều phối
 ECOSYSTEM_SITE = "opc-vn.github.io/" + s(111, 112, 99, 111, 115)                    # trang của hệ sinh thái
 ECOSYSTEM_DOCS = {"README.md", "README.vi.md", "ECOSYSTEM.md", "GUIDE.md", "GUIDE.vi.md", "docs/index.md",
                   "docs/index.vi.md", "AGENTS.md", "CHANGELOG.md",
                   "docs/index.html", "docs/install/index.html"}  # trang web chỉ ở docs/ (DN7, TK11)
 WORKSPACES_CODE = {"studio.py", "shared/scripts/station.py", "tests/shared/test_station_paths.py"}
 ALLOWED_TOKENS = {**{rel: (ECOSYSTEM_SITE, WORKSPACES_VAR, ECOSYSTEM_NAME) for rel in ECOSYSTEM_DOCS},
-                  **{rel: (WORKSPACES_VAR,) for rel in WORKSPACES_CODE}}
+                  **{rel: (WORKSPACES_VAR, ROOT_VAR) for rel in WORKSPACES_CODE}}
 
 
 def legacy_hit(rel: str, text: str) -> bool:
@@ -150,6 +151,8 @@ class PublicBoundaryTests(unittest.TestCase):
         self.assertTrue(legacy_hit(doc, s(79, 80, 67, 79, 83) + "_KNOWLEDGE"), "tên biến cũ vẫn bị bắt")
         self.assertTrue(legacy_hit(doc, s(111, 112, 99, 111, 115) + " root"), "viết thường vẫn bị bắt")
         self.assertFalse(legacy_hit(code, f'os.environ.get("{WORKSPACES_VAR}")'))
+        self.assertFalse(legacy_hit(code, f'os.environ.get("{ROOT_VAR}")'))
+        self.assertTrue(legacy_hit("skills/02-cowriter/SKILL.md", f'os.environ.get("{ROOT_VAR}")'))
         self.assertTrue(legacy_hit(code, f"# chạy trong {ECOSYSTEM_NAME}"), "mã không được nhắc tên hệ sinh thái")
         self.assertTrue(legacy_hit("skills/02-cowriter/SKILL.md", ECOSYSTEM_NAME), "file ngoài danh sách")
 

@@ -5,8 +5,7 @@ Thứ tự (0.5.0), dừng ở bậc đầu tiên có giá trị:
 1. `--station <đường>` trên dòng lệnh;
 2. `WS_AGENT_WRITING_STUDIO` — tên biến chuẩn của cây trạm dùng chung (`WS_<TÊN REPO>`);
 3. `WRITING_STUDIO_DATA` — **bí danh** cũ, vẫn chạy, `doctor` nhắc đổi tên;
-4. `OPCOS_WORKSPACES` có đặt → `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio` (luật hậu tố `-studio`
-   của cây trạm chung; repo không gọi công cụ ngoài để tra đường);
+4. có biến gốc hệ thống hoặc `OPCOS_WORKSPACES` → hỏi bộ phân giải trạm của hệ điều phối;
 5. không có gì → `("repo", None)`: người gọi dùng thư mục trong repo như trước (`workspace/`,
    `shared/writers/`).
 
@@ -18,11 +17,14 @@ Biến được đọc **lúc gọi**, không lúc nạp module. Chỉ dùng th�
 from __future__ import annotations
 
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 STUDIO_KEY = "agent-writing-studio"
 STATION_ENV = "WS_AGENT_WRITING_STUDIO"
 ALIAS_ENV = "WRITING_STUDIO_DATA"
+ROOT_ENV = "OPCOS_ROOT"
 WORKSPACES_ENV = "OPCOS_WORKSPACES"
 STUDIOS_DIR = "_STUDIOS"
 REPO = "repo"
@@ -30,7 +32,11 @@ CLI = "--station"
 
 
 class StationError(ValueError):
-    """Biến trạm đặt sai (đường tương đối). Người gọi in lỗi và thoát, không đoán."""
+    """Không phân giải được trạm. Người gọi báo lỗi và dừng trước khi ghi."""
+
+
+class StationResolverError(StationError):
+    """Thông điệp nguyên văn từ stderr của bộ phân giải trạm."""
 
 
 def _env_dir(name: str) -> Path | None:
@@ -44,6 +50,40 @@ def _env_dir(name: str) -> Path | None:
     return path
 
 
+def _shared_station() -> tuple[str, Path] | None:
+    source = ROOT_ENV
+    root = _env_dir(source)
+    if root is None:
+        source = WORKSPACES_ENV
+        tree = _env_dir(source)
+        if tree is None:
+            return None
+        root = tree.parent
+
+    resolver = root / "system/operations/lib/ws_resolve.py"
+    if not resolver.is_file():
+        raise StationError(f"WS_BAD_CONFIG: không tìm thấy bộ phân giải trạm {resolver}")
+    manifest = Path(__file__).resolve().parents[2] / "workspace.station.json"
+    env = os.environ.copy()
+    # Hỏi đích mặc định kể cả khi đang kiểm một bí danh cũ đã được chọn ở bậc trước.
+    for name in (STATION_ENV, ALIAS_ENV):
+        env.pop(name, None)
+    env["PYTHONIOENCODING"] = "utf-8"
+    try:
+        result = subprocess.run(
+            [sys.executable, str(resolver), "station", STUDIO_KEY, "--manifest", str(manifest)],
+            capture_output=True, encoding="utf-8", env=env,
+        )
+    except OSError as error:
+        raise StationError(f"WS_BAD_CONFIG: không chạy được bộ phân giải trạm {resolver}: {error}") from error
+    if result.returncode != 0:
+        raise StationResolverError(result.stderr)
+    lines = result.stdout.splitlines()
+    if len(lines) != 1 or not Path(lines[0]).is_absolute():
+        raise StationError(f"WS_BAD_CONFIG: bộ phân giải trạm {resolver} không trả một đường tuyệt đối")
+    return source, Path(lines[0])
+
+
 def resolve_station(station_arg: str | None = None) -> tuple[str, Path | None]:
     """(nguồn, gốc trạm). Nguồn là `--station`, tên biến đã dùng, hoặc `repo` (gốc `None`)."""
     if station_arg and station_arg.strip():
@@ -52,10 +92,7 @@ def resolve_station(station_arg: str | None = None) -> tuple[str, Path | None]:
         path = _env_dir(name)
         if path is not None:
             return name, path
-    tree = _env_dir(WORKSPACES_ENV)
-    if tree is not None:
-        return WORKSPACES_ENV, tree / STUDIOS_DIR / STUDIO_KEY
-    return REPO, None
+    return _shared_station() or (REPO, None)
 
 
 def moved_alias(source: str, root: Path | None) -> Path | None:
@@ -66,9 +103,8 @@ def moved_alias(source: str, root: Path | None) -> Path | None:
     """
     if source != ALIAS_ENV or root is None or root.exists():
         return None
-    tree = _env_dir(WORKSPACES_ENV)
-    shared = tree / STUDIOS_DIR / STUDIO_KEY if tree is not None else None
-    return shared if shared is not None and shared.is_dir() else None
+    resolved = _shared_station()
+    return resolved[1] if resolved is not None and resolved[1].is_dir() else None
 
 
 def _same_place(a: Path, b: Path) -> bool:

@@ -30,6 +30,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE_BUILD = ROOT / "shared/scripts/profile_build.py"
@@ -48,8 +50,7 @@ def load_module(name, path):
 
 def no_station_env():
     """Môi trường không có biến trạm nào (định nghĩa lại đầy đủ ở dưới; dùng sớm ở các ca cũ)."""
-    names = ("WS_AGENT_WRITING_STUDIO", "WRITING_STUDIO_DATA", "OPCOS_WORKSPACES")
-    return {k: v for k, v in os.environ.items() if k not in names}
+    return clean_env()
 
 
 class TestWritersDir(unittest.TestCase):
@@ -217,11 +218,49 @@ STATION_MODULE = ROOT / "shared/scripts/station.py"
 WS_VAR = "WS_AGENT_WRITING_STUDIO"
 ALIAS_VAR = "WRITING_STUDIO_DATA"
 TREE_VAR = "OPCOS_WORKSPACES"
-STATION_VARS = (WS_VAR, ALIAS_VAR, TREE_VAR)
+ROOT_VAR = "OPCOS_ROOT"
+STATION_VARS = (WS_VAR, ALIAS_VAR, TREE_VAR, ROOT_VAR)
+STATION_MANIFEST = {
+    "version": 1,
+    "repo_key": "agent-writing-studio",
+    "station_env": WS_VAR,
+    "area_id": "writing",
+}
+
+
+def fake_station_tree(root: Path, station: Path) -> Path:
+    """Dựng bộ phân giải và bản đồ giả. Biến trạm được ưu tiên như ở bộ phân giải thật."""
+    resolver = root / "system/operations/lib/ws_resolve.py"
+    resolver.parent.mkdir(parents=True)
+    mapping = resolver.with_name("map.json")
+    mapping.write_text(json.dumps({"writing": str(station)}), encoding="utf-8")
+    resolver.write_text(
+        """import json
+import os
+import sys
+from pathlib import Path
+
+command, repo, flag, file = sys.argv[1:]
+assert (command, repo, flag) == ("station", "agent-writing-studio", "--manifest")
+expected = {"version": 1, "repo_key": repo, "station_env": "WS_AGENT_WRITING_STUDIO", "area_id": "writing"}
+try:
+    doc = json.loads(Path(file).read_text(encoding="utf-8"))
+    if doc != expected or type(doc["version"]) is not int:
+        raise ValueError("invalid station manifest")
+except (OSError, ValueError):
+    print("WS_BAD_MANIFEST: invalid station manifest\\nTờ khai trạm cần được kiểm tra.", file=sys.stderr)
+    raise SystemExit(2)
+mapping = json.loads(Path(__file__).with_name("map.json").read_text(encoding="utf-8"))
+print(os.environ.get("WS_AGENT_WRITING_STUDIO") or os.environ.get("WRITING_STUDIO_DATA")
+      or mapping[doc["area_id"]])
+""",
+        encoding="utf-8",
+    )
+    return mapping
 
 
 def clean_env(**extra):
-    """Môi trường không có biến trạm nào — máy chạy test có thể đặt cả ba ở biến User."""
+    """Môi trường không có biến trạm nào của máy chạy test."""
     env = {k: v for k, v in os.environ.items() if k not in STATION_VARS}
     env.update(extra)
     return env
@@ -232,9 +271,118 @@ def abs_dir(name):
     return str(Path(base) / name)
 
 
+class TestWorkspaceStationContract(unittest.TestCase):
+    @pytest.fixture(autouse=True)
+    def use_tmp_path(self, tmp_path):
+        self.tmp = tmp_path
+
+    def setUp(self):
+        if not hasattr(self, "tmp"):  # unittest không cấp fixture của pytest.
+            temp = tempfile.TemporaryDirectory()
+            self.addCleanup(temp.cleanup)
+            self.tmp = Path(temp.name)
+        self.repo = self.tmp / "repo"
+        for rel in ("studio.py", "shared/scripts/station.py", ".claude-plugin/plugin.json"):
+            target = self.repo / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / rel, target)
+        self.system_root = self.tmp / "system-root"
+        self.tree = self.system_root / "workspaces"
+        self.default = self.tree / "_STUDIOS" / "agent-writing-studio"
+        self.mapping = fake_station_tree(self.system_root, self.default)
+        self.env = clean_env(**{ROOT_VAR: str(self.system_root), TREE_VAR: str(self.tree)})
+
+    def write_manifest(self, **updates):
+        (self.repo / "workspace.station.json").write_text(
+            json.dumps(dict(STATION_MANIFEST, **updates)), encoding="utf-8"
+        )
+
+    def install(self, *args):
+        return subprocess.run(
+            [sys.executable, str(self.repo / "studio.py"), "install", *args],
+            cwd=self.tmp,
+            env=dict(self.env, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1"),
+            capture_output=True,
+            encoding="utf-8",
+        )
+
+    def assert_refused_without_writes(self, message):
+        before = set(self.tmp.rglob("*"))
+        result = self.install()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn(message, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(set(self.tmp.rglob("*")), before)
+        return result
+
+    def test_manifest_missing(self):
+        result = self.assert_refused_without_writes("WS_BAD_MANIFEST")
+        self.assertEqual(result.stderr, "WS_BAD_MANIFEST: invalid station manifest\nTờ khai trạm cần được kiểm tra.\n")
+
+    def test_manifest_version_wrong_type(self):
+        self.write_manifest(version="1")
+        self.assert_refused_without_writes("WS_BAD_MANIFEST")
+
+    def test_manifest_repo_key_mismatch(self):
+        self.write_manifest(repo_key="wrong-studio")
+        self.assert_refused_without_writes("WS_BAD_MANIFEST")
+
+    def test_manifest_station_env_mismatch(self):
+        self.write_manifest(station_env="WS_WRONG_STUDIO")
+        self.assert_refused_without_writes("WS_BAD_MANIFEST")
+
+    def test_manifest_area_id_mismatch(self):
+        self.write_manifest(area_id="wrong_area")
+        self.assert_refused_without_writes("WS_BAD_MANIFEST")
+
+    def test_root_resolver_takes_precedence_over_workspaces_parent(self):
+        self.write_manifest()
+        other = self.tmp / "other"
+        fake_station_tree(other, self.tmp / "wrong-station")
+        self.env[TREE_VAR] = str(other / "workspaces")
+        result = self.install("--dry-run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"Dữ liệu: station {self.default}", result.stdout)
+
+    def test_root_only_uses_changed_mapping(self):
+        self.write_manifest()
+        self.env.pop(TREE_VAR)
+        new = self.tree / "tram mới" / "xưởng viết"
+        self.mapping.write_text(json.dumps({"writing": str(new)}), encoding="utf-8")
+        result = self.install()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"Dữ liệu: station {new}", result.stdout)
+        self.assertTrue((new / "work").is_dir())
+        self.assertFalse(self.default.exists())
+
+    def test_missing_resolver_is_config_error(self):
+        self.write_manifest()
+        self.env[ROOT_VAR] = str(self.tmp / "missing-system-root")
+        self.assert_refused_without_writes("WS_BAD_CONFIG")
+
+    def test_cli_and_station_variables_win_before_shared_station(self):
+        cli, preferred, alias = (self.tmp / part for part in ("cli", "preferred", "alias"))
+        alias.mkdir()
+        self.env.update({WS_VAR: str(preferred), ALIAS_VAR: str(alias)})
+        for args, dest, unset in ((("--station", str(cli)), cli, None),
+                                  ((), preferred, WS_VAR), ((), alias, ALIAS_VAR)):
+            with self.subTest(dest=dest):
+                result = self.install(*args, "--dry-run")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"Dữ liệu: station {dest}", result.stdout)
+            if unset:
+                self.env.pop(unset)
+
+    def test_standalone_works_without_manifest(self):
+        self.env = clean_env()
+        result = self.install()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.repo / "workspace" / ".gitignore").is_file())
+
+
 class TestResolveStation(unittest.TestCase):
     """Thứ tự cam kết (SPEC FR2): --station → WS_AGENT_WRITING_STUDIO → WRITING_STUDIO_DATA (bí danh) →
-    <OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio → workspace trong repo. Biến rỗng = không đặt;
+    bộ phân giải trạm chung → workspace trong repo. Biến rỗng = không đặt;
     biến là đường tương đối = lỗi rõ, không đoán."""
 
     def setUp(self):
@@ -258,8 +406,12 @@ class TestResolveStation(unittest.TestCase):
         self.assertEqual(got, (ALIAS_VAR, Path(abs_dir("alias"))))
 
     def test_cay_chung_cho_ra_duong_studios(self):
-        got = self.resolve(**{TREE_VAR: abs_dir("tree")})
-        self.assertEqual(got, (TREE_VAR, Path(abs_dir("tree")) / "_STUDIOS" / "agent-writing-studio"))
+        with tempfile.TemporaryDirectory() as tmp:
+            system_root = Path(tmp)
+            tree = system_root / "workspaces"
+            studio = tree / "_STUDIOS" / "agent-writing-studio"
+            fake_station_tree(system_root, studio)
+            self.assertEqual(self.resolve(**{TREE_VAR: str(tree)}), (TREE_VAR, studio))
 
     def test_khong_co_gi_la_repo(self):
         self.assertEqual(self.resolve(), ("repo", None))
@@ -366,15 +518,20 @@ class TestCallersShareTheResolver(unittest.TestCase):
     def test_writers_va_work_theo_cay_chung(self):
         writers = load_module("tk6_profile_build2", PROFILE_BUILD)
         work = load_module("tk6_extract2", EXTRACT)
-        studio = Path(abs_dir("tree")) / "_STUDIOS" / "agent-writing-studio"
-        with mock.patch.dict(os.environ, clean_env(**{TREE_VAR: abs_dir("tree")}), clear=True):
-            self.assertEqual(writers.writers_dir(), studio / "writers")
-            self.assertEqual(work.default_work_dir(), studio / "work")
+        with tempfile.TemporaryDirectory() as tmp:
+            system_root = Path(tmp)
+            tree = system_root / "workspaces"
+            studio = tree / "nhom-moi" / "agent-writing-studio"
+            fake_station_tree(system_root, studio)
+            with mock.patch.dict(os.environ, clean_env(**{TREE_VAR: str(tree)}), clear=True):
+                self.assertEqual(writers.writers_dir(), studio / "writers")
+                self.assertEqual(work.default_work_dir(), studio / "work")
 
     def doctor(self, **env):
-        run_env = clean_env(PYTHONIOENCODING="utf-8", **env)
-        result = subprocess.run([sys.executable, str(ROOT / "studio.py"), "doctor", "--json"], env=run_env,
-                                capture_output=True, text=True, encoding="utf-8")
+        with tempfile.TemporaryDirectory() as home:
+            run_env = clean_env(HOME=home, USERPROFILE=home, PYTHONIOENCODING="utf-8", **env)
+            result = subprocess.run([sys.executable, str(ROOT / "studio.py"), "doctor", "--json"], env=run_env,
+                                    capture_output=True, text=True, encoding="utf-8")
         return result, {row["check"]: row for row in json.loads(result.stdout or "[]")}
 
     def test_doctor_in_nguon_tram_moi(self):
@@ -391,9 +548,14 @@ class TestCallersShareTheResolver(unittest.TestCase):
 
     def test_doctor_cay_chung_in_nguon_cay_chung(self):
         with tempfile.TemporaryDirectory() as tmp:
-            _, rows = self.doctor(**{TREE_VAR: tmp})
+            system_root = Path(tmp)
+            tree = system_root / "workspaces"
+            studio = tree / "nhom-moi" / "agent-writing-studio"
+            fake_station_tree(system_root, studio)
+            _, rows = self.doctor(**{TREE_VAR: str(tree)})
         self.assertIn(TREE_VAR, rows["data-source"]["detail"])
         self.assertIn("agent-writing-studio", rows["data"]["detail"])
+        self.assertIn(str(studio), rows["data"]["detail"])
 
     def test_doctor_bien_tuong_doi_la_fail(self):
         result, rows = self.doctor(**{WS_VAR: "tram-tuong-doi"})
@@ -410,29 +572,34 @@ class TestCallersShareTheResolver(unittest.TestCase):
 
     def tach_doi(self, tmp):
         """Trạm đã dời vào cây chung; tiến trình chỉ còn bí danh trỏ chỗ cũ (đã gỡ)."""
-        moi = Path(tmp) / "tree" / "_STUDIOS" / "agent-writing-studio"
+        system_root = Path(tmp)
+        tree = system_root / "workspaces"
+        moi = tree / "nhom-moi" / "agent-writing-studio"
+        fake_station_tree(system_root, moi)
         moi.mkdir(parents=True)
-        cu = Path(tmp) / "writing"
-        return cu, {ALIAS_VAR: str(cu), TREE_VAR: str(Path(tmp) / "tree")}
+        cu = system_root / "writing"
+        return cu, moi, {ALIAS_VAR: str(cu), TREE_VAR: str(tree)}
 
     def test_install_tu_choi_dung_lai_tram_cu_khi_tram_da_doi(self):
         """Review TK10 (NS1/F3): `install` dựng lại `writing` rỗng = tách đôi dữ liệu."""
         with tempfile.TemporaryDirectory() as tmp:
-            cu, env = self.tach_doi(tmp)
+            cu, moi, env = self.tach_doi(tmp)
             result = subprocess.run([sys.executable, str(ROOT / "studio.py"), "install"],
                                     env=clean_env(PYTHONIOENCODING="utf-8", **env),
                                     capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
             self.assertIn(WS_VAR, result.stderr)
+            self.assertIn(str(moi), result.stderr)
             self.assertFalse(cu.exists(), "không được dựng lại trạm cũ")
 
     def test_doctor_tram_da_doi_khong_khuyen_install(self):
         with tempfile.TemporaryDirectory() as tmp:
-            _, env = self.tach_doi(tmp)
+            _, moi, env = self.tach_doi(tmp)
             _, rows = self.doctor(**env)
         self.assertEqual(rows["data"]["status"], "WARN")
         self.assertIn("ĐỪNG chạy install", rows["data"]["detail"])
         self.assertIn(WS_VAR, rows["data"]["detail"])
+        self.assertIn(str(moi), rows["data"]["detail"])
 
     def test_profile_build_bien_tuong_doi_thoat_ma_2(self):
         """Review TK10 (Tech B F1): cùng lối thoát với extract/export_docx, không traceback."""

@@ -26,7 +26,7 @@ EXPECTED_ROOT = {
     "AGENTS.md", "CHANGELOG.md", "CITATION.cff", "ECOSYSTEM.md", "GUIDE.md", "GUIDE.vi.md",
     "LICENSE", "NOTICE", "README.md", "README.vi.md",
     "commands", "docs", "provenance.json",
-    "requirements-dev.txt", "shared", "skills", "studio.py", "tests",
+    "requirements-dev.txt", "shared", "skills", "studio.py", "tests", "workspace.station.json",
 }
 
 SELF_LINK = re.compile(r"https://github\.com/OPC-VN/agent-writing-studio/(?:blob|tree)/main/([^\s\"')#?]+)")

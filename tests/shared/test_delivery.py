@@ -26,6 +26,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
+from tests.shared.test_station_paths import fake_station_tree
+
 
 ROOT = Path(__file__).resolve().parents[2]
 STUDIO = ROOT / "studio.py"
@@ -41,7 +43,7 @@ def load_export():
 
 XD = load_export()
 # Tên biến lấy từ resolver dùng chung — không chép tên cây trạm chung vào file test.
-STATION_VARS = (XD.STATION.STATION_ENV, XD.STATION.ALIAS_ENV, XD.STATION.WORKSPACES_ENV)
+STATION_VARS = (XD.STATION.STATION_ENV, XD.STATION.ALIAS_ENV, XD.STATION.WORKSPACES_ENV, XD.STATION.ROOT_ENV)
 WORKSPACES_VAR = XD.STATION.WORKSPACES_ENV
 
 try:  # thư viện tuỳ chọn — giống test_export_docx
@@ -138,6 +140,7 @@ class InstallSkeletonTests(unittest.TestCase):
         self.assertFalse((self.station / "INDEX.md").exists())
 
     def test_cay_tram_chung_tu_tim_duong_studios(self):
+        fake_station_tree(self.tmp, self.station)
         env = dict(self.env, **{WORKSPACES_VAR: str(self.tmp / "workspaces")})
         result = self.install(env=env)
         self.assertEqual(result.returncode, 0, result.stderr)
