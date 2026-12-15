@@ -37,6 +37,13 @@ plain Vietnamese. The studio writes and reviews **Vietnamese**; this page is the
 
 New here? Read [`GUIDE.md`](GUIDE.md) — one case walked through all five axes.
 
+## Get started in the OpcOS ecosystem
+
+- **Integrated in OpcOS:** Follow OpcOS workspace rules; the working station resolves automatically via `OPCOS_WORKSPACES` and `workspace.station.json` (`ws-resolve`), keeping all working data outside the repository.
+- **Standalone (without OpcOS):** Ignore OpcOS integration and follow [GUIDE.md](GUIDE.md); runtime dependencies and station outputs stay self-contained under your own local station folder.
+
+[User guide](GUIDE.md) · [Ecosystem role](ECOSYSTEM.md) · [Explore OpcOS](https://opc-os.one/)
+
 ---
 
 ## 1. What it does
@@ -229,4 +236,4 @@ project, please link back to it so readers can find the original.
 
 **Nguyễn Quang Đức** — founder and CEO of KPIM and co-founder of COMPA Class; Data/AI practitioner and instructor in Vietnam.
 
-Website: https://ducnguyen.vn · GitHub: [@ducnguyen221](https://github.com/ducnguyen221) · Contact: ducnguyen.ams@gmail.com
+Website: https://opc-os.one/ · GitHub: [OPC-VN](https://github.com/OPC-VN) · Contact: ducnguyen.ams@gmail.com

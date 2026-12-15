@@ -36,6 +36,13 @@ với agent bằng tiếng Việt bình thường.
 
 Mới dùng lần đầu? Đọc [`GUIDE.vi.md`](GUIDE.vi.md) — một ca đi trọn năm trục, từng bước.
 
+## Bắt đầu trong hệ OpcOS
+
+- **Khi cài tích hợp trong OpcOS:** Đọc và tuân thủ quy tắc OpcOS; thư mục trạm phân giải tự động qua `OPCOS_WORKSPACES` và `workspace.station.json` (`ws-resolve`), tách hẳn dữ liệu khỏi mã nguồn.
+- **Khi cài riêng lẻ (không có OpcOS):** Bỏ qua phần OpcOS, chỉ đọc và làm theo [GUIDE.vi.md](GUIDE.vi.md) cùng cấu trúc trạm độc lập của chính repo này.
+
+[Hướng dẫn chi tiết](GUIDE.vi.md) · [Vai trò hệ sinh thái](ECOSYSTEM.md) · [Tìm hiểu OpcOS](https://opc-os.one/)
+
 ---
 
 ## 1. Repo này làm gì (đọc trong 5 phút)
@@ -605,7 +612,7 @@ liên kết nội bộ có gãy không, nguồn ngoài có bị ghi sai license 
 
 **Nguyễn Quang Đức** — nhà sáng lập, CEO KPIM và đồng sáng lập COMPA Class; chuyên gia Data/AI và giảng viên công nghệ tại Việt Nam.
 
-Website: https://ducnguyen.vn · GitHub: [@ducnguyen221](https://github.com/ducnguyen221) · Liên hệ: ducnguyen.ams@gmail.com
+Website: https://opc-os.one/ · GitHub: [OPC-VN](https://github.com/OPC-VN) · Liên hệ: ducnguyen.ams@gmail.com
 
 Khai thác hay phát triển tiếp thì xem mục 7, tiểu mục *License & trích dẫn*.
 
