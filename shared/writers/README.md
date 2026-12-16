@@ -11,15 +11,16 @@ không có cả hai; thứ tự tra đầy đủ ba gốc ở đoạn cuối m�
 
 - **kho tri thức cá nhân** (`WRITING_STUDIO_KNOWLEDGE`) — nên dùng khi có kho, vì hồ sơ
   giọng mang danh tính người viết và dùng lại được ngoài xưởng viết;
-- **station** (`WS_AGENT_WRITING_STUDIO`, bí danh `WRITING_STUDIO_DATA`) khi không có kho:
+- **station** (`WS_AGENT_WRITING_STUDIO`, bí danh `WRITING_STUDIO_DATA`) khi không có kho. Chạy
+  `python "<gốc_plugin>/scripts/station_resolve.py" slot writers` rồi tra trong thư mục trả về:
 
 ```
-<trạm>/writers/<slug>/profile.yaml
-<trạm>/writers/<slug>/samples/
+<slug>/profile.yaml
+<slug>/samples/
 ```
 
 `writer_profile_ref` của `context.json` là đường **tương đối**, phân giải theo thứ tự: (1) gốc kho tri
-thức → (2) gốc station → (3) gốc repo; chuỗi không chứa `/` là slug, tìm `writers/<slug>/profile.yaml`
+thức → (2) gốc station → (3) gốc repo; chuỗi không chứa `/` là slug, tìm `<slug>/profile.yaml` trong ô `writers`
 ở (2) rồi `shared/writers/<slug>/profile.yaml` ở (3). Luật đầy đủ ở
 `skills/01-context-architect/references/03-knowledge-bridge.md`.
 

@@ -57,7 +57,7 @@ WORKSPACE = ROOT / "workspace"
 # `migrate`; không bao giờ tự dời hay tự xoá.
 LEGACY_WORKSPACE = ROOT / ".work"
 JOURNAL_NAME = ".studio-migrate.json"
-STATION_DIRS = ("work", "out", "corpus")
+STATION_SLOTS = ("work", "exports", "corpus")
 # Trạm nằm trong cây trạm chung (`<...>/_STUDIOS/<tên repo>`) thì có thêm khung chung của cây đó:
 # mục lục và tờ khai repo. Chỉ tạo khi chưa có — người dùng sửa tay thì giữ nguyên.
 STUDIOS_DIR = STATION.STUDIOS_DIR
@@ -280,7 +280,11 @@ def check_data():
                               f"đặt {STATION.STATION_ENV} (hoặc gỡ bí danh) rồi mở terminal mới; ĐỪNG chạy install")
     if not root.is_dir():
         return WARN, "data", f"station {root} chưa tồn tại — chạy `python studio.py install`"
-    missing = [d for d in STATION_DIRS if not (root / d).is_dir()]
+    try:
+        targets = [STATION.resolve_slot(key, (source, station)) for key in STATION_SLOTS]
+    except STATION.StationError as error:
+        return FAIL, "data", str(error).strip()
+    missing = [str(path) for path in targets if not path.is_dir()]
     if missing:
         return WARN, "data", f"station {root} thiếu {', '.join(missing)} — chạy `python studio.py install`"
     return PASS, "data", f"station {root}"
@@ -428,8 +432,22 @@ def cmd_install(args) -> int:
         print(f"Dữ liệu: workspace cũ {root} (tên trước 0.4.0) — giữ nguyên, không tạo gì.")
         print(f"  Đổi sang tên mới `workspace/`: {MIGRATE_HINT}.")
         targets = []
+    elif mode == "workspace":
+        targets = [root]
+        print(f"Dữ liệu: {mode} {root}")
     else:
-        targets = [root] if mode == "workspace" else [root / d for d in STATION_DIRS]
+        try:
+            targets = [STATION.resolve_slot(key, (source, station)) for key in STATION_SLOTS]
+        except STATION.StationResolverError as error:
+            sys.stderr.write(str(error))
+            return EXIT_REFUSED
+        except STATION.StationError as error:
+            print(f"Từ chối: {error}.", file=sys.stderr)
+            return EXIT_REFUSED
+        for target in targets:
+            if inside_source_tree(target):
+                print(f"Từ chối: ô dữ liệu {target} nằm trong cây source của repo.", file=sys.stderr)
+                return EXIT_REFUSED
         print(f"Dữ liệu: {mode} {root}")
     skeleton = station_skeleton(root) if mode == "station" and root.parent.name == STUDIOS_DIR else {}
     for target in targets:

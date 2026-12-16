@@ -19,7 +19,8 @@ Quy tắc biên tập của thể loại nằm ở **mục §4** của `shared/g
 
 ## Đầu vào
 
-Từ `<trạm>/work/<slug>/` (fallback `./workspace/<slug>/`):
+Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work` và thêm `<slug>/`
+vào đường trả về. Chế độ mặc định của xưởng dùng `./workspace/<slug>/`. Từ thư mục ca:
 
 - văn bản cần sửa — `draft.md`, hoặc file người dùng chỉ định, hoặc đoạn dán thẳng;
 - `sentences.json` — để mỗi nhát sửa neo được vào `sentence_id`;
@@ -27,7 +28,8 @@ Từ `<trạm>/work/<slug>/` (fallback `./workspace/<slug>/`):
 - `draft.meta.json` — **ranh giới đạo đức**: trục 4 chỉ chạy trên bản thảo đã biết nguồn gốc. Trường
   `profile_used` khác `null` thì nạp hồ sơ giọng theo luật phân giải của
   [cầu kho tri thức](../skills/01-context-architect/references/03-knowledge-bridge.md): đường tương đối → kho
-  tri thức (`WRITING_STUDIO_KNOWLEDGE`) → station → repo; slug → `<trạm>/writers/<slug>/profile.yaml`,
+  tri thức (`WRITING_STUDIO_KNOWLEDGE`) → station → repo; slug → `<slug>/profile.yaml` trong ô `writers` từ
+  `python "<gốc_plugin>/scripts/station_resolve.py" slot writers`,
   fallback `shared/writers/<slug>/`. Đó là hồ sơ giọng của chính tác giả, và `voice_priority` của hồ sơ thể loại cho nó thắng mặc định.
 
 Thiếu văn bản thì dừng và nói rõ. Thiếu `critique.json` thì vẫn sửa được, nhưng nói rõ đang sửa mà
@@ -53,7 +55,7 @@ Kiểm bằng `python skills/04-humanizer/scripts/polish_check.py` trước khi 
 
 Không tự giám định, không tự xuất docx. Giao thành phẩm là `/agent-writing-studio:deliver-docx`
 — bước xuất bản đó nhận `--out <thư mục dự án>` (bản giao + sidecar + dòng `DELIVERY` trong
-`PROJECT.md`); không có `--out` thì vào `<trạm>/out/`. Không bao giờ ghi bản giao ra chỗ khác.
+`PROJECT.md`); không có `--out` thì vào ô `exports` của trạm (`workspace/out/` ở chế độ mặc định). Không bao giờ ghi bản giao ra chỗ khác.
 
 ## Tóm tắt cho `/agent-writing-studio:list`
 

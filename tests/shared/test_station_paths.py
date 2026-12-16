@@ -220,12 +220,7 @@ ALIAS_VAR = "WRITING_STUDIO_DATA"
 TREE_VAR = "OPCOS_WORKSPACES"
 ROOT_VAR = "OPCOS_ROOT"
 STATION_VARS = (WS_VAR, ALIAS_VAR, TREE_VAR, ROOT_VAR)
-STATION_MANIFEST = {
-    "version": 1,
-    "repo_key": "agent-writing-studio",
-    "station_env": WS_VAR,
-    "area_id": "writing",
-}
+STATION_MANIFEST = json.loads((ROOT / "workspace.station.json").read_text(encoding="utf-8"))
 
 
 def fake_station_tree(root: Path, station: Path) -> Path:
@@ -240,19 +235,26 @@ import os
 import sys
 from pathlib import Path
 
-command, repo, flag, file = sys.argv[1:]
-assert (command, repo, flag) == ("station", "agent-writing-studio", "--manifest")
-expected = {"version": 1, "repo_key": repo, "station_env": "WS_AGENT_WRITING_STUDIO", "area_id": "writing"}
+command, repo, *args, flag, file = sys.argv[1:]
+assert (repo, flag) == ("agent-writing-studio", "--manifest")
+expected = {"version": 2, "repo_key": repo, "station_env": "WS_AGENT_WRITING_STUDIO", "area_id": "writing"}
 try:
     doc = json.loads(Path(file).read_text(encoding="utf-8"))
-    if doc != expected or type(doc["version"]) is not int:
+    if any(doc.get(key) != value for key, value in expected.items()):
         raise ValueError("invalid station manifest")
 except (OSError, ValueError):
     print("WS_BAD_MANIFEST: invalid station manifest\\nTờ khai trạm cần được kiểm tra.", file=sys.stderr)
     raise SystemExit(2)
 mapping = json.loads(Path(__file__).with_name("map.json").read_text(encoding="utf-8"))
-print(os.environ.get("WS_AGENT_WRITING_STUDIO") or os.environ.get("WRITING_STUDIO_DATA")
-      or mapping[doc["area_id"]])
+assert "WS_AGENT_WRITING_STUDIO" not in os.environ and "WRITING_STUDIO_DATA" not in os.environ
+base = Path(mapping[doc["area_id"]])
+if command == "slot":
+    key, mode = args
+    assert mode == "--path-only"
+    base /= doc["slots"][key]
+else:
+    assert command == "station" and not args
+print(base)
 """,
         encoding="utf-8",
     )
@@ -282,7 +284,8 @@ class TestWorkspaceStationContract(unittest.TestCase):
             self.addCleanup(temp.cleanup)
             self.tmp = Path(temp.name)
         self.repo = self.tmp / "repo"
-        for rel in ("studio.py", "shared/scripts/station.py", ".claude-plugin/plugin.json"):
+        for rel in ("studio.py", "scripts/station_resolve.py", "shared/scripts/station.py",
+                    ".claude-plugin/plugin.json"):
             target = self.repo / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / rel, target)
@@ -317,7 +320,7 @@ class TestWorkspaceStationContract(unittest.TestCase):
 
     def test_manifest_missing(self):
         result = self.assert_refused_without_writes("WS_BAD_MANIFEST")
-        self.assertEqual(result.stderr, "WS_BAD_MANIFEST: invalid station manifest\nTờ khai trạm cần được kiểm tra.\n")
+        self.assertEqual(result.stderr, "WS_BAD_MANIFEST: thiếu workspace.station.json\n")
 
     def test_manifest_version_wrong_type(self):
         self.write_manifest(version="1")
@@ -361,6 +364,7 @@ class TestWorkspaceStationContract(unittest.TestCase):
         self.assert_refused_without_writes("WS_BAD_CONFIG")
 
     def test_cli_and_station_variables_win_before_shared_station(self):
+        self.write_manifest()
         cli, preferred, alias = (self.tmp / part for part in ("cli", "preferred", "alias"))
         alias.mkdir()
         self.env.update({WS_VAR: str(preferred), ALIAS_VAR: str(alias)})
@@ -667,6 +671,8 @@ class TenBienCuTests(unittest.TestCase):
                 continue
             for so, dong in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                 for doan in dong.split(ten_cu)[:-1]:
+                    if rel == "workspace.station.json" and doan.lstrip() == '"legacy_envs": ["':
+                        continue
                     if not doan.rstrip().lower().endswith(("bí danh", "alias", "tên cũ")):
                         hits.append(f"{rel}:{so}")
         self.assertEqual(hits, [])

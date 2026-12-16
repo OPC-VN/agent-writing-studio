@@ -1,1 +1,19 @@
-{"version": 1, "repo_key": "agent-writing-studio", "station_env": "WS_AGENT_WRITING_STUDIO", "area_id": "writing"}
+{
+  "version": 2,
+  "repo_key": "agent-writing-studio",
+  "station_env": "WS_AGENT_WRITING_STUDIO",
+  "area_id": "writing",
+  "station_kind": "studio",
+  "slots": {
+    "corpus": "corpus",
+    "work": "work",
+    "exports": "out",
+    "dev_cases": "_dev",
+    "state": ".station",
+    "writers": "writers",
+    "audiences": "audiences"
+  },
+  "standalone_dir": "workspace",
+  "standalone_scaffold": ["work", "out", "corpus"],
+  "legacy_envs": ["WRITING_STUDIO_DATA"]
+}

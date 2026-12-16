@@ -15,6 +15,8 @@ là giảm báo oan ở nhãn `priority_check`, sau đó mới tối ưu khả n
 Tách theo thể loại và gồm bốn nhóm: người viết, AI thuần, mixed-edited, adversarial. Bài người cần
 bằng chứng trước 2022 hoặc phiên viết có giám sát. Chia train/dev/test theo tác giả và họ prompt để
 tránh rò. Không commit văn bản thật; chỉ lưu manifest và số liệu tổng hợp.
+Khi dùng trạm, lấy đường bộ mẫu bằng
+`python "<gốc_plugin>/scripts/station_resolve.py" slot corpus`.
 
 ## Quy trình
 

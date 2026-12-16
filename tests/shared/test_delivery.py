@@ -251,6 +251,16 @@ class GiaoTests(unittest.TestCase):
         """`_dev/` là vùng UAT/QA trong khung trạm chung — SC5 chạy ca thử ở đó."""
         XD.kiem_dich(self.station / "_dev" / "du-an-thu" / "bai.docx")  # không ném
 
+    def test_dev_cases_tuy_chinh_dieu_khien_vung_giao_thu(self):
+        key = "WS_AGENT_WRITING_STUDIO__SLOT_DEV_CASES"
+        area = self.station / "thu-moi"
+        with mock.patch.dict(os.environ, {key: str(area)}):
+            XD.kiem_dich(area / "du-an" / "bai.docx")
+            self.assertTrue(XD.la_thu_muc_du_an(area / "du-an"))
+            with self.assertRaises(XD.TuChoi):
+                XD.kiem_dich(self.station / "_dev" / "du-an" / "bai.docx")
+        self.assertFalse(area.exists(), "kiểm tra đích chưa được tạo thư mục")
+
     def test_dich_trong_cay_source_repo_bi_tu_choi(self):
         dich = ROOT / "docs" / "giao-thu-khong-duoc-ghi"
         with self.assertRaises(XD.TuChoi):

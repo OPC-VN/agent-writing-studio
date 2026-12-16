@@ -14,7 +14,8 @@ thể loại người dùng nói; chưa biết thể loại thì hỏi, đừng 
 
 ## Thư mục ca
 
-`<trạm>/work/<slug>/`, không đặt biến thì `./workspace/<slug>/`. Chưa có slug thì đề xuất
+Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work --ensure` và thêm `<slug>/`
+vào đường trả về. Chế độ mặc định của xưởng dùng `./workspace/<slug>/`. Chưa có slug thì đề xuất
 một slug kebab-case từ đề bài và xác nhận với người dùng trước khi tạo thư mục.
 
 ## Đầu vào
@@ -23,7 +24,7 @@ Lệnh này là **bước đầu chuỗi** — không cần artifact nào có s�
 **không ghi đè im lặng**: nói rõ đã có, hỏi người dùng muốn bổ sung hay dựng lại từ đầu.
 
 Tuỳ chọn có thì tốt: hồ sơ giọng người viết — trong kho tri thức cá nhân (`WRITING_STUDIO_KNOWLEDGE`) hoặc
-`<trạm>/writers/<slug>/profile.yaml`; dựng bằng
+ô `writers` từ `python "<gốc_plugin>/scripts/station_resolve.py" slot writers`, tại `<slug>/profile.yaml`; dựng bằng
 `shared/scripts/profile_build.py --samples-dir … --out …` (cần ≥3 bài chính chủ). Thứ tự tra đủ ba gốc: xem [cầu kho tri thức](../skills/01-context-architect/references/03-knowledge-bridge.md).
 
 ## Đầu ra

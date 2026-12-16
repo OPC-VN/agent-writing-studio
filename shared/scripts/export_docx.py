@@ -16,16 +16,16 @@ Cách chạy:
 
     python export_docx.py bai.md --out "C:/thu-muc-du-an"
     python export_docx.py bai.md --out "C:/thu-muc/ten-ban-giao.docx" --provenance ca/polished.provenance.json
-    python export_docx.py bai.md --provenance ca/polished.provenance.json      # không --out → <trạm>/out/
+    python export_docx.py bai.md --provenance ca/polished.provenance.json      # không --out → ô exports
 
 `--out` nhận **thư mục** (đặt tên file theo tên file nguồn) hoặc **đường dẫn `.docx`** cụ thể.
 
 GIAO CHỈ VÀO HAI CHỖ (0.5.0). Có `--out` → thư mục dự án đó: docx + sidecar, và **một dòng
 `DELIVERY`** nối vào `PROJECT.md` của thư mục đó (studio, ngày, file, sha256, mã phòng `NN.MM` khi
-đường nằm dưới `NN_<TÊN>/MM_<TÊN>`). Không có `--out` → `out/` của trạm (`station.py`, thứ tự 5 bậc;
+đường nằm dưới `NN_<TÊN>/MM_<TÊN>`). Không có `--out` → ô `exports` (`station.py`, thứ tự 5 bậc;
 không đặt trạm thì `workspace/out/` trong repo). Đích nằm trong trạm mà ngoài `out/` (xưởng `work/`,
 `corpus/`…) hoặc nằm trong cây source của repo → **từ chối trước khi ghi bất cứ thứ gì**. Riêng
-`<trạm>/_dev/` (vùng UAT/QA của sprint) được nhận như một thư mục dự án thử.
+Ô `dev_cases` (vùng UAT/QA của sprint) được nhận như một thư mục dự án thử.
 `--provenance` chép sidecar tự khai nguồn gốc sang **cạnh** file docx, đúng luật "provenance đi theo
 bản giao" (`docs/ARCHITECTURE.md` §2.5 mục 5). Không có sidecar thì bản giao không tự chứng minh được
 nguồn gốc — script chỉ cảnh báo, không tự bịa ra một file tự khai.
@@ -396,7 +396,6 @@ def doc_project(project):
                      f"rồi giao lại") from None
 
 
-DEV_DIR = "_dev"  # khung trạm chung: UAT/QA sprint, dọn khi đóng sprint
 
 
 def goc_cay_tram():
@@ -406,9 +405,8 @@ def goc_cay_tram():
 
 
 def mac_dinh_out():
-    """`out/` của trạm; không đặt trạm thì `workspace/out/` trong repo (Git bỏ qua)."""
-    _, tram = STATION.resolve_station()
-    return (tram if tram is not None else REPO_ROOT / "workspace") / "out"
+    """Ô `exports`; không đặt trạm thì `workspace/out/` trong repo (Git bỏ qua)."""
+    return STATION.resolve_slot("exports") or REPO_ROOT / "workspace" / "out"
 
 
 def _ben_trong(duong, goc):
@@ -423,21 +421,26 @@ def _ben_trong(duong, goc):
 def kiem_dich(dich_docx):
     """Đích có thuộc một trong hai chỗ được ghi không? Ném `TuChoi` kèm lý do nếu không."""
     out = mac_dinh_out()
-    if _ben_trong(dich_docx, out):
-        return
+    trong_out = _ben_trong(dich_docx, out)
     if _ben_trong(dich_docx, REPO_ROOT):
+        if trong_out and any(_ben_trong(dich_docx, REPO_ROOT / name) for name in ("workspace", ".work")):
+            return
         raise TuChoi(f"đích {dich_docx} nằm trong cây source của repo — giao vào thư mục dự án, "
                      f"hoặc bỏ --out để ghi vào {out}")
-    _, tram = STATION.resolve_station()
-    if tram is not None and _ben_trong(dich_docx, tram / DEV_DIR):
+    if trong_out:
+        return
+    selection = STATION.resolve_station()
+    _, tram = selection
+    dev_cases = STATION.resolve_slot("dev_cases", selection)
+    if dev_cases is not None and _ben_trong(dich_docx, dev_cases):
         return  # vùng UAT/QA của sprint trong trạm: được dùng như một thư mục dự án thử
     if tram is not None and _ben_trong(dich_docx, tram):
-        raise TuChoi(f"đích {dich_docx} nằm trong trạm {tram} nhưng ngoài out/ — work/, corpus/… là xưởng "
+        raise TuChoi(f"đích {dich_docx} nằm trong trạm {tram} nhưng ngoài out/ — các ô work, corpus… là xưởng "
                      f"của agent; bỏ --out để ghi vào {out}")
 
 
 def la_thu_muc_du_an(thu_muc):
-    """Thư mục dự án = đã có `PROJECT.md`, hoặc nằm trong cây trạm chung, hoặc trong `<trạm>/_dev/`.
+    """Thư mục dự án = có `PROJECT.md`, nằm trong cây trạm chung, hoặc trong ô `dev_cases`.
 
     Thư mục thường của người dùng (`--out D:/thu-muc-cua-toi`) không phải thư mục dự án: giao docx vào
     đó mà không đẻ thêm `PROJECT.md` người dùng không hề yêu cầu.
@@ -447,8 +450,8 @@ def la_thu_muc_du_an(thu_muc):
     goc = goc_cay_tram()
     if goc is not None and _ben_trong(thu_muc, goc):
         return True
-    _, tram = STATION.resolve_station()
-    return tram is not None and _ben_trong(thu_muc, tram / DEV_DIR)
+    dev_cases = STATION.resolve_slot("dev_cases")
+    return dev_cases is not None and _ben_trong(thu_muc, dev_cases)
 
 
 def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None):

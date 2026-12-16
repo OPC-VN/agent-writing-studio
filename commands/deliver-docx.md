@@ -17,7 +17,7 @@ python shared/scripts/export_docx.py <file.md> --out "<thư-mục-dự-án>" --p
 
 `--out` nhận thư mục (tên file lấy theo file nguồn) hoặc đường dẫn `.docx` cụ thể. Khi `--out` là
 **thư mục dự án** — đã có `PROJECT.md`, hoặc nằm trong cây trạm chung của hệ sinh thái, hoặc trong
-`<trạm>/_dev/` — script nối **một dòng `DELIVERY`** vào `PROJECT.md` (chưa có thì tạo). Thư mục riêng
+ô `dev_cases` — script nối **một dòng `DELIVERY`** vào `PROJECT.md` (chưa có thì tạo). Thư mục riêng
 khác chỉ nhận docx + sidecar, không bị thêm `PROJECT.md`:
 
 ```
@@ -25,12 +25,15 @@ khác chỉ nhận docx + sidecar, không bị thêm `PROJECT.md`:
 ```
 
 `code` là mã phòng/nhóm khi đường nằm dưới `NN_<TÊN>/MM_<TÊN>` (ví dụ `03_MARKETING/01_CAMPAIGNS` →
-`03.01`); không nằm dưới phòng nào thì `-`. Không có `--out` → bản giao vào `<trạm>/out/`, không có
-`PROJECT.md`.
+`03.01`); không nằm dưới phòng nào thì `-`. Không có `--out` → script tự tìm ô `exports` của trạm
+hoặc dùng `workspace/out/` ở chế độ mặc định, không tạo `PROJECT.md`. Tra ô bằng
+`python "<gốc_plugin>/scripts/station_resolve.py" slot exports` hoặc
+`python "<gốc_plugin>/scripts/station_resolve.py" slot dev_cases` khi kiểm vùng giao thử.
 
 ## Đầu vào
 
-Từ `<trạm>/work/<slug>/` (fallback `./workspace/<slug>/`):
+Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work` và thêm `<slug>/`
+vào đường trả về. Chế độ mặc định của xưởng dùng `./workspace/<slug>/`. Từ thư mục ca:
 
 - `polished.md` — bản đã biên tập; chưa có thì dùng `draft.md` và **nói rõ đang giao bản chưa biên
   tập**, kèm lệnh `/agent-writing-studio:04-humanize <slug>`;
@@ -45,15 +48,15 @@ bản giao của studio phải mang theo bản tự khai nguồn gốc; đây l�
 ## Đích giao — chỗ hay làm sai nhất
 
 - Bản giao ghi **CHÍNH XÁC vào thư mục người dùng yêu cầu hoặc đang làm việc** (`--out`), không phải station.
-- Chỉ có **hai chỗ** được ghi: thư mục `--out`, hoặc `<trạm>/out/`. Đích nằm trong trạm mà ngoài
-  `out/` (`work/`, `corpus/`…) hay nằm trong cây source của repo → script **từ chối, mã thoát 2,
-  không ghi gì**. Nói lại lý do cho người dùng, đừng tìm đường vòng. Riêng `<trạm>/_dev/` (vùng
+- Chỉ có **hai chỗ** được ghi: thư mục `--out`, hoặc ô `exports` của trạm (`workspace/out/` ở chế độ mặc định). Đích nằm trong trạm mà ngoài
+  ô `exports` (ví dụ ô `work` hoặc `corpus`) hay nằm trong cây source của repo → script **từ chối, mã thoát 2,
+  không ghi gì**. Nói lại lý do cho người dùng, đừng tìm đường vòng. Riêng ô `dev_cases` (vùng
   UAT/QA của sprint) được nhận như một thư mục dự án thử — **chỉ cho ca thử khi sửa repo; không
   giao bài thật vào đó** (vùng này bị dọn khi đóng sprint).
 - `<trạm>` (`.writing`) là **xưởng cục bộ của agent**: mọi file làm việc ở lại đó, và
   **không bắt người dùng mò vào đó lấy bài**.
 - Người dùng chưa nói giao vào đâu → **hỏi một câu**. Chỉ khi họ nói không quan tâm mới để ở
-  `<trạm>/out/` rồi báo đường dẫn tuyệt đối.
+  ô `exports` của trạm (`workspace/out/` ở chế độ mặc định) rồi báo đường dẫn tuyệt đối.
 - Thiếu `python-docx` → script báo `pip install python-docx`. Nói lại nguyên văn, đừng lặng lẽ giao
   bản `.md` thay thế.
 
@@ -72,4 +75,4 @@ lại, không tự chạy lại chuỗi để "cho chắc".
 - **Trục:** giao hàng (sau Y4)
 - **Làm gì:** md → docx đúng quy cách Việt, đặt vào thư mục người dùng, kèm sidecar provenance
 - **Cần đầu vào:** `polished.md` (nên có `polished.provenance.json`)
-- **Ra file:** `<tên>.docx` + `<tên>.provenance.json` trong thư mục dự án (`--out`) + dòng `DELIVERY` trong `PROJECT.md`; không `--out` → `<trạm>/out/`
+- **Ra file:** `<tên>.docx` + `<tên>.provenance.json` trong thư mục dự án (`--out`) + dòng `DELIVERY` trong `PROJECT.md`; không `--out` → ô `exports` của trạm (`workspace/out/` ở chế độ mặc định)

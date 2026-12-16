@@ -68,12 +68,15 @@ ba con số dưới đây vào `context.schema.json`:
 
 Hồ sơ giọng đo được (`profile.yaml`), bài mẫu chính chủ và chân dung độc giả dạng máy đọc mang danh
 tính người viết, vì vậy **nên** nằm trong kho tri thức cá nhân khi có kho — để dùng lại ngoài xưởng viết.
-Không có kho thì chúng ở station (`writers/`, `audiences/`).
+Không có kho thì tra hai ô `writers` và `audiences` bằng
+`python "<gốc_plugin>/scripts/station_resolve.py" slot writers` và
+`python "<gốc_plugin>/scripts/station_resolve.py" slot audiences`.
 
 **Luật phân giải `writer_profile_ref` (và `profile_used` của `draft.meta.json`).** Đường **tương
 đối**, agent tự ghép — cùng cơ chế với `brain_pointers[].path`. Thứ tự: (1) gốc kho tri thức cá nhân
-`WRITING_STUDIO_KNOWLEDGE` → (2) gốc station (`WS_AGENT_WRITING_STUDIO`, bí danh `WRITING_STUDIO_DATA`) → (3) gốc repo.
-Chuỗi **không chứa `/`** là slug: `writers/<slug>/profile.yaml` ở (2), rồi
+`WRITING_STUDIO_KNOWLEDGE` → (2) gốc station từ `python "<gốc_plugin>/scripts/station_resolve.py" root`
+cho đường tương đối → (3) gốc repo. Chuỗi **không chứa `/`** là slug: `<slug>/profile.yaml` trong ô
+`writers` ở (2), rồi
 `shared/writers/<slug>/profile.yaml` ở (3). `null` = giọng mặc định thể loại. Không bao giờ ghi
 đường tuyệt đối.
 

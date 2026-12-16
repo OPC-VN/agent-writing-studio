@@ -26,7 +26,7 @@ EXPECTED_ROOT = {
     "AGENTS.md", "CHANGELOG.md", "CITATION.cff", "ECOSYSTEM.md", "GUIDE.md", "GUIDE.vi.md",
     "LICENSE", "NOTICE", "README.md", "README.vi.md",
     "commands", "docs", "provenance.json",
-    "requirements-dev.txt", "shared", "skills", "studio.py", "tests", "workspace.station.json",
+    "requirements-dev.txt", "scripts", "shared", "skills", "studio.py", "tests", "workspace.station.json",
 }
 
 SELF_LINK = re.compile(r"https://github\.com/OPC-VN/agent-writing-studio/(?:blob|tree)/main/([^\s\"')#?]+)")
@@ -35,10 +35,13 @@ NOT_PUBLIC = {"workspace", ".work", ".venv", "venv", ".git", "node_modules", ".p
 NOT_PUBLIC_PREFIX = ("docs/plans/", "docs/results/", "shared/writers/", ".claude/worktrees/")
 
 
-def tracked_files():
+def tracked_files(*, include_new=False):
     if shutil.which("git") is None or not (ROOT / ".git").exists():
         return None
-    out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"], capture_output=True, check=False)
+    args = ["git", "-C", str(ROOT), "ls-files", "-z"]
+    if include_new:
+        args.extend(("--cached", "--others", "--exclude-standard"))
+    out = subprocess.run(args, capture_output=True, check=False)
     if out.returncode != 0:
         return None
     return [p for p in out.stdout.decode("utf-8").split("\0") if p]
@@ -54,7 +57,7 @@ def public_docs(suffixes=(".md", ".html")):
 
 class RepoLayoutTests(unittest.TestCase):
     def test_root_entries_are_the_agreed_set(self):
-        files = tracked_files()
+        files = tracked_files(include_new=True)
         if files is None:
             self.skipTest("không có git: bản cài từ marketplace không mang lịch sử")
         root = {f.split("/", 1)[0] for f in files}
