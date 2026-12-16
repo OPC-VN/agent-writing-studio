@@ -28,7 +28,7 @@ Câu hỏi không do skill nghĩ ra: skill đọc `§1` của hồ sơ thể lo�
    [cầu nối](references/03-knowledge-bridge.md).
 6. **Thử bằng mắt độc giả** khi đã có dàn ý: [reader testing](references/02-reader-testing.md) trả
    ba câu hỏi họ sẽ hỏi.
-7. **[Xuất `context.json`](../../commands/01-context.md#thư-mục-ca)** theo `shared/schemas/context.schema.json`.
+7. **[Xuất `context.json`](references/05-case-folder.md)** theo `shared/schemas/context.schema.json`.
 
 ## Hai chế độ đầu vào
 

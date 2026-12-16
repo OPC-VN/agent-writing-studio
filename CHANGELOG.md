@@ -3,6 +3,12 @@
 Chỉ ghi thứ **người dùng repo nhìn thấy**: tên lệnh, tên file, hợp đồng dữ liệu, hành vi mặc định.
 Chi tiết thiết kế và lý do nằm ở tài liệu tương ứng, không chép lại ở đây.
 
+## [0.6.1] — 2026-12-16
+
+- **SPR-215 — Gói Antigravity dựng lại được.** Bước 7 của `01-context-architect` trỏ tới
+  `references/05-case-folder.md` (cách tìm thư mục ca) thay cho `commands/01-context.md`, vì
+  Antigravity không có lệnh nên liên kết đó không chiếu được vào gói.
+
 ## [0.6.0] — 2026-12-16
 
 - **SPR-212 — Station Contract v2.** `scripts/station_resolve.py` tìm gốc trạm và các ô dữ liệu
