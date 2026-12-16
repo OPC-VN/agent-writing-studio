@@ -90,13 +90,13 @@ class HopDongThanBaiTests(unittest.TestCase):
         for ten in CHUOI:
             with self.subTest(lenh=ten):
                 text = doc(ten)
-                self.assertIn("<trạm>/work/", text)  # 0.5.0: gốc trạm theo thứ tự 5 bậc, định nghĩa ở list.md
+                self.assertIn("scripts/station_resolve.py\" slot work", text)
                 self.assertIn("workspace/", text, f"{ten}.md thiếu đường lui khi chưa đặt station")
 
     def test_tram_duoc_dinh_nghia_mot_cho(self):
         """`<trạm>` trong các lệnh là gốc station theo 5 bậc — `list.md` nói thứ tự và cách hỏi `doctor`."""
         text = doc("list")
-        for needle in ("`<trạm>`", "WS_AGENT_WRITING_STUDIO", "WRITING_STUDIO_DATA", "_STUDIOS/agent-writing-studio",
+        for needle in ("`<trạm>`", "WS_AGENT_WRITING_STUDIO", "WRITING_STUDIO_DATA", "scripts/station_resolve.py root",
                        "data-source"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)
@@ -156,7 +156,7 @@ class LenhGiaoDocxTests(unittest.TestCase):
         for ten in ("deliver-docx", "04-humanize"):
             with self.subTest(lenh=ten):
                 text = doc(ten)
-                for needle in ("--out", "DELIVERY", "PROJECT.md", "<trạm>/out/"):
+                for needle in ("--out", "DELIVERY", "PROJECT.md", "ô `exports`"):
                     self.assertIn(needle, text)
         self.assertIn("hai chỗ", doc("deliver-docx"))
 

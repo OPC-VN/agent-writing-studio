@@ -32,10 +32,10 @@ tự nghĩ hộ nội dung.
 
 - **Mỗi lệnh chạy độc lập được giữa chừng.** Thiếu artifact của bước trước thì lệnh đó nói rõ thiếu
   gì và lệnh nào sinh ra nó — **không** tự chạy lại cả chuỗi.
-- **`<trạm>`** là gốc station, tìm theo thứ tự `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (bí danh cũ, vẫn chạy) → cây trạm chung `…/_STUDIOS/agent-writing-studio` → `workspace/` trong repo; dòng `data-source` của
+- **`<trạm>`** là gốc station, tìm theo thứ tự `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (bí danh cũ, vẫn chạy) → cây trạm chung qua `scripts/station_resolve.py root` → `workspace/` trong repo; dòng `data-source` của
   `python studio.py doctor` cho biết bậc nào đang thắng.
-- **Chuỗi nối nhau bằng file**, trong thư mục ca `<trạm>/work/<slug>/` (không đặt biến
-  thì `./workspace/<slug>/`), không nối bằng trí nhớ hội thoại.
+- **Chuỗi nối nhau bằng file**, trong `<slug>/` dưới đường do `python "<gốc_plugin>/scripts/station_resolve.py" slot work` trả về
+  (chế độ mặc định của xưởng dùng `./workspace/<slug>/`), không nối bằng trí nhớ hội thoại.
 - **Bản giao cho người đọc mặc định là `.docx`**, đặt trong thư mục người dùng đang làm việc — station
   `.writing` là xưởng của agent, không phải chỗ người dùng phải vào lấy bài.
 

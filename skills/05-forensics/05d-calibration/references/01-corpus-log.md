@@ -2,7 +2,8 @@
 
 > Chỉ số liệu tổng hợp + `sentence_id`. **Không chép văn bản thật** vào đây (luật `docs/SCORING.md` phần II
 > và `tests/fixtures/README.md`). Mỗi datum là một dòng của manifest `tests/fixtures/manifest.schema.json` cộng
-> kết quả Y5 tại thời điểm đo; văn bản nằm ở thư mục ca `<trạm>/work/<case>/`
+> kết quả Y5 tại thời điểm đo; văn bản nằm ở thư mục `<case>/` dưới đường trả về từ
+> `python "<gốc_plugin>/scripts/station_resolve.py" slot work`
 > (fallback `workspace/<case>/`) — ngoài git.
 
 ## 0. Cách đọc sổ này
@@ -32,7 +33,7 @@ Manifest (theo `tests/fixtures/manifest.schema.json`):
 | `ground_truth_level` | `generated_and_logged` |
 | `generator` | `claude-fable-5` (Claude Code) — Y2 viết, Y4 cùng model sửa 9 nhát / 8 câu |
 | `prompt_family` | `studio-ca-mau-01` = Y1 `context.json` → outline 3 tầng → Y2 áp `anti_llm_defaults` của `essay.md` §2 → Y3 → Y4 |
-| `evidence` | `<station>/work/ca-mau-01/draft.meta.json` (45 span `origin: machine`), `polish.diff.json`, `y5-codex-blind.md` |
+| `evidence` | Trong ca `ca-mau-01/`: `draft.meta.json` (45 span `origin: machine`), `polish.diff.json`, `y5-codex-blind.md` |
 | `split` | `dev` |
 | Độ dài | 994 từ · 47 câu thật (`sentences.json` chỉ 45 — xem §1.2) |
 

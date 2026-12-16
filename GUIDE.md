@@ -273,8 +273,10 @@ the axis. Each step lists a sample request and the equivalent single-step comman
 Each piece gets a **case folder** with a short ASCII name, e.g. `bai-luan-ai`. It lives in:
 
 - `workspace/bai-luan-ai/` inside the folder you opened — the default, no configuration, ignored by Git;
-- or `<trạm>/work/bai-luan-ai/` if you set up a separate station — `<trạm>` is the station root,
-  resolved in this order: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (old alias, still works) → `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio` → `workspace/` in the repository. `python studio.py doctor` prints which one won (`data-source`).
+- or `bai-luan-ai/` under the path printed by `python scripts/station_resolve.py slot work` if you use a station.
+  Find the station with `python scripts/station_resolve.py root`. The studio checks `--station`,
+  `WS_AGENT_WRITING_STUDIO`, the old `WRITING_STUDIO_DATA` alias and the shared station tree in that order.
+  `python studio.py doctor` reports the selected source (`data-source`).
 
 The five axes talk **through the files in this folder**, never through chat memory — you can stop
 halfway, open a new session tomorrow, or switch hosts without losing anything.

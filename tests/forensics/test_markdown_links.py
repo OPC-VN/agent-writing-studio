@@ -12,9 +12,9 @@ LINK = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 # kết trong nhật ký cũ không làm đỏ cây public, và để test đo đúng thứ người clone nhận được.
 #
 # `workspace/` (tên cũ `.work/`) là workspace mặc định (ca viết của người dùng, Git bỏ qua); `.venv/`, `.git/` và cache
-# công cụ cũng không phải cây public — quét chúng là đo máy người chạy test, không đo repo.
+# công cụ và tài liệu tham chiếu sprint trong `.tmp/` cũng nằm ngoài cây public.
 EXCLUDED_PREFIXES = ("docs/plans/", "docs/results/", "workspace/", ".work/", ".venv/", "venv/", ".git/",
-                     ".pytest_cache/", "node_modules/")
+                     ".pytest_cache/", ".tmp/", "node_modules/")
 
 
 class MarkdownLinkTests(unittest.TestCase):

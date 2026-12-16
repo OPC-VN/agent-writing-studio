@@ -38,7 +38,7 @@ Mới dùng lần đầu? Đọc [`GUIDE.vi.md`](GUIDE.vi.md) — một ca đi t
 
 ## Bắt đầu trong hệ OpcOS
 
-- **Khi cài tích hợp trong OpcOS:** Đọc và tuân thủ quy tắc OpcOS; thư mục trạm phân giải tự động qua `OPCOS_WORKSPACES` và `workspace.station.json` (`ws-resolve`), tách hẳn dữ liệu khỏi mã nguồn.
+- **Khi cài tích hợp trong OpcOS:** Đọc và tuân thủ quy tắc OpcOS; thư mục trạm phân giải tự động qua `python scripts/station_resolve.py root` và `workspace.station.json`, tách hẳn dữ liệu khỏi mã nguồn.
 - **Khi cài riêng lẻ (không có OpcOS):** Bỏ qua phần OpcOS, chỉ đọc và làm theo [GUIDE.vi.md](GUIDE.vi.md) cùng cấu trúc trạm độc lập của chính repo này.
 
 [Hướng dẫn chi tiết](GUIDE.vi.md) · [Vai trò hệ sinh thái](ECOSYSTEM.md) · [Tìm hiểu OpcOS](https://opc-os.one/)
@@ -240,7 +240,7 @@ dựng thành bảng Word** — bài có bảng thì dựng bảng trong Word sa
 Năm trục nối với nhau bằng **file**, không bằng trí nhớ hội thoại. Mỗi bài một **thư mục ca**:
 mặc định là `workspace/<tên-ca>/` ngay trong thư mục đang làm việc — mở chính thư mục repo thì đó là
 `<repo>/workspace/`, Git bỏ qua toàn bộ; đã dựng station riêng (mục dưới) thì là
-`<trạm>/work/<tên-ca>/`. Mỗi giai đoạn đọc sản phẩm của giai đoạn trước:
+`<tên-ca>/` dưới đường do `python scripts/station_resolve.py slot work` trả về. Mỗi giai đoạn đọc sản phẩm của giai đoạn trước:
 
 ```
 <thư-mục-ca>/bai-cua-toi/
@@ -295,7 +295,7 @@ Không có gì tự dời, không mất dữ liệu:
 4. Có **cả hai** thư mục thì `doctor` báo `FAIL` và `migrate` từ chối — xưởng không tự gộp dữ liệu
    của bạn; cách xử lý ở [`docs/troubleshooting.md`](docs/troubleshooting.md).
 
-Trạm (biến nào trong thứ tự dưới) vẫn thắng cả hai thư mục — thứ tự: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (bí danh cũ, vẫn chạy) → `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio` → `workspace/` trong repo. Tên biến kho tri thức cũ (trước 0.3.0) không còn được
+Trạm (biến nào trong thứ tự dưới) vẫn thắng cả hai thư mục — thứ tự: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (bí danh cũ, vẫn chạy) → cây trạm chung qua `scripts/station_resolve.py root` → `workspace/` trong repo. Tên biến kho tri thức cũ (trước 0.3.0) không còn được
 đọc — đặt `WRITING_STUDIO_KNOWLEDGE` (xem [CHANGELOG](CHANGELOG.md)).
 
 ### Ba tầng, ba chỗ
@@ -516,8 +516,8 @@ Cả repo này được thiết kế xung quanh hai con số đó.
 
 agent-writing-studio là một studio của **OpcOS** — hệ sinh thái chung gồm các plugin agent: *team* lo
 việc của một phòng ban, *studio* làm một loại sản phẩm. Repo **cài riêng và chạy độc lập** được: không thứ gì
-trong repo cần OpcOS (bộ chuyển tài liệu MCP trong `.mcp.json` là tuỳ chọn: cần đường runtime đặt như GUIDE hướng dẫn). Cài cùng OpcOS thì xưởng tự tìm trạm trong cây trạm chung
-(`<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio`) và repo team giao việc kèm `--out <thư mục dự án>`; bản giao
+trong repo cần OpcOS (bộ chuyển tài liệu MCP trong `.mcp.json` là tuỳ chọn: cần đường runtime đặt như GUIDE hướng dẫn). Cài cùng OpcOS thì xưởng tự tìm trạm qua
+`python scripts/station_resolve.py root` và repo team giao việc kèm `--out <thư mục dự án>`; bản giao
 nằm trong thư mục đó, kèm một dòng `DELIVERY` trong `PROJECT.md` (thư mục riêng thường chỉ nhận `.docx`). Vai và bàn giao:
 [`ECOSYSTEM.md`](ECOSYSTEM.md). Tìm hiểu OpcOS: <https://opc-vn.github.io/opcos/>.
 

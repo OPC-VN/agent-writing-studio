@@ -7,7 +7,7 @@ extract.py — Bước 0: trích văn bản + metadata, gán ID/offset cho từn
 
 Sinh: <ca>/text.txt · <ca>/meta.json · <ca>/sentences.json
 
-Không truyền `--out` thì ghi vào `<trạm>/work/` khi có trạm (thứ tự ở `shared/scripts/station.py`), ngược lại
+Không truyền `--out` thì ghi vào ô `work` khi có trạm (thứ tự ở `shared/scripts/station.py`), ngược lại
 `./workspace` trong thư mục đang đứng (còn `./.work` tên cũ mà chưa có `./workspace` thì đọc `./.work`,
 kèm cảnh báo — chạy `python studio.py migrate`).
 
@@ -113,14 +113,14 @@ LEGACY_WORK_DIR = Path(".work")
 
 
 def default_work_dir() -> Path:
-    """Thư mục ca chạy mặc định: `<trạm>/work` (thứ tự ở `shared/scripts/station.py`) > `./workspace`.
+    """Thư mục ca chạy mặc định: ô `work` (thứ tự ở `shared/scripts/station.py`) > `./workspace`.
 
     Đọc env lúc gọi, không phải lúc nạp module (test monkeypatch được). `--out` luôn thắng.
     Chỉ có `./.work` (tên cũ) mà chưa có `./workspace` thì dùng `./.work` và cảnh báo ra stderr.
     """
-    _, station = _STATION.resolve_station()
-    if station is not None:
-        return station / "work"
+    work = _STATION.resolve_slot("work")
+    if work is not None:
+        return work
     if LEGACY_WORK_DIR.is_dir() and not REPO_WORK_DIR.exists():
         print("CẢNH BÁO: đang dùng ./.work (tên cũ trước 0.4.0) — chạy `python studio.py migrate` "
               "để đổi sang ./workspace.", file=sys.stderr)
@@ -158,7 +158,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("path")
     ap.add_argument("--out", default=None,
-                    help="thư mục ca chạy (mặc định: <trạm>/work theo thứ tự ở shared/scripts/station.py, "
+                    help="thư mục ca chạy (mặc định: ô work theo thứ tự ở shared/scripts/station.py, "
                          "không đặt trạm thì ./workspace)")
     a = ap.parse_args()
     p = Path(a.path)

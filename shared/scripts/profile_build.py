@@ -11,7 +11,7 @@ profile_build.py — dựng writer profile từ bài chính chủ. KHÔNG gọi 
 bằng `vi_segment.py` + `counters.py` của trục 5, rồi lấy **trung vị** làm vân tay. Xuất
 `<writers>/<slug>/profile.yaml` theo `shared/writers/writer.schema.json`.
 
-`<writers>` = `<trạm>/writers/` khi có trạm (thứ tự ở `shared/scripts/station.py`), ngược lại
+`<writers>` = ô `writers` khi có trạm (thứ tự ở `shared/scripts/station.py`), ngược lại
 `shared/writers/` trong repo. `--samples-dir` / `--out` tường minh luôn thắng cả hai — và đó là
 cách dùng khi hồ sơ giọng, bài mẫu nằm trong kho tri thức cá nhân (`WRITING_STUDIO_KNOWLEDGE`).
 
@@ -64,15 +64,12 @@ STATION_ENV = _STATION.STATION_ENV
 def writers_dir() -> Path:
     """Thư mục hồ sơ người viết.
 
-    Thứ tự: tham số CLI tường minh (xử lý ở `main`) > `<trạm>/writers` theo `station.resolve_station`
+    Thứ tự: tham số CLI tường minh (xử lý ở `main`) > ô `writers` của trạm
     (`WS_AGENT_WRITING_STUDIO` → bí danh `WRITING_STUDIO_DATA` → cây trạm chung) > `shared/writers/` trong
     repo. Đọc env tại LÚC GỌI chứ không phải lúc nạp module, để test monkeypatch được và để một tiến
     trình đổi env giữa chừng vẫn đúng.
     """
-    _, station = _STATION.resolve_station()
-    if station is not None:
-        return station / "writers"
-    return REPO_WRITERS_DIR
+    return _STATION.resolve_slot("writers") or REPO_WRITERS_DIR
 
 EXIT_OK, EXIT_WARN, EXIT_FAIL = 0, 1, 2
 
@@ -439,7 +436,7 @@ def main():
         description="Dựng writer profile từ bài chính chủ. Không in nội dung bài."
     )
     parser.add_argument("--writer", required=True,
-                        help="Slug thư mục trong <trạm>/writers/ (fallback shared/writers/)")
+                        help="Slug thư mục trong ô writers (fallback shared/writers/)")
     parser.add_argument(
         "--samples-dir",
         help="Ghi đè đường dẫn samples/ (mặc định theo slug). Trỏ được vào thư mục bài mẫu trong "

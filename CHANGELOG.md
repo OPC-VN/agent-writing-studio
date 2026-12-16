@@ -3,6 +3,13 @@
 Chỉ ghi thứ **người dùng repo nhìn thấy**: tên lệnh, tên file, hợp đồng dữ liệu, hành vi mặc định.
 Chi tiết thiết kế và lý do nằm ở tài liệu tương ứng, không chép lại ở đây.
 
+## [0.6.0] — 2026-12-16
+
+- **SPR-212 — Station Contract v2.** `scripts/station_resolve.py` tìm gốc trạm và các ô dữ liệu
+  từ `workspace.station.json`. Các lệnh viết và giao bản dùng ô theo tên, gồm `dev_cases`
+  cho thư mục dự án thử. Cờ `--station`, bí danh `WRITING_STUDIO_DATA` và đường lùi
+  `workspace/` của xưởng vẫn dùng được.
+
 ## [0.5.0] — 2026-12-04
 
 Bản chuẩn hoá theo chuẩn repo v4 và hệ sinh thái OpcOS. Bài, ca viết và hợp đồng dữ liệu của 5 trục

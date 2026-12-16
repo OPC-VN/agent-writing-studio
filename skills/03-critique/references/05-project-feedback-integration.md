@@ -20,7 +20,8 @@ chuyên môn cho phần viết, trả về bằng chứng chứ không trả v�
 
 ## Hợp đồng file
 
-Thư mục ca: `<trạm>/work/<case>/`, fallback `workspace/<case>/` khi chưa đặt biến
+Thư mục ca là `<case>/` dưới đường do `python "<gốc_plugin>/scripts/station_resolve.py" slot work`
+trả về. Chế độ mặc định dùng `workspace/<case>/`
 (cả hai đều không vào git).
 
 **Đầu vào mà `project-feedback` phải đặt sẵn:**

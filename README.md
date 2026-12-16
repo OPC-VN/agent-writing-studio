@@ -39,7 +39,7 @@ New here? Read [`GUIDE.md`](GUIDE.md) — one case walked through all five axes.
 
 ## Get started in the OpcOS ecosystem
 
-- **Integrated in OpcOS:** Follow OpcOS workspace rules; the working station resolves automatically via `OPCOS_WORKSPACES` and `workspace.station.json` (`ws-resolve`), keeping all working data outside the repository.
+- **Integrated in OpcOS:** Follow OpcOS workspace rules; the working station resolves automatically via `python scripts/station_resolve.py root` and `workspace.station.json`, keeping all working data outside the repository.
 - **Standalone (without OpcOS):** Ignore OpcOS integration and follow [GUIDE.md](GUIDE.md); runtime dependencies and station outputs stay self-contained under your own local station folder.
 
 [User guide](GUIDE.md) · [Ecosystem role](ECOSYSTEM.md) · [Explore OpcOS](https://opc-os.one/)
@@ -142,7 +142,7 @@ Nothing moves by itself and nothing is lost:
 4. If **both** folders exist, `doctor` reports `FAIL` and `migrate` refuses — decide which to keep;
    see [`docs/troubleshooting.md`](docs/troubleshooting.md).
 
-A station (any of the variables below) still wins over both folders — order: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (old alias, still works) → `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio` → `workspace/` in the repository. The old knowledge variable from before 0.3.0 is no
+A station (any of the variables below) still wins over both folders — order: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (old alias, still works) → the shared station resolved by `scripts/station_resolve.py root` → `workspace/` in the repository. The old knowledge variable from before 0.3.0 is no
 longer read — set `WRITING_STUDIO_KNOWLEDGE` (see [`CHANGELOG.md`](CHANGELOG.md)).
 
 ---
@@ -217,7 +217,7 @@ Tests are for people changing the repository (Python 3.10+; CI runs Windows and 
 agent-writing-studio is one studio of **OpcOS**, a shared ecosystem of agent plugins — teams that run a
 department's work and studios that make one kind of product. It installs and runs **on its own** (standalone):
 nothing in this repository needs OpcOS (the document-converter MCP in `.mcp.json` is optional: it needs a runtime path set as GUIDE describes). Installed together with OpcOS, it finds its station in the shared
-workspace tree (`<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio`) and team repositories hand it work with
+workspace tree via `python scripts/station_resolve.py root` and team repositories hand it work with
 `--out <project folder>`; the delivery lands in that folder with a `DELIVERY` line in its `PROJECT.md`
 (a plain folder of your own gets only the `.docx`).
 Role and handoffs: [`ECOSYSTEM.md`](ECOSYSTEM.md). Explore OpcOS: <https://opc-vn.github.io/opcos/>.

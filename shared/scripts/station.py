@@ -1,6 +1,6 @@
-"""Phân giải gốc dữ liệu (station) của xưởng viết — một chỗ cho `studio.py`, `profile_build.py`, `extract.py`.
+"""Giữ cách chọn nguồn dữ liệu của xưởng viết, lấy đường trạm và ô từ bộ phân giải Contract v2.
 
-Thứ tự (0.5.0), dừng ở bậc đầu tiên có giá trị:
+Thứ tự, dừng ở bậc đầu tiên có giá trị:
 
 1. `--station <đường>` trên dòng lệnh;
 2. `WS_AGENT_WRITING_STUDIO` — tên biến chuẩn của cây trạm dùng chung (`WS_<TÊN REPO>`);
@@ -21,7 +21,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-STUDIO_KEY = "agent-writing-studio"
 STATION_ENV = "WS_AGENT_WRITING_STUDIO"
 ALIAS_ENV = "WRITING_STUDIO_DATA"
 ROOT_ENV = "OPCOS_ROOT"
@@ -29,6 +28,7 @@ WORKSPACES_ENV = "OPCOS_WORKSPACES"
 STUDIOS_DIR = "_STUDIOS"
 REPO = "repo"
 CLI = "--station"
+RESOLVER = Path(__file__).resolve().parents[2] / "scripts" / "station_resolve.py"
 
 
 class StationError(ValueError):
@@ -50,49 +50,67 @@ def _env_dir(name: str) -> Path | None:
     return path
 
 
-def _shared_station() -> tuple[str, Path] | None:
-    source = ROOT_ENV
-    root = _env_dir(source)
-    if root is None:
-        source = WORKSPACES_ENV
-        tree = _env_dir(source)
-        if tree is None:
-            return None
-        root = tree.parent
-
-    resolver = root / "system/operations/lib/ws_resolve.py"
-    if not resolver.is_file():
-        raise StationError(f"WS_BAD_CONFIG: không tìm thấy bộ phân giải trạm {resolver}")
-    manifest = Path(__file__).resolve().parents[2] / "workspace.station.json"
+def _resolve(*args: str, station: Path | None = None, shared: bool = False,
+             allow_missing: bool = False) -> Path:
     env = os.environ.copy()
-    # Hỏi đích mặc định kể cả khi đang kiểm một bí danh cũ đã được chọn ở bậc trước.
-    for name in (STATION_ENV, ALIAS_ENV):
-        env.pop(name, None)
+    command = [sys.executable, "-B", str(RESOLVER), *args]
+    if station is not None:
+        command.extend((CLI, str(station)))
+    if shared:
+        for name in (STATION_ENV, ALIAS_ENV):
+            env.pop(name, None)
+        # Giữ cách mở rộng dấu ngã của các biến trạm trong Studio.
+        for name in (ROOT_ENV, WORKSPACES_ENV):
+            value = (env.get(name) or "").strip()
+            if value.startswith("~"):
+                env[name] = str(Path(value).expanduser())
     env["PYTHONIOENCODING"] = "utf-8"
     try:
         result = subprocess.run(
-            [sys.executable, str(resolver), "station", STUDIO_KEY, "--manifest", str(manifest)],
-            capture_output=True, encoding="utf-8", env=env,
+            command, capture_output=True, encoding="utf-8", env=env, timeout=70,
         )
-    except OSError as error:
-        raise StationError(f"WS_BAD_CONFIG: không chạy được bộ phân giải trạm {resolver}: {error}") from error
-    if result.returncode != 0:
+    except (OSError, UnicodeError, subprocess.TimeoutExpired) as error:
+        raise StationError(f"WS_BAD_CONFIG: không nhận được đường từ {RESOLVER}: {error}") from error
+    # Bộ phân giải đã kiểm đường trước khi báo thiếu thư mục. Giữ đường ấy cho
+    # xem trước, kiểm đích giao và người gọi tự tạo thư mục sau khi kiểm.
+    missing = "WS_SLOT_MISSING: chưa có thư mục "
+    errors = result.stderr.splitlines()
+    if allow_missing and result.returncode == 3 and errors and errors[-1].startswith(missing):
+        lines = [errors[-1].removeprefix(missing)]
+    elif result.returncode == 0:
+        lines = result.stdout.splitlines()
+    else:
         raise StationResolverError(result.stderr)
-    lines = result.stdout.splitlines()
-    if len(lines) != 1 or not Path(lines[0]).is_absolute():
-        raise StationError(f"WS_BAD_CONFIG: bộ phân giải trạm {resolver} không trả một đường tuyệt đối")
-    return source, Path(lines[0])
+    if len(lines) != 1 or "\x00" in lines[0] or not Path(lines[0]).is_absolute():
+        raise StationError(f"WS_BAD_CONFIG: bộ phân giải trạm {RESOLVER} không trả một đường tuyệt đối")
+    return Path(lines[0])
+
+
+def _shared_source() -> str | None:
+    return next((name for name in (ROOT_ENV, WORKSPACES_ENV) if _env_dir(name) is not None), None)
 
 
 def resolve_station(station_arg: str | None = None) -> tuple[str, Path | None]:
     """(nguồn, gốc trạm). Nguồn là `--station`, tên biến đã dùng, hoặc `repo` (gốc `None`)."""
     if station_arg and station_arg.strip():
-        return CLI, Path(station_arg.strip()).expanduser()
+        return CLI, _resolve("root", station=Path(station_arg.strip()).expanduser().absolute())
     for name in (STATION_ENV, ALIAS_ENV):
         path = _env_dir(name)
         if path is not None:
-            return name, path
-    return _shared_station() or (REPO, None)
+            return name, _resolve("root", station=path)
+    shared = _shared_source()
+    if shared is not None:
+        return shared, _resolve("root", shared=True)
+    return REPO, None
+
+
+def resolve_slot(key: str, selection: tuple[str, Path | None] | None = None) -> Path | None:
+    """Trả đường ô đã kiểm, hoặc `None` để người gọi dùng layout standalone của xưởng."""
+    source, root = selection if selection is not None else resolve_station()
+    if root is None:
+        return None
+    shared = source in (ROOT_ENV, WORKSPACES_ENV)
+    return _resolve("slot", key, station=None if shared else root, shared=shared, allow_missing=True)
 
 
 def moved_alias(source: str, root: Path | None) -> Path | None:
@@ -103,8 +121,10 @@ def moved_alias(source: str, root: Path | None) -> Path | None:
     """
     if source != ALIAS_ENV or root is None or root.exists():
         return None
-    resolved = _shared_station()
-    return resolved[1] if resolved is not None and resolved[1].is_dir() else None
+    if _shared_source() is None:
+        return None
+    replacement = _resolve("root", shared=True)
+    return replacement if replacement.is_dir() else None
 
 
 def _same_place(a: Path, b: Path) -> bool:

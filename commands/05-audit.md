@@ -31,7 +31,8 @@ chứng** — trục 2 tránh đúng danh mục mà trục 5 dùng để soi. N�
 
 ## Đầu vào
 
-Từ `<trạm>/work/<slug>/` (fallback `./workspace/<slug>/`): văn bản cần đọc (`polished.md`
+Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work` và thêm `<slug>/`
+vào đường trả về. Chế độ mặc định của xưởng dùng `./workspace/<slug>/`. văn bản cần đọc (`polished.md`
 hoặc `draft.md`, hoặc file người dùng đưa), `sentences.json`, và — cho chế độ `audit` —
 `draft.meta.json`.
 
