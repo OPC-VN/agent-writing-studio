@@ -5,7 +5,7 @@ authors:
   - family-names: "Nguyễn"
     given-names: "Quang Đức"
     website: "https://opc-os.one"
-version: 0.6.0
+version: 0.6.1
 date-released: "2026-12-16"
 url: "https://github.com/OPC-VN/agent-writing-studio"
 repository-code: "https://github.com/OPC-VN/agent-writing-studio"
