@@ -13,7 +13,15 @@
     "stylometric_polish",
     "draft_meta_sha256"
   ],
+  "if": {"properties": {"writing_mode": {"const": "author-only"}}, "required": ["writing_mode"]},
+  "then": {"properties": {"stylometric_polish": {"const": false},
+    "origin": {"properties": {"machine_pct": {"const": 0}, "machine_edited_pct": {"const": 0}, "human_pct": {"const": 100}}}}},
+  "else": {"properties": {"stylometric_polish": {"const": true}}},
   "properties": {
+    "writing_mode": {"enum": ["author-only", "co-writing", "ai-drafting"]},
+    "contributions": {"type": "object", "required": ["thesis", "drafting", "approval"], "additionalProperties": {"type": "string", "minLength": 1}},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "reviews": {"type": "object", "required": ["critique", "reading"], "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
     "schema_version": { "const": "1.0" },
     "generated_at": { "type": "string" },
     "document": {
@@ -71,8 +79,8 @@
       }
     },
     "stylometric_polish": {
-      "const": true,
-      "description": "BẮT BUỘC true. Bản đi kèm file này đã qua trục 4. Giấu đi là biến biên tập thành che giấu."
+      "type": "boolean",
+      "description": "Bản qua trục 4 phải khai true. Chỉ dùng false với bản nguyên văn ở chế độ author-only."
     },
     "forensics_score_seen": {
       "const": false,

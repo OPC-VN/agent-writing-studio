@@ -7,9 +7,7 @@ description: Use when a draft needs a rubric-based critique with located evidenc
 
 ## Tổng quan
 
-Chấm chất lượng bài viết theo **hồ sơ thể loại**, không theo trí nhớ về thể loại: đọc mục `§3` của
-hồ sơ được chỉ định, chấm đúng `criteria[]` ghi ở đó, chạy đúng `lenses[]` được bật, rồi xuất
-`critique.json`. Thêm thể loại = thêm một file trong `shared/genres/`, không sửa skill này.
+Chấm theo `§3`. Đọc [kiểm chứng và phiên bản](references/07-review.md). Ghi `source_sha256` và `summary` trong `critique.json` cho bản chuẩn bị giao. Không chuyển phiếu cũ sang bài đã viết lại.
 
 ## Quy trình
 

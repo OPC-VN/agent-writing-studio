@@ -1,5 +1,7 @@
 # agent-writing-studio
 
+Version 0.7.0 adds author-only, co-writing and AI drafting modes. See the [delivery guide](GUIDE.md#reviewed-delivery) for version-bound reviews, disclosure requirements and reader copies.
+
 ![agent-writing-studio](docs/media/banner.svg)
 
 **English** · [Tiếng Việt](README.vi.md)

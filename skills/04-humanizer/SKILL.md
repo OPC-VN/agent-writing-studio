@@ -7,16 +7,13 @@ description: Use when a draft of known origin needs editing toward the author's 
 
 ## Ranh giới đạo đức — không đàm phán
 
-Trục này làm văn **hay hơn cho người đọc**, **không** phải công cụ né máy chấm.
+Không né máy chấm. Với `author-only` chỉ góp ý riêng.
 
 - **Chỉ chạy khi biết nguồn gốc bài:** `draft.meta.json` của trục 2, hoặc người dùng tự khai;
   thiếu thì dừng và hỏi.
 - **Không xem điểm trục 5 của bài đang sửa** — sửa cho điểm đẹp lên là tối ưu theo thước đo; ghi
   `metadata.forensics_score_seen: false`.
-- **Bản đã sửa tự khai** `metadata.stylometric_polish: true` — giấu đi là biến biên tập thành che
-  giấu. Khai theo bản giao:
-  [`polished.provenance.json`](../../shared/schemas/provenance.schema.json) hoặc footer
-  HTML-comment.
+- Khai `metadata.stylometric_polish: true` trong [hồ sơ](../../shared/schemas/provenance.schema.json).
 
 `reason` mỗi nhát nói bản sau tốt hơn **cho người đọc** ở chỗ nào; "để bớt giống AI" không hợp lệ.
 
@@ -25,8 +22,7 @@ Trục này làm văn **hay hơn cho người đọc**, **không** phải công 
 0. **Nạp:** `§4` của `shared/genres/<genre>.md`; writer profile hoặc bài mẫu nếu có (**bài mẫu
    thắng**); cột `fix` của `shared/rules/vi-ai-tells.json` — họ kèm phản chứng,
    không phải từ cấm.
-1. **Nhận diện trọn bài TRƯỚC khi sửa:** duyệt từng họ tín hiệu, ghi `sentence_id` từng lượt;
-   không ghi được thì không tính.
+1. [Nhận diện trọn bài và giữ nghĩa](references/07-meaning.md) trước khi sửa. Ghi `inventory`, `sentence_id` và `meaning` cho từng sửa đổi.
 2. **[Lượt một](references/01-two-pass-process.md) — viết lại theo nghĩa:** gộp, tách, đổi thứ
    tự câu; **sửa cụm dày trước, tell lẻ để lượt hai.** Viết được "đoạn này để làm gì" thì sửa,
    không thì đoạn rỗng — báo, đừng vá.

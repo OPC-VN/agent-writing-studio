@@ -41,6 +41,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+_SPEC = importlib.util.spec_from_file_location("editorial", ROOT / "shared/scripts/editorial.py")
+EDITORIAL = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(EDITORIAL)
 COUNTERS_PATH = ROOT / "skills/05-forensics/scripts/counters.py"
 TELLS_PATH = ROOT / "shared/rules/vi-ai-tells.json"
 GENRES_DIR = ROOT / "shared/genres"
@@ -593,10 +596,27 @@ def main(argv=None):
             raise FileNotFoundError(f"Không tìm thấy polish.diff.json: {diff_path}")
         diff = json.loads(diff_path.read_text(encoding="utf-8"))
         problems += check_facts(diff)
+        for edit in diff.get("edits", []):
+            route = EDITORIAL.meaning_route(
+                edit.get("before", ""), edit.get("after", ""), edit.get("meaning", "unchanged")
+            )
+            if route:
+                sentence = edit.get("location", {}).get("sentence_id", "?")
+                message = f"{sentence} thay đổi nghĩa hoặc mức chắc chắn, giữ bản gốc"
+                problems.append(f"{route} — {message}")
+                warnings.append({"message": message, "route_to": route, "sentence_id": sentence})
         warnings += check_metadata(diff)
         diff["counters_before"] = before
         diff["counters_after"] = after
-        diff["warnings"] = merge_warnings(diff.get("warnings"), warnings)
+        # Giữ nhận xét thủ công. Chỉ đóng cảnh báo do lần đo trước sinh ra.
+        previous = diff.get("measured_warnings", [])
+        existing = diff.get("warnings", [])
+        legacy = [s for s in existing if isinstance(s, str)
+                  and s.startswith("Không có bản tự khai đi kèm bản giao.")]
+        resolved = [w for w in previous + legacy if w not in warnings]
+        diff["warning_history"] = merge_warnings(diff.get("warning_history"), resolved)
+        diff["measured_warnings"] = warnings
+        diff["warnings"] = merge_warnings([w for w in existing if w not in resolved], warnings)
         out_path = Path(args.out) if args.out else diff_path
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(

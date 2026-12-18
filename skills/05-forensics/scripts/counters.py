@@ -16,6 +16,10 @@ không có thì rơi về mức âm tiết và gắn cờ hạ độ tin cậy.
 import argparse, importlib.util, json, re, statistics as st, sys, unicodedata
 from pathlib import Path
 
+_SPEC = importlib.util.spec_from_file_location("editorial", Path(__file__).resolve().parents[3] / "shared/scripts/editorial.py")
+EDITORIAL = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(EDITORIAL)
+
 _VI_SEGMENT_PATH = Path(__file__).with_name("vi_segment.py")
 _VI_SEGMENT_SPEC = importlib.util.spec_from_file_location("forensics_vi_segment", _VI_SEGMENT_PATH)
 if _VI_SEGMENT_SPEC is None or _VI_SEGMENT_SPEC.loader is None:
@@ -101,14 +105,7 @@ def template_repeats(text, sents=None):
 
 def bullet_symmetry(text):
     """Đối xứng cấu trúc: số bullet mỗi khối. SD gần 0 = đối xứng máy móc."""
-    blocks, cur = [], 0
-    for line in text.split("\n"):
-        if re.match(r"^\s*([-•*+]|\d+[.)]|[a-z][.)])\s+", line):
-            cur += 1
-        elif cur:
-            blocks.append(cur); cur = 0
-    if cur:
-        blocks.append(cur)
+    blocks = EDITORIAL.list_lengths(text)
     limitation = (
         "Chỉ đo bullet còn ký hiệu trong plain text; danh sách tự động của Word có thể không được giữ."
     )

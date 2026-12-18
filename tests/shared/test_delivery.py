@@ -226,7 +226,7 @@ class GiaoTests(unittest.TestCase):
         self.sidecar = self.station / "work" / "ca" / "polished.provenance.json"
         self.sidecar.write_text('{"machine_written_spans": []}', encoding="utf-8")
         env = clean_env(WS_AGENT_WRITING_STUDIO=str(self.station))
-        self._env = mock.patch.dict(os.environ, env, clear=True)
+        self._env = mock.patch("os.environ", env)
         self._env.start()
 
     def tearDown(self):
@@ -237,7 +237,7 @@ class GiaoTests(unittest.TestCase):
         self.assertEqual(XD.mac_dinh_out(), self.station / "out")
 
     def test_khong_tram_thi_out_trong_workspace_cua_repo(self):
-        with mock.patch.dict(os.environ, clean_env(), clear=True):
+        with mock.patch("os.environ", clean_env()):
             self.assertEqual(XD.mac_dinh_out(), ROOT / "workspace" / "out")
 
     def test_dich_trong_tram_ngoai_out_bi_tu_choi_khong_ghi_gi(self):
@@ -254,7 +254,7 @@ class GiaoTests(unittest.TestCase):
     def test_dev_cases_tuy_chinh_dieu_khien_vung_giao_thu(self):
         key = "WS_AGENT_WRITING_STUDIO__SLOT_DEV_CASES"
         area = self.station / "thu-moi"
-        with mock.patch.dict(os.environ, {key: str(area)}):
+        with mock.patch("os.environ", {**os.environ, **{key: str(area)}}):
             XD.kiem_dich(area / "du-an" / "bai.docx")
             self.assertTrue(XD.la_thu_muc_du_an(area / "du-an"))
             with self.assertRaises(XD.TuChoi):
@@ -268,7 +268,7 @@ class GiaoTests(unittest.TestCase):
         self.assertFalse(dich.exists())
 
     def test_dich_workspace_out_cua_repo_khong_bi_coi_la_source(self):
-        with mock.patch.dict(os.environ, clean_env(), clear=True):
+        with mock.patch("os.environ", clean_env()):
             XD.kiem_dich(ROOT / "workspace" / "out" / "bai.docx")  # không ném
 
     def test_project_md_khong_phai_utf8_thi_tu_choi_truoc_khi_ghi_docx(self):
@@ -314,7 +314,7 @@ class GiaoTests(unittest.TestCase):
 
     def test_bien_tram_tuong_doi_thi_cli_tu_choi(self):
         err = io.StringIO()
-        bien_hong = mock.patch.dict(os.environ, {XD.STATION.STATION_ENV: "tram-tuong-doi"})
+        bien_hong = mock.patch("os.environ", {**os.environ, **{XD.STATION.STATION_ENV: "tram-tuong-doi"}})
         with bien_hong, redirect_stderr(err), redirect_stdout(io.StringIO()):
             code = XD.main([str(self.nguon), "--out", str(self.tmp / "du-an")])
         self.assertEqual(code, 2)

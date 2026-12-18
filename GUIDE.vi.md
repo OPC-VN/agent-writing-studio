@@ -1,5 +1,38 @@
 # Hướng dẫn cài và dùng
 
+## Kiểm tra bản giao
+
+Cài `python-docx` và `jsonschema>=4.23` cho chế độ này. Tên tệp dưới đây tính từ thư mục ca. Dùng một thư mục riêng cho mỗi phiên bản. Ví dụ cũ bên dưới mô tả giao đủ hồ sơ theo mặc định.
+
+1. **Chốt cách viết.** Ghi `writing_mode` ở bước 01. Chọn `author-only` khi tác giả tự viết toàn bộ, `co-writing` khi cùng biên soạn, `ai-drafting` khi máy soạn theo định hướng. Phân biệt vai trò cung cấp tư liệu, xác định luận đề, soạn câu chữ và duyệt bài. Không coi tỷ lệ câu là tỷ lệ đóng góp ý tưởng.
+2. **Ghi điều đã kiểm.** Lưu dàn ý đã duyệt, nhận định có căn cứ, thay đổi và lý do giữ từng cụm lặp. Chạy `polish_check.py` nếu có biên tập. Thay đổi nghĩa phải chuyển về bước viết. Giữ phiên bản trước để đối chiếu.
+3. **Phản biện đúng bản cuối.** Người chấm lưu `critique.json` đầy đủ theo schema. Người đọc độc lập khóa `reading.json` gồm `blind` bằng true, `reader_decision`, `summary`, `open_issues` và `source_sha256`. Cả hai phiếu phải ghi mã chính bản đã đọc và tóm tắt riêng. Không tạo phiếu thay người đọc. Đừng vượt số lượt đã duyệt.
+4. **Sau khi khóa**, chạy `python shared/scripts/editorial.py <bản.md> --address "Mai"`. Kiểm vị trí đoạn lặp với người đọc. Mã nội dung tính trên UTF-8, chuẩn hóa xuống dòng LF, giữ cả chú thích và nguồn. Các mã tệp khác tính trên byte gốc bằng SHA-256. Có thể dùng `Get-FileHash` và chuyển kết quả sang chữ thường.
+5. **Khớp câu.** Đối chiếu `sentences.json` và `draft.meta.json` của đúng bản cuối qua `shared/scripts/check_spans.py`. Tạo `polished.provenance.json` theo schema, ghi mã tệp khai câu, mã nội dung, vai trò và mức biên tập. Không tái dùng hồ sơ đã gắn tệp Word. Bản tác giả tự viết có `writing_mode` bằng `author-only`, `stylometric_polish` bằng false, không có câu máy và ghi rõ phạm vi chỉ đối chiếu với văn bản nhận được.
+6. **Lập [review-manifest.json](shared/schemas/review-manifest.schema.json)** ở thư mục chứa phiếu và bản khai câu. Điền đúng dữ liệu đã quan sát, không tự đặt số lượt, hash hay trạng thái. Khi còn lỗi hoặc hết lượt mà bản mới chưa được đọc, chỉ xuất xem trước và ghi rõ phần chưa kiểm.
+
+| Trường | Nội dung cần ghi |
+|---|---|
+| `author`, `writing_mode`, `contributions` | Tên tác giả được xác nhận. Vai trò `thesis`, `drafting` (author, mixed hoặc ai), `approval` cùng các đóng góp khác được phép chia sẻ. |
+| `source_sha256`, `provenance_sha256`, `reviews` | Mã nội dung, mã tệp tự khai trước xuất, hai mã tệp riêng cho `critique` và `reading`. |
+| `approved_outline_ref`, `outline_sha256` | Tệp dàn ý trong ca và mã tệp. Với bản tác giả tự viết, thay bằng `original_sha256` và truyền `--original`. |
+| `review_limit`, `rounds_used`, `open_issues` | Giới hạn đã duyệt, số lượt thực tế, danh sách việc chưa xử lý. |
+| `inventory` | Ít nhất một cụm đã đọc, ghi `location`, `action` (keep hoặc revise), `reason`. |
+| `edits` | Từng mục ghi `before`, `after`, `meaning` theo bước 04. Để mảng rỗng khi không sửa. |
+| `claims` | Ghi `kind` và `text`. Với source hoặc result ghi `locator`. Result có thể trỏ `source_index` đến nguồn đã định vị trước đó, đếm từ 0. Experience cần `locator` và `basis` là observed hoặc author-confirmed. Phân loại example, identifier, proposal, interpretation, counterexample khi thích hợp. |
+| `pilot` | Khi đánh giá thí điểm, khai `arms` là các nhóm với giá trị từng yếu tố và `factors` là các yếu tố cần so sánh. Trong `results`, khai independent, cost, updates, evidence và incident (critical, open, clear). `recommendation` là stop nếu nghiêm trọng, advance nếu mọi điều kiện đạt, hold trong phần còn lại. |
+| `policy`, `disclosure` | Chưa rõ dùng unknown và giao đủ. Permitted cho phép chỉ giao Word theo yêu cầu. Required cần lời công bố thành một đoạn riêng trong bài. Nếu nơi nhận cần cả hồ sơ, luôn chọn full. |
+
+Từ thư mục plugin, chạy lệnh dưới với đường dẫn thực của ca và thư mục giao riêng.
+
+```bash
+python shared/scripts/export_docx.py case/final.md --review case/review-manifest.json --provenance case/polished.provenance.json --out out/bai.docx --delivery full
+```
+
+Chế độ full lưu biên nhận theo mã tệp tại `case/deliveries/` và giao kèm một bản. Chỉ khi có yêu cầu phù hợp mới dùng `document-only` hoặc `author-original --original case/original.md` để giao riêng Word và giữ biên nhận trong ca. Chế độ tác giả tự viết giữ cả ký hiệu Markdown theo dòng. Các chế độ còn lại hiển thị bảng và chú thích dưới dạng văn bản. Xem lại bố cục trước khi phát hành. Không thay hồ sơ hay xóa công bố theo tùy chọn đóng gói. Dùng tên mới mỗi lần giao.
+
+Không có `--review` chỉ là chuyển định dạng. Lệnh không tự xác minh nội dung bài báo, danh tính người chấm hoặc nguồn gốc trước khi nhận văn bản. Chương trình chỉ kiểm sự nhất quán của dữ liệu khai, nên người phản biện phải đọc đủ bản cuối.
+
 [English](GUIDE.md) · **Tiếng Việt**
 
 Một trang cho cả hành trình: [cài đặt](#cài-đặt) → [chọn ứng dụng AI](#theo-từng-ứng-dụng-ai) →

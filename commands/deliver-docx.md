@@ -1,9 +1,17 @@
 ---
-description: Deliver the finished text as a Word .docx in the user own folder, with the provenance sidecar beside it
+description: Deliver a reviewed Word document with version-bound provenance and explicit disclosure settings.
 argument-hint: "[slug ca hoặc file .md] [thư mục dự án nhận bản giao (--out)]"
 ---
 
 Người dùng muốn **giao bản docx**: **$ARGUMENTS**
+
+## Trước khi giao
+
+Đọc [hướng dẫn hồ sơ phiên bản](../GUIDE.vi.md#kiểm-tra-bản-giao). Bản hoàn chỉnh bắt buộc dùng
+`--review` với `--provenance`. Thiếu phiếu, khác phiên bản hoặc hết lượt mà còn việc cần sửa thì
+chỉ xuất bản xem trước theo yêu cầu và ghi rõ giới hạn. Không tự làm phiếu phản biện thay người đọc.
+Giữ bản gốc và chọn tên mới nếu đã có tệp. Chỉ dùng `document-only` theo yêu cầu khi được phép.
+Chế độ `author-original` phải có `--original`, giữ nguyên cả ký hiệu văn bản. Không xóa công bố bắt buộc.
 
 ## Việc của lệnh này
 
@@ -12,7 +20,7 @@ tiếng Việt (Times New Roman 13pt, giãn dòng 1,5, lề trên/dưới 2cm ·
 đậm 14–16), rồi **đặt bản giao vào đúng thư mục người dùng đang làm việc**.
 
 ```bash
-python shared/scripts/export_docx.py <file.md> --out "<thư-mục-dự-án>" --provenance <sidecar.json>
+python shared/scripts/export_docx.py <file.md> --out "<thư-mục-dự-án>" --review <review-manifest.json> --provenance <sidecar.json> --delivery full
 ```
 
 `--out` nhận thư mục (tên file lấy theo file nguồn) hoặc đường dẫn `.docx` cụ thể. Khi `--out` là
@@ -42,8 +50,8 @@ vào đường trả về. Chế độ mặc định của xưởng dùng `./wor
 Không có file `.md` nào để giao thì dừng và nói rõ thiếu gì cùng lệnh sinh ra nó. **Không tự viết
 lại bài** để có cái mà xuất.
 
-Thiếu sidecar provenance: script vẫn xuất nhưng in cảnh báo. Nói lại cảnh báo đó cho người dùng —
-bản giao của studio phải mang theo bản tự khai nguồn gốc; đây là ranh giới đạo đức, không phải tuỳ chọn.
+Bản kiểm tra thiếu hồ sơ sẽ dừng. Chuyển định dạng riêng để xem trước có thể xuất với cảnh báo.
+Không báo bản đó là đã kiểm.
 
 ## Đích giao — chỗ hay làm sai nhất
 
@@ -62,8 +70,7 @@ bản giao của studio phải mang theo bản tự khai nguồn gốc; đây l�
 
 ## Đầu ra
 
-`<thư-mục-dự-án>/<tên>.docx` + `<tên>.provenance.json` nằm cạnh nó + dòng `DELIVERY` trong
-`<thư-mục-dự-án>/PROJECT.md`. Cuối lượt in **đường dẫn tuyệt đối** của cả ba và nguyên dòng `DELIVERY`.
+Báo đường dẫn Word, hồ sơ nội bộ và hồ sơ giao kèm (mặc định), cùng dòng `DELIVERY` nếu có.
 
 ## Chỉ làm đúng bước này
 

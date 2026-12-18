@@ -43,6 +43,8 @@ không có bản tự khai (bài của studio thì `/agent-writing-studio:02-dra
 
 ## Đầu ra
 
+Với bản chuẩn bị giao, khóa thêm `reading.json` theo `references/06-final-reading.md` của trục 5.
+
 `<thư-mục-ca>/evidence.json` (theo `skills/05-forensics/assets/result.schema.json`) và `report.md`.
 Mọi finding phải có vị trí, trích dẫn, **phản chứng** và cách kiểm tra. Không đầu ra nào đủ để kỷ
 luật một người.

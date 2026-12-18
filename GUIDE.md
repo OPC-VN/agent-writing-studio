@@ -1,5 +1,11 @@
 # Guide: install and use
 
+## Reviewed delivery
+
+Install python-docx and jsonschema for this path. Choose `author-only`, `co-writing` or `ai-drafting`. Preserve the author’s original text and separate comments in author-only mode. Before delivery, check the final revision against independently completed critique and reading records, attach the contribution statement and follow the [manifest instructions](GUIDE.vi.md#kiểm-tra-bản-giao). Run `shared/scripts/export_docx.py` with `--review` and `--provenance` on the final text. Without review the script only converts a file.
+
+The default `--delivery full` includes a provenance receipt. On explicit request, use `document-only` when permitted, or `author-original --original original.md` in author-only mode. Both retain an internal receipt. Required disclosure must appear as its own paragraph. Choose a new filename for each delivery. Older examples below describe the default packaging.
+
 **English** · [Tiếng Việt](GUIDE.vi.md)
 
 One page for the whole journey: [install](#install) → [pick your AI app](#per-ai-app) →

@@ -1,0 +1,326 @@
+"""Mười sáu tình huống biên tập và giao Word, toàn bộ dữ liệu đều tự tạo."""
+import contextlib
+import datetime
+import hashlib
+import importlib.util
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from shared.scripts import export_docx as word
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def dump(path, obj):
+    path.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+
+
+def load(path):
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name)
+        self.src = self.home / "final.md"
+        self.text = "# AI trong dạy học\n\nBài tập về AI.\n\nCó AI hỗ trợ soạn bài."
+        self.src.write_bytes(self.text.encode())
+        self.target = self.home / "reader" / "paper.docx"
+        self.prov = self.home / "polished.provenance.json"
+        self.manifest = self.home / "review-manifest.json"
+        self.meta = self.home / "draft.meta.json"
+        dump(self.meta, {"schema_version": "1.0", "genre": "essay", "outline_approved": True,
+                         "profile_used": None, "model": {"name": "Test writer"},
+                         "structure_id": "mo_than_ket", "outline_depth_reached": 3,
+                         "machine_written_spans": [{"sentence_id": "s1", "origin": "machine"}]})
+        self.origin = {
+            "schema_version": "1.0", "genre": "essay",
+            "model": {"name": "Test writer", "role": "Soạn câu chữ"},
+            "origin": {"sentences_total": 1, "machine_pct": 100,
+                       "machine_edited_pct": 0, "human_pct": 0},
+            "draft_meta_sha256": digest(self.meta.read_bytes()),
+            "stylometric_polish": True, "forensics_score_seen": False,
+        }
+        dump(self.prov, self.origin)
+        h = digest(self.src.read_bytes())
+        self.plan = {
+            "writing_mode": "ai-drafting", "author": "Tác giả mẫu",
+            "claims": [], "edits": [],
+            "inventory": [{"location": "P1", "action": "keep", "reason": "Đặt vấn đề cho lớp."}],
+            "contributions": {"thesis": "author", "drafting": "ai", "approval": "pending"},
+            "approved_outline_ref": "outline.md", "policy": "permitted",
+            "review_limit": 3, "rounds_used": 2, "open_issues": [],
+            "reviews": {}, "source_sha256": h, "provenance_sha256": digest(self.prov.read_bytes()),
+        }
+        for key in ("critique", "reading"):
+            file = self.home / (key + ".json")
+            report = {"source_sha256": h, "summary": "Bài tập đo năng lực tự làm."}
+            if key == "critique":
+                report.update(schema_version="1.0", genre="essay", blind_referee=True,
+                              criteria_scores=[{"id": "evidence", "score": 70,
+                                                "question": "Có ví dụ?", "evidence": "Bài tập"}],
+                              lenses_run=["claim_check"], findings=[], must_fix=[],
+                              limitations=["Chưa thử trong lớp."])
+            else:
+                report.update(blind=True, open_issues=[], reader_decision="Thử bài tập")
+            dump(file, report)
+            self.plan["reviews"][key] = digest(file.read_bytes())
+        (self.home / "outline.md").write_text("Mục đích bài tập", encoding="utf-8")
+        self.plan["outline_sha256"] = digest((self.home / "outline.md").read_bytes())
+        dump(self.manifest, self.plan)
+
+    def review(self):
+        path = ROOT / "shared/scripts/editorial.py"
+        self.assertTrue(path.is_file(), "Thiếu bước kiểm tra nội dung theo phiên bản")
+        return load(path)
+
+    def deliver(self, mode="document-only", *extra):
+        dump(self.manifest, self.plan)
+        args = [str(self.src), "--out", str(self.target), "--review", str(self.manifest),
+                "--delivery", mode, "--provenance", str(self.prov), *map(str, extra)]
+        output = io.StringIO()
+        with contextlib.redirect_stderr(output), contextlib.redirect_stdout(output):
+            try:
+                status = word.main(args)
+            except SystemExit as exc:
+                self.fail(f"Thiếu chế độ xuất đã kiểm tra ({exc.code}): {output.getvalue()}")
+        self.message = output.getvalue()
+        return status
+
+
+class EditorialTests(Case):
+    def test_01_old_review_does_not_approve_rewrite(self):
+        self.src.write_text("Đoạn mới.\n\nLập luận khác.", encoding="utf-8")
+        self.plan["source_sha256"] = digest(self.src.read_bytes())
+        self.assertNotEqual(0, self.deliver())
+        self.assertIn("critique", self.message)
+        self.assertFalse(self.target.exists())
+        self.assertTrue(word.phan_tich_markdown(self.src.read_text(encoding="utf-8")))
+
+    def test_02_change_of_certainty(self):
+        ed = self.review()
+        before = "Tôi mong học viên giải thích được."
+        after = "Tôi biết học viên đã hiểu."
+        self.assertEqual("02-cowriter:round2", ed.meaning_route(before, after))
+        self.assertIsNone(ed.meaning_route(before, "Tôi mong học viên tự giải thích được."))
+        self.assertEqual("02-cowriter:round2", ed.meaning_route("A", "B", "scope"))
+
+    def test_03_lesson_plan_is_not_observation(self):
+        ed = self.review()
+        claim = {"kind": "experience", "basis": "lesson-plan", "text": "Học viên đã gọi điện."}
+        self.assertIn("experience", ed.claim_issues([claim]))
+        self.assertFalse(ed.claim_issues([dict(claim, kind="example")]))
+        self.assertFalse(ed.claim_issues([dict(claim, basis="author-confirmed", locator="ghi âm 01")]))
+
+    def test_04_author_voice(self):
+        ed = self.review()
+        result = ed.scan("Mai gọi cho lớp. Mai kiểm tra lại.", "Mai")
+        self.assertEqual([1], result["voice"])
+        self.assertFalse(ed.scan("Mai gọi cho lớp rồi kiểm tra lại.", "Mai")["voice"])
+        self.assertEqual("Mai", result["address"])
+
+    def test_05_functional_repetition(self):
+        text = "Vì sao?\n\nNghiên cứu A cho biết.\n\nNên làm gì?\n\n" \
+               "Thế nào?\n\nKhảo sát B kết luận.\n\nKhi nào đổi?"
+        findings = self.review().scan(text)["sequences"]
+        self.assertEqual([[1, 2, 3], [4, 5, 6]], [f["paragraphs"] for f in findings])
+        self.assertTrue(all(f["reason"] for f in findings))
+
+    def test_06_references_outside_lists(self):
+        text = "- Tìm\n- Đọc\n- Soạn\n\n- Dừng\n- Giữ\n- Mở rộng\n\n## Tài liệu tham khảo\n"
+        text += "\n".join(f"{i}. Nguồn {i}" for i in range(1, 8))
+        self.assertEqual([3, 3], self.review().scan(text)["lists"])
+        counters = load(ROOT / "skills/05-forensics/scripts/counters.py")
+        self.assertEqual([3, 3], counters.analyse(text)["G1_khuon_hinh_thuc"]["bullet_symmetry"]["blocks"])
+
+    def test_07_only_real_unsupported_claim(self):
+        claims = [{"kind": "source", "locator": "Bài A, bảng 2"},
+                  {"kind": "result", "text": "Tăng 12%", "source_index": 0},
+                  {"kind": "example", "text": "Giả sử 15%"},
+                  {"kind": "identifier", "text": "10.1234/xx"},
+                  {"kind": "result", "text": "Tăng 45%"}]
+        self.assertEqual({"result": [4]}, self.review().claim_issues(claims))
+
+    def test_08_unchanged_factor(self):
+        ed = self.review()
+        arms = [{"store": "common", "assistant": False}, {"store": "common", "assistant": True}]
+        self.assertIn("store", ed.unmeasured(arms, ["store", "assistant"]))
+        self.assertEqual([], ed.unmeasured(arms, ["assistant"]))
+
+    def test_09_pilot_default_hold(self):
+        ed = self.review()
+        good = dict(cost=True, independent=True, evidence=True, updates=True, incident="clear")
+        self.assertEqual("advance", ed.decision(good))
+        for change in ({"incident": "open"}, {"independent": None}, {"cost": False}):
+            self.assertEqual("hold", ed.decision({**good, **change}))
+        self.assertEqual("stop", ed.decision({**good, "incident": "critical"}))
+        self.assertEqual("hold", ed.decision({}))
+
+    def test_10_rerun_archives_resolved_warning(self):
+        polish = load(ROOT / "skills/04-humanizer/scripts/polish_check.py")
+        diff = self.home / "polish.diff.json"
+        dump(diff, {"facts_added": [], "facts_removed": [], "edits": [],
+                    "warnings": ["Nhắc riêng"], "metadata": {"stylometric_polish": True}})
+        args = ["--before", str(self.src), "--after", str(self.src), "--diff", str(diff)]
+        with contextlib.redirect_stdout(io.StringIO()):
+            polish.main(args)
+            self.assertIn("Không có bản tự khai", diff.read_text(encoding="utf-8"))
+            polish.main(args + ["--provenance", str(self.prov)])
+        result = json.loads(diff.read_bytes())
+        self.assertIn("Nhắc riêng", result["warnings"])
+        self.assertNotIn("Không có bản tự khai", str(result["warnings"]))
+        self.assertIn("Không có bản tự khai", str(result["warning_history"]))
+
+
+@unittest.skipUnless(importlib.util.find_spec("docx"), "Cần python-docx để đọc lại tệp")
+class DeliveryTests(Case):
+    def read(self):
+        import docx
+        return docx.Document(self.target)
+
+    def receipt(self):
+        key = digest(self.target.read_bytes())
+        path = self.home / "deliveries" / (key + ".json")
+        receipt = json.loads(path.read_bytes())
+        self.assertEqual(key, receipt["document"]["sha256"])
+        return receipt
+
+    def test_11_document_only_preserves_receipt(self):
+        self.assertEqual(0, self.deliver(), self.message)
+        self.assertEqual([self.target], list(self.target.parent.iterdir()))
+        receipt = self.receipt()
+        self.assertEqual("author", receipt["contributions"]["thesis"])
+        self.assertEqual(self.origin["model"], receipt["model"])
+        self.assertEqual(self.origin["origin"], receipt["origin"])
+
+    def test_12_disclosure_and_subject_retained(self):
+        self.plan.update(policy="required", disclosure="Có AI hỗ trợ soạn bài.")
+        self.assertEqual(0, self.deliver(), self.message)
+        self.assertEqual(["AI trong dạy học", "Bài tập về AI.", self.plan["disclosure"]],
+                         [p.text for p in self.read().paragraphs])
+        self.plan.update(disclosure="Công bố khác")
+        self.target = self.target.with_name("second.docx")
+        self.assertNotEqual(0, self.deliver())
+        self.assertFalse(self.target.exists())
+
+    def test_13_author_original_rejects_new_sentence(self):
+        original = self.home / "original.md"
+        original.write_text("Đoạn gốc.\n\n| a | b |\n\n[^1]: Nguồn", encoding="utf-8")
+        before = original.read_bytes()
+        self.plan.update(writing_mode="author-only", original_sha256=digest(before))
+        self.assertNotEqual(0, self.deliver("author-original", "--original", original))
+        self.assertIn("bản gốc", self.message)
+        self.assertEqual(before, original.read_bytes())
+        self.assertFalse(self.target.exists())
+
+    def test_14_approval_does_not_reclassify(self):
+        self.plan["contributions"]["approval"] = "approved"
+        self.plan["author"] = "Người duyệt"
+        self.assertEqual(0, self.deliver("full"), self.message)
+        self.assertEqual(self.plan["author"], self.read().core_properties.author)
+        delivered = json.loads(self.target.with_suffix(".provenance.json").read_bytes())
+        self.assertEqual(self.origin["origin"], delivered["origin"])
+        self.assertEqual(self.receipt(), delivered)
+
+    def test_15_missing_or_mismatched_record(self):
+        self.prov.unlink()
+        self.assertNotEqual(0, self.deliver())
+        dump(self.prov, dict(self.origin, genre="other"))
+        self.assertNotEqual(0, self.deliver())
+        dump(self.prov, self.origin)
+        dump(self.meta, {})
+        self.assertNotEqual(0, self.deliver())
+        self.assertFalse(self.target.exists())
+        self.assertFalse((self.home / "deliveries").exists())
+
+    def test_16_real_timestamp(self):
+        now = datetime.datetime.now(datetime.timezone.utc)
+        self.assertEqual(0, word.main([str(self.src), "--out", str(self.target)]))
+        props = self.read().core_properties
+        for value in (props.created, props.modified):
+            self.assertLess(abs((value.replace(tzinfo=datetime.timezone.utc) - now).total_seconds()), 30)
+
+    def test_native_original_retains_references(self):
+        original = self.home / "original.md"
+        self.src.write_bytes("# Mẫu\n\n| Số | Giá trị |\n| 1 | 8% |\n\n[^1]: [Nguồn](https://example.org)".encode())
+        original.write_bytes(self.src.read_bytes())
+        self.plan.update(writing_mode="author-only", original_sha256=digest(original.read_bytes()),
+                         source_sha256=digest(self.src.read_bytes()))
+        self.plan["contributions"]["drafting"] = "author"
+        for name in ("reading", "critique"):
+            path = self.home / f"{name}.json"
+            dump(path, {**json.loads(path.read_bytes()), "source_sha256": self.plan["source_sha256"]})
+            self.plan["reviews"][name] = digest(path.read_bytes())
+        dump(self.meta, {**json.loads(self.meta.read_bytes()), "machine_written_spans": []})
+        self.origin["origin"].update(machine_pct=0, human_pct=100)
+        self.origin.update(writing_mode="author-only", stylometric_polish=False,
+                           draft_meta_sha256=digest(self.meta.read_bytes()))
+        dump(self.prov, self.origin)
+        self.plan["provenance_sha256"] = digest(self.prov.read_bytes())
+        self.assertEqual(0, self.deliver("author-original", "--original", original), self.message)
+        text = "\n".join(p.text for p in self.read().paragraphs)
+        for token in ("8%", "[^1]", "https://example.org"):
+            self.assertIn(token, text)
+        self.assertFalse(self.receipt()["stylometric_polish"])
+
+    def test_holds_and_conflicts(self):
+        for override in ({"open_issues": ["Nguồn"]}, {"rounds_used": 4}, {"review_limit": 0},
+                         {"policy": "unknown"}, {"policy": "required"}, {"policy": "wrong"},
+                         {"claims": [{"kind": "result", "text": "18%"}]},
+                         {"edits": [{"before": "A", "after": "B", "meaning": "scope"}]},
+                         {"pilot": {"arms": [{"a": 1}, {"a": 1}], "factors": ["a"],
+                                    "results": {}, "recommendation": "advance"}},
+                         {"author": "  "}, {"approved_outline_ref": "missing.md"}):
+            with self.subTest(override=override):
+                previous = self.plan
+                self.plan = {**previous, **override}
+                self.assertNotEqual(0, self.deliver(), self.message)
+                self.assertFalse(self.target.exists())
+                self.plan = previous
+        self.assertEqual(0, self.deliver(), self.message)
+        before = self.target.read_bytes()
+        self.assertNotEqual(0, self.deliver())
+        self.assertEqual(before, self.target.read_bytes())
+
+    def test_weak_review_and_missing_inventory_rejected(self):
+        previous = self.plan.pop("inventory")
+        self.assertNotEqual(0, self.deliver(), "Phải rà toàn bài trước khi giao")
+        self.plan["inventory"] = previous
+        path = self.home / "critique.json"
+        dump(path, {"summary": "Được", "source_sha256": self.plan["source_sha256"]})
+        self.plan["reviews"]["critique"] = digest(path.read_bytes())
+        self.assertNotEqual(0, self.deliver())
+        self.assertFalse(self.target.exists())
+
+    def test_receipt_conflict(self):
+        self.origin["document"] = {"file": "old.docx", "sha256": "0" * 64}
+        dump(self.prov, self.origin)
+        self.plan.update(provenance_sha256=digest(self.prov.read_bytes()))
+        self.assertNotEqual(0, self.deliver(), "Không dùng hồ sơ đã gắn tệp Word khác")
+
+    def test_source_count_and_disclosure(self):
+        self.plan.update(policy="required", disclosure="AI")
+        self.assertNotEqual(0, self.deliver())
+        self.plan.update(policy="permitted")
+        self.origin["origin"]["sentences_total"] = 100
+        dump(self.prov, self.origin)
+        self.plan.update(provenance_sha256=digest(self.prov.read_bytes()))
+        self.assertNotEqual(0, self.deliver())
+
+    def test_no_preview_overwrite(self):
+        self.assertEqual(0, self.deliver("full"), self.message)
+        self.assertNotEqual(0, word.main([str(self.src), "--out", str(self.target)]))
+        self.receipt()

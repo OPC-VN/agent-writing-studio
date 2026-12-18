@@ -1,0 +1,11 @@
+# Từ dàn ý đến bản giao
+
+Lưu dàn ý đã duyệt trong thư mục ca. Đổi luận đề hoặc quyết định xin duyệt thì xin duyệt lại. Khi sửa câu không đổi mục đích, giữ tham chiếu và ghi rõ thay đổi.
+
+Mỗi mục có một câu mô tả điều độc giả hiểu thêm. Gộp những mục chỉ lặp lại câu hỏi cũ. Chuyển mục bằng chi tiết làm phát sinh vấn đề tiếp theo. Chỉ giữ danh sách giúp tra cứu hay thao tác. Khi trở lại ví dụ mở bài, thêm phép thử hoặc quyết định mới. Đừng chốt bằng một khẳng định về điều người học đã hiểu nếu chỉ quan sát được thao tác.
+
+- `author-only` giữ nguyên cả tiêu đề, chú thích, bảng và liên kết. Để riêng nhận xét. Bỏ qua bước viết mới và bước sửa câu. Ghi mã tệp gốc, hồ sơ khai nguyên văn và phạm vi hỗ trợ. Đừng suy đoán lịch sử trước khi nhận tệp.
+- `co-writing` ghi vai trò từng câu, kể cả người sửa câu máy và máy sửa câu người.
+- `ai-drafting` ghi đầy đủ câu máy viết. Không chuyển sang người viết khi tác giả chỉ duyệt.
+
+Nếu đổi nghĩa, chuyển lại vòng viết rồi kiểm đúng phiên bản trong ngân sách phản biện. Giữ lượt cuối cho bản giao. Hết lượt mà còn lỗi thì ghi rõ bản chưa kiểm.

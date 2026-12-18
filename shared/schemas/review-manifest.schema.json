@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hồ sơ kiểm tra nội dung trước khi giao",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "writing_mode",
+    "author",
+    "contributions",
+    "policy",
+    "review_limit",
+    "rounds_used",
+    "open_issues",
+    "reviews",
+    "source_sha256",
+    "provenance_sha256",
+    "claims",
+    "edits",
+    "inventory"
+  ],
+  "properties": {
+    "writing_mode": {
+      "enum": [
+        "author-only",
+        "co-writing",
+        "ai-drafting"
+      ]
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "contributions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "required": [
+        "thesis",
+        "drafting",
+        "approval"
+      ],
+      "properties": {
+        "thesis": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "drafting": {
+          "enum": [
+            "ai",
+            "author",
+            "mixed"
+          ]
+        },
+        "approval": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "policy": {
+      "enum": [
+        "unknown",
+        "permitted",
+        "required"
+      ]
+    },
+    "review_limit": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "rounds_used": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "open_issues": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "reviews": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "critique",
+        "reading"
+      ],
+      "properties": {
+        "critique": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reading": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "provenance_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "experience",
+              "source",
+              "result",
+              "example",
+              "proposal",
+              "identifier",
+              "interpretation",
+              "counterexample"
+            ]
+          },
+          "locator": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "source_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
+    "edits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "before",
+          "after",
+          "meaning"
+        ],
+        "properties": {
+          "before": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "after": {
+            "type": "string"
+          },
+          "meaning": {
+            "enum": [
+              "unchanged",
+              "certainty",
+              "scope",
+              "actor",
+              "condition",
+              "observation",
+              "other"
+            ]
+          }
+        }
+      }
+    },
+    "inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "location",
+          "action",
+          "reason"
+        ],
+        "properties": {
+          "location": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "action": {
+            "enum": [
+              "keep",
+              "revise"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "original_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "approved_outline_ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "outline_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "disclosure": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "pilot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arms",
+        "factors",
+        "results",
+        "recommendation"
+      ],
+      "properties": {
+        "arms": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 2
+        },
+        "factors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "minItems": 1
+        },
+        "results": {
+          "type": "object"
+        },
+        "recommendation": {
+          "enum": [
+            "advance",
+            "hold",
+            "stop"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "writing_mode": {
+            "const": "author-only"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "original_sha256"
+        ]
+      },
+      "else": {
+        "required": [
+          "approved_outline_ref",
+          "outline_sha256"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "policy": {
+            "const": "required"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "disclosure"
+        ]
+      }
+    }
+  ]
+}
