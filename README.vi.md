@@ -1,5 +1,7 @@
 # agent-writing-studio
 
+**Từ 0.7.0** có thể giữ nguyên văn, cùng viết hoặc soạn theo định hướng. [Kiểm tra bản giao](GUIDE.vi.md#kiểm-tra-bản-giao) mô tả cách gắn phản biện với đúng phiên bản, giữ công bố và chỉ giao Word khi được phép. Các ví dụ cũ về hồ sơ đi kèm áp dụng cho chế độ mặc định.
+
 ![agent-writing-studio](docs/media/banner.svg)
 
 [English](README.md) · **Tiếng Việt**
@@ -377,7 +379,7 @@ agent-writing-studio/
 │
 ├─ shared/                      DỮ LIỆU DÙNG CHUNG — nhiều skill cùng đọc một nguồn
 │  ├─ genres/                     9 hồ sơ thể loại + _schema.md (hợp đồng hình dạng file)
-│  ├─ schemas/                    5 schema JSON: context · draft · critique · polish · provenance
+│  ├─ schemas/                    context · draft · critique · polish · provenance · review-manifest
 │  ├─ rules/                      quy tắc máy đọc được: 33 dấu hiệu tiếng Việt, bảng chấm điểm
 │  ├─ scripts/                    script dùng lại: đo, đối chiếu, dựng hồ sơ, xuất docx, tìm trạm
 │  └─ writers/                    CHỈ schema + hướng dẫn; hồ sơ người thật ở kho tri thức hoặc station
@@ -572,10 +574,9 @@ bất cứ con số nào** ở trên.
    **3,5/6 = 58%** nếu tính nửa. Qua ngưỡng 50% ở cả hai cách tính, và trục 3 còn tìm thêm 4 điểm hội
    đồng không nêu. Nhưng đó là **một ca, một người chấm, không mù** — n = 1.
 
-4. **Provenance là tự khai, chưa được cưỡng chế.** Không có test nào đỏ khi ai đó bỏ
-   `draft.meta.json` ra khỏi bản giao. Ở ca đầu tiên, bản tự khai đã lệch 2 câu vì một lỗi nuốt câu
-   ngắn — lỗi đã sửa, nhưng dạng lỗi thì vẫn còn đó. Toàn bộ ranh giới đạo đức ở mục 5 đứng trên một
-   quy ước, và quy ước thì cần người giữ.
+4. **Nguồn gốc do người tham gia khai.** Bản giao có `--review` kiểm mã nội dung, số câu và
+   tỷ lệ theo khai báo. Công cụ không xác minh được lịch sử trước khi nhận tệp hoặc tính xác thực
+   của từng nhận xét. Chuyển định dạng riêng không xác nhận đã phản biện.
 
 ---
 

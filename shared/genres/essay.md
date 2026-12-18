@@ -64,6 +64,14 @@ outline_layers:
 
 ## 3. Rubric chất lượng
 
+Với bản tham mưu có `decision_request`, áp dụng tiêu chí bằng chứng cho quyết định xin duyệt.
+Phân biệt xin chuẩn bị thí điểm với đủ căn cứ triển khai. Đối chiếu từng yếu tố cần kiểm
+với điểm khác nhau giữa các nhóm. Nêu cách chọn mẫu, giao thoa, vắng bài, người chấm,
+chi phí, kết quả tự làm và rủi ro. Nếu hai nhóm cùng dùng kho chung, phép so sánh
+không đo riêng lợi ích của kho. Đề nghị thử cập nhật liên học phần hoặc thu hẹp kết luận.
+Nếu dùng quy tắc thí điểm trong hồ sơ kiểm tra, ưu tiên dừng khi có sự cố nghiêm trọng,
+chỉ thử tiếp khi mọi điều kiện đạt, còn lại giữ cách hiện tại. Mọi ngưỡng giả định phải có nhãn.
+
 Trục 3 đọc mục này để biết chấm những gì, bằng chứng nào phải trưng ra và bật lăng kính nào.
 
 Chấm riêng mức trả lời đề, logic, bằng chứng, phản biện, liên kết và độ chính xác ngôn ngữ. Không

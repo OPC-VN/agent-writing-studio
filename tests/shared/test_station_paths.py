@@ -58,23 +58,23 @@ class TestWritersDir(unittest.TestCase):
         self.mod = load_module("station_profile_build", PROFILE_BUILD)
 
     def test_env_tro_station(self):
-        with mock.patch.dict(os.environ, dict(no_station_env(), WRITING_STUDIO_DATA=STATION), clear=True):
+        with mock.patch("os.environ", dict(no_station_env(), WRITING_STUDIO_DATA=STATION)):
             self.assertEqual(self.mod.writers_dir(), Path(STATION) / "writers")
 
     def test_khong_env_lui_ve_repo(self):
         env = no_station_env()
-        with mock.patch.dict(os.environ, env, clear=True):
+        with mock.patch("os.environ", env):
             self.assertEqual(self.mod.writers_dir(), ROOT / "shared/writers")
 
     def test_env_rong_coi_nhu_khong_co(self):
-        with mock.patch.dict(os.environ, dict(no_station_env(), WRITING_STUDIO_DATA="   "), clear=True):
+        with mock.patch("os.environ", dict(no_station_env(), WRITING_STUDIO_DATA="   ")):
             self.assertEqual(self.mod.writers_dir(), ROOT / "shared/writers")
 
     def test_doc_env_luc_goi_khong_phai_luc_nap(self):
-        with mock.patch.dict(os.environ, {"WRITING_STUDIO_DATA": STATION}):
+        with mock.patch("os.environ", {**os.environ, **{"WRITING_STUDIO_DATA": STATION}}):
             first = self.mod.writers_dir()
         env = no_station_env()
-        with mock.patch.dict(os.environ, env, clear=True):
+        with mock.patch("os.environ", env):
             second = self.mod.writers_dir()
         self.assertNotEqual(first, second)
 
@@ -84,12 +84,12 @@ class TestWorkDir(unittest.TestCase):
         self.mod = load_module("station_extract", EXTRACT)
 
     def test_env_tro_station(self):
-        with mock.patch.dict(os.environ, dict(no_station_env(), WRITING_STUDIO_DATA=STATION), clear=True):
+        with mock.patch("os.environ", dict(no_station_env(), WRITING_STUDIO_DATA=STATION)):
             self.assertEqual(self.mod.default_work_dir(), Path(STATION) / "work")
 
     def test_khong_env_lui_ve_workspace(self):
         env = no_station_env()
-        with mock.patch.dict(os.environ, env, clear=True), self.in_temp_cwd():
+        with mock.patch("os.environ", env), self.in_temp_cwd():
             self.assertEqual(self.mod.default_work_dir(), Path("workspace"))
 
     @contextlib.contextmanager
@@ -104,7 +104,7 @@ class TestWorkDir(unittest.TestCase):
 
     def test_chi_con_dot_work_cu_thi_doc_no_kem_canh_bao(self):
         env = no_station_env()
-        with mock.patch.dict(os.environ, env, clear=True), self.in_temp_cwd() as tmp:
+        with mock.patch("os.environ", env), self.in_temp_cwd() as tmp:
             (tmp / ".work").mkdir()
             err = io.StringIO()
             with contextlib.redirect_stderr(err):
@@ -119,7 +119,7 @@ class TestWorkDir(unittest.TestCase):
         ap = self.mod.argparse.ArgumentParser()
         ap.add_argument("path")
         ap.add_argument("--out", default=None)
-        with mock.patch.dict(os.environ, {"WRITING_STUDIO_DATA": STATION}):
+        with mock.patch("os.environ", {**os.environ, **{"WRITING_STUDIO_DATA": STATION}}):
             args = ap.parse_args(["bai.txt", "--out", "ca-rieng"])
             chosen = Path(args.out) if args.out else self.mod.default_work_dir()
             self.assertEqual(chosen, Path("ca-rieng"))
@@ -207,7 +207,7 @@ class TestRepoKhongConDuLieuNguoiThat(unittest.TestCase):
         work = load_module("home_extract", EXTRACT)
         env = no_station_env()
         env.update({"HOME": STATION, "USERPROFILE": STATION})
-        with mock.patch.dict(os.environ, env, clear=True):
+        with mock.patch("os.environ", env):
             self.assertEqual(writers.writers_dir(), ROOT / "shared/writers")
             self.assertIn(work.default_work_dir(), (Path("workspace"), Path(".work")))
             self.assertFalse(work.default_work_dir().is_absolute(), "không đoán đường trong home")
@@ -393,7 +393,7 @@ class TestResolveStation(unittest.TestCase):
         self.mod = load_module("station_shared", STATION_MODULE)
 
     def resolve(self, arg=None, **env):
-        with mock.patch.dict(os.environ, clean_env(**env), clear=True):
+        with mock.patch("os.environ", clean_env(**env)):
             return self.mod.resolve_station(arg)
 
     def test_cli_thang_moi_bien(self):
@@ -455,7 +455,7 @@ class TestStationWarnings(unittest.TestCase):
         self._tmp.cleanup()
 
     def warnings(self, source, root, workspace=None, **env):
-        with mock.patch.dict(os.environ, clean_env(**env), clear=True):
+        with mock.patch("os.environ", clean_env(**env)):
             return self.mod.station_warnings(source, root, workspace or self.tmp / "khong-co-workspace")
 
     def test_bi_danh_in_canh_bao_doi_ten(self):
@@ -515,7 +515,7 @@ class TestCallersShareTheResolver(unittest.TestCase):
     def test_writers_va_work_theo_bien_moi(self):
         writers = load_module("tk6_profile_build", PROFILE_BUILD)
         work = load_module("tk6_extract", EXTRACT)
-        with mock.patch.dict(os.environ, clean_env(**{WS_VAR: abs_dir("ws")}), clear=True):
+        with mock.patch("os.environ", clean_env(**{WS_VAR: abs_dir("ws")})):
             self.assertEqual(writers.writers_dir(), Path(abs_dir("ws")) / "writers")
             self.assertEqual(work.default_work_dir(), Path(abs_dir("ws")) / "work")
 
@@ -527,7 +527,7 @@ class TestCallersShareTheResolver(unittest.TestCase):
             tree = system_root / "workspaces"
             studio = tree / "nhom-moi" / "agent-writing-studio"
             fake_station_tree(system_root, studio)
-            with mock.patch.dict(os.environ, clean_env(**{TREE_VAR: str(tree)}), clear=True):
+            with mock.patch("os.environ", clean_env(**{TREE_VAR: str(tree)})):
                 self.assertEqual(writers.writers_dir(), studio / "writers")
                 self.assertEqual(work.default_work_dir(), studio / "work")
 

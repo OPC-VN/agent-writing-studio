@@ -3,6 +3,13 @@
 Chỉ ghi thứ **người dùng repo nhìn thấy**: tên lệnh, tên file, hợp đồng dữ liệu, hành vi mặc định.
 Chi tiết thiết kế và lý do nằm ở tài liệu tương ứng, không chép lại ở đây.
 
+## [0.7.0] — 2026-12-18
+
+- Ba chế độ viết, giữ nguyên bản tác giả, ghi đóng góp riêng với tỷ lệ câu.
+- Phản biện và đọc độc lập theo mã nội dung. Rà căn cứ, mạch văn, quyết định thí điểm và biến đổi nghĩa.
+- `export_docx.py --review` đối chiếu hồ sơ và đọc lại Word. Hỗ trợ giao đủ hoặc chỉ giao Word theo điều kiện công bố. Bản đã giao được bảo vệ khỏi ghi đè.
+- Tách cảnh báo đã hết, loại thư mục tài liệu khỏi phép đếm danh sách, đặt ngày tạo Word theo lần xuất.
+
 ## [0.6.1] — 2026-12-16
 
 - **SPR-215 — Gói Antigravity dựng lại được.** Bước 7 của `01-context-architect` trỏ tới

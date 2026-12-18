@@ -87,6 +87,8 @@
     }
   },
   "properties": {
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "summary": {"type": "string", "minLength": 1},
     "schema_version": { "const": "1.0" },
     "created_at": { "type": "string" },
     "genre": { "type": "string", "pattern": "^[a-z0-9-]+$" },

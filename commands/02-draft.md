@@ -7,6 +7,8 @@ Người dùng muốn **viết nháp** (trục Y2) cho ca: **$ARGUMENTS**
 
 ## Nạp trước khi làm
 
+Kiểm tra `writing_mode` trước khi viết. `author-only` chỉ nhận góp ý riêng. Giữ tham chiếu dàn ý đã duyệt.
+
 Đọc `skills/02-cowriter/SKILL.md` của repo agent-writing-studio
 (dạng plugin: `${CLAUDE_PLUGIN_ROOT}/skills/02-cowriter/SKILL.md`) và làm theo đúng trình tự.
 Khung viết của thể loại nằm ở **mục §2** của `shared/genres/<thể-loại>.md`.

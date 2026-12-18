@@ -7,6 +7,8 @@ Người dùng muốn **phản biện** (trục Y3): **$ARGUMENTS**
 
 ## Nạp trước khi làm
 
+Đối chiếu từng nhận định. Bản giao cần `critique.json` có `summary` và `source_sha256` trên đúng nội dung đã đọc.
+
 Đọc `skills/03-critique/SKILL.md` của repo agent-writing-studio
 (dạng plugin: `${CLAUDE_PLUGIN_ROOT}/skills/03-critique/SKILL.md`). Barem của thể loại nằm ở
 **mục §3** của `shared/genres/<thể-loại>.md`.

@@ -57,6 +57,7 @@
             "pattern": "^T[0-9]{2}$",
             "description": "id trong shared/rules/vi-ai-tells.json, hoặc null khi sửa vì lý do văn phong thuần tuý — null là hợp lệ và trung thực hơn là gán bừa một tell."
           },
+          "meaning": {"enum": ["unchanged", "certainty", "actor", "scope", "condition", "observation", "other"]},
           "before": { "type": "string", "minLength": 1 },
           "after": { "type": "string" },
           "reason": {
@@ -91,6 +92,8 @@
       "type": "object",
       "description": "Kết quả counters.py trên bản đã sửa."
     },
+    "measured_warnings": {"$ref": "#/properties/warnings"},
+    "warning_history": {"$ref": "#/properties/warnings"},
     "warnings": {
       "type": "array",
       "description": "Cảnh báo tự phát hiện, ví dụ CV độ dài câu tăng bất thường = dấu hiệu bơm burstiness giả. Phần tử là chuỗi, HOẶC object khi cảnh báo phải chuyển việc cho trục khác thay vì tự sửa.",

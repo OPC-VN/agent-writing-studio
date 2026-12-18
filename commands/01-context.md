@@ -7,6 +7,8 @@ Người dùng muốn dựng **bối cảnh** (trục Y1) cho: **$ARGUMENTS**
 
 ## Nạp trước khi làm
 
+Chốt `writing_mode`, cách xưng và quyết định cần xin theo `references/06-authorship.md` của trục 1.
+
 Đọc `skills/01-context-architect/SKILL.md` của repo agent-writing-studio
 (cài dạng plugin thì là `${CLAUDE_PLUGIN_ROOT}/skills/01-context-architect/SKILL.md`), rồi làm theo
 đúng trình tự trong đó. Hồ sơ thể loại nằm ở `shared/genres/<slug>.md` — đọc **mục §1** của đúng

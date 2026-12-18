@@ -7,8 +7,7 @@ description: Use when a document must be reviewed for possible AI-written or AI-
 
 ## Tổng quan
 
-Router cho quy trình giám định văn bản bằng AI agent. Nguyên tắc lõi: **agent phải đọc và hiểu bài
-trước; số đếm chỉ kiểm lại nhận định đã hình thành**. Không dùng kết quả như bằng chứng kết tội.
+Đọc trước, đếm sau. [Khóa bản đọc](references/06-final-reading.md) thành `reading.json` cho đúng bản giao. Không dùng kết quả để kết tội.
 
 ## Định tuyến bắt buộc
 

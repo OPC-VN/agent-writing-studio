@@ -47,7 +47,7 @@ Phát hiện mình đã thêm hoặc bớt một dữ kiện (`facts_added` / `f
 
 - `<thư-mục-ca>/polished.md`
 - `<thư-mục-ca>/polish.diff.json` — từng nhát sửa: vị trí, lý do, trước/sau
-- `polished.provenance.json` — sidecar **đi theo bản giao**, không ở lại thư mục ca
+- `polished.provenance.json` lưu trong ca, mặc định giao kèm. Ghi `inventory` và `meaning` theo skill. Nếu chọn `author-only`, không chạy sửa văn bản.
 
 Kiểm bằng `python skills/04-humanizer/scripts/polish_check.py` trước khi báo xong.
 

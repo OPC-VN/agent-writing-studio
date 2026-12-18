@@ -270,6 +270,9 @@ def dung_tai_lieu(khoi, quy_cach=None):
     docx, WD_ALIGN_PARAGRAPH, qn, Cm, Pt = _nap_docx()
 
     tai_lieu = docx.Document()
+    now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None, microsecond=0)
+    tai_lieu.core_properties.created = now
+    tai_lieu.core_properties.modified = now
 
     binh_thuong = tai_lieu.styles["Normal"]
     binh_thuong.font.name = quy_cach["font"]
@@ -287,6 +290,9 @@ def dung_tai_lieu(khoi, quy_cach=None):
 
     for muc in khoi:
         loai = muc["loai"]
+        if loai == "literal":
+            tai_lieu.add_paragraph(muc["chu"])
+            continue
         if loai == "code":
             doan_van = tai_lieu.add_paragraph()
             doan_van.paragraph_format.line_spacing = 1.0
@@ -454,7 +460,8 @@ def la_thu_muc_du_an(thu_muc):
     return dev_cases is not None and _ben_trong(thu_muc, dev_cases)
 
 
-def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None):
+def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
+         review=None, delivery="full", original=None):
     """Giao một bản: kiểm đích → xuất docx (+ sidecar) → dòng `DELIVERY` khi có thư mục dự án.
 
     Trả `(đường docx, dòng DELIVERY hoặc None)`. Không `--out` → `out/` của trạm, không ghi `PROJECT.md`.
@@ -468,7 +475,18 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None):
         co_du_an = False  # thư mục riêng của người dùng: chỉ giao docx, không tự tạo PROJECT.md
     if co_du_an and (dich.parent / "PROJECT.md").is_file():
         doc_project(dich.parent / "PROJECT.md")  # hỏng thì dừng ở đây, chưa ghi gì
-    dich = xuat(nguon, dich, provenance, quy_cach)
+    if review:
+        spec = importlib.util.spec_from_file_location(
+            "checked_delivery", Path(__file__).with_name("checked_delivery.py")
+        )
+        checked = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checked)
+        checked.publish(Path(nguon), dich, provenance, review, delivery, original,
+                        lambda blocks: dung_tai_lieu(blocks, quy_cach), phan_tich_markdown)
+    elif delivery != "full" or original:
+        raise TuChoi("Chế độ này cần --review")
+    else:
+        dich = xuat(nguon, dich, provenance, quy_cach)
     if not co_du_an:
         return dich, None
     sha = hashlib.sha256(dich.read_bytes()).hexdigest()
@@ -484,7 +502,10 @@ def xuat(nguon, out, provenance=None, quy_cach=None):
     van_ban = nguon.read_text(encoding="utf-8")
     dich = duong_dan_dich(nguon, out)
     dich.parent.mkdir(parents=True, exist_ok=True)
-    dung_tai_lieu(phan_tich_markdown(van_ban), quy_cach).save(str(dich))
+    if dich.exists() or dich.with_suffix(".provenance.json").exists():
+        raise TuChoi("Tên bản xuất đã tồn tại, hãy chọn tên mới")
+    with dich.open("xb") as target:
+        dung_tai_lieu(phan_tich_markdown(van_ban), quy_cach).save(target)
 
     if provenance:
         canh_ben = dich.with_suffix("")
@@ -514,6 +535,10 @@ def main(argv=None):
         default=None,
         help="sidecar tự khai nguồn gốc, sẽ được chép sang cạnh file docx",
     )
+    bo_doc.add_argument("--review", help="review-manifest.json cho bản đã kiểm")
+    bo_doc.add_argument("--original", help="bản gốc khi tác giả tự viết")
+    bo_doc.add_argument("--delivery", choices=("full", "document-only", "author-original"),
+                        default="full", help="cách giao tệp, mặc định gồm hồ sơ nguồn gốc")
     tham_so = bo_doc.parse_args(argv)
 
     nguon = Path(tham_so.nguon)
@@ -525,21 +550,29 @@ def main(argv=None):
         return EXIT_LOI
 
     try:
-        dich, dong = giao(nguon, tham_so.out, tham_so.provenance)
+        dich, dong = giao(nguon, tham_so.out, tham_so.provenance, review=tham_so.review,
+                          delivery=tham_so.delivery, original=tham_so.original)
     except (TuChoi, STATION.StationError) as loi:
         print(f"Từ chối: {loi}.", file=sys.stderr)
         return EXIT_TU_CHOI
-    except (RuntimeError, ValueError) as loi:
+    except (RuntimeError, ValueError, OSError, KeyError, TypeError, AttributeError, ImportError) as loi:
         print(str(loi), file=sys.stderr)
         return EXIT_LOI
 
     print(f"Đã xuất: {dich.resolve()}")
+    if tham_so.review:
+        key = hashlib.sha256(dich.read_bytes()).hexdigest()
+        print("Hồ sơ nội bộ:", Path(tham_so.review).resolve().parent / "deliveries" / (key + ".json"))
+    else:
+        print("Chuyển định dạng, chưa xác nhận phản biện bản này.")
     if dong:
         print(f"Đã ghi vào {(dich.parent / 'PROJECT.md').resolve()}:\n  {dong}")
     elif tham_so.out:
         print("Không ghi dòng DELIVERY: thư mục này không phải thư mục dự án (chưa có PROJECT.md, "
               "ngoài cây trạm chung).")
-    if tham_so.provenance:
+    if tham_so.review and tham_so.delivery != "full":
+        print("Bản đọc Word, lưu hồ sơ riêng theo chính sách đã khai.")
+    elif tham_so.provenance:
         print(f"Sidecar provenance: {dich.with_name(dich.stem + '.provenance.json').resolve()}")
     else:
         print(

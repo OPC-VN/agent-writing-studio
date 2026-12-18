@@ -171,7 +171,7 @@ schema đặt tại `shared/schemas/`:
 └─ report.md                   Y5/Y3 → báo cáo render
 ```
 
-Năm schema trong `shared/schemas/` (`context` · `draft` · `critique` · `polish` · `provenance`) là
+Các schema trong `shared/schemas/` (`context` · `draft` · `critique` · `polish` · `provenance` · `review-manifest`) là
 những schema có **từ hai consumer trở lên**. `result.schema.json` vẫn nằm ở `skills/05-forensics/assets/`
 vì tới giờ chỉ trục 5 đọc nó; chuyển sang `shared/` khi có consumer thứ hai, không chuyển trước.
 
@@ -205,11 +205,11 @@ Thư mục ca chứa văn của người thật, nên **không bao giờ vào Gi
    **0 FLAG** · 2 NOTE (4,4% số câu). Trục 2 tránh đúng danh mục mà trục 5 dùng để soi — một danh
    sách, hai chiều — nên **trên văn đã qua studio, `low_signal` mù là kết quả kỳ vọng, không phải
    bằng chứng**. Không lấy S/C mù của sản phẩm studio ra phán xét.
-5. **Provenance đi theo bản giao, không ở lại trong thư mục ca** *(mới, 30/08)*: khi xuất
-   `polished.md`, Y4 bắt buộc kèm sidecar `<tên bản giao>.provenance.json` (hoặc footer
-   `<!-- provenance: {…} -->` thay thế). `polish_check.py` thiếu file này thì **exit 1**. Lý do:
-   ranh giới đạo đức của Y4 phải **quan sát được từ sản phẩm**, không chỉ từ `polish.diff.json` mà
-   người nhận bài không bao giờ thấy.
+5. **Bản giao có hồ sơ gắn với mã kiểm tra của Word.** Y4 xuất bản tự khai. Lệnh
+   `export_docx.py --review` kiểm nội dung, hai phiếu độc lập và đóng góp trước khi xuất.
+   Mặc định giao hồ sơ cùng Word. Khi chỉ giao Word theo điều kiện được phép, lưu hồ sơ
+   trong ca, giữ công bố bắt buộc trong tài liệu. Xem [quy trình](../GUIDE.vi.md#kiểm-tra-bản-giao).
+   `editorial.py` hỗ trợ rà bản thảo và `checked_delivery.py` kiểm theo `review-manifest.schema.json`.
 
 ---
 
