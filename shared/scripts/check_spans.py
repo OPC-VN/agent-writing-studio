@@ -18,8 +18,8 @@ Hai đường hỏng đã gặp thật:
 
 Cách chạy:
 
-    python check_spans.py --meta workspace/case/draft.meta.json --text workspace/case/polished.md \
-        [--sentences workspace/case/sentences.json] [--strict]
+    python check_spans.py --meta workspaces/case/draft.meta.json --text workspaces/case/polished.md \
+        [--sentences workspaces/case/sentences.json] [--strict]
 
 `--sentences` (tuỳ chọn): so luôn file index trên đĩa với bản sinh lại từ `--text`. Lệch nghĩa là
 index đã cũ, và mọi trục đọc nó đang trỏ sai.

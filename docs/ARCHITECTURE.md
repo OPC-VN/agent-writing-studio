@@ -147,7 +147,7 @@ Một profile, bốn người dùng:
 
 ### 2.4 Hợp đồng dữ liệu giữa các giai đoạn (thư mục ca)
 
-Mỗi ca một thư mục làm việc — `workspace/<case>/` trong thư mục đang mở (mặc định), hoặc
+Mỗi ca một thư mục làm việc — `workspaces/<case>/` trong thư mục đang mở (mặc định), hoặc
 `<trạm>/work/<case>/` khi đã đặt station — mỗi giai đoạn đọc sản phẩm giai đoạn trước,
 schema đặt tại `shared/schemas/`:
 
@@ -180,7 +180,7 @@ Y5 **không được tự đếm câu**. Ca `ca-mau-01` đã trả giá cho lu�
 46 câu) khiến bản tự khai phải map bằng trích dẫn thay vì bằng ID. `check_spans.py` là cổng kiểm.
 
 Thư mục ca chứa văn của người thật, nên **không bao giờ vào Git**: không đặt biến thì nó ở workspace
-`workspace/` (Git bỏ qua toàn bộ, `tests/shared/test_repo_gates.py` đọc index để canh); đặt
+`workspaces/` (Git bỏ qua toàn bộ, `tests/shared/test_repo_gates.py` đọc index để canh); đặt
 `<trạm>` thì nó ở station ngoài repo — cách cho dữ liệu sống lâu hơn bản clone.
 
 ### 2.5 Luật xung đột lợi ích (mới, bắt buộc)
@@ -268,7 +268,7 @@ studio làm **văn hay hơn**, không làm **dịch vụ né máy chấm**.
 agent-writing-studio/
 ├─ README.md                          # ✅ viết lại 30/08 cho người không kỹ thuật
 ├─ LICENSE                            # ✅ MIT — Copyright 2026 Nguyễn Quang Đức
-├─ .gitignore                         # ✅ workspace/ · tests/fixtures/** · *.docx · shared/writers/**
+├─ .gitignore                         # ✅ workspaces/ · tests/fixtures/** · *.docx · shared/writers/**
 │
 ├─ docs/
 │  ├─ ARCHITECTURE.md                    # ✅ (file này)
@@ -327,6 +327,6 @@ agent-writing-studio/
 - Không chạy model ML nặng, không GPU — giữ triết lý v1 (tầng model như VietBinoculars ghi nhận
   ở `references/06` là hướng mở rộng, không phải phần thân).
 - Không tự kết luận kỷ luật ai — mọi cổng Y5 giữ nguyên "người quyết định".
-- Không lưu bài của người thật vào git — chúng ở `workspace/` (gitignored) hoặc station
+- Không lưu bài của người thật vào git — chúng ở `workspaces/` (gitignored) hoặc station
   `<trạm>` ngoài repo; `tests/fixtures/`, `shared/writers/` gitignored làm lưới an toàn.
 - Không đẻ 25 skill, không đẻ router trước khi 5 skill sống thật.

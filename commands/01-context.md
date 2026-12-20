@@ -17,7 +17,7 @@ thể loại người dùng nói; chưa biết thể loại thì hỏi, đừng 
 ## Thư mục ca
 
 Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work --ensure` và thêm `<slug>/`
-vào đường trả về. Chế độ mặc định của xưởng dùng `./workspace/<slug>/`. Chưa có slug thì đề xuất
+vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. Chưa có slug thì đề xuất
 một slug kebab-case từ đề bài và xác nhận với người dùng trước khi tạo thư mục.
 
 ## Đầu vào

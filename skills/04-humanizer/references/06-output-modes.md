@@ -44,7 +44,7 @@ Văn bản dán vào không có `sentences.json`: sinh `sentence_id` cho lượt
   đang làm việc hoặc đã chỉ định** — đó là nơi họ đọc và quản lý. Chưa có thư mục nào được chỉ định
   thì hỏi một câu, đừng tự chọn hộ. Toàn bộ **file làm việc** của ca (`polish.diff.json`, meta, bản
   trung gian) vẫn nằm trong `<slug>/` dưới đường từ
-  `python "<gốc_plugin>/scripts/station_resolve.py" slot work` hoặc `./workspace/<slug>/` ở chế độ
+  `python "<gốc_plugin>/scripts/station_resolve.py" slot work` hoặc `./workspaces/<slug>/` ở chế độ
   mặc định. Station là **xưởng cục bộ của agent**;
   bản trong thư mục người dùng là bản chép để giao. Sửa tiếp thì sửa từ ca trong station rồi giao
   lại, không biến bản chép thành nguồn thứ hai.

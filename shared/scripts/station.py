@@ -6,7 +6,7 @@ Thứ tự, dừng ở bậc đầu tiên có giá trị:
 2. `WS_AGENT_WRITING_STUDIO` — tên biến chuẩn của cây trạm dùng chung (`WS_<TÊN REPO>`);
 3. `WRITING_STUDIO_DATA` — **bí danh** cũ, vẫn chạy, `doctor` nhắc đổi tên;
 4. có biến gốc hệ thống hoặc `OPCOS_WORKSPACES` → hỏi bộ phân giải trạm của hệ điều phối;
-5. không có gì → `("repo", None)`: người gọi dùng thư mục trong repo như trước (`workspace/`,
+5. không có gì → `("repo", None)`: người gọi dùng thư mục trong repo như trước (`workspaces/`,
    `shared/writers/`).
 
 Biến rỗng hay toàn khoảng trắng coi như không đặt. Biến là đường **tương đối** thì báo lỗi, không đoán:
@@ -135,7 +135,7 @@ def _same_place(a: Path, b: Path) -> bool:
 
 
 def _has_cases(workspace: Path) -> bool:
-    """`workspace/` trong repo còn ca (bất cứ thứ gì ngoài `.gitignore` nó tự mang)."""
+    """`workspaces/` trong repo còn ca (bất cứ thứ gì ngoài `.gitignore` nó tự mang)."""
     try:
         return any(child.name != ".gitignore" for child in workspace.iterdir())
     except OSError:

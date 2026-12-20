@@ -8,7 +8,7 @@ extract.py — Bước 0: trích văn bản + metadata, gán ID/offset cho từn
 Sinh: <ca>/text.txt · <ca>/meta.json · <ca>/sentences.json
 
 Không truyền `--out` thì ghi vào ô `work` khi có trạm (thứ tự ở `shared/scripts/station.py`), ngược lại
-`./workspace` trong thư mục đang đứng (còn `./.work` tên cũ mà chưa có `./workspace` thì đọc `./.work`,
+`./workspaces` trong thư mục đang đứng (còn tên cũ `./workspace` hay `./.work` mà chưa có `./workspaces` thì đọc thư mục cũ,
 kèm cảnh báo — chạy `python studio.py migrate`).
 
 Phụ thuộc: python-docx (cho .docx), pymupdf (cho .pdf). Cả hai TÙY CHỌN —
@@ -107,34 +107,36 @@ _STATION_SPEC = importlib.util.spec_from_file_location("writing_station", _STATI
 _STATION = importlib.util.module_from_spec(_STATION_SPEC)
 _STATION_SPEC.loader.exec_module(_STATION)
 STATION_ENV = _STATION.STATION_ENV
-REPO_WORK_DIR = Path("workspace")
-# Tên trước 0.4.0: vẫn dùng khi chỉ có nó, kèm cảnh báo, cho tới khi người dùng chạy `studio.py migrate`.
-LEGACY_WORK_DIR = Path(".work")
+REPO_WORK_DIR = Path("workspaces")
+# Tên cũ `workspace` (trước 0.8.0), `.work` (trước 0.4.0): vẫn dùng khi chỉ có nó, kèm cảnh báo, cho tới khi
+# người dùng chạy `studio.py migrate`.
+LEGACY_WORK_DIRS = (Path("workspace"), Path(".work"))
 
 
 def default_work_dir() -> Path:
-    """Thư mục ca chạy mặc định: ô `work` (thứ tự ở `shared/scripts/station.py`) > `./workspace`.
+    """Thư mục ca chạy mặc định: ô `work` (thứ tự ở `shared/scripts/station.py`) > `./workspaces`.
 
     Đọc env lúc gọi, không phải lúc nạp module (test monkeypatch được). `--out` luôn thắng.
-    Chỉ có `./.work` (tên cũ) mà chưa có `./workspace` thì dùng `./.work` và cảnh báo ra stderr.
+    Chỉ có tên cũ (`./workspace`, `./.work`) mà chưa có `./workspaces` thì dùng thư mục cũ và cảnh báo ra stderr.
     """
     work = _STATION.resolve_slot("work")
     if work is not None:
         return work
-    if LEGACY_WORK_DIR.is_dir() and not REPO_WORK_DIR.exists():
-        print("CẢNH BÁO: đang dùng ./.work (tên cũ trước 0.4.0) — chạy `python studio.py migrate` "
-              "để đổi sang ./workspace.", file=sys.stderr)
-        return LEGACY_WORK_DIR
+    legacy = next((d for d in LEGACY_WORK_DIRS if d.is_dir()), None)
+    if legacy is not None and not REPO_WORK_DIR.exists():
+        print(f"CẢNH BÁO: đang dùng ./{legacy} (tên cũ) — chạy `python studio.py migrate` "
+              "để đổi sang ./workspaces.", file=sys.stderr)
+        return legacy
     return REPO_WORK_DIR
 
 
-# `./workspace` tính theo thư mục đang đứng: người dùng plugin mở dự án riêng thì bài thật rơi vào
+# `./workspaces` tính theo thư mục đang đứng: người dùng plugin mở dự án riêng thì bài thật rơi vào
 # `<dự án>/workspace/`, nơi `.gitignore` của repo này không với tới. Nên thư mục đó tự mang `.gitignore`.
-WORKSPACE_GITIGNORE = "# agent-writing-studio: bài trong workspace/ là dữ liệu người thật — Git bỏ qua.\n*\n"
+WORKSPACE_GITIGNORE = "# agent-writing-studio: bài trong workspaces/ là dữ liệu người thật — Git bỏ qua.\n*\n"
 
 
 def ensure_workspace_gitignore(out: Path) -> None:
-    """`out` nằm trong `./workspace` ⇒ ghi `./workspace/.gitignore` nếu chưa có.
+    """`out` nằm trong `./workspaces` ⇒ ghi `./workspaces/.gitignore` nếu chưa có.
 
     Không bao giờ ghi đè file đã có (mở ở chế độ `x`). Ghi không được thì chỉ cảnh báo, không chặn
     việc trích — đường đọc/ghi của ca chạy không đổi.
@@ -151,7 +153,7 @@ def ensure_workspace_gitignore(out: Path) -> None:
         pass
     except OSError as error:
         print(f"CẢNH BÁO: không ghi được {workspace / '.gitignore'} ({error}) — nhớ đừng commit "
-              "thư mục workspace/.", file=sys.stderr)
+              "thư mục workspaces/.", file=sys.stderr)
 
 
 def main():
@@ -159,7 +161,7 @@ def main():
     ap.add_argument("path")
     ap.add_argument("--out", default=None,
                     help="thư mục ca chạy (mặc định: ô work theo thứ tự ở shared/scripts/station.py, "
-                         "không đặt trạm thì ./workspace)")
+                         "không đặt trạm thì ./workspaces)")
     a = ap.parse_args()
     p = Path(a.path)
     try:

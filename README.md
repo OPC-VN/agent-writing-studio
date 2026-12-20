@@ -112,7 +112,7 @@ pymupdf jsonschema pyyaml` — but the studio runs without them. Problems: [`doc
 ## 3. Where your data lives
 
 The five axes talk through **files**, never through chat memory. Each piece of writing has a **case
-folder**. With no variable set, the **default workspace** is `workspace/<case>/` inside the folder you
+folder**. With no variable set, the **default workspace** is `workspaces/<case>/` inside the folder you
 opened — for a clone that is `<repo>/workspace/`, ignored by Git. A plain user needs nothing else:
 no environment variable, no extra folder.
 
@@ -132,19 +132,19 @@ optional: set `WRITING_STUDIO_KNOWLEDGE` to its root. Axis 1 only **points** int
 `context.json`; nothing is copied into the repository. No variable set means no knowledge base — no
 folder in your home directory is guessed.
 
-### Upgrading from 0.3.x: `.work/` → `workspace/`
+### Upgrading from 0.3.x: `.work/` → `workspaces/`
 
-Version 0.4.0 renamed the default workspace from `.work/` to `workspace/`, like the sibling studios.
+Version 0.4.0 renamed the default workspace from `.work/` to `workspaces/`, like the sibling studios.
 Nothing moves by itself and nothing is lost:
 
 1. While only `.work/` exists, the studio keeps reading it; `doctor` reports `data WARN`.
 2. `python studio.py migrate` shows the plan (dry run). `python studio.py migrate --yes` renames the
-   folder in one step and writes a journal `workspace/.studio-migrate.json`.
+   folder in one step and writes a journal `workspaces/.studio-migrate.json`.
 3. `python studio.py migrate --undo --yes` puts it back.
 4. If **both** folders exist, `doctor` reports `FAIL` and `migrate` refuses — decide which to keep;
    see [`docs/troubleshooting.md`](docs/troubleshooting.md).
 
-A station (any of the variables below) still wins over both folders — order: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (old alias, still works) → the shared station resolved by `scripts/station_resolve.py root` → `workspace/` in the repository. The old knowledge variable from before 0.3.0 is no
+A station (any of the variables below) still wins over both folders — order: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (old alias, still works) → the shared station resolved by `scripts/station_resolve.py root` → `workspaces/` in the repository. The old knowledge variable from before 0.3.0 is no
 longer read — set `WRITING_STUDIO_KNOWLEDGE` (see [`CHANGELOG.md`](CHANGELOG.md)).
 
 ---

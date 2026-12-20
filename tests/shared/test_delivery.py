@@ -238,7 +238,7 @@ class GiaoTests(unittest.TestCase):
 
     def test_khong_tram_thi_out_trong_workspace_cua_repo(self):
         with mock.patch("os.environ", clean_env()):
-            self.assertEqual(XD.mac_dinh_out(), ROOT / "workspace" / "out")
+            self.assertEqual(XD.mac_dinh_out(), ROOT / "workspaces" / "out")
 
     def test_dich_trong_tram_ngoai_out_bi_tu_choi_khong_ghi_gi(self):
         dich = self.station / "work" / "ca"
@@ -269,7 +269,7 @@ class GiaoTests(unittest.TestCase):
 
     def test_dich_workspace_out_cua_repo_khong_bi_coi_la_source(self):
         with mock.patch("os.environ", clean_env()):
-            XD.kiem_dich(ROOT / "workspace" / "out" / "bai.docx")  # không ném
+            XD.kiem_dich(ROOT / "workspaces" / "out" / "bai.docx")  # không ném
 
     def test_project_md_khong_phai_utf8_thi_tu_choi_truoc_khi_ghi_docx(self):
         """F3: không được giao dở — có docx mà thiếu dòng DELIVERY."""

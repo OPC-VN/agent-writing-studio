@@ -15,7 +15,7 @@ from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_DIR = ROOT / "shared/schemas"
-# Bốn cái đầu sống trong `workspace/<case>/`. `provenance` là cái duy nhất ĐI RA KHỎI thư mục ca: nó đi
+# Bốn cái đầu sống trong `workspaces/<case>/`. `provenance` là cái duy nhất ĐI RA KHỎI thư mục ca: nó đi
 # kèm bản giao, vì phép thử cột B cho thấy sau trục 4 văn bản không mang dấu nào cho biết nó đã qua
 # biên tập máy (docs/results/self-audit-ca-mau-01.md mục 4).
 NAMES = ("context", "draft", "critique", "polish", "provenance")
@@ -65,7 +65,7 @@ CONTEXT_SAMPLE = {
 DRAFT_SAMPLE = {
     "schema_version": "1.0",
     "created_at": "2026-08-30T10:00:00+07:00",
-    "context_ref": "workspace/case-01/context.json",
+    "context_ref": "workspaces/case-01/context.json",
     "genre": "essay",
     "structure_id": "mo_than_ket",
     "outline_approved": True,
@@ -135,7 +135,7 @@ CRITIQUE_SAMPLE = {
 POLISH_SAMPLE = {
     "schema_version": "1.0",
     "genre": "essay",
-    "source_declared": {"how": "draft_meta", "draft_meta_ref": "workspace/case-01/draft.meta.json"},
+    "source_declared": {"how": "draft_meta", "draft_meta_ref": "workspaces/case-01/draft.meta.json"},
     "profile_used": None,
     "edits": [
         {

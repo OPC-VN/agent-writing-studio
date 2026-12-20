@@ -8,8 +8,8 @@ Test khoá ba luật, theo đúng thứ tự ưu tiên đã cam kết trong `sha
 
 1. **Có biến** → mặc định trỏ `<station>/writers` và `<station>/work`.
 2. **Không có biến** (hoặc biến rỗng/toàn khoảng trắng) → lui về đường cũ trong repo
-   (`shared/writers/`, `./workspace`), để người ngoài clone repo về vẫn chạy được. Từ 0.4.0, chỉ
-   còn `./.work` (tên cũ) mà chưa có `./workspace` thì dùng `./.work` kèm cảnh báo.
+   (`shared/writers/`, `./workspaces`), để người ngoài clone repo về vẫn chạy được. Từ 0.4.0, chỉ
+   còn `./.work` (tên cũ) mà chưa có `./workspaces` thì dùng `./.work` kèm cảnh báo.
 3. Env được đọc **lúc gọi**, không phải lúc nạp module — nếu ai đó biến nó lại thành hằng số
    module thì test 1 và 2 trong cùng một tiến trình sẽ mâu thuẫn và đỏ.
 
@@ -90,7 +90,7 @@ class TestWorkDir(unittest.TestCase):
     def test_khong_env_lui_ve_workspace(self):
         env = no_station_env()
         with mock.patch("os.environ", env), self.in_temp_cwd():
-            self.assertEqual(self.mod.default_work_dir(), Path("workspace"))
+            self.assertEqual(self.mod.default_work_dir(), Path("workspaces"))
 
     @contextlib.contextmanager
     def in_temp_cwd(self):
@@ -110,9 +110,9 @@ class TestWorkDir(unittest.TestCase):
             with contextlib.redirect_stderr(err):
                 self.assertEqual(self.mod.default_work_dir(), Path(".work"))
             self.assertIn("studio.py migrate", err.getvalue())
-            (tmp / "workspace").mkdir()
-            self.assertEqual(self.mod.default_work_dir(), Path("workspace"),
-                             "đã có workspace/ thì tên mới thắng")
+            (tmp / "workspaces").mkdir()
+            self.assertEqual(self.mod.default_work_dir(), Path("workspaces"),
+                             "đã có workspaces/ thì tên mới thắng")
 
     def test_cli_thang_env(self):
         """`--out` tường minh phải thắng station: parser để default=None để main tự quyết."""
@@ -126,9 +126,9 @@ class TestWorkDir(unittest.TestCase):
 
 
 class TestWorkspaceTuMangGitignore(unittest.TestCase):
-    """`./workspace` tính theo thư mục đang đứng — mở dự án riêng thì bài thật rơi vào
+    """`./workspaces` tính theo thư mục đang đứng — mở dự án riêng thì bài thật rơi vào
     `<dự án>/workspace/`, nơi `.gitignore` của repo này không với tới. `extract.py` tạo workspace thì
-    phải để lại `workspace/.gitignore` (`*`): lần đầu có file, chạy lại không đổi, file người dùng có
+    phải để lại `workspaces/.gitignore` (`*`): lần đầu có file, chạy lại không đổi, file người dùng có
     sẵn không bị đè, `--out` ngoài workspace không sinh gì. Chạy như người dùng chạy (tiến trình con,
     thư mục tạm), không đụng repo thật.
     """
@@ -153,25 +153,25 @@ class TestWorkspaceTuMangGitignore(unittest.TestCase):
 
     def test_lan_dau_tao_gitignore_chay_lai_khong_doi(self):
         self.extract()
-        marker = self.tmp / "workspace" / ".gitignore"
-        self.assertTrue((self.tmp / "workspace" / "sentences.json").is_file())
-        self.assertTrue(marker.is_file(), "tạo workspace/ mà không để lại .gitignore")
+        marker = self.tmp / "workspaces" / ".gitignore"
+        self.assertTrue((self.tmp / "workspaces" / "sentences.json").is_file())
+        self.assertTrue(marker.is_file(), "tạo workspaces/ mà không để lại .gitignore")
         first = marker.read_bytes()
         self.assertIn("*", first.decode("utf-8").splitlines())
-        self.extract("--out", "workspace/ca-2")
+        self.extract("--out", "workspaces/ca-2")
         self.assertEqual(marker.read_bytes(), first, "chạy lại không được đổi .gitignore")
 
     def test_gitignore_nguoi_dung_co_san_khong_bi_de(self):
-        marker = self.tmp / "workspace" / ".gitignore"
+        marker = self.tmp / "workspaces" / ".gitignore"
         marker.parent.mkdir()
         marker.write_text("# của người dùng\n!ghi-chu.md\n", encoding="utf-8")
-        self.extract("--out", "workspace/ca-1")
+        self.extract("--out", "workspaces/ca-1")
         self.assertEqual(marker.read_text(encoding="utf-8"), "# của người dùng\n!ghi-chu.md\n")
 
     def test_out_ngoai_workspace_khong_sinh_gitignore(self):
         self.extract("--out", "ca-rieng")
         self.assertFalse((self.tmp / "ca-rieng" / ".gitignore").exists())
-        self.assertFalse((self.tmp / "workspace").exists())
+        self.assertFalse((self.tmp / "workspaces").exists())
 
     @unittest.skipUnless(shutil.which("git"), "cần git")
     def test_git_that_su_bo_qua_bai_trong_workspace(self):
@@ -179,16 +179,16 @@ class TestWorkspaceTuMangGitignore(unittest.TestCase):
         self.extract()
         status = subprocess.run(["git", "-C", str(self.tmp), "status", "--porcelain", "--untracked-files=all"],
                                 capture_output=True, text=True, encoding="utf-8", check=True)
-        self.assertNotIn("workspace/", status.stdout)
+        self.assertNotIn("workspaces/", status.stdout)
         self.assertIn("bai.txt", status.stdout)
 
 
 class TestRepoKhongConDuLieuNguoiThat(unittest.TestCase):
     """Repo chỉ còn schema + README ở `shared/writers/`.
 
-    `workspace/` là workspace mặc định hợp lệ khi KHÔNG đặt station (người dùng public mở thẳng repo) —
+    `workspaces/` là workspace mặc định hợp lệ khi KHÔNG đặt station (người dùng public mở thẳng repo) —
     Git bỏ qua nó, `test_repo_gates` canh index. Nhưng đã đặt `WRITING_STUDIO_DATA` thì dữ liệu phải
-    ra station: khi ấy còn `workspace/` trong repo nghĩa là có thứ ghi nhầm chỗ.
+    ra station: khi ấy còn `workspaces/` trong repo nghĩa là có thứ ghi nhầm chỗ.
     """
 
     def test_shared_writers_khong_co_thu_muc_slug(self):
@@ -197,9 +197,9 @@ class TestRepoKhongConDuLieuNguoiThat(unittest.TestCase):
 
     @unittest.skipUnless(any((os.environ.get(v) or "").strip()
                              for v in ("WS_AGENT_WRITING_STUDIO", "WRITING_STUDIO_DATA")),
-                         "chưa đặt station — `workspace/` trong repo là workspace hợp lệ")
+                         "chưa đặt station — `workspaces/` trong repo là workspace hợp lệ")
     def test_da_co_station_thi_khong_con_workspace_trong_repo(self):
-        self.assertFalse((ROOT / "workspace").exists(), "`workspace/` phải nằm ở station, không ở repo")
+        self.assertFalse((ROOT / "workspaces").exists(), "`workspaces/` phải nằm ở station, không ở repo")
 
     def test_home_gia_khong_lam_doi_duong_mac_dinh(self):
         """Không có mặc định nào đoán trong home: HOME giả có sẵn `.writing` vẫn không được chọn."""
@@ -209,7 +209,7 @@ class TestRepoKhongConDuLieuNguoiThat(unittest.TestCase):
         env.update({"HOME": STATION, "USERPROFILE": STATION})
         with mock.patch("os.environ", env):
             self.assertEqual(writers.writers_dir(), ROOT / "shared/writers")
-            self.assertIn(work.default_work_dir(), (Path("workspace"), Path(".work")))
+            self.assertIn(work.default_work_dir(), (Path("workspaces"), Path(".work")))
             self.assertFalse(work.default_work_dir().is_absolute(), "không đoán đường trong home")
 
 
@@ -381,7 +381,7 @@ class TestWorkspaceStationContract(unittest.TestCase):
         self.env = clean_env()
         result = self.install()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue((self.repo / "workspace" / ".gitignore").is_file())
+        self.assertTrue((self.repo / "workspaces" / ".gitignore").is_file())
 
 
 class TestResolveStation(unittest.TestCase):
@@ -491,20 +491,20 @@ class TestStationWarnings(unittest.TestCase):
         self.assertEqual(self.warnings(WS_VAR, real, **{WS_VAR: str(real), ALIAS_VAR: str(link)}), [])
 
     def test_workspace_trong_repo_con_ca_khi_nguon_khac(self):
-        ws = self.tmp / "workspace"
+        ws = self.tmp / "workspaces"
         (ws / "ca-cu").mkdir(parents=True)
         (ws / ".gitignore").write_text("*\n", encoding="utf-8")
         got = self.warnings(TREE_VAR, self.tmp / "tram", workspace=ws)
-        self.assertTrue(any("workspace" in w and "ca-cu" not in w for w in got), got)
+        self.assertTrue(any("workspaces" in w and "ca-cu" not in w for w in got), got)
 
     def test_workspace_chi_co_gitignore_khong_canh_bao(self):
-        ws = self.tmp / "workspace"
+        ws = self.tmp / "workspaces"
         ws.mkdir()
         (ws / ".gitignore").write_text("*\n", encoding="utf-8")
         self.assertEqual(self.warnings(WS_VAR, self.tmp / "tram", workspace=ws, **{WS_VAR: str(self.tmp / "tram")}), [])
 
     def test_nguon_repo_khong_canh_bao_workspace(self):
-        ws = self.tmp / "workspace"
+        ws = self.tmp / "workspaces"
         (ws / "ca").mkdir(parents=True)
         self.assertEqual(self.warnings("repo", None, workspace=ws), [])
 

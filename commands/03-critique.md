@@ -16,7 +16,7 @@ Người dùng muốn **phản biện** (trục Y3): **$ARGUMENTS**
 ## Đầu vào
 
 Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work` và thêm `<slug>/`
-vào đường trả về. Chế độ mặc định của xưởng dùng `./workspace/<slug>/`. Từ thư mục ca:
+vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. Từ thư mục ca:
 
 - `draft.md` (hoặc file người dùng đưa thẳng) — **bắt buộc**;
 - `sentences.json` — **bắt buộc** để neo mọi nhận xét vào `sentence_id`;

@@ -89,7 +89,7 @@ else:
         self.assertTrue((root / "work").is_dir())
 
     def test_standalone(self):
-        root = self.repo / "workspace"
+        root = self.repo / "workspaces"
         self.assert_path(self.run_resolver("root"), root)
         self.assert_path(self.run_resolver("slot", "exports", "--ensure"), root / "out")
         self.assertTrue((root / "out").is_dir())
@@ -112,7 +112,7 @@ else:
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertEqual(result.stdout, "")
         self.assertIn("WS_BAD_MANIFEST", result.stderr)
-        self.assertFalse((self.repo / "workspace").exists())
+        self.assertFalse((self.repo / "workspaces").exists())
 
     def test_missing_slots(self):
         self.assert_bad_manifest(remove="slots")

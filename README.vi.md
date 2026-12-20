@@ -240,7 +240,7 @@ dựng thành bảng Word** — bài có bảng thì dựng bảng trong Word sa
 ### Chạy trọn chuỗi Y1 → Y5
 
 Năm trục nối với nhau bằng **file**, không bằng trí nhớ hội thoại. Mỗi bài một **thư mục ca**:
-mặc định là `workspace/<tên-ca>/` ngay trong thư mục đang làm việc — mở chính thư mục repo thì đó là
+mặc định là `workspaces/<tên-ca>/` ngay trong thư mục đang làm việc — mở chính thư mục repo thì đó là
 `<repo>/workspace/`, Git bỏ qua toàn bộ; đã dựng station riêng (mục dưới) thì là
 `<tên-ca>/` dưới đường do `python scripts/station_resolve.py slot work` trả về. Mỗi giai đoạn đọc sản phẩm của giai đoạn trước:
 
@@ -258,7 +258,7 @@ mặc định là `workspace/<tên-ca>/` ngay trong thư mục đang làm việc
 └─ report.md                    báo cáo cho người đọc
 ```
 
-**Bài của người thật không vào Git.** Không đặt biến nào thì `workspace/` là **workspace mặc định** —
+**Bài của người thật không vào Git.** Không đặt biến nào thì `workspaces/` là **workspace mặc định** —
 nằm trong thư mục bạn mở, bị `.gitignore` chặn, không phải cấu hình gì. **Tuỳ chọn:** muốn dữ liệu sống
 lâu hơn bản clone (nhiều máy, nhiều checkout) thì dựng một **station** riêng ngoài repo, trỏ bằng biến
 môi trường `WS_AGENT_WRITING_STUDIO` (tên cũ `WRITING_STUDIO_DATA` vẫn chạy); hồ sơ giọng, bài mẫu và chân dung độc giả nên nằm trong kho tri thức
@@ -285,19 +285,19 @@ export WS_AGENT_WRITING_STUDIO="$HOME/.writing"
   audiences/<slug>/   chân dung độc giả        — tuỳ chọn, chỉ khi không có kho tri thức
 ```
 
-### Nâng cấp từ 0.3.x: `.work/` → `workspace/`
+### Nâng cấp từ 0.3.x: `.work/` → `workspaces/`
 
-Bản 0.4.0 đổi tên workspace mặc định từ `.work/` sang `workspace/`, cho giống các xưởng anh em.
+Bản 0.4.0 đổi tên workspace mặc định từ `.work/` sang `workspaces/`, cho giống các xưởng anh em.
 Không có gì tự dời, không mất dữ liệu:
 
 1. Repo chỉ có `.work/` thì xưởng **vẫn đọc nó**; `doctor` báo `data WARN` kèm lệnh cần chạy.
 2. `python studio.py migrate` in kế hoạch (xem trước, không đổi gì). `python studio.py migrate --yes`
-   đổi tên thư mục trong một bước và ghi nhật ký `workspace/.studio-migrate.json`.
+   đổi tên thư mục trong một bước và ghi nhật ký `workspaces/.studio-migrate.json`.
 3. Hối hận thì `python studio.py migrate --undo --yes` trả lại `.work/`.
 4. Có **cả hai** thư mục thì `doctor` báo `FAIL` và `migrate` từ chối — xưởng không tự gộp dữ liệu
    của bạn; cách xử lý ở [`docs/troubleshooting.md`](docs/troubleshooting.md).
 
-Trạm (biến nào trong thứ tự dưới) vẫn thắng cả hai thư mục — thứ tự: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (bí danh cũ, vẫn chạy) → cây trạm chung qua `scripts/station_resolve.py root` → `workspace/` trong repo. Tên biến kho tri thức cũ (trước 0.3.0) không còn được
+Trạm (biến nào trong thứ tự dưới) vẫn thắng cả hai thư mục — thứ tự: `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (bí danh cũ, vẫn chạy) → cây trạm chung qua `scripts/station_resolve.py root` → `workspaces/` trong repo. Tên biến kho tri thức cũ (trước 0.3.0) không còn được
 đọc — đặt `WRITING_STUDIO_KNOWLEDGE` (xem [CHANGELOG](CHANGELOG.md)).
 
 ### Ba tầng, ba chỗ
@@ -330,8 +330,8 @@ Ai có pipeline sản phẩm khác — bản tin, kênh video, trang đăng bài
 **bản dẫn xuất** từ kho tri thức của mình. Repo này không quy định chỗ đó, và cũng không cần biết.
 
 Thứ tự ưu tiên của mọi script: **tham số dòng lệnh** → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` → cây trạm chung `OPCOS_WORKSPACES` → đường mặc định cũ
-trong repo (`shared/writers/`, `./workspace/`). Không đặt biến thì repo vẫn chạy được — `.gitignore`
-vẫn chặn `workspace/`, `tests/fixtures/` và `shared/writers/**` làm lưới an toàn.
+trong repo (`shared/writers/`, `./workspaces/`). Không đặt biến thì repo vẫn chạy được — `.gitignore`
+vẫn chặn `workspaces/`, `tests/fixtures/` và `shared/writers/**` làm lưới an toàn.
 
 Ba cổng cứng trong chuỗi, qua được mới đi tiếp:
 
@@ -407,7 +407,7 @@ agent-writing-studio/
 `skills/`, `shared/`, `shared/writers/`, `tests/`, `tests/fixtures/` và `docs/samples/` có `README.md`
 riêng nói thư mục chứa gì và dùng khi nào; `commands/` tự mô tả qua [`docs/commands.md`](docs/commands.md).
 
-Hai thứ **không có trong cây này**: thư mục ca và corpus nằm ở `workspace/` (Git bỏ qua) hoặc
+Hai thứ **không có trong cây này**: thư mục ca và corpus nằm ở `workspaces/` (Git bỏ qua) hoặc
 station `<trạm>`, hồ sơ người viết ở kho tri thức hoặc station — đều ngoài Git (xem mục 3); còn nhật ký làm việc của xưởng — spec, danh sách task,
 nhật ký cổng duyệt, sổ đo thô của từng đợt xây — chỉ nằm trên máy tác giả, vì đó là ghi chép quy
 trình chứ không phải tài liệu người dùng. Những kết luận đáng giữ từ đó đã được viết lại vào README

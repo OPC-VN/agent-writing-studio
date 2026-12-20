@@ -3,6 +3,12 @@
 Chỉ ghi thứ **người dùng repo nhìn thấy**: tên lệnh, tên file, hợp đồng dữ liệu, hành vi mặc định.
 Chi tiết thiết kế và lý do nằm ở tài liệu tương ứng, không chép lại ở đây.
 
+## [0.8.0] — 2026-12-20
+
+- Workspace trong repo (khi không có trạm) đổi tên `workspace/` → `workspaces/`, cùng tên với các repo OpcOS khác.
+- `python studio.py migrate` dời `workspace/` (và `.work/` cũ hơn) sang `workspaces/` bằng một lần đổi tên, có `--undo`. Chưa dời thì studio vẫn đọc thư mục cũ, `doctor` báo WARN.
+- Cài cùng OpcOS không đổi: trạm vẫn là `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio`.
+
 ## [0.7.0] — 2026-12-18
 
 - Ba chế độ viết, giữ nguyên bản tác giả, ghi đóng góp riêng với tỷ lệ câu.

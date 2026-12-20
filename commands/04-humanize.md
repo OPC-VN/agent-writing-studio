@@ -20,7 +20,7 @@ Quy tắc biên tập của thể loại nằm ở **mục §4** của `shared/g
 ## Đầu vào
 
 Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work` và thêm `<slug>/`
-vào đường trả về. Chế độ mặc định của xưởng dùng `./workspace/<slug>/`. Từ thư mục ca:
+vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. Từ thư mục ca:
 
 - văn bản cần sửa — `draft.md`, hoặc file người dùng chỉ định, hoặc đoạn dán thẳng;
 - `sentences.json` — để mỗi nhát sửa neo được vào `sentence_id`;
@@ -55,7 +55,7 @@ Kiểm bằng `python skills/04-humanizer/scripts/polish_check.py` trước khi 
 
 Không tự giám định, không tự xuất docx. Giao thành phẩm là `/agent-writing-studio:deliver-docx`
 — bước xuất bản đó nhận `--out <thư mục dự án>` (bản giao + sidecar + dòng `DELIVERY` trong
-`PROJECT.md`); không có `--out` thì vào ô `exports` của trạm (`workspace/out/` ở chế độ mặc định). Không bao giờ ghi bản giao ra chỗ khác.
+`PROJECT.md`); không có `--out` thì vào ô `exports` của trạm (`workspaces/out/` ở chế độ mặc định). Không bao giờ ghi bản giao ra chỗ khác.
 
 ## Tóm tắt cho `/agent-writing-studio:list`
 

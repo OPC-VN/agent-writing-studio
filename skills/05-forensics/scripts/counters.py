@@ -6,9 +6,9 @@ counters.py — ĐẾM TẤT ĐỊNH. Chỉ đo, KHÔNG kết luận.
 Script này không bao giờ được nói "do AI viết". Nó xuất số; việc diễn giải là của agent
 và của references/02-vietnamese-signals.md.
 
-Chạy SAU khi agent đã niêm phong bản đọc mù (workspace/blind_agent.json).
+Chạy SAU khi agent đã niêm phong bản đọc mù (workspaces/blind_agent.json).
 
-    python counters.py workspace/text.txt --meta workspace/meta.json --out workspace/counters.json
+    python counters.py workspaces/text.txt --meta workspaces/meta.json --out workspaces/counters.json
 
 Phụ thuộc: chỉ thư viện chuẩn. `underthesea` là TÙY CHỌN — có thì tách từ đúng,
 không có thì rơi về mức âm tiết và gắn cờ hạ độ tin cậy.

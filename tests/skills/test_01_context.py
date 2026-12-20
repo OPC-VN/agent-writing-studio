@@ -6,7 +6,7 @@ hiện được nếu vỡ:
 1. **Thể loại là dữ liệu, skill là logic** — câu hỏi phỏng vấn đến từ `§1` của hồ sơ thể
    loại, không hard-code trong SKILL.md.
 2. **Con trỏ, không phải bản sao** — `brain_pointers[].excerpt` bị chặn cứng ở 300 ký tự.
-   Nếu ai đó nới trần, riêng tư của kho tri thức cá nhân đi theo `workspace/` ra ngoài.
+   Nếu ai đó nới trần, riêng tư của kho tri thức cá nhân đi theo `workspaces/` ra ngoài.
 3. **Dưới 3 bài thì hồ sơ là draft** — `profile_build.py` và `writer.schema.json` phải nói
    cùng một điều, nếu không thì trục 5 sẽ hạ finding dựa trên một hồ sơ dựng từ hai bài.
 """

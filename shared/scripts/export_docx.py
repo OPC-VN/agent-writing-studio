@@ -23,7 +23,7 @@ Cách chạy:
 GIAO CHỈ VÀO HAI CHỖ (0.5.0). Có `--out` → thư mục dự án đó: docx + sidecar, và **một dòng
 `DELIVERY`** nối vào `PROJECT.md` của thư mục đó (studio, ngày, file, sha256, mã phòng `NN.MM` khi
 đường nằm dưới `NN_<TÊN>/MM_<TÊN>`). Không có `--out` → ô `exports` (`station.py`, thứ tự 5 bậc;
-không đặt trạm thì `workspace/out/` trong repo). Đích nằm trong trạm mà ngoài `out/` (xưởng `work/`,
+không đặt trạm thì `workspaces/out/` trong repo). Đích nằm trong trạm mà ngoài `out/` (xưởng `work/`,
 `corpus/`…) hoặc nằm trong cây source của repo → **từ chối trước khi ghi bất cứ thứ gì**. Riêng
 Ô `dev_cases` (vùng UAT/QA của sprint) được nhận như một thư mục dự án thử.
 `--provenance` chép sidecar tự khai nguồn gốc sang **cạnh** file docx, đúng luật "provenance đi theo
@@ -411,8 +411,8 @@ def goc_cay_tram():
 
 
 def mac_dinh_out():
-    """Ô `exports`; không đặt trạm thì `workspace/out/` trong repo (Git bỏ qua)."""
-    return STATION.resolve_slot("exports") or REPO_ROOT / "workspace" / "out"
+    """Ô `exports`; không đặt trạm thì `workspaces/out/` trong repo (Git bỏ qua)."""
+    return STATION.resolve_slot("exports") or REPO_ROOT / "workspaces" / "out"
 
 
 def _ben_trong(duong, goc):
@@ -429,7 +429,7 @@ def kiem_dich(dich_docx):
     out = mac_dinh_out()
     trong_out = _ben_trong(dich_docx, out)
     if _ben_trong(dich_docx, REPO_ROOT):
-        if trong_out and any(_ben_trong(dich_docx, REPO_ROOT / name) for name in ("workspace", ".work")):
+        if trong_out and any(_ben_trong(dich_docx, REPO_ROOT / name) for name in ("workspaces", ".work")):
             return
         raise TuChoi(f"đích {dich_docx} nằm trong cây source của repo — giao vào thư mục dự án, "
                      f"hoặc bỏ --out để ghi vào {out}")
