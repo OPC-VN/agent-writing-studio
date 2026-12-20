@@ -2,7 +2,7 @@
 
 `.gitignore` không bảo vệ file đã track hay `git add -f`. Nên có hai tầng kiểm:
 
-1. `git check-ignore` — đường dữ liệu mẫu (workspace `workspace/` và tên cũ `.work/`, bí mật, bài học
+1. `git check-ignore` — đường dữ liệu mẫu (workspace `workspaces/` và tên cũ `.work/`, bí mật, bài học
    viên, hồ sơ giọng)
    phải bị bỏ qua, còn file công khai cùng thư mục (README, schema, `.env.example`) thì không;
 2. `git ls-files` — cây đang track không có file nào dưới vùng dữ liệu, và không có file bí mật.
@@ -23,8 +23,8 @@ HAS_GIT = bool(shutil.which("git")) and (ROOT / ".git").exists()
 
 # (đường, có bị bỏ qua không)
 IGNORE_CASES = (
-    ("workspace/bai-x/draft.md", True),
-    ("workspace/.studio-migrate.json", True),
+    ("workspaces/bai-x/draft.md", True),
+    ("workspaces/.studio-migrate.json", True),
     (".work/bai-x/draft.md", True),          # tên cũ trước 0.4.0 — vẫn chặn
     (".work/bai-x/context.json", True),
     # Neo ở gốc: thư mục trùng tên nằm sâu trong cây là source, không bị chặn.
@@ -71,7 +71,7 @@ IGNORE_CASES = (
 )
 
 # Mẫu cấm có mặt trong cây đang track (trừ ngoại lệ công khai ghi rõ).
-FORBIDDEN_TRACKED = ("workspace/*", ".work/*", ".venv/*", "docs/plans/*", "docs/results/*",
+FORBIDDEN_TRACKED = ("workspaces/*", ".work/*", ".venv/*", "docs/plans/*", "docs/results/*",
                      ".env", ".env.*", "*.pem", "*.key", "auth.json",
                      "*.credentials.json", "oauth_creds.json", "*.docx", "*.pdf")
 ALLOWED_TRACKED = {".env.example"}
@@ -130,10 +130,10 @@ class GitIndexTests(unittest.TestCase):
 
     def test_detector_catches_a_forced_add(self):
         """Đột biến: một danh sách giả có file force-add phải bị bắt."""
-        fake = ["README.md", "workspace/bai-x/draft.md", ".work/bai-x/draft.md",
+        fake = ["README.md", "workspaces/bai-x/draft.md", ".work/bai-x/draft.md",
                 "skills/x/workspace/README.md", "shared/writers/nguoi-a/profile.yaml", ".env"]
         caught = [p for p in fake if any(fnmatch.fnmatch(p, pat) for pat in FORBIDDEN_TRACKED)]
-        self.assertEqual(caught, ["workspace/bai-x/draft.md", ".work/bai-x/draft.md", ".env"])
+        self.assertEqual(caught, ["workspaces/bai-x/draft.md", ".work/bai-x/draft.md", ".env"])
         leaked = [p for p in fake if p.startswith("shared/writers/")
                   and p not in DATA_ROOTS["shared/writers/"]]
         self.assertEqual(leaked, ["shared/writers/nguoi-a/profile.yaml"])

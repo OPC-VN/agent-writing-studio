@@ -29,7 +29,7 @@ Script này ĐO và CHẶN. Nó không bao giờ nói bản nào hay hơn:
 Cách chạy:
 
     python polish_check.py --before draft.md --after polished.md --genre research \
-        --diff workspace/case/polish.diff.json
+        --diff workspaces/case/polish.diff.json
 
 Mã thoát: 0 = qua · 1 = có cảnh báo, cần người xem · 2 = FAIL-CLOSED, không được nhận bản sửa.
 """

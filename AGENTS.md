@@ -12,7 +12,7 @@ vào phần Git theo dõi.**
 | Nơi | Chứa | Không chứa |
 |---|---|---|
 | **Source** (Git theo dõi) | `skills/`, `commands/`, `shared/` (genres · rules · schemas · scripts), `docs/samples/` tự soạn, tài liệu, test | bài, hồ sơ giọng, chân dung độc giả của người thật |
-| **Workspace** `workspace/` trong thư mục đang mở | thư mục ca `<slug>/` khi **không có trạm nào** — Git bỏ qua toàn bộ (tên cũ trước 0.4.0: `.work/`, xem §3) | bản sao skill hay script |
+| **Workspace** `workspaces/` trong thư mục đang mở | thư mục ca `<slug>/` khi **không có trạm nào** — Git bỏ qua toàn bộ (tên cũ: `workspace/` trước 0.8.0, `.work/` trước 0.4.0, xem §3) | bản sao skill hay script |
 | **Station** `<trạm>` (tuỳ chọn) | `work/<slug>/`, `out/`, `corpus/`, `_dev/` (ca thử khi sửa repo); `writers/`, `audiences/` khi không có kho tri thức. Thứ tự tìm: `--station` → `WS_AGENT_WRITING_STUDIO` → bí danh `WRITING_STUDIO_DATA` → `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio` → không có (xem [`shared/scripts/station.py`](shared/scripts/station.py)) | bản sao skill hay script |
 | **Kho tri thức** `$WRITING_STUDIO_KNOWLEDGE` (tuỳ chọn) | hồ sơ giọng, bài mẫu chính chủ, chân dung độc giả — agent chỉ **trỏ** vào, không chép | — |
 
@@ -62,7 +62,7 @@ python studio.py doctor        # macOS: python3.12, không có lệnh đó (Pyth
 Mỗi dòng `PASS` / `WARN` / `FAIL` / `NOT_CHECKED`. Chép nguyên các dòng cho người dùng; chưa kiểm thì
 nói chưa kiểm. `studio.py` không tự sửa cấu hình host — nó in lệnh để người dùng hoặc agent chạy.
 
-**Workspace tên cũ.** Đầu phiên, repo có `.work/` mà chưa có `workspace/` → báo người dùng, chạy
+**Workspace tên cũ.** Đầu phiên, repo có `workspace/` hay `.work/` mà chưa có `workspaces/` → báo người dùng, chạy
 `python studio.py migrate` (chỉ xem trước) và chỉ chạy `migrate --yes` khi người dùng đồng ý; hoàn
 tác là `migrate --undo --yes`. Có **cả hai** thư mục (`doctor` báo `data FAIL`) → không tự gộp, hỏi
 người dùng giữ ca nào — xem [`docs/troubleshooting.md`](docs/troubleshooting.md).

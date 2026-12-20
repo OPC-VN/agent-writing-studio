@@ -16,7 +16,7 @@ Khung viết của thể loại nằm ở **mục §2** của `shared/genres/<th
 ## Đầu vào bắt buộc
 
 Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work` và thêm `<slug>/`
-vào đường trả về. Chế độ mặc định của xưởng dùng `./workspace/<slug>/`. Từ thư mục ca:
+vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. Từ thư mục ca:
 
 - `context.json` — đề bài, luận đề, độc giả, thể loại, ràng buộc.
 

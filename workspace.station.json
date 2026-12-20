@@ -13,7 +13,7 @@
     "writers": "writers",
     "audiences": "audiences"
   },
-  "standalone_dir": "workspace",
+  "standalone_dir": "workspaces",
   "standalone_scaffold": ["work", "out", "corpus"],
   "legacy_envs": ["WRITING_STUDIO_DATA"]
 }

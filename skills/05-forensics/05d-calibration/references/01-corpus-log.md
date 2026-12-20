@@ -4,7 +4,7 @@
 > và `tests/fixtures/README.md`). Mỗi datum là một dòng của manifest `tests/fixtures/manifest.schema.json` cộng
 > kết quả Y5 tại thời điểm đo; văn bản nằm ở thư mục `<case>/` dưới đường trả về từ
 > `python "<gốc_plugin>/scripts/station_resolve.py" slot work`
-> (fallback `workspace/<case>/`) — ngoài git.
+> (fallback `workspaces/<case>/`) — ngoài git.
 
 ## 0. Cách đọc sổ này
 

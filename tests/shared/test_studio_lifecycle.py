@@ -65,7 +65,7 @@ class DoctorTests(StudioCase):
         (self.home / ".writing" / "work").mkdir(parents=True)
         (self.home / "kho-tri-thuc").mkdir()
         _, rows = self.doctor()
-        self.assertIn("workspace", rows["data"]["detail"])
+        self.assertIn("workspaces", rows["data"]["detail"])
         self.assertNotIn(".writing", rows["data"]["detail"])
         self.assertEqual(rows["knowledge"]["status"], "NOT_CHECKED")
 
@@ -144,7 +144,7 @@ class InstallUninstallTests(StudioCase):
     def test_workspace_mode_targets_the_repo_workspace_folder(self):
         result = self.run_studio("install", "--dry-run")
         self.assertEqual(result.returncode, 0)
-        self.assertIn(str(ROOT / "workspace"), result.stdout)
+        self.assertIn(str(ROOT / "workspaces"), result.stdout)
 
     def test_install_refuses_a_station_inside_the_source_tree(self):
         target = ROOT / "skills" / "khong-duoc-tao"
@@ -177,7 +177,7 @@ class InstallUninstallTests(StudioCase):
 
 
 class MigrationTests(StudioCase):
-    """`.work/` (tên trước 0.4.0) → `workspace/`, chạy trên một REPO GIẢ có bản chép `studio.py`:
+    """`.work/` (tên trước 0.4.0) → `workspaces/`, chạy trên một REPO GIẢ có bản chép `studio.py`:
     `studio.py` tính mọi đường từ thư mục của chính nó, nên test không bao giờ đụng repo thật.
 
     Bốn ca: máy mới · còn `.work/` cũ · có cả hai (doctor FAIL, migrate từ chối) · hoàn tác.
@@ -197,7 +197,7 @@ class MigrationTests(StudioCase):
         shutil.copyfile(STUDIO.parent / "shared" / "scripts" / "station.py",
                         self.repo / "shared" / "scripts" / "station.py")
         shutil.copyfile(ROOT / "workspace.station.json", self.repo / "workspace.station.json")
-        self.old, self.new = self.repo / ".work", self.repo / "workspace"
+        self.old, self.new = self.repo / ".work", self.repo / "workspaces"
 
     def studio(self, *args):
         return self.run_studio(*args, script=self.script)
@@ -242,7 +242,7 @@ class MigrationTests(StudioCase):
         result = self.studio("install")
         self.assertEqual(result.returncode, 0)
         self.assertIn("migrate", result.stdout)
-        self.assertFalse(self.new.exists(), "install không được dựng workspace/ cạnh .work/")
+        self.assertFalse(self.new.exists(), "install không được dựng workspaces/ cạnh .work/")
         self.assertIn("legacy", self.studio("uninstall").stdout)
         self.assertEqual(canary.read_text(encoding="utf-8"), self.CANARY)
 
@@ -261,7 +261,7 @@ class MigrationTests(StudioCase):
         self.assertFalse(self.old.exists())
         self.assertEqual((self.new / "ca-cu" / "draft.md").read_text(encoding="utf-8"), self.CANARY)
         journal = json.loads((self.new / ".studio-migrate.json").read_text(encoding="utf-8"))
-        self.assertEqual((journal["from"], journal["to"], journal["files"]), (".work", "workspace", 1))
+        self.assertEqual((journal["from"], journal["to"], journal["files"]), (self.old.name, "workspaces", 1))
         self.assertEqual(self.data_row()[1]["status"], "PASS")
 
     def test_both_folders_fail_doctor_and_migrate_refuses(self):
@@ -290,6 +290,15 @@ class MigrationTests(StudioCase):
         self.assertEqual(self.studio("migrate", "--undo", "--yes").returncode, 2)
         self.assertTrue((self.new / "ca").is_dir())
 
+
+
+class WorkspaceRenameMigrationTests(MigrationTests):
+    """`workspace/` (tên trước 0.8.0) → `workspaces/`: chạy lại đủ các ca của `MigrationTests`
+    với thư mục cũ là `workspace/` thay cho `.work/`."""
+
+    def setUp(self):
+        super().setUp()
+        self.old = self.repo / "workspace"
 
 @unittest.skipUnless(shutil.which("git"), "cần git")
 class UpdateTests(StudioCase):

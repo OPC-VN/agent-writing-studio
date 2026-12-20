@@ -91,7 +91,7 @@ class HopDongThanBaiTests(unittest.TestCase):
             with self.subTest(lenh=ten):
                 text = doc(ten)
                 self.assertIn("scripts/station_resolve.py\" slot work", text)
-                self.assertIn("workspace/", text, f"{ten}.md thiếu đường lui khi chưa đặt station")
+                self.assertIn("workspaces/", text, f"{ten}.md thiếu đường lui khi chưa đặt station")
 
     def test_tram_duoc_dinh_nghia_mot_cho(self):
         """`<trạm>` trong các lệnh là gốc station theo 5 bậc — `list.md` nói thứ tự và cách hỏi `doctor`."""

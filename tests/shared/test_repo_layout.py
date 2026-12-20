@@ -31,7 +31,7 @@ EXPECTED_ROOT = {
 
 SELF_LINK = re.compile(r"https://github\.com/OPC-VN/agent-writing-studio/(?:blob|tree)/main/([^\s\"')#?]+)")
 HTML_REF = re.compile(r"""(?:href|src)\s*=\s*["']([^"']+)["']""")
-NOT_PUBLIC = {"workspace", ".work", ".venv", "venv", ".git", "node_modules", ".pytest_cache", ".tmp"}
+NOT_PUBLIC = {"workspaces", ".work", ".venv", "venv", ".git", "node_modules", ".pytest_cache", ".tmp"}
 NOT_PUBLIC_PREFIX = ("docs/plans/", "docs/results/", "shared/writers/", ".claude/worktrees/")
 
 

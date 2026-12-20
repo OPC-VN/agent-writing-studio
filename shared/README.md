@@ -19,7 +19,7 @@ nào — script chỉ là lớp kiểm chứng đứng sau, để những gì ag
 
 **`writers/` không chứa người thật.** Hồ sơ giọng, bài mẫu, các ca chạy, corpus hiệu chuẩn — tất cả
 nằm ngoài Git: kho tri thức cá nhân (`WRITING_STUDIO_KNOWLEDGE`), station riêng (`WS_AGENT_WRITING_STUDIO`, bí danh `WRITING_STUDIO_DATA`),
-hoặc `workspace/` bị Git bỏ qua. Trong repo chỉ có
+hoặc `workspaces/` bị Git bỏ qua. Trong repo chỉ có
 `writer.schema.json`, `audience.schema.json` và [hướng dẫn khai hồ sơ](writers/README.md). Đó là quy
 tắc cứng: dữ liệu định danh cá nhân không đi vào git.
 

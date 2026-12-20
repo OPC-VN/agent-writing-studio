@@ -9,7 +9,7 @@ Khoá bốn thứ:
 2. **Lệnh:** mọi lệnh con của `studio.py` được kể trong cả hai README và cả hai GUIDE; GUIDE kể đủ sáu lệnh
    của chuỗi viết.
 3. **Cặp ngôn ngữ:** README và GUIDE mỗi bản trỏ sang bản ngôn ngữ kia.
-4. **Tên workspace:** trang chỉ đường (lệnh, host, GUIDE, web) nói `workspace/`, không còn
+4. **Tên workspace:** trang chỉ đường (lệnh, host, GUIDE, web) nói `workspaces/`, không còn
    `.work/`. Tên cũ chỉ được nhắc ở chỗ giải thích việc dời (README, AGENTS,
    troubleshooting) — và ở đó phải kèm lệnh `studio.py migrate`.
 
@@ -32,7 +32,7 @@ NO_LEGACY_WORKSPACE = [*GUIDES, "docs/index.html", "docs/install/index.html",
 PUBLIC_DOCS = [*READMES, *GUIDES, "docs/index.html", "docs/install/index.html",
                "docs/troubleshooting.md", "tests/README.md"]
 # Thư mục KHÔNG thuộc cây public (dữ liệu người dùng, nhật ký nội bộ) — gitignored, có thể có trên máy.
-NOT_PUBLIC = {"workspace", ".work", ".venv", ".git", "fixtures", "node_modules", ".pytest_cache"}
+NOT_PUBLIC = {"workspaces", ".work", ".venv", ".git", "fixtures", "node_modules", ".pytest_cache"}
 NOT_PUBLIC_PREFIX = ("docs/plans/", "docs/results/", "shared/writers/")
 # CHANGELOG là lịch sử: nó được phép kể "bản X thêm N test".
 COUNT_EXEMPT = {"CHANGELOG.md"}
@@ -126,7 +126,7 @@ class WorkspaceNameDriftTests(unittest.TestCase):
         for rel in (*READMES, "AGENTS.md", "docs/troubleshooting.md"):
             text = read(rel)
             with self.subTest(doc=rel):
-                self.assertIn("workspace/", text)
+                self.assertIn("workspaces/", text)
                 if ".work/" in text:
                     self.assertIn("studio.py migrate", text)
 

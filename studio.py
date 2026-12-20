@@ -7,18 +7,18 @@ Chạy bằng Python 3.10 trở lên, **chỉ thư viện chuẩn**, trên Windo
     python studio.py install [--station PATH] [--host claude] [--dry-run]
     python studio.py update  [--yes]     # git pull --ff-only, từ chối khi checkout có sửa dở
     python studio.py uninstall [--host claude]
-    python studio.py migrate [--undo] [--yes]   # dời `.work/` (tên cũ) → `workspace/`, xem trước mặc định
+    python studio.py migrate [--undo] [--yes]   # dời `workspace/` hay `.work/` (tên cũ) → `workspaces/`, xem trước mặc định
 
 Repo này không có engine: skill là văn bản agent đọc, script trong `shared/` và `skills/*/scripts/`
 chỉ là lớp kiểm chứng. Vì vậy bộ vòng đời cố ý mỏng:
 
-- **install** chỉ dựng thư mục dữ liệu (workspace `workspace/` trong repo, hoặc station ngoài repo khi
+- **install** chỉ dựng thư mục dữ liệu (workspace `workspaces/` trong repo, hoặc station ngoài repo khi
   có `--station` hay biến trạm `WS_AGENT_WRITING_STUDIO`) rồi **in** lệnh đăng ký plugin cho host. Nó không tự sửa
   cấu hình của Claude, Codex hay Antigravity — người dùng hoặc agent chạy lệnh in ra, sau khi đọc.
-- **uninstall** chỉ in lệnh gỡ plugin. Nó **không bao giờ xoá dữ liệu**: `workspace/`, station và kho
+- **uninstall** chỉ in lệnh gỡ plugin. Nó **không bao giờ xoá dữ liệu**: `workspaces/`, station và kho
   tri thức là của người dùng.
-- **migrate** đổi tên workspace cũ `.work/` (trước 0.4.0) thành `workspace/` bằng MỘT lần đổi tên thư
-  mục, ghi nhật ký vào `workspace/.studio-migrate.json` để `migrate --undo` trả lại. Không `--yes` thì
+- **migrate** đổi tên workspace cũ `workspace/` (trước 0.8.0) hay `.work/` (trước 0.4.0) thành `workspaces/`
+  bằng MỘT lần đổi tên thư mục, ghi nhật ký vào `workspaces/.studio-migrate.json` để `migrate --undo` trả lại. Không `--yes` thì
   chỉ in kế hoạch. Có cả hai thư mục thì từ chối — không tự gộp dữ liệu của người dùng.
 - **doctor** báo từng dòng `PASS` / `WARN` / `FAIL` / `NOT_CHECKED`. Thiếu thư viện tuỳ chọn là
   `WARN`, không phải `FAIL`; thứ không kiểm được thì nói `NOT_CHECKED`, không tô xanh.
@@ -52,10 +52,12 @@ ALIAS_ENV = STATION.ALIAS_ENV              # WRITING_STUDIO_DATA — bí danh c�
 WORKSPACES_ENV = STATION.WORKSPACES_ENV
 KNOWLEDGE_ENV = "WRITING_STUDIO_KNOWLEDGE"
 
-WORKSPACE = ROOT / "workspace"
-# Tên workspace trước 0.4.0. Còn đọc làm đường lùi (doctor báo WARN) cho tới khi người dùng chạy
-# `migrate`; không bao giờ tự dời hay tự xoá.
-LEGACY_WORKSPACE = ROOT / ".work"
+WORKSPACE = ROOT / "workspaces"
+# Tên workspace cũ: `workspace/` (trước 0.8.0), `.work/` (trước 0.4.0). Còn đọc làm đường lùi
+# (doctor báo WARN) cho tới khi người dùng chạy `migrate`; không bao giờ tự dời hay tự xoá.
+# Tên cũ đang dùng = tên đầu tiên còn là thư mục; không còn cái nào thì là `workspace/`.
+LEGACY_WORKSPACES = (ROOT / "workspace", ROOT / ".work")
+LEGACY_WORKSPACE = next((p for p in LEGACY_WORKSPACES if p.is_dir()), LEGACY_WORKSPACES[0])
 JOURNAL_NAME = ".studio-migrate.json"
 STATION_SLOTS = ("work", "exports", "corpus")
 # Trạm nằm trong cây trạm chung (`<...>/_STUDIOS/<tên repo>`) thì có thêm khung chung của cây đó:
@@ -119,8 +121,8 @@ def resolve_data(station_arg: str | None = None) -> tuple[str, Path]:
     """(chế độ, gốc dữ liệu). Thứ tự ở `shared/scripts/station.py`: --station → WS_AGENT_WRITING_STUDIO →
     WRITING_STUDIO_DATA (bí danh) → bộ phân giải trạm chung → workspace trong repo.
 
-    Workspace trong repo là `workspace/`; chỉ khi repo còn `.work/` (tên cũ) mà CHƯA có `workspace/`
-    thì đọc `.work/` — chế độ `legacy`, doctor báo WARN và chỉ lệnh `migrate`.
+    Workspace trong repo là `workspaces/`; chỉ khi repo còn tên cũ (`workspace/` hay `.work/`) mà CHƯA có
+    `workspaces/` thì đọc thư mục cũ — chế độ `legacy`, doctor báo WARN và chỉ lệnh `migrate`.
     Không có mặc định nào đoán trong thư mục home. Biến trạm là đường tương đối → `STATION.StationError`.
     """
     _, station = STATION.resolve_station(station_arg)
@@ -147,7 +149,7 @@ def inside_source_tree(path: Path) -> bool:
         resolved.relative_to(ROOT)
     except ValueError:
         return False
-    for allowed in (WORKSPACE, LEGACY_WORKSPACE):
+    for allowed in (WORKSPACE, *LEGACY_WORKSPACES):
         try:
             resolved.relative_to(allowed.resolve())
             return False
@@ -157,7 +159,7 @@ def inside_source_tree(path: Path) -> bool:
 
 
 MIGRATE_HINT = "chạy `python studio.py migrate` (xem trước) rồi `python studio.py migrate --yes`"
-BOTH_HINT = ("repo có cả `workspace/` lẫn `.work/` (tên cũ) — studio không tự gộp. Hỏi người dùng giữ "
+BOTH_HINT = (f"repo có cả `workspaces/` lẫn `{LEGACY_WORKSPACE.name}/` (tên cũ) — studio không tự gộp. Hỏi người dùng giữ "
              "bên nào, chuyển tay các ca cần giữ rồi xoá bên còn lại (xem docs/troubleshooting.md)")
 
 
@@ -380,7 +382,7 @@ def host_steps(host: str, action: str) -> list[str]:
 
 # Workspace tự mang `.gitignore` (`*`): repo khác, hay bản sao không có `.gitignore` gốc, vẫn không
 # commit nhầm bài người thật. Cùng nội dung với `skills/05-forensics/scripts/extract.py`.
-WORKSPACE_GITIGNORE = "# agent-writing-studio: bài trong workspace/ là dữ liệu người thật — Git bỏ qua.\n*\n"
+WORKSPACE_GITIGNORE = "# agent-writing-studio: bài trong workspaces/ là dữ liệu người thật — Git bỏ qua.\n*\n"
 
 
 def write_workspace_gitignore(folder: Path) -> None:
@@ -428,9 +430,9 @@ def cmd_install(args) -> int:
         print(f"Từ chối: {BOTH_HINT}.", file=sys.stderr)
         return EXIT_REFUSED
     if mode == "legacy":
-        # Không dựng `workspace/` cạnh `.work/`: làm vậy là tự đẻ ra trạng thái hai thư mục.
+        # Không dựng `workspaces/` cạnh tên cũ: làm vậy là tự đẻ ra trạng thái hai thư mục.
         print(f"Dữ liệu: workspace cũ {root} (tên trước 0.4.0) — giữ nguyên, không tạo gì.")
-        print(f"  Đổi sang tên mới `workspace/`: {MIGRATE_HINT}.")
+        print(f"  Đổi sang tên mới `workspaces/`: {MIGRATE_HINT}.")
         targets = []
     elif mode == "workspace":
         targets = [root]
@@ -504,7 +506,7 @@ def cmd_update(args) -> int:
     if pulled.returncode != 0:
         return EXIT_FAIL
     if workspace_state() == "legacy":
-        print(f"Repo còn workspace tên cũ `.work/` — {MIGRATE_HINT}.")
+        print(f"Repo còn workspace tên cũ `{LEGACY_WORKSPACE.name}/` — {MIGRATE_HINT}.")
     print("Tiếp theo — cập nhật plugin của host rồi mở phiên mới:")
     for line in host_steps("claude", "update"):
         print(f"  {line}")
@@ -540,7 +542,7 @@ def rename_or_report(source: Path, target: Path) -> bool:
 
 
 def cmd_migrate(args) -> int:
-    """Dời `.work/` → `workspace/` (hoặc ngược lại với --undo) bằng một lần đổi tên thư mục."""
+    """Dời tên cũ (`workspace/`, `.work/`) → `workspaces/` (hoặc ngược lại với --undo) bằng một lần đổi tên thư mục."""
     journal = WORKSPACE / JOURNAL_NAME
     if any(env_path(name) for name in (STATION_ENV, ALIAS_ENV, STATION.ROOT_ENV, WORKSPACES_ENV)):
         print("Ghi chú: biến trạm đang đặt — migrate chỉ đổi tên thư mục trong repo, không đụng station.")
@@ -588,27 +590,28 @@ def undo_migrate(args, journal: Path) -> int:
     if not journal.is_file():
         print(f"Không có nhật ký {journal} — không có lần migrate nào để hoàn tác.", file=sys.stderr)
         return EXIT_REFUSED
-    if LEGACY_WORKSPACE.exists():
-        print(f"Từ chối hoàn tác: {LEGACY_WORKSPACE} đã tồn tại.", file=sys.stderr)
-        return EXIT_REFUSED
     try:
         record = json.loads(journal.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         print(f"Nhật ký hỏng, không hoàn tác: {error}", file=sys.stderr)
         return EXIT_REFUSED
-    if not isinstance(record, dict) or (record.get("from"), record.get("to")) != (
-            LEGACY_WORKSPACE.name, WORKSPACE.name):
-        print("Nhật ký không phải của lần dời .work/ → workspace/ — không hoàn tác.", file=sys.stderr)
+    names = {p.name: p for p in LEGACY_WORKSPACES}
+    if not isinstance(record, dict) or record.get("from") not in names or record.get("to") != WORKSPACE.name:
+        print("Nhật ký không phải của lần dời tên cũ → workspaces/ — không hoàn tác.", file=sys.stderr)
         return EXIT_REFUSED
-    print(f"Hoàn tác: đổi tên {WORKSPACE} → {LEGACY_WORKSPACE} ({count_files(WORKSPACE) - 1} file; "
+    legacy = names[record["from"]]
+    if legacy.exists():
+        print(f"Từ chối hoàn tác: {legacy} đã tồn tại.", file=sys.stderr)
+        return EXIT_REFUSED
+    print(f"Hoàn tác: đổi tên {WORKSPACE} → {legacy} ({count_files(WORKSPACE) - 1} file; "
           f"lần dời lúc {record.get('at', '?')}). Ca tạo sau lần dời cũng đi theo.")
     if not args.yes:
         print("Đây là bản xem trước — thêm --yes để chạy thật.")
         return EXIT_OK
-    if not rename_or_report(WORKSPACE, LEGACY_WORKSPACE):
+    if not rename_or_report(WORKSPACE, legacy):
         return EXIT_FAIL
-    (LEGACY_WORKSPACE / JOURNAL_NAME).unlink()
-    print(f"Đã trả lại {LEGACY_WORKSPACE}. Bản này vẫn đọc được nó; doctor báo WARN cho tới khi migrate lại.")
+    (legacy / JOURNAL_NAME).unlink()
+    print(f"Đã trả lại {legacy}. Bản này vẫn đọc được nó; doctor báo WARN cho tới khi migrate lại.")
     return EXIT_OK
 
 
@@ -619,14 +622,14 @@ def build_parser() -> argparse.ArgumentParser:
     doctor.add_argument("--json", action="store_true", help="in dạng JSON cho máy đọc")
     install = sub.add_parser("install", help="dựng thư mục dữ liệu + in lệnh đăng ký host")
     install.add_argument("--station", help=f"station ngoài repo (mặc định: ${STATION_ENV}, ${ALIAS_ENV}, "
-                                           "bộ phân giải trạm chung, rồi workspace/)")
+                                           "bộ phân giải trạm chung, rồi workspaces/)")
     install.add_argument("--host", choices=HOSTS, default="claude")
     install.add_argument("--dry-run", action="store_true", help="chỉ in, không tạo gì")
     update = sub.add_parser("update", help="git pull --ff-only khi checkout sạch")
     update.add_argument("--yes", action="store_true", help="chạy thật thay vì chỉ in")
     uninstall = sub.add_parser("uninstall", help="in lệnh gỡ plugin; không xoá dữ liệu")
     uninstall.add_argument("--host", choices=HOSTS, default="claude")
-    migrate = sub.add_parser("migrate", help="dời workspace cũ .work/ → workspace/ (mặc định chỉ xem trước)")
+    migrate = sub.add_parser("migrate", help="dời workspace cũ (workspace/, .work/) → workspaces/ (mặc định chỉ xem trước)")
     migrate.add_argument("--yes", action="store_true", help="chạy thật thay vì chỉ in kế hoạch")
     migrate.add_argument("--undo", action="store_true", help="hoàn tác theo nhật ký của lần dời trước")
     return parser
