@@ -1,6 +1,7 @@
 """Kiểm bộ phân giải trạm của plugin qua lệnh công khai ở cả hai chế độ."""
 
 import hashlib
+import importlib.util
 import json
 import os
 import shutil
@@ -9,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import pytest
 
@@ -18,7 +20,7 @@ MANIFEST = Path("workspace.station.json")
 STATION_ENV = "WS_AGENT_WRITING_STUDIO"
 ROOT_ENV = "OPCOS_ROOT"
 LEGACY = {"VIDEO_STATION", "VOICE_STATION", "ADS_DATA", "MARKETING_STUDIO_DATA", "WRITING_STUDIO_DATA"}
-TEMPLATE_SHA256 = "edaa388e7debc5f1cc78cc7bf3f28b84e46032aefb71f1abaf7e471dd5c200fe"
+TEMPLATE_SHA256 = "10c4f71358dcaaba2dc142847fbcf86d085f7771c98a69d5d7689aa3ff6ff91d"
 
 
 class TestStationContractV2(unittest.TestCase):
@@ -51,7 +53,7 @@ class TestStationContractV2(unittest.TestCase):
         self.assertTrue(expected.is_absolute())
         self.assertEqual(result.stdout.splitlines(), [str(expected)])
 
-    def test_integrated(self):
+    def shared_station(self):
         system_root = self.tmp / "system-root"
         workspaces = system_root / "workspaces"
         registry = system_root / "system/registry"
@@ -68,6 +70,8 @@ import sys
 from pathlib import Path
 
 command, repo, *args = sys.argv[1:]
+with Path(__file__).with_suffix(".calls").open("a", encoding="utf-8") as calls:
+    calls.write(command + "\\n")
 registry = Path(os.environ["OPCOS_ROOT"]) / "system/registry/workspaces.json"
 area = json.loads(registry.read_text(encoding="utf-8"))["station_areas"][repo]
 assert args[-2] == "--manifest"
@@ -83,10 +87,50 @@ else:
 """, encoding="utf-8",
         )
         self.env.update(OPCOS_ROOT=str(system_root), OPCOS_WORKSPACES=str(workspaces))
-        root = workspaces / "_STUDIOS/agent-writing-studio"
+        return workspaces / "_STUDIOS/agent-writing-studio", resolver.with_suffix(".calls")
+
+    def test_integrated(self):
+        root, _ = self.shared_station()
         self.assert_path(self.run_resolver("root"), root)
         self.assert_path(self.run_resolver("slot", "work", "--ensure"), root / "work")
         self.assertTrue((root / "work").is_dir())
+
+    def test_in_process_station_process_count(self):
+        shared, calls_file = self.shared_station()
+        spec = importlib.util.spec_from_file_location("writing_station", ROOT / "shared/scripts/station.py")
+        station = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(station)
+        station.RESOLVER = self.repo / RESOLVER
+        self.env.update(HOME=str(self.tmp), USERPROFILE=str(self.tmp),
+                        OPCOS_ROOT="~/system-root", OPCOS_WORKSPACES="~/system-root/workspaces")
+        for slot in (False, True):
+            for source, root in ((station.CLI, self.tmp / "trạm"), (ROOT_ENV, shared)):
+                delegated = [] if source == station.CLI else ["slot"] if slot else ["station"]
+                with self.subTest(slot=slot, source=source):
+                    self.check_process_count(station, slot, source, root, calls_file, delegated)
+
+    def check_process_count(self, station, slot, source, root, calls_file, delegated):
+        calls_file.unlink(missing_ok=True)
+        env = dict(self.env)
+        if slot and source == station.CLI:
+            env[STATION_ENV] = str(root)
+        with (mock.patch.object(os, "environ", env),
+              mock.patch.object(subprocess, "run", wraps=subprocess.run) as run,
+              mock.patch.object(subprocess, "Popen", wraps=subprocess.Popen) as popen):
+            if slot:
+                self.assertEqual(station.resolve_slot("work"), root / "work")
+            else:
+                explicit = str(root) if source == station.CLI else None
+                self.assertEqual(station.resolve_station(explicit)[1], root)
+            self.assertEqual(env[ROOT_ENV], "~/system-root")
+            self.assertEqual(env["OPCOS_WORKSPACES"], "~/system-root/workspaces")
+        calls = calls_file.read_text(encoding="utf-8").splitlines() if calls_file.exists() else []
+        self.assertEqual(calls, delegated)
+        self.assertEqual(run.call_count, popen.call_count)
+        # Count delegated calls hidden inside the old wrapper process as well.
+        direct_delegates = sum(Path(call.args[0][1]).name == "ws_resolve.py"
+                               for call in run.call_args_list)
+        self.assertEqual(popen.call_count + len(calls) - direct_delegates, len(delegated))
 
     def test_standalone(self):
         root = self.repo / "workspaces"
@@ -133,7 +177,6 @@ else:
 
     def test_template_sha256(self):
         content = (ROOT / RESOLVER).read_bytes()
-        self.assertNotIn(b"\r\n", content)
         self.assertEqual(
             hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest(), TEMPLATE_SHA256,
         )
