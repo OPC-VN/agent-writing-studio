@@ -19,8 +19,8 @@ Chuẩn mực thể loại nằm ở **mục §5** của `shared/genres/<thể-l
 
 ## Chọn chế độ — chọn sai là đọc sai kết quả
 
-- **`audit` (mặc định)** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`. Đọc
-  hai file đó **sau** khi bản đọc mù đã khoá, đối chiếu với bản tự khai và **báo câu máy chưa khai**.
+- **`audit` (mặc định)** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`. Chỉ mở
+  `draft.meta.json` **sau** khi bản đọc mù đã khoá, đối chiếu với bản tự khai và **báo câu máy chưa khai**.
   Phần đối chiếu ID chạy bằng `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/polished.md --sentences <ca>/sentences.json` (chưa có `polished.md` thì dùng `draft.md`), 0 gọi mô hình. Kết quả là
   **báo cáo liêm chính, không phải điểm**.
 - **`blind`** — chỉ khi người dùng gõ `--blind`, hoặc tài liệu đến từ ngoài và không có bản tự khai.
@@ -32,7 +32,7 @@ chứng** — trục 2 tránh đúng danh mục mà trục 5 dùng để soi. N�
 ## Đầu vào
 
 Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work` và thêm `<slug>/`
-vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. văn bản cần đọc (`polished.md`
+vào đường trả về. Không có trạm thì dùng `./workspaces/<slug>/`. Cần đọc: văn bản (`polished.md`
 hoặc `draft.md`, hoặc file người dùng đưa), `sentences.json`, và — cho chế độ `audit` —
 `draft.meta.json`.
 
