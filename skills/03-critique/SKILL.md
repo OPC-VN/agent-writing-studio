@@ -29,11 +29,11 @@ Chấm theo `§3`. Đọc [kiểm chứng và phiên bản](references/07-review
 ## Luật không được đảo
 
 - **Văn trơn tru không phải lập luận tốt.** Câu đẹp mà không thêm thông tin vẫn là câu yếu; điểm
-  ngôn ngữ cao không được kéo điểm logic hay bằng chứng lên. Luật số một của trục này.
+  ngôn ngữ cao không được kéo điểm logic hay bằng chứng lên.
 - **Chấm riêng từng tiêu chí; không có điểm tổng.**
 - **Trưng `evidence` và trả lời `question` trước khi cho điểm**, không phải sau.
 - **Không có bằng chứng thì không có finding.** Bằng chứng là thứ trích được, đếm được hoặc đối chiếu
-  được; cảm giác "đoạn này yếu" thì chưa.
+  được.
 - **Mỗi finding phải có vị trí, câu trích, phản chứng và câu hỏi xác minh.** Không viết nổi phản
   chứng thì bỏ finding.
 - **Không thêm tiêu chí sau khi đã thấy lỗi.**
@@ -50,7 +50,8 @@ Chấm theo `§3`. Đọc [kiểm chứng và phiên bản](references/07-review
 - **kết quả rà dẫn nguồn được nói ra** — im lặng không tính là đã rà;
 - `must_fix[]` xếp theo mức thiệt hại, trỏ tới finding chứ không chép lại nó; việc đòi **đổi mức
   mạnh của khẳng định** phải ghi `owner: 02-cowriter` — đó là vòng viết lại, không phải biên tập;
-- `limitations[]` **không rỗng** — nói rõ người chấm đã không thấy được gì.
+- `limitations[]` **không rỗng** — nói rõ người chấm đã không thấy được gì; thiếu chân dung độc giả thì
+  ghi đã dùng độc giả mặc định.
 
 ## Bàn giao
 
