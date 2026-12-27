@@ -375,7 +375,7 @@ class SentenceIndexLifecycleTests(unittest.TestCase):
                         "nằm trong danh sách chưa khai thì ghi «chưa khai»; câu gộp có một phần chưa khai cũng ghi «chưa khai»",
                         "Chỉ câu không nối được về `draft.md` mới ghi «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết, và ghi kèm «sổ sửa có thể thiếu»",
                         "Báo cáo nêu số câu và liệt kê từng câu của cả hai loại; còn câu chưa đối chiếu thì không kết luận «khớp».",
-                        "Mã 0 không có nghĩa là không có câu chưa khai, phải đọc danh sách"):
+                        "Mã 0 không có nghĩa là không có câu chưa khai, phải đọc danh sách (`undeclared` trong `doi-chieu.json`)."):
                     with self.subTest(needle=needle):
                         self.assertIn(needle, flat)
                 self.assertNotIn("theo `quote`", flat)

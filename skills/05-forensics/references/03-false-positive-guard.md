@@ -103,7 +103,7 @@ Trục 5 vì thế chạy ở một trong hai chế độ, và phải nói rõ m
 
 | Chế độ | Đầu vào | Dùng cho |
 |---|---|---|
-| `blind` (mặc định) | chỉ văn bản + `sentences.json` để neo finding; **không** nhận `draft.meta.json` | tài liệu từ ngoài, hiệu chuẩn, đối chứng độc lập |
+| `blind` (thiếu bản tự khai, hoặc người dùng gõ `--blind`) | chỉ văn bản + `sentences.json` để neo finding; **không** nhận `draft.meta.json` | tài liệu từ ngoài, hiệu chuẩn, đối chứng độc lập |
 | `audit` | thêm `draft.meta.json`, đọc **sau** khi bản đọc mù đã khoá; đối chiếu ID bằng `shared/scripts/check_spans.py` (0 gọi mô hình) | văn từ chính studio — trả **báo cáo liêm chính**, không trả điểm |
 
 Bản tự khai thuộc `draft.md`. Ở `audit`, khi văn bản đọc là `polished.md` (index đã sinh lại từ nó), sau khi
@@ -114,7 +114,9 @@ chưa khai thì ghi «chưa khai»; câu gộp có một phần chưa khai cũng
 `draft.md` mới ghi «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết, và ghi kèm
 «sổ sửa có thể thiếu». Báo cáo nêu số câu và liệt kê từng câu của cả hai loại; còn câu chưa đối chiếu thì
 không kết luận «khớp». Mã 0 không có nghĩa là không có câu chưa khai, phải đọc danh sách (`undeclared` trong
-`doi-chieu.json`).
+`doi-chieu.json`). Câu chưa khai nghĩa là bản tự khai coi câu đó do
+người viết, không phải lỗi hay dấu hiệu máy viết. `writing_mode` là `co-writing`, `author-only` hoặc không ghi thì liệt kê
+trung tính. Là `ai-drafting` thì ghi «có thể khai thiếu, cần tác giả xác nhận».
 
 **Luật đọc, không thương lượng:**
 
@@ -137,7 +139,7 @@ Hệ quả cho người viết báo cáo:
 - Ở `blind`, câu *"không tìm thấy dấu hiệu"* chỉ được phát biểu kèm phạm vi: **không tìm thấy dấu hiệu
   trong danh mục hiện có**, và danh mục đó chưa hiệu chuẩn. Không suy ra "bài do người viết".
 - Ở `audit`, câu hỏi đổi hẳn: không phải *máy có đoán ra được không*, mà là **bản tự khai có khớp với
-  văn bản không** — câu nào máy viết mà chưa khai, ID nào trỏ trượt. Đó là câu hỏi trả lời được, và
+  văn bản không** — câu nào chưa khai (mặc định đọc là người viết), ID nào trỏ trượt. Đó là câu hỏi trả lời được, và
   trả lời được bằng phép so tập hợp chứ không bằng phán đoán.
 - Bản giao thiếu sidecar provenance là một **khiếm khuyết quy trình** đáng nêu trong báo cáo — nhưng
   vẫn **không** phải bằng chứng về nguồn gốc. Hai chuyện khác nhau, đừng gộp.

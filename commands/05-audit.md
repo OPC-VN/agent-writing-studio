@@ -1,5 +1,5 @@
 ---
-description: Axis 5 — forensic review for AI-written passages; audit mode by default, blind only for calibration
+description: Axis 5 — forensic review for AI-written passages; audit mode when both draft.meta.json and sentences.json exist, otherwise blind
 argument-hint: [slug ca hoặc đường dẫn tài liệu; thêm --blind để chấm mù]
 ---
 
@@ -19,8 +19,8 @@ Chuẩn mực thể loại nằm ở **mục §5** của `shared/genres/<thể-l
 
 ## Chọn chế độ — chọn sai là đọc sai kết quả
 
-- **`audit` (mặc định)** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`. Chỉ mở
-  `draft.meta.json` **sau** khi bản đọc mù đã khoá, đối chiếu với bản tự khai và **báo câu máy chưa khai**.
+- **`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`. Chỉ mở
+  `draft.meta.json` **sau** khi bản đọc mù đã khoá, đối chiếu với bản tự khai và **báo câu chưa khai** (không suy ra máy viết).
   Phần đối chiếu ID chạy bằng `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md --sentences <ca>/sentences.json`, 0 gọi mô hình.
   Bản tự khai thuộc `draft.md`. Văn bản đọc là `polished.md` (index đã sinh lại từ nó) thì sau khi khoá bản đọc mù chạy
   `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md --out <ca>/doi-chieu.json`, **không** kèm `--sentences`.
@@ -30,9 +30,11 @@ Chuẩn mực thể loại nằm ở **mục §5** của `shared/genres/<thể-l
   `draft.md` mới ghi «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết, và ghi kèm
   «sổ sửa có thể thiếu». Báo cáo nêu số câu và liệt kê từng câu của cả hai loại; còn câu chưa đối chiếu thì
   không kết luận «khớp». Mã 0 không có nghĩa là không có câu chưa khai, phải đọc danh sách (`undeclared` trong
-  `doi-chieu.json`). Kết quả là
+  `doi-chieu.json`). Câu chưa khai nghĩa là bản tự khai coi câu đó do
+  người viết, không phải lỗi hay dấu hiệu máy viết. `writing_mode` là `co-writing`, `author-only` hoặc không ghi thì liệt kê
+  trung tính. Là `ai-drafting` thì ghi «có thể khai thiếu, cần tác giả xác nhận». Kết quả là
   **báo cáo liêm chính, không phải điểm**.
-- **`blind`** — chỉ khi người dùng gõ `--blind`, hoặc tài liệu đến từ ngoài và không có bản tự khai.
+- **`blind`** — mọi trường hợp còn lại (tài liệu từ ngoài không có bản tự khai), hoặc khi người dùng gõ `--blind`.
   Dùng cho hiệu chuẩn và đối chứng độc lập.
 
 Trên văn đã đi qua chính studio này, `low_signal` ở chế độ mù là **kết quả kỳ vọng, không phải bằng
@@ -66,6 +68,6 @@ Không tự sửa bài sau khi giám định. Hiệu chuẩn ngưỡng và dựn
 ## Tóm tắt cho `/agent-writing-studio:list`
 
 - **Trục:** Y5 · Giám định
-- **Làm gì:** đọc mù → S/C → báo cáo; mặc định `audit`, `--blind` chỉ để hiệu chuẩn
+- **Làm gì:** đọc mù → S/C → báo cáo; `audit` khi có cả `draft.meta.json` và `sentences.json`, còn lại `blind`; `--blind` ép chạy mù
 - **Cần đầu vào:** văn bản + `sentences.json` (thêm `draft.meta.json` cho `audit`)
 - **Ra file:** `evidence.json` · `report.md`

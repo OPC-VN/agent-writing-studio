@@ -212,7 +212,7 @@ bước**: thiếu sản phẩm của bước trước thì nó nói rõ thiếu
 | `/agent-writing-studio:02-draft` | Y2 | dàn ý ba tầng → chờ duyệt → viết văn xuôi | `context.json` | `draft.md` · `draft.meta.json` · `sentences.json` |
 | `/agent-writing-studio:03-critique` | Y3 | chấm từng tiêu chí theo barem thể loại | `draft.md` · `sentences.json` | `critique.json` |
 | `/agent-writing-studio:04-humanize` | Y4 | sửa về phía giọng tác giả, 3 chế độ đầu ra | `draft.md` · `sentences.json` | `polished.md` · `polish.diff.json` · sidecar provenance khi có bản tự khai |
-| `/agent-writing-studio:05-audit` | Y5 | đọc mù → S/C → báo cáo; mặc định `audit` | văn bản · `sentences.json` | `evidence.json` · `report.md` |
+| `/agent-writing-studio:05-audit` | Y5 | đọc mù → S/C → báo cáo; `audit` khi đủ hai file, còn lại `blind` | văn bản · `sentences.json` | `evidence.json` · `report.md` |
 | `/agent-writing-studio:deliver-docx` | giao hàng | md → docx đúng quy cách Việt, đặt vào thư mục bạn chọn | `polished.md` | `<tên>.docx` + sidecar |
 | `/agent-writing-studio:list` | — | in chính bảng này, đọc động từ các file lệnh | — | — |
 
@@ -466,7 +466,7 @@ tự chạy `audit`; thiếu bản tự khai (tài liệu từ ngoài) thì ch�
 | Chế độ | Bật khi nào | Nhìn thấy gì | Dùng để làm gì |
 |---|---|---|---|
 | `blind` | không có bản tự khai, hoặc gõ `--blind` | chỉ bản văn và hệ đánh số câu | tài liệu **từ ngoài** vào; hiệu chuẩn; đối chứng độc lập |
-| `audit` | thư mục ca có cả `draft.meta.json` lẫn `sentences.json` | thêm `draft.meta.json` — **sau khi** bản đọc mù đã khoá | văn **từ chính studio**: đối chiếu bản tự khai với văn bản, báo câu máy viết mà chưa khai |
+| `audit` | thư mục ca có cả `draft.meta.json` lẫn `sentences.json` | thêm `draft.meta.json` — **sau khi** bản đọc mù đã khoá | văn **từ chính studio**: đối chiếu bản tự khai với văn bản, báo câu chưa khai |
 
 Chế độ `audit` trả về **báo cáo liêm chính**, không trả về điểm. Đó mới là câu hỏi đúng: *bản tự khai
 có khớp với bản văn không*, chứ không phải *máy có đoán ra được không*.

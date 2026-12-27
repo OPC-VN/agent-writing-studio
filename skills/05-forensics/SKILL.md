@@ -21,13 +21,13 @@ Một lượt review đầy đủ **bắt buộc gọi ba sub-skill**, đúng th
 Khi xây corpus, hiệu chỉnh ngưỡng, thêm ngôn ngữ hoặc đánh giá độ chính xác, dùng
 `05d-calibration` ([SKILL.md](05d-calibration/SKILL.md)) — không gọi trong lượt review thường.
 
-## Hai chế độ: `blind` (mặc định) và `audit`
+## Hai chế độ: có cả `draft.meta.json` và `sentences.json` thì `audit`, còn lại `blind`
 
 - **`blind`** — chỉ thấy văn bản, kèm `sentences.json` để neo finding (không kèm `draft.meta.json`).
-  Dùng cho tài liệu từ ngoài, cho hiệu chuẩn và cho đối chứng độc lập.
+  Dùng cho tài liệu từ ngoài, cho hiệu chuẩn, đối chứng độc lập, hoặc khi người dùng gõ `--blind`.
 - **`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`. Chỉ mở
   `draft.meta.json` **sau** khi `05a-reading` đã khoá bản đọc mù, rồi đối chiếu finding với bản tự khai và **báo câu
-  máy chưa khai**; phần đối chiếu ID chạy bằng `shared/scripts/check_spans.py`, 0 gọi mô hình. Kết
+  chưa khai** (không suy ra máy viết); phần đối chiếu ID chạy bằng `shared/scripts/check_spans.py`, 0 gọi mô hình. Kết
   quả là báo cáo liêm chính, không phải điểm.
 
 Trên văn đã qua chính studio này, `low_signal` ở chế độ mù là **kết quả kỳ vọng, không phải bằng

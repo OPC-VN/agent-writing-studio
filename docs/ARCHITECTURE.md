@@ -194,11 +194,11 @@ Thư mục ca chứa văn của người thật, nên **không bao giờ vào Gi
    studio mà không có bản tự khai thì mất tư cách nói về liêm chính.
 4. **Y5 có hai chế độ, và chọn nhầm chế độ là đọc nhầm kết quả** *(mới, 30/08 — hệ quả của phép thử
    cột B; sổ đo nội bộ của đợt xây giữ số liệu thô)*:
-   - **`blind`** (mặc định) — chỉ thấy văn bản, kèm `sentences.json` để neo finding, **không** kèm
+   - **`blind`** — chỉ thấy văn bản, kèm `sentences.json` để neo finding, **không** kèm
      `draft.meta.json`. Dùng cho tài liệu từ ngoài, cho hiệu chuẩn, cho đối chứng độc lập.
    - **`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`. `sentences.json`
      dùng ngay từ bản đọc mù; chỉ `draft.meta.json` mở **sau** khi `05a-reading` đã khoá bản đọc mù, rồi đối
-     chiếu bản tự khai với văn bản và báo câu máy chưa khai; phần đối chiếu ID chạy bằng `check_spans.py`, 0 gọi mô hình. Kết quả là một
+     chiếu bản tự khai với văn bản và báo câu chưa khai; phần đối chiếu ID chạy bằng `check_spans.py`, 0 gọi mô hình. Kết quả là một
      **báo cáo liêm chính, không phải điểm**.
 
    Lý do phải tách: bài 100% máy do chính studio viết, chấm mù, cho `S=2` · `C=2,0%` · `low_signal` ·
