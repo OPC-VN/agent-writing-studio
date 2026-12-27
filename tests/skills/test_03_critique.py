@@ -421,7 +421,7 @@ class BlindHandoverTests(unittest.TestCase):
             "đổi vì biết ai viết ra nó.", self.flat(self.REFEREE))
         self.assertIn(
             "Không nhận được barem thật thì vẫn chấm theo §3 và ghi vào `limitations[]`. Mở phong bì mới thấy barem "
-            "thì không đổi điểm; ghi hạn chế và báo người dùng chấm lại với barem đó.", self.flat(self.COMMAND))
+            "thì không đổi điểm; ghi hạn chế và báo người dùng chấm lại với barem đó ở phiên mới.", self.flat(self.COMMAND))
 
     def test_the_command_takes_its_inputs_from_the_user(self):
         command = self.flat(self.COMMAND)
@@ -481,6 +481,52 @@ class BlindHandoverTests(unittest.TestCase):
                 text = self.flat(relative).replace("> ", "")
                 self.assertIn("chỉ mở `context.json` sau khi chấm xong", text)
                 self.assertNotIn("dùng bối cảnh `docs/samples/context.json`", text)
+
+
+ASK_ONCE = ("Trước khi đọc bài, lấy thể loại, đề bài, barem và tư liệu nguồn từ lời người dùng; thiếu thì hỏi một "
+            "lượt, nói rõ là không tự lấy từ `context.json`. Người dùng nói không có barem thì dùng §3.")
+
+
+class BlindPinsTests(unittest.TestCase):
+    REFEREE = "skills/03-critique/references/03-blind-referee.md"
+
+    def flat(self, relative):
+        return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+
+    def test_constraint_sentences_of_the_blind_protocol_stay(self):
+        for relative, sentence in (
+                (self.REFEREE, "Chỉ đến đây mới được đọc `draft.meta.json`, `context.json` và mọi lời dặn đã tạm gác."),
+                (self.REFEREE, "trước bước 1, thì: - vẫn chấm bình thường; - ghi `blind_referee: false`; - ghi vào "
+                               "`limitations[]` đúng thứ đã nhìn thấy trước."),
+                (self.REFEREE, "Khai `true` khi thực tế không mù là hỏng thứ duy nhất mà trường đó dùng để bảo đảm."),
+                (self.REFEREE, "Vị trí neo bằng `sentence_id` của `sentences.json` **do studio sinh** (`extract.py`), "
+                               "**không tự đếm câu**."),
+                ("commands/03-critique.md", "thì sinh lại bằng `python \"<gốc_plugin>/skills/05-forensics/scripts/"
+                                            "extract.py\" <file> --out <ca>` và **nói rõ đã sinh**; không tự đếm câu."),
+                ("skills/03-critique/references/06-source-check.md",
+                 "4. Không được cấp tư liệu để đối chiếu thì **không suy đoán** — ghi vào `limitations[]`."),
+                ("skills/03-critique/references/04-rubric-samples.md",
+                 "3. **Không bao giờ** trộn hai bên rồi im lặng. Người học có quyền biết mình bị chấm theo cái gì."),
+                ("skills/03-critique/SKILL.md", "- **Không thêm tiêu chí sau khi đã thấy lỗi.**")):
+            with self.subTest(file=relative, sentence=sentence[:50]):
+                self.assertIn(sentence, self.flat(relative))
+
+    def test_a_late_rubric_means_a_new_session(self):
+        self.assertIn("ghi hạn chế và báo người dùng chấm lại với barem đó ở phiên mới.",
+                      self.flat("commands/03-critique.md"))
+        self.assertIn("Mỗi lượt chấm lại mở một phiên mới.", self.flat("GUIDE.vi.md"))
+        self.assertIn("Open a new session for every new critique round.", self.flat("GUIDE.md"))
+
+    def test_the_protocol_asks_for_the_inputs_before_reading(self):
+        text = self.flat(self.REFEREE)
+        self.assertIn(ASK_ONCE, text)
+        self.assertLess(text.index("### Bước 1"), text.index(ASK_ONCE))
+        self.assertLess(text.index(ASK_ONCE), text.index("Đọc hết một mạch."))
+        self.assertIn(ASK_ONCE, self.flat("commands/03-critique.md"))
+
+    def test_the_english_sample_prompt_reads_as_one_sentence(self):
+        self.assertIn("with the `essay` profile; the context is in `docs/samples/context.json`, open it only after "
+                      "scoring.", self.flat("GUIDE.md").replace("> ", ""))
 
 
 if __name__ == "__main__":

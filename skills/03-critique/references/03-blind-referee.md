@@ -21,6 +21,9 @@ Ba cơ chế, cơ chế nào cũng đủ để làm hỏng một lượt chấm:
 
 ### Bước 1 — Đọc trôi
 
+Trước khi đọc bài, lấy thể loại, đề bài, barem và tư liệu nguồn từ lời người dùng; thiếu thì hỏi một lượt, nói rõ là
+không tự lấy từ `context.json`. Người dùng nói không có barem thì dùng §3.
+
 Đọc hết một mạch. **Chưa chấm, chưa ghi finding.** Ghi đúng ba dòng:
 
 - bài này nói gì, viết lại thành một câu;

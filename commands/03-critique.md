@@ -32,7 +32,7 @@ Thiếu `draft.md` thì dừng, kèm lệnh sinh ra nó (`/agent-writing-studio:
 hoặc văn bản cần đọc khác bản đã sinh ra nó, thì sinh lại bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <ca>` và **nói rõ đã sinh**; không tự đếm câu.
 
 Không nhận được barem thật thì vẫn chấm theo §3 và ghi vào `limitations[]`. Mở phong bì mới thấy barem thì không
-đổi điểm; ghi hạn chế và báo người dùng chấm lại với barem đó.
+đổi điểm; ghi hạn chế và báo người dùng chấm lại với barem đó ở phiên mới.
 
 ## Đầu ra
 

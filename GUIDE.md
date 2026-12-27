@@ -2,7 +2,7 @@
 
 ## Reviewed delivery
 
-Install python-docx and jsonschema for this path. Choose `author-only`, `co-writing` or `ai-drafting`. Preserve the author’s original text and separate comments in author-only mode. Before delivery, check the final revision against independently completed critique and reading records, attach the contribution statement and follow the [manifest instructions](GUIDE.vi.md#kiểm-tra-bản-giao). Run `shared/scripts/export_docx.py` with `--review` and `--provenance` on the final text. Without review the script only converts a file.
+Install python-docx and jsonschema for this path. Choose `author-only`, `co-writing` or `ai-drafting`. Preserve the author’s original text and separate comments in author-only mode. Before delivery, check the final revision against independently completed critique and reading records. Open a new session for every new critique round. Then attach the contribution statement and follow the [manifest instructions](GUIDE.vi.md#kiểm-tra-bản-giao). Run `shared/scripts/export_docx.py` with `--review` and `--provenance` on the final text. Without review the script only converts a file.
 
 The default `--delivery full` includes a provenance receipt. On explicit request, use `document-only` when permitted, or `author-original --original original.md` in author-only mode. Both retain an internal receipt. Required disclosure must appear as its own paragraph. Choose a new filename for each delivery. Older examples below describe the default packaging.
 
@@ -218,7 +218,7 @@ the agent (in Vietnamese — the studio works on Vietnamese text):
 
 > *"Chấm `docs/samples/bai-mau.md` theo hồ sơ `essay`, bối cảnh ở `docs/samples/context.json`, chỉ mở
 > `context.json` sau khi chấm xong. Ghi `critique.json` vào `workspaces/mau/`. Đừng mở `docs/samples/critique.expected.json` trước khi chấm xong."*
-> (Score `docs/samples/bai-mau.md` with the `essay` profile the context is in `docs/samples/context.json`, open `context.json` only after scoring. Write
+> (Score `docs/samples/bai-mau.md` with the `essay` profile; the context is in `docs/samples/context.json`, open it only after scoring. Write
 > `critique.json` to `workspaces/mau/`. Don't open the expected file until you are done.)
 
 Then compare with [`docs/samples/critique.expected.json`](docs/samples/critique.expected.json). Per-criterion scores
