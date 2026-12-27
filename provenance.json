@@ -27,6 +27,7 @@
     "shared/rules/forensic-rule-registry.json",
     "shared/rules/forensics-scoring-v3.json",
     "shared/rules/vi-ai-tells.json",
+    "shared/rules/vi-text-rules.json",
     "shared/schemas/context.schema.json",
     "shared/schemas/critique.schema.json",
     "shared/schemas/draft.schema.json",
