@@ -469,5 +469,16 @@ class AuthorOnlyOutlineFieldsTests(unittest.TestCase):
                 self.assertIn(needle, " ".join((root / path).read_text(encoding="utf-8").split()))
 
 
+class AuthorOnlyModelNameTests(unittest.TestCase):
+    def test_model_name_does_not_claim_the_model_wrote_anything(self):
+        text = (ROOT / "skills/02-cowriter/references/06-continuity.md").read_text(encoding="utf-8")
+        bullet = next(line for line in text.splitlines() if line.startswith("- `author-only`"))
+        self.assertIn(
+            "`model.name` ghi mô hình lập hồ sơ này; tên ở đó không có nghĩa là mô hình đã viết "
+            "hay sửa câu nào.",
+            bullet,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
