@@ -25,7 +25,7 @@ Lý do: số trung bình toàn bài che mất chỗ đổi giọng. Đọc từn
 Đọc hết một lượt như một người đọc bình thường. Chưa ghi gì ngoài ba câu trả lời:
 
 1. **Bài này nói gì?** Tóm tắt luận điểm chính bằng lời của bạn, 2–3 câu.
-2. **Giọng có nhất quán không?** Có chỗ nào đọc lên thấy "đổi người viết" giữa chừng?
+2. **Giọng có nhất quán không?** Có chỗ nào đọc lên thấy "đổi giọng" giữa chừng?
 3. **Nếu tác giả ngồi trước mặt, câu hỏi đầu tiên bạn muốn hỏi là gì?**
 
 Câu 3 quan trọng nhất — nó là sản phẩm thật của giám định. Nếu bạn không nghĩ ra câu hỏi nào

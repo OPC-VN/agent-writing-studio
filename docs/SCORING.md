@@ -63,8 +63,7 @@ Mọi ngưỡng dưới đây rút từ mốc thực đo trong `references/02` (
 | CV độ dài câu | `counters.G1.sentence_len.cv` | ≥0,45 → **0** · [0,35–0,45) → **2** · [0,25–0,35) → **5** · <0,25 → **10** |
 | Đối xứng bullet (SD số bullet mỗi khối, cần ≥3 khối) | `counters.G1.bullet_symmetry.sd` | null hoặc <3 khối → **0** · ≤0,5 → **6** · (0,5–1,0] → **3** · >1,0 → **0** |
 
-Cơ sở ngưỡng khuôn: `references/01` trục 3 — người viết giỏi dùng 1–2 lần; ≥5 lần cùng khuôn là
-bất thường mạnh (thực đo: 7 lần/18k ký tự).
+Cơ sở ngưỡng khuôn: `references/01` trục 3 — người viết giỏi dùng 1–2 lần; ≥5 lần cùng khuôn thì đọc lại (7 lần/18k ký tự: đo trên một bài chưa rõ ai viết, chưa hiệu chuẩn).
 
 ### G2 · Từ vựng ngoại lai — trần 20
 

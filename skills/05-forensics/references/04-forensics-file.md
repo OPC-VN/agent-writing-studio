@@ -17,6 +17,8 @@ Nhưng nó **không bao giờ đủ để kết luận một mình**.
 | `revision` | Rất thấp (1–2) cho một tài liệu dài |
 | `created` → `modified` | Cách nhau vài chục phút cho một tài liệu lớn; hoặc `created` sau ngày giao đề chỉ vài giờ |
 
+Chỉ để hỏi, không nói ai viết.
+
 ### `docProps/app.xml` — **`python-docx` KHÔNG expose**, phải mở ZIP bằng `zipfile` + `lxml`
 
 Chứa `TotalTime` (Total Editing Time), `Words`, `Pages`, `Application`, `AppVersion`, `Company`, `Template`.
@@ -39,7 +41,7 @@ phút_trên_100_từ = TotalTime / (Words / 100)
 Chưa có mốc nào được kiểm trên nhiều bài. Chỉ dùng tỷ lệ này để đặt câu hỏi về cách soạn, không dùng để nói bài
 được sáng tác hay lắp ráp.
 
-**Chiều ngược lại:** `TotalTime` **cao** là bằng chứng **bênh vực** tác giả.
+**Chiều ngược lại:** `TotalTime` **cao** cũng không chứng minh ai viết; chỉ để hỏi.
 
 ---
 

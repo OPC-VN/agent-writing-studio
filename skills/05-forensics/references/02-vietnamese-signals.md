@@ -27,8 +27,8 @@ tay của chính hệ dịch. Detector cuối cùng phát hiện *bản dịch*,
 
 | Chỉ số | AI thuần | Người (một bài chính luận chuyên nghiệp) | Bài nghi vấn (một bài, ca 2026-08-29) | Đọc thế nào |
 |---|---|---|---|---|
-| **Gloss tiếng Anh /1000 âm tiết** | — | **0,26** | **5,79** | **Tín hiệu mạnh.** >3/1000 là bất thường rõ với văn tiếng Việt |
-| **Lặp cùng một khuôn tu từ** | — | — | **7 lần / 18k ký tự** | **Tín hiệu mạnh.** ≥5 lần cùng khuôn = bất thường |
+| **Gloss tiếng Anh /1000 âm tiết** | — | **0,26** | **5,79** | Chênh giữa hai bài, chưa đủ mẫu; chỉ để đọc lại ngữ cảnh. Bậc điểm ở `docs/SCORING.md`, chưa hiệu chuẩn |
+| **Lặp cùng một khuôn tu từ** | — | — | **7 lần / 18k ký tự** | Đo trên một bài chưa rõ ai viết; ≥5 lần cùng khuôn thì đọc lại |
 | **Con số /1000 âm tiết** | — | 8,04 | **18,63** | Chỉ đáng ngờ khi kèm **tỷ lệ có nguồn thấp** |
 | **Tỷ lệ số liệu có nguồn** (`sourced_ratio`) | 0,0%¹ | **93,9%**² | ~20% | ⚠️ Đọc mục dưới trước khi tin |
 
@@ -50,7 +50,7 @@ script từng báo oan chính bài trích nguồn tốt nhất. Mốc "văn rắ
 **Bài học:** mỗi lần siết một quy tắc để chống một lỗi phải chạy lại trên **văn bản tốt** xem có báo oan
 chiều ngược không. Hằng số `SOURCE_CARRY=2` chọn tay từ **một** ca — cần fixture để hiệu chuẩn.
 Với thể loại học thuật, **agent đọc trước, script kiểm sau** — không phải ngược lại.
-| **Trích kinh điển / văn bản có số hiệu** | — | **15 lượt** | **2 lượt** | **Tín hiệu mạnh theo thể loại** — xem trục 4 |
+| **Trích kinh điển / văn bản có số hiệu** | — | **15 lượt** | **2 lượt** | Mức am hiểu thể loại, đo trên hai bài; không nói nguồn gốc |
 | **Cliché /1000 âm tiết** | 13,53¹ | 1,04 | 0,50 | ⚠️ **Yếu và dễ báo oan.** Người > nghi vấn ở đây |
 | **CV độ dài câu** | 0,215 | 0,542 | 0,460 | Thấp = phẳng. <0,25 đáng chú ý |
 | **MATTR-100** | 0,865² | 0,823² | 0,851² | ⚠️ **Không phân biệt được.** Giữ để tham khảo, không tính điểm |
@@ -76,7 +76,7 @@ Mỗi nhóm có **trần đóng góp**, không cộng vượt trần:
 | **G2 · Từ vựng ngoại lai** | gloss tiếng Anh · danh từ hoá | 20 |
 | **G3 · Dẫn chứng** | con số không nguồn · nguồn mơ hồ · thiếu trải nghiệm | 25 |
 | **G4 · Chuẩn mực thể loại** | thiếu thứ thể loại bắt buộc phải có | 25 |
-| **G5 · Lắp ráp** | vỡ đánh số · mục đơn độc · lỗi gõ | *không tính điểm* — ghi nhận để diễn giải |
+| **G5 · Lắp ráp** | vỡ đánh số · mục đơn độc · lỗi gõ | *không tính điểm* — chỉ để hỏi |
 | **G6 · File** | TotalTime chuẩn hoá · revision · khoảng cách ngày | *không tính điểm* — ghi nhận |
 
 `review_priority` = tổng có trần, tối đa 100. **Nếu chỉ có G1 và G2 kích hoạt mà G3/G4 im lặng →
@@ -91,9 +91,8 @@ hạ một bậc**, vì G1+G2 là hai nhóm dễ báo oan nhất với văn hàn
 > **giống nhau ở cả hai kiểu**, đếm chúng là kết luận sai (bản đầu kết luận `new` cho bài 3C; sửa xong: `old` 11–0).
 > Loại `qu` (`quý` luôn bỏ dấu trên y). Regex ở `counters.py` và `profile_build.py` phải giữ cùng luật này.
 
-**Vị trí dấu thanh kiểu cũ/mới** (`hòa` vs `hoà`, `thúy` vs `thuý`): người thật hiếm khi nhất quán
-trong tài liệu dài; máy nhất quán tuyệt đối. **Trạng thái: chưa kiểm chứng đủ.** Trong ca đã đo, tỷ lệ
-kiểu cũ/mới là 1/11 — có lẫn lộn, nghiêng "người", nhưng n=1. Giữ làm tín hiệu **bổ trợ**, không tính điểm.
+**Vị trí dấu thanh kiểu cũ/mới** (`hòa` vs `hoà`, `thúy` vs `thuý`): **Trạng thái: chưa kiểm chứng đủ.** Trong ca đã đo, tỷ lệ
+kiểu cũ/mới là 1/11, n=1. Chỉ ghi nhận, không tính điểm, không nói ai viết.
 
 **Lỗi gõ dấu kiểu Telex** (*"biến thế"* ← *"biến thể"*): chỉ ghi nhận để hỏi, không tính điểm, không nói ai viết.
 

@@ -99,8 +99,8 @@ không phải khuyết điểm cần chữa.
 
 ## 3. Chi tiết người — phải giữ, thậm chí phải bênh
 
-Những thứ dưới đây thường bị người biên tập "làm sạch" đầu tiên vì trông lệch chuẩn. Chúng chính là
-chỗ chứng minh có người ngồi viết.
+Những thứ dưới đây thường bị người biên tập "làm sạch" đầu tiên vì trông lệch chuẩn. Chúng mang thông tin
+và giọng riêng của bài.
 
 - **Số lẻ không tròn:** "37 học viên", "2,7 triệu đồng". Không làm tròn thành "gần 40", "khoảng 3
   triệu". Làm tròn là sửa số liệu, thuộc vùng bảo vệ.

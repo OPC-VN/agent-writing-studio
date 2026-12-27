@@ -3,7 +3,7 @@
 Mở sau lượt đọc trôi. Trục ở đây ứng với nhóm điểm: trục 1, 3 và phần đối xứng của trục 4 → G1; trục 2 → G2; trục 5 → G3;
 chuẩn mực thể loại của trục 4 → G4; dấu vết lắp ráp không tính điểm.
 
-Với mỗi trục: nhận định · **trích dẫn nguyên văn** · nghiêng người/máy · độ mạnh (yếu/vừa/mạnh) ·
+Với mỗi trục: nhận định · **trích dẫn nguyên văn** · câu cần hỏi · độ mạnh (yếu/vừa/mạnh) ·
 phản chứng · cách sửa. Không cho điểm số trong lượt đọc mù; chỉ tính S/C sau khi đã niêm phong findings.
 
 ---
@@ -22,10 +22,10 @@ phản chứng · cách sửa. Không cho điểm số trong lượt đọc mù;
 
 **Máy:**
 - Danh từ hoá dày: *"sự biến thể của…"*, *"việc trích xuất…"*, *"quá trình tối ưu hoá…"*, *"khả năng tiếp cận…"*
-- **Gloss tiếng Anh trong ngoặc cho gần như MỌI khái niệm** — `(Platform Economy)`, `(Algorithmic Bias)`, `(Black Box)`, `(Gig Economy)`. Người viết học thuật Việt có chú tiếng Anh, nhưng chú **chọn lọc**. Gloss *mọi* khái niệm là thói quen sinh văn của LLM.
+- **Gloss tiếng Anh trong ngoặc cho gần như MỌI khái niệm** — `(Platform Economy)`, `(Algorithmic Bias)`, `(Black Box)`, `(Gig Economy)`. Người viết học thuật Việt có chú tiếng Anh, nhưng chú **chọn lọc**. Gloss *mọi* khái niệm là chỗ cần đọc lại.
 - Vắng bóng: thành ngữ thuần Việt, từ địa phương, tiếng lóng đúng ngữ cảnh, giọng cá nhân.
 
-**Người:** có ít nhất vài chỗ dùng từ "không chuẩn" nhưng đúng ý — dấu hiệu của người thật đang vật lộn với ý tưởng.
+**Người:** có ít nhất vài chỗ dùng từ "không chuẩn" nhưng đúng ý — đáng hỏi tác giả, không nói ai viết.
 
 **Mốc thực đo, chỉ hai bài:** bài nghi vấn, chưa rõ ai viết, ≈ **5,8 gloss/1000 âm tiết**; một bài chính luận chuyên nghiệp do người viết ≈ **0,26/1000**. Chưa đủ để nói mức nào là của máy.
 
@@ -44,7 +44,7 @@ Khuôn hay gặp nhất trong văn AI tiếng Việt:
 | `một mặt… mặt khác` | |
 | `X không đơn thuần là A, đó là B` | |
 
-**Cách đọc:** người viết giỏi dùng phép đối này **1–2 lần** trong một bài; **7–8 lần trong 18.000 ký tự là bất thường mạnh**. Đây là con số thực đo từ ca đã giám định.
+**Cách đọc:** người viết giỏi dùng phép đối này **1–2 lần** trong một bài; **7–8 lần trong 18.000 ký tự**: đo trên một bài chưa rõ ai viết, chưa hiệu chuẩn.
 
 Kèm theo: ẩn dụ "kho" lặp lại (*"dữ liệu là dầu mỏ mới"*, *"chủ đất kỹ thuật số"*), và các cụm tự khen (*"phân tích sâu sắc"*, *"hiển hiện rõ nét hơn bao giờ hết"*).
 
@@ -69,7 +69,7 @@ Dùng đúng các mục `must_have` đã đăng ký ở §5 hồ sơ thể loạ
 
 **Máy:**
 - **Số liệu tròn trịa rắc đều mỗi đoạn một con số, không nguồn**: *"hơn 40% doanh nghiệp"*, *"tăng 35% so với 2020"*, *"150 tỷ USD"*. Đôi khi con số **không ăn nhập logic câu** — dấu hiệu gắn số theo phản xạ.
-- Mỏ neo nổi tiếng thì đúng (Nghị định 13/2023/NĐ-CP, Luật An ninh mạng 2018, UNESCO) vì LLM thuộc lòng; phần còn lại thì mơ hồ.
+- Mỏ neo nổi tiếng thì đúng (Nghị định 13/2023/NĐ-CP, Luật An ninh mạng 2018, UNESCO); phần còn lại thì mơ hồ.
 - Đơn vị đo **mơ hồ** (*"tỷ lệ tự động hoá"* của cái gì?)
 - Văn bản được nêu **tên nhưng không số hiệu, không cơ quan ban hành** → kiểu "biết mang máng rồi tự tin hoá".
 - Không có **một** trải nghiệm hay quan sát cá nhân nào.
@@ -82,7 +82,7 @@ Dùng đúng các mục `must_have` đã đăng ký ở §5 hồ sơ thể loạ
 
 ## Dấu vết LẮP RÁP — chỉ để hỏi
 
-Những thứ sau thường là **dấu tay người**, và cho thấy bài **có thể** được ghép hoặc sửa nhiều lần. Chúng không tính điểm:
+Những thứ sau **có thể** xuất hiện khi bài được ghép hoặc sửa nhiều lần. Chúng không tính điểm:
 
 - Vỡ hệ đánh số giữa chừng (`CHƯƠNG I, II, III` rồi `CHƯƠNG 4, 5`)
 - Chỉ **một** chương có mục "Tổng kết", các chương khác không

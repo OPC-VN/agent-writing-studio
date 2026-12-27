@@ -203,8 +203,9 @@ Trục 5 đọc mục này để tiền đăng ký yêu cầu thể loại và b
 
 Tiền đăng ký các mục dưới đây trước khi đọc bài. Ở thể loại này, must-have xoay quanh **kiểm soát
 trích dẫn và kiểm soát nguồn**: mỗi câu trích quy được về một người có tên và tư cách, mỗi khẳng
-định trung tâm có từ hai nguồn độc lập, và bên bị nêu tên bất lợi có chỗ để nói. Ba mục này cũng là
-ba mục mà bài do máy sinh trượt sớm nhất, vì máy không gọi điện được cho ai.
+định trung tâm có từ hai nguồn độc lập, và bên bị nêu tên bất lợi có chỗ để nói. Ba mục này phải đối chiếu
+ra ngoài bài mới kiểm được: hỏi phóng viên, nghe ghi âm, xem ghi chép. Thiếu mục này nói về mức kiểm chứng
+của bài, không nói ai viết.
 
 - `core` — Khẳng định trung tâm có ít nhất hai nguồn độc lập; mỗi khẳng định sự việc đều quy được nguồn.
 - `core` — Trích dẫn quy về người nói có tên và tư cách, không bị ghép hay cắt đổi nghĩa.

@@ -32,6 +32,43 @@ TWO_FILES = {
                  "otherwise, or with `--blind`, **`blind`** runs."],
 }
 
+WEAK_SENTENCES = {
+    "skills/05-forensics/references/02-vietnamese-signals.md": [
+        "Chênh giữa hai bài, chưa đủ mẫu; chỉ để đọc lại ngữ cảnh. Bậc điểm ở `docs/SCORING.md`, chưa hiệu chuẩn",
+        "Đo trên một bài chưa rõ ai viết; ≥5 lần cùng khuôn thì đọc lại",
+        "Mức am hiểu thể loại, đo trên hai bài; không nói nguồn gốc",
+        "*không tính điểm* — chỉ để hỏi",
+        "tỷ lệ kiểu cũ/mới là 1/11, n=1. Chỉ ghi nhận, không tính điểm, không nói ai viết."],
+    "skills/05-forensics/references/01-rubric-5-axes.md": [
+        "**7–8 lần trong 18.000 ký tự**: đo trên một bài chưa rõ ai viết, chưa hiệu chuẩn.",
+        "Gloss *mọi* khái niệm là chỗ cần đọc lại.",
+        "UNESCO); phần còn lại thì mơ hồ.",
+        "Chưa đủ để nói mức nào là của máy."],
+    "docs/SCORING.md": [
+        "7 lần/18k ký tự: đo trên một bài chưa rõ ai viết, chưa hiệu chuẩn",
+        "Chưa đủ để nói mức nào là của máy."],
+    "shared/rules/vi-ai-tells.json": ["gấp đôi bài nghi vấn, chưa rõ ai viết"],
+    "shared/genres/journalism.md": [
+        "Ba mục này phải đối chiếu ra ngoài bài mới kiểm được: hỏi phóng viên, nghe ghi âm, xem ghi chép. Thiếu mục "
+        "này nói về mức kiểm chứng của bài, không nói ai viết."],
+    "shared/genres/novel.md": ["Biên tập vô ý sẽ xoá đúng thứ mà trục 3 vừa chấm."],
+    "skills/05-forensics/references/03-false-positive-guard.md": [
+        "Phép so đó không dùng được. Bài nghi vấn chưa rõ ai viết; ca này không cho biết cách đo nào đúng.",
+        "Chỉ trao đổi với tác giả, kiểm nguồn và xem bản nháp; không kết luận kỷ luật.",
+        "dựa nhiều hơn vào chuẩn mực thể loại + dẫn chứng."],
+    "skills/05-forensics/references/04-forensics-file.md": ["Chỉ để hỏi, không nói ai viết."],
+    "skills/05-forensics/references/08-sentence-reading-protocol.md": ['thấy "đổi giọng" giữa chừng?'],
+}
+REMOVED_INFERENCES = (
+    "là thói quen sinh văn của LLM", "vì LLM thuộc lòng", "bất thường mạnh", "con số thực đo từ ca đã giám định",
+    "thực đo: 7 lần/18k", "bất thường rõ với văn tiếng Việt", "**Tín hiệu mạnh.**", "**Tín hiệu mạnh theo thể loại**",
+    "ghi nhận để diễn giải", "máy nhất quán tuyệt đối", 'nghiêng "người"', "gấp đôi bài AI",
+    "bài do máy sinh trượt sớm nhất", "bản thảo do máy sinh hỏng nặng", 'trông "người" hơn',
+    "Chưa biết chắc ai viết thì", "+ forensics file", '"đổi người viết"', "bài do LLM viết",
+    "là bằng chứng có hai người viết", "nghiêng người/máy", "dấu hiệu của người thật đang vật lộn",
+    "dấu tay người", "**bênh vực** tác giả", "bằng chứng có người ngồi", "chứng minh có người ngồi viết",
+    )
+
 
 def flat(relative):
     return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
@@ -243,6 +280,26 @@ class WeakSignalTests(unittest.TestCase):
                 if re.search(r"5,8 gloss|5,79", paragraph):
                     with self.subTest(file=relative, paragraph=paragraph[:60]):
                         self.assertRegex(paragraph, r"hai bài|một bài")
+
+    def test_each_weak_trace_carries_its_new_reading(self):
+        for relative, sentences in WEAK_SENTENCES.items():
+            text = flat(relative)
+            for sentence in sentences:
+                with self.subTest(file=relative, sentence=sentence):
+                    self.assertIn(sentence, text)
+
+    def test_no_published_or_shared_text_keeps_a_removed_inference(self):
+        texts = published_texts()
+        texts.update({path.relative_to(ROOT).as_posix(): flat(path.relative_to(ROOT))
+                      for path in ROOT.glob("shared/**/*") if path.suffix in (".md", ".json")})
+        for relative, text in texts.items():
+            for phrase in REMOVED_INFERENCES:
+                with self.subTest(file=relative, phrase=phrase):
+                    self.assertNotIn(phrase, text)
+            with self.subTest(file=relative, phrase="07-case-study"):
+                self.assertNotIn("07-case-study", text)
+            with self.subTest(file=relative, phrase="≤ 5 phút"):
+                self.assertNotRegex(text, r"(≤|<=|dưới) ?5 phút")
 
     def test_assembly_traces_only_raise_questions(self):
         self.assertIn("## Dấu vết LẮP RÁP — chỉ để hỏi", flat("skills/05-forensics/references/01-rubric-5-axes.md"))

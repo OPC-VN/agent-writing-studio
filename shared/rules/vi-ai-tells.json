@@ -373,7 +373,7 @@
       "name": "cum_dem_rong",
       "label": "Cụm đệm rỗng",
       "what": "Cụm mở đầu không thêm gì: 'điều quan trọng cần lưu ý là', 'có thể nói rằng', 'trên thực tế thì', 'nhìn chung mà nói'.",
-      "warning": "'Có thể nói rằng', 'tóm lại', 'nhìn chung' là cụm dẫn được dạy trong văn nghị luận (03-false-positive-guard §2). Bài Tạp chí Cộng sản do người viết có mật độ cliché gấp đôi bài AI — mật độ cụm đệm đo thể loại, không đo nguồn gốc. `essay` và `research` có trong baseline vì cùng lý do: cụm dẫn quy ước là đăng ký ngôn ngữ của hai thể loại đó (essay.md §5, research.md §5 khai đích danh). Baseline KHÔNG có nghĩa 'cấm sửa': trục 4 vẫn được xoá cụm đệm khi nó không tạo phép đối lập nào, chỉ không được coi mật độ cụm đệm là dấu hiệu nguồn gốc.",
+      "warning": "'Có thể nói rằng', 'tóm lại', 'nhìn chung' là cụm dẫn được dạy trong văn nghị luận (03-false-positive-guard §2). Bài Tạp chí Cộng sản do người viết có mật độ cliché gấp đôi bài nghi vấn, chưa rõ ai viết — mật độ cụm đệm đo thể loại, không đo nguồn gốc. `essay` và `research` có trong baseline vì cùng lý do: cụm dẫn quy ước là đăng ký ngôn ngữ của hai thể loại đó (essay.md §5, research.md §5 khai đích danh). Baseline KHÔNG có nghĩa 'cấm sửa': trục 4 vẫn được xoá cụm đệm khi nó không tạo phép đối lập nào, chỉ không được coi mật độ cụm đệm là dấu hiệu nguồn gốc.",
       "vi_example": "Trên thực tế, có thể nói rằng điều quan trọng cần lưu ý ở đây là dữ liệu phải sạch trước khi phân tích.",
       "vi_counterexample": "Trên lý thuyết mô hình chạy 2 giây; trên thực tế 40 giây vì phải chờ khoá cơ sở dữ liệu. — 'Trên thực tế' đối lập với 'trên lý thuyết', nên nó mang nghĩa.",
       "genre_baseline": [

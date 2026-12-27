@@ -59,7 +59,7 @@ trong khi gần 0% với học sinh bản ngữ Mỹ. Nguyên nhân: văn ngư�
 do vốn từ hạn chế — **chính là tín hiệu bị coi là "AI"**.
 
 → Với bài tiếng Anh của học viên Việt Nam: **giảm mạnh trọng số mọi tín hiệu về "độ trơn tru ngôn ngữ"**,
-và dựa nhiều hơn vào chuẩn mực thể loại + dẫn chứng + forensics file.
+và dựa nhiều hơn vào chuẩn mực thể loại + dẫn chứng.
 
 ---
 
@@ -70,7 +70,7 @@ Khi so bài nghi vấn với một bài mốc, **bài mốc phải thật sự t
 Trong ca 2026-08-29, bài mốc là một bài Tạp chí Cộng sản. Nó trích Mác–Lênin–Hồ Chí Minh–Văn kiện
 **15 lần** — nghĩa là một phần lớn văn bản là **trích nguyên văn tài liệu chính thống**, thứ mà bất kỳ
 mô hình ngôn ngữ nào cũng thấy **cực kỳ dễ đoán**. Perplexity thấp của bài mốc phần lớn phản ánh
-*mật độ trích dẫn*, không phản ánh *do người viết*. Bài mốc đó làm bài nghi vấn trông "người" hơn thực tế.
+*mật độ trích dẫn*, không phản ánh *do người viết*. Phép so đó không dùng được. Bài nghi vấn chưa rõ ai viết; ca này không cho biết cách đo nào đúng.
 
 **Luật rút ra:**
 - Bài mốc phải **loại bỏ hoặc chuẩn hoá phần trích dẫn nguyên văn** trước khi so sánh.
@@ -79,7 +79,7 @@ mô hình ngôn ngữ nào cũng thấy **cực kỳ dễ đoán**. Perplexity t
 
 **Khi bản đọc và một công cụ đo khác bất đồng mạnh:** không lấy trung bình, phải điều tra chỗ lệch (bài mốc, thể loại,
 phần trích dẫn). Đọc và đo thống kê thấy những thứ khác nhau; cả hai đồng thuận cũng chưa chứng minh được nguồn gốc.
-Script hay model đối chứng là tùy chọn và không thay được nguồn, bản nháp hoặc vấn đáp. Chưa biết chắc ai viết thì chỉ
+Script hay model đối chứng là tùy chọn và không thay được nguồn, bản nháp hoặc vấn đáp. Chỉ
 trao đổi với tác giả, kiểm nguồn và xem bản nháp; không kết luận kỷ luật.
 
 ---

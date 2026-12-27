@@ -57,8 +57,8 @@ Luật cho trục 4:
 
 ## 4. Lỗi chính tả nói về ai
 
-Lỗi chính tả nói về **người gõ**, không nói về máy. Một bài nhiều lỗi gõ là bằng chứng có người ngồi
-gõ, không phải bằng chứng ngược lại. Trục 4 không được dùng mật độ lỗi chính tả làm tín hiệu nguồn
+Lỗi chính tả nói về **người gõ**, không nói về máy. Một bài nhiều hay ít lỗi gõ
+đều không cho biết ai viết. Trục 4 không được dùng mật độ lỗi chính tả làm tín hiệu nguồn
 gốc, và trục 5 cũng không.
 
 Khi sửa lỗi chính tả, ba chỗ vẫn thuộc vùng bảo vệ:
