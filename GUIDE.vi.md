@@ -355,10 +355,10 @@ báo đúng câu lệnh cài. Bảng Markdown chưa dựng thành bảng Word �
 
 > *"Giám định ca `bai-luan-ai`."*
 
-Với văn đi qua chính xưởng, mặc định là chế độ **`audit`**: đọc mù trước, khoá kết quả, rồi mới đối chiếu
-bản tự khai `draft.meta.json` với văn bản — câu hỏi đúng là *bản tự khai có khớp không*, không phải *máy
-có đoán ra không*. Chế độ **`blind`** (thêm `--blind`) dành cho tài liệu từ ngoài không có bản tự khai,
-hoặc để hiệu chuẩn.
+Ca có cả `draft.meta.json` và `sentences.json` thì chạy **`audit`**: đọc mù trước, khoá kết quả, rồi mới
+đối chiếu bản tự khai `draft.meta.json` với văn bản — câu hỏi đúng là *bản tự khai có khớp không*, không
+phải *máy có đoán ra không*; còn lại, hoặc khi gõ `--blind`, thì chạy **`blind`**. Chế độ `blind` dành cho
+tài liệu từ ngoài không có bản tự khai, hoặc để hiệu chuẩn.
 
 **Ra:** `evidence.json`, `report.md` — mỗi nhận định kèm phản chứng và câu hỏi xác minh. **Không đầu ra
 nào đủ để kết tội ai**; lý do ở [README mục 5](README.vi.md#5-ranh-giới-đạo-đức--phần-quan-trọng-nhất-của-repo-này).

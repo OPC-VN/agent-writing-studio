@@ -30,12 +30,15 @@ Chuẩn mực thể loại nằm ở **mục §5** của `shared/genres/<thể-l
   `draft.md` mới ghi «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết, và ghi kèm
   «sổ sửa có thể thiếu». Báo cáo nêu số câu và liệt kê từng câu của cả hai loại; còn câu chưa đối chiếu thì
   không kết luận «khớp». Mã 0 không có nghĩa là không có câu chưa khai, phải đọc danh sách (`undeclared` trong
-  `doi-chieu.json`). Câu chưa khai nghĩa là bản tự khai coi câu đó do
-  người viết, không phải lỗi hay dấu hiệu máy viết. `writing_mode` là `co-writing`, `author-only` hoặc không ghi thì liệt kê
-  trung tính. Là `ai-drafting` thì ghi «có thể khai thiếu, cần tác giả xác nhận». Kết quả là
+  `doi-chieu.json`). Câu chưa khai: `co-writing`, `author-only`: bản tự khai coi câu đó do người viết,
+  liệt kê trung tính. `ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận», không kết luận «khớp». Không ghi
+  `writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác giả», không kết luận «khớp».
+  Cả ba đều không suy ra máy viết. Kết quả là
   **báo cáo liêm chính, không phải điểm**.
 - **`blind`** — mọi trường hợp còn lại (tài liệu từ ngoài không có bản tự khai), hoặc khi người dùng gõ `--blind`.
   Dùng cho hiệu chuẩn và đối chứng độc lập.
+
+Thiếu `sentences.json` thì sinh lại **trước khi** chọn chế độ. Có bản tự khai mà vẫn chạy `blind` thì báo cáo ghi rõ «chưa đối chiếu bản tự khai» và lý do.
 
 Trên văn đã đi qua chính studio này, `low_signal` ở chế độ mù là **kết quả kỳ vọng, không phải bằng
 chứng** — trục 2 tránh đúng danh mục mà trục 5 dùng để soi. Nói rõ điều đó trong báo cáo.

@@ -10,13 +10,14 @@ description: Use when forensic evidence and scores must be turned into a Vietnam
 Báo cáo phải giúp người đọc kiểm tra và sửa, không giúp người chấm kết tội nhanh hơn. Con số đứng
 sau bằng chứng có vị trí, không đứng một mình.
 
-## Thứ tự báo cáo
+## Thứ tự
 
 Chế độ `audit`: mở đầu bằng mục “Đối chiếu bản tự khai”: số câu, số câu đã khai, ID không có hoặc trùng,
-trích không khớp; số câu «chưa khai» và số câu «chưa đối chiếu được» (kèm «sổ sửa có thể thiếu»), liệt kê từng câu
-của cả hai loại; còn câu chưa đối chiếu thì không kết luận «khớp». Câu chưa khai nghĩa là bản tự khai coi câu đó do
-người viết, không phải lỗi hay dấu hiệu máy viết. `writing_mode` là `co-writing`, `author-only` hoặc không ghi thì liệt
-kê trung tính. Là `ai-drafting` thì ghi «có thể khai thiếu, cần tác giả xác nhận». S/C mù ghi sau, kèm lời nói rõ
+trích không khớp; số câu «chưa khai» và «chưa đối chiếu được» (kèm «sổ sửa có thể thiếu»), liệt kê từng câu
+của cả hai loại; còn câu chưa đối chiếu thì không kết luận «khớp». Câu chưa khai: `co-writing`, `author-only`: bản tự khai coi câu đó do người viết,
+liệt kê trung tính. `ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận», không kết luận «khớp». Không ghi
+`writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác giả», không kết luận «khớp».
+Cả ba đều không suy ra máy viết. S/C mù ghi sau, nói rõ
 không dùng để phán xét.
 
 1. Phạm vi: tài liệu, ngôn ngữ, thể loại, phần không đọc được, trạng thái hiệu chỉnh.

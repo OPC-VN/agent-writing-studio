@@ -177,7 +177,7 @@ of tells**, so text that went through the studio scores `low_signal` under a bli
 construction* — that is an identity, not evidence of human authorship. Integrity therefore comes from
 **provenance that travels with the deliverable** (`draft.meta.json`, `polished.provenance.json`), not
 from a detector score. No output is enough to discipline a person; every finding carries a
-counter-explanation. Full discussion, numbers and sources: [README.vi.md §5](README.vi.md).
+counter-explanation. `audit` runs only when the case has both `draft.meta.json` and `sentences.json`; otherwise `blind`. Full discussion, numbers and sources: [README.vi.md §5](README.vi.md).
 
 ---
 

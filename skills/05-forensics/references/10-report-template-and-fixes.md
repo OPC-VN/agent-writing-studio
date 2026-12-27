@@ -25,9 +25,10 @@ Số câu «chưa đối chiếu được»: ... (liệt kê từng câu; sổ s
 ```
 
 Chế độ `audit` giữ mục đối chiếu ở đầu, kể cả khi báo cáo do `report.py` dựng: còn câu chưa đối chiếu thì không
-kết luận «khớp». Câu chưa khai nghĩa là bản tự khai coi câu đó do người viết, không phải lỗi hay dấu hiệu máy viết.
-`writing_mode` là `co-writing`, `author-only` hoặc không ghi thì liệt kê trung tính. Là `ai-drafting` thì ghi «có thể
-khai thiếu, cần tác giả xác nhận».
+kết luận «khớp». Câu chưa khai: `co-writing`, `author-only`: bản tự khai coi câu đó do người viết,
+liệt kê trung tính. `ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận», không kết luận «khớp». Không ghi
+`writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác giả», không kết luận «khớp».
+Cả ba đều không suy ra máy viết.
 
 Luôn ghi công thức đếm C ngay dưới bảng, ví dụ: `6 FLAG + 9 NOTE / 55 câu hợp lệ`.
 

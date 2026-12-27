@@ -343,10 +343,10 @@ converted to Word tables.
 
 > *"Giám định ca `bai-luan-ai`."*
 
-For text produced by the studio the default is **`audit`** mode: blind reading first, locked, then the
-`draft.meta.json` self-declaration is checked against the text — the right question is *does the
-declaration match*, not *can a machine guess*. **`blind`** mode (`--blind`) is for outside documents
-with no declaration, and for calibration.
+When the case has both `draft.meta.json` and `sentences.json`, **`audit`** runs: blind reading first,
+locked, then the `draft.meta.json` self-declaration is checked against the text — the right question is
+*does the declaration match*, not *can a machine guess*; otherwise, or with `--blind`, **`blind`** runs.
+`blind` mode is for outside documents with no declaration, and for calibration.
 
 **Writes:** `evidence.json`, `report.md` — every finding with a counter-explanation and a verification
 question. **No output is enough to accuse anyone**; the reasoning is in [README.vi.md §5](README.vi.md).

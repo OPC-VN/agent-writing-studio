@@ -11,8 +11,7 @@ description: Use when a document must be reviewed for possible AI-written or AI-
 
 ## Định tuyến bắt buộc
 
-Ba sub-skill là **thư mục con ngay tại đây** — mở theo đường dẫn, không chờ harness tự dò.
-Một lượt review đầy đủ **bắt buộc gọi ba sub-skill**, đúng thứ tự:
+Một lượt review đầy đủ **bắt buộc gọi ba sub-skill** đúng thứ tự, mở theo đường dẫn, không chờ harness tự dò:
 
 1. `05a-reading` — đọc mù, gắn nhãn câu, lập findings ([SKILL.md](05a-reading/SKILL.md)).
 2. `05b-scoring` — tính S/C từ bản đọc đã khóa ([SKILL.md](05b-scoring/SKILL.md)).
@@ -27,11 +26,13 @@ Khi xây corpus, hiệu chỉnh ngưỡng, thêm ngôn ngữ hoặc đánh giá 
   Dùng cho tài liệu từ ngoài, cho hiệu chuẩn, đối chứng độc lập, hoặc khi người dùng gõ `--blind`.
 - **`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`. Chỉ mở
   `draft.meta.json` **sau** khi `05a-reading` đã khoá bản đọc mù, rồi đối chiếu finding với bản tự khai và **báo câu
-  chưa khai** (không suy ra máy viết); phần đối chiếu ID chạy bằng `shared/scripts/check_spans.py`, 0 gọi mô hình. Kết
+  chưa khai** (không suy ra máy viết); đối chiếu ID bằng `shared/scripts/check_spans.py`, 0 gọi mô hình. Kết
   quả là báo cáo liêm chính, không phải điểm.
 
-Trên văn đã qua chính studio này, `low_signal` ở chế độ mù là **kết quả kỳ vọng, không phải bằng
-chứng**: trục 2 tránh đúng danh mục mà trục 5 dùng để soi. Không lấy S/C mù của sản phẩm studio ra
+Xét sau khi đã sinh `sentences.json`; có tự khai mà chạy `blind` thì nêu lý do.
+
+Trên văn qua chính studio này, `low_signal` ở chế độ mù là **kết quả kỳ vọng, không phải bằng
+chứng**: trục 2 tránh đúng danh mục trục 5 soi. Không lấy S/C mù của sản phẩm studio ra
 phán xét — dùng `audit`.
 
 ## Luật không được đảo

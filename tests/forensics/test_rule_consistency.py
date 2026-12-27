@@ -6,6 +6,31 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
+UNDECLARED = ("Câu chưa khai: `co-writing`, `author-only`: bản tự khai coi câu đó do người viết, liệt kê trung tính. "
+              "`ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận», không kết luận «khớp». Không ghi "
+              "`writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác giả», không "
+              "kết luận «khớp». Cả ba đều không suy ra máy viết.")
+# mỗi nơi phải giữ nguyên câu nêu điều kiện CẢ HAI file
+TWO_FILES = {
+    "skills/05-forensics/SKILL.md": [
+        "## Hai chế độ: có cả `draft.meta.json` và `sentences.json` thì `audit`, còn lại `blind`",
+        "**`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`.",
+        "(không suy ra máy viết)"],
+    "commands/05-audit.md": [
+        "audit mode when both draft.meta.json and sentences.json exist, otherwise blind",
+        "**`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`.",
+        "`audit` khi có cả `draft.meta.json` và `sentences.json`, còn lại `blind`; `--blind` ép chạy mù",
+        "(không suy ra máy viết)"],
+    "docs/ARCHITECTURE.md": ["**`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`."],
+    "README.md": ["`audit` runs only when the case has both `draft.meta.json` and `sentences.json`; otherwise `blind`."],
+    "README.vi.md": [
+        "có **cả** `draft.meta.json` lẫn `sentences.json` thì lệnh `05-audit` tự chạy `audit`;",
+        "| `audit` | thư mục ca có cả `draft.meta.json` lẫn `sentences.json` |"],
+    "GUIDE.vi.md": ["Ca có cả `draft.meta.json` và `sentences.json` thì chạy **`audit`**:",
+                    "còn lại, hoặc khi gõ `--blind`, thì chạy **`blind`**."],
+    "GUIDE.md": ["When the case has both `draft.meta.json` and `sentences.json`, **`audit`** runs:",
+                 "otherwise, or with `--blind`, **`blind`** runs."],
+}
 
 
 def flat(relative):
@@ -39,6 +64,34 @@ class ModeRuleTests(unittest.TestCase):
         self.assertNotIn("chỉ để hiệu chuẩn", command)
         self.assertNotIn("only for calibration", command)
 
+    def test_every_entry_point_requires_both_files_for_audit(self):
+        for relative, sentences in TWO_FILES.items():
+            text = flat(relative)
+            for sentence in sentences:
+                with self.subTest(file=relative, sentence=sentence):
+                    self.assertIn(sentence, text)
+            for phrase in ("một trong hai", "luôn bật", "luôn `audit`", "`audit` luôn", "either of the two"):
+                with self.subTest(file=relative, phrase=phrase):
+                    self.assertNotIn(phrase, text)
+
+    def test_no_text_keeps_audit_as_an_unconditional_default(self):
+        for relative, text in published_texts().items():
+            for phrase in ("mặc định là chế độ **`audit`**", "the default is **`audit`** mode"):
+                with self.subTest(file=relative, phrase=phrase):
+                    self.assertNotIn(phrase, text)
+
+    def test_a_blind_run_with_a_declaration_is_never_silent(self):
+        for relative in ("commands/05-audit.md", "skills/05-forensics/references/03-false-positive-guard.md"):
+            with self.subTest(file=relative):
+                self.assertIn("Thiếu `sentences.json` thì sinh lại **trước khi** chọn chế độ. Có bản tự khai mà vẫn "
+                              "chạy `blind` thì báo cáo ghi rõ «chưa đối chiếu bản tự khai» và lý do.", flat(relative))
+        self.assertIn("Xét sau khi đã sinh `sentences.json`; có tự khai mà chạy `blind` thì nêu lý do.",
+                      flat("skills/05-forensics/SKILL.md"))
+
+    def test_registration_takes_the_genre_without_opening_the_declaration(self):
+        self.assertIn("Thể loại lấy từ người dùng hoặc `context.json`, không mở `draft.meta.json`; chưa rõ thì hỏi.",
+                      flat("skills/05-forensics/references/08-sentence-reading-protocol.md"))
+
     def test_forced_blind_is_stated_where_the_mode_is_chosen(self):
         for relative in ("skills/05-forensics/SKILL.md", "commands/05-audit.md",
                          "skills/05-forensics/references/03-false-positive-guard.md"):
@@ -46,12 +99,12 @@ class ModeRuleTests(unittest.TestCase):
                 self.assertRegex(flat(relative), r"người dùng gõ `--blind`")
 
     def test_an_undeclared_sentence_is_read_as_the_authors_own_claim(self):
-        needle = ("`doi-chieu.json`). Câu chưa khai nghĩa là bản tự khai coi câu đó do người viết, không phải lỗi "
-                  "hay dấu hiệu máy viết. `writing_mode` là `co-writing`, `author-only` hoặc không ghi thì liệt kê "
-                  "trung tính. Là `ai-drafting` thì ghi «có thể khai thiếu, cần tác giả xác nhận».")
-        for relative in ("commands/05-audit.md", "skills/05-forensics/references/03-false-positive-guard.md"):
+        for relative in ("commands/05-audit.md", "skills/05-forensics/references/03-false-positive-guard.md",
+                         "skills/05-forensics/05c-reporting/SKILL.md",
+                         "skills/05-forensics/references/10-report-template-and-fixes.md"):
             with self.subTest(file=relative):
-                self.assertIn(needle, flat(relative))
+                self.assertIn(UNDECLARED, flat(relative))
+                self.assertNotIn("mặc định đọc là người viết", flat(relative))
 
 
 class RegistrationAndScoreTableTests(unittest.TestCase):
@@ -194,8 +247,7 @@ class ReportingRuleTests(unittest.TestCase):
                 self.assertLess(text.index("Đối chiếu bản tự khai"), text.index(score))
                 for needle in ("«chưa khai»", "«chưa đối chiếu được»", "liệt kê từng câu",
                                "còn câu chưa đối chiếu thì không kết luận «khớp»", "sổ sửa có thể thiếu",
-                               "Câu chưa khai nghĩa là bản tự khai coi câu đó do người viết, không phải lỗi hay "
-                               "dấu hiệu máy viết.", "«có thể khai thiếu, cần tác giả xác nhận»",
+                               UNDECLARED, "«có thể khai thiếu, cần tác giả xác nhận»",
                                "không dùng để phán xét"):
                     self.assertIn(needle, text)
 

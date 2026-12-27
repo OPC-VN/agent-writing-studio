@@ -18,6 +18,8 @@ Lý do: số trung bình toàn bài che mất chỗ đổi giọng. Đọc từn
 
 ---
 
+**Trước bước A, đăng ký:** Thể loại lấy từ người dùng hoặc `context.json`, không mở `draft.meta.json`; chưa rõ thì hỏi.
+
 ## Bước A — Đọc trôi toàn bài, KHÔNG chấm
 
 Đọc hết một lượt như một người đọc bình thường. Chưa ghi gì ngoài ba câu trả lời:
