@@ -282,6 +282,32 @@ class RegistrationAndScoreTableTests(unittest.TestCase):
             with self.subTest(file=relative):
                 self.assertEqual(expected, rows)
 
+    def test_both_s_formula_blocks_stay_as_registered(self):
+        """Hạ điểm ×0,6 chỉ khi CẢ G3 và G4 bằng 0; đổi «và» thành «hoặc» ở một nơi là đổi điểm."""
+        blocks = {
+            self.SCORING: ("## 2.", [
+                "S_raw = min(G1_raw, 30) + min(G2_raw, 20) + min(G3_raw, 25) + min(G4_raw, 25)      ∈ [0, 100]",
+                "",
+                "Luật tương tác (kế thừa references/02, nay thành công thức):",
+                "  nếu G3_capped = 0 VÀ G4_capped = 0  →  S = round(S_raw × 0,6)",
+                "  (chỉ nhóm hình thức + từ vựng kích hoạt = hai nhóm dễ báo oan nhất với văn hành chính)",
+                "  ngược lại                            →  S = S_raw",
+            ]),
+            self.REFERENCE: ("## 3.", [
+                "S_raw = min(G1,30) + min(G2,20) + min(G3,25) + min(G4,25)",
+                "",
+                "Nếu G3 = 0 và G4 = 0:",
+                "    S = round(S_raw × 0,6)",
+                "Ngược lại:",
+                "    S = S_raw",
+            ]),
+        }
+        for relative, (heading, expected) in blocks.items():
+            with self.subTest(file=relative):
+                section = (ROOT / relative).read_text(encoding="utf-8").split("\n" + heading, 1)[1]
+                block = re.search(r"\n```[a-z]*\n(.*?)\n```", section, re.S).group(1)
+                self.assertEqual(expected, block.splitlines())
+
     def test_both_documents_carry_the_same_genre_score_table(self):
         expected = ["| Tình trạng | Điểm |",
                     "| Đủ mọi mục | 0 |",
