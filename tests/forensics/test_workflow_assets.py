@@ -147,6 +147,20 @@ class TrimmedForensicsTests(unittest.TestCase):
             "chứng**.",
         )
 
+    def test_the_guard_keeps_why_blind_cannot_see_studio_text(self):
+        self.assert_kept(
+            self.FOLDER + "references/03-false-positive-guard.md",
+            "Lý do: trục 2 tránh đúng danh mục mà trục 5 dùng để soi, nên danh mục ấy không thấy được văn của "
+            "studio.",
+            "Ở trạng thái 0 tell `calibrated`, trục 5 chỉ nhìn thấy **tell rẻ** (cụm đệm, kết lạc quan, bộ ba);",
+            "cần đọc trọn bài mới thấy.",
+        )
+        self.assert_kept(
+            self.FOLDER + "references/08-sentence-reading-protocol.md",
+            "> Script là **thước kiểm lại lời agent**, không phải phiếu bầu thứ hai. Đồng thuận giữa chúng "
+            "**không** làm tăng độ > tin cậy như hai bằng chứng độc lập.",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

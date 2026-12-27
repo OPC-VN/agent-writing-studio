@@ -132,10 +132,8 @@ Script **không phải nhánh chấm điểm song song**. Nó có đúng hai vi�
 2. **Chỉ ra chỗ bạn bỏ sót** — thứ nằm ngoài văn bản: metadata file, `TotalTime` chuẩn hoá,
    dấu vết đánh số, con số không nguồn ở những đoạn bạn đọc lướt.
 
-> Trước đây thiết kế gọi đây là "hai nhánh độc lập". **Không đúng** — agent đã đọc rubric chứa
-> đúng những khuôn mà script đếm, nên hai bên nhìn cùng một hiện tượng dưới cùng giả thuyết.
-> Gọi đúng tên: script là **thước kiểm lại lời agent**, không phải phiếu bầu thứ hai.
-> Đồng thuận giữa chúng **không** làm tăng độ tin cậy như hai bằng chứng độc lập.
+> Script là **thước kiểm lại lời agent**, không phải phiếu bầu thứ hai. Đồng thuận giữa chúng **không** làm tăng độ
+> tin cậy như hai bằng chứng độc lập.
 
 ---
 

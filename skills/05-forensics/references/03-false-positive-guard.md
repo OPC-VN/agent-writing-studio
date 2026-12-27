@@ -67,7 +67,7 @@ và dựa nhiều hơn vào chuẩn mực thể loại + dẫn chứng.
 
 Khi so bài nghi vấn với một bài mốc, **bài mốc phải thật sự tương đương**.
 
-Trong ca 2026-08-29, bài mốc là một bài Tạp chí Cộng sản. Nó trích Mác–Lênin–Hồ Chí Minh–Văn kiện
+Trong một ca, bài mốc là một bài Tạp chí Cộng sản. Nó trích Mác–Lênin–Hồ Chí Minh–Văn kiện
 **15 lần** — nghĩa là một phần lớn văn bản là **trích nguyên văn tài liệu chính thống**, thứ mà bất kỳ
 mô hình ngôn ngữ nào cũng thấy **cực kỳ dễ đoán**. Perplexity thấp của bài mốc phần lớn phản ánh
 *mật độ trích dẫn*, không phản ánh *do người viết*. Phép so đó không dùng được. Bài nghi vấn chưa rõ ai viết; ca này không cho biết cách đo nào đúng.
@@ -123,16 +123,10 @@ Cả ba đều không suy ra máy viết.
 > Trên văn đã đi qua chính studio này, `low_signal` ở chế độ mù là **kết quả kỳ vọng, không phải bằng
 > chứng**. Không lấy S/C mù của sản phẩm studio ra phán xét — dùng `audit`.
 
-Cơ sở là số đo, không phải suy luận. Ca `ca-mau-01` (30/08/2026, chi tiết trong sổ đo nội bộ
-của đợt xây): một bài **100 % do máy viết** qua trục 2 và trục 4, chấm mù bởi
-một model khác, cho **S = 2/100 · C = 2,0 % · `low_signal` · 0 FLAG (0 %) · 2 NOTE (2/45 câu = 4,4 %)**,
-và lớp đếm 0-token cho **0 tín hiệu**.
-
-Đó không phải lỗi cài đặt. `vi-ai-tells.json` tự nhận là *"một danh sách, hai chiều"*: trục 2 dùng nó
-để **tránh**, trục 5 dùng nó để **soi**. Văn được sinh ra bằng cách tránh đúng danh sách ấy thì chính
-danh sách ấy không thấy nó — **hằng đẳng thức, không phải lỗ hổng bị lợi dụng**. Thêm vào đó, ở trạng
-thái 0 tell `calibrated`, trục 5 chỉ nhìn thấy **tell rẻ** (cụm đệm, kết lạc quan, bộ ba); những tật
-đắt — cụ-thể-giả-định thay cho cụ-thể-đã-sống, khuôn đối xứng lặp cả bài — cần đọc trọn bài mới thấy.
+Lý do: trục 2 tránh đúng danh mục mà trục 5 dùng để soi, nên danh mục ấy không thấy được văn của studio.
+Ở trạng thái 0 tell `calibrated`, trục 5 chỉ nhìn thấy **tell rẻ** (cụm đệm, kết lạc quan, bộ ba); những tật
+đắt — cụ-thể-giả-định thay cho cụ-thể-đã-sống, khuôn đối xứng lặp cả bài — cần đọc trọn bài mới thấy. Số đo
+của datum đầu tiên nằm ở `05d-calibration/references/01-corpus-log.md`.
 
 Hệ quả cho người viết báo cáo:
 
@@ -154,7 +148,6 @@ Hệ quả cho người viết báo cáo:
 | Ký tự ẩn (ZWSP, NBSP), em-dash | Đo trong ca thật: **0 lần** ở cả bài AI lẫn bài người. Tín hiệu tiếng Anh, không chuyển sang tiếng Việt. |
 | MATTR-100 đơn độc | Thực đo: 0,851 / 0,823 / 0,865 cho bài nghi vấn / người / AI — **không phân biệt được**. |
 | Danh sách cliché viết tay | Xem mục 2. |
-| Điểm số kiểu `if std_dev < 6.0: += 35` | Hằng số không có cơ sở; kẹp `min(98, max(5, x))` khiến hệ thống không bao giờ được nói "không có dấu hiệu". |
 
 ---
 
