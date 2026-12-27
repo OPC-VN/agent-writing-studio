@@ -47,7 +47,7 @@ phán xét — dùng `audit`.
 
 ## Chế độ script
 
-Ngoài `extract.py`, script `counters.py` và `report.py` là tùy chọn **sau** bản đọc mù. Có thì mở:
+Ngoài `extract.py`, script là tùy chọn **sau** bản đọc mù: đếm lặp (`counters.py`, `report.py`). Có thì mở:
 [số đếm](references/02-vietnamese-signals.md), [metadata](references/04-forensics-file.md),
 [nguồn cần tra](references/05-citation-verification.md). Số mâu thuẫn nhận định: đọc lại ngữ cảnh, hạ/rút
 finding; không lấy số đè nghĩa.
