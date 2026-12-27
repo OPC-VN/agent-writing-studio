@@ -33,6 +33,8 @@ lấy mặc định của thể loại chứ không lấy barem người chấm 
 `<thư-mục-ca>/critique.json` theo `shared/schemas/critique.schema.json`. **Không có điểm tổng** —
 điểm tổng che mất chỗ yếu. Mỗi nhận xét phải có `sentence_id`, câu trích và việc phải sửa.
 
+Đưa kết quả chấm cho ai, dưới dạng nào, cũng kèm nguyên `limitations[]`; `blind_referee: false` thì nói rõ.
+
 ## Chỉ làm đúng bước này
 
 Chấm xong thì dừng. **Không tự sửa bài** — sửa là việc của `/agent-writing-studio:04-humanize`, và trục

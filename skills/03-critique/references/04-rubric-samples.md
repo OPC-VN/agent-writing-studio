@@ -157,3 +157,8 @@ không có barem, vì nó trông như đã kiểm.
 
 Đừng tạo hồ sơ thể loại mới giữa lúc đang chấm: thêm thể loại là một việc riêng, có ca kiểm riêng,
 không làm trong lúc một người đang chờ điểm.
+
+Bài không khớp thể loại nào: dựa dữ liệu thì lấy `research`, dựa lập luận thì lấy `essay`.
+
+Tiêu chí của hồ sơ dùng thay không áp được cho thể loại này (đề cương chưa có kết quả) thì không đưa
+vào `criteria_scores[]`: không cho 0, không tự suy ra điểm; ghi tên tiêu chí và lý do vào `limitations[]`.

@@ -43,7 +43,7 @@ Chấm theo `§3`. Đọc [kiểm chứng và phiên bản](references/07-review
 
 ## Kết quả tối thiểu
 
-- `criteria_scores[]` phủ hết `criteria[]` của `§3`: điểm riêng, bằng chứng, câu trả lời;
+- `criteria_scores[]` phủ hết `criteria[]` áp được của `§3`: điểm riêng, bằng chứng, câu trả lời;
 - `lenses_run[]` khớp `lenses[]` đã bật, cộng `source_check` khi rà dẫn nguồn chạy ở thể loại không
   bật `claim_check`;
 - `findings[]` có vị trí và phản chứng; bài tốt được phép có 0 finding;

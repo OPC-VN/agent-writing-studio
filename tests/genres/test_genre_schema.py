@@ -374,5 +374,50 @@ class PartialGenreWriteWithTests(unittest.TestCase):
                 self.assertIsNone(found, found and found.group(0))
 
 
+class BorrowedProfileRuleTests(unittest.TestCase):
+    """Dùng hồ sơ thay không được đổi thể loại của bài hay chấm oan thể loại đó."""
+
+    def read(self, relative):
+        return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+
+    def test_genre_stays_and_its_baseline_is_not_an_error(self):
+        doc = self.read("shared/genres/_schema.md")
+        self.assertIn(
+            "`genre` ở mọi file vẫn là slug của chính thể loại; không thay bằng slug của "
+            "`write_with`. Trục 3 không coi tín hiệu trong `genre_baseline` đó là lỗi.",
+            doc,
+        )
+
+    def test_the_user_is_told_which_profile_stands_in(self):
+        for relative in ("shared/genres/_schema.md",
+                         "skills/02-cowriter/references/04-anti-llm-patterns.md"):
+            with self.subTest(path=relative):
+                text = self.read(relative)
+                self.assertIn("nói với người dùng một câu", text)
+                self.assertIn("thể loại này chưa có hồ sơ viết riêng, đang dùng hồ sơ <slug>", text)
+
+    def test_criteria_that_cannot_apply_are_left_out_not_zeroed(self):
+        rubric = self.read("skills/03-critique/references/04-rubric-samples.md")
+        self.assertIn(
+            "Tiêu chí của hồ sơ dùng thay không áp được cho thể loại này (đề cương chưa có kết quả) "
+            "thì không đưa vào `criteria_scores[]`: không cho 0, không tự suy ra điểm; ghi tên tiêu "
+            "chí và lý do vào `limitations[]`.",
+            rubric,
+        )
+        self.assertIn("dựa dữ liệu thì lấy `research`, dựa lập luận thì lấy `essay`", rubric)
+        self.assertIn(
+            "phủ hết `criteria[]` áp được của `§3`", self.read("skills/03-critique/SKILL.md")
+        )
+
+    def test_critique_results_never_travel_without_their_limits(self):
+        command = self.read("commands/03-critique.md")
+        output = command.split("## Đầu ra", 1)[1].split("## ", 1)[0]
+        self.assertIn(
+            "Đưa kết quả chấm cho ai, dưới dạng nào, cũng kèm nguyên `limitations[]`; "
+            "`blind_referee: false` thì nói rõ.",
+            output,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
