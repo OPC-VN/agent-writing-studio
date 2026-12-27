@@ -44,6 +44,20 @@ CASES = (
 
 
 class ToneMarkTests(unittest.TestCase):
+    def test_spans_cover_the_whole_syllable_in_original_text_order(self):
+        text = "Một vệt hòa, khoẻ, thủy, toàn, quý."
+        spans = COUNTERS.tone_mark_spans(text)
+        self.assertEqual(spans, [(8, 11, "old"), (13, 17, "new"), (19, 23, "old")])
+
+    def test_spans_index_the_original_decomposed_input(self):
+        text = "Ca\u0301t ho\u0300a khoe\u0309"
+        self.assertEqual(COUNTERS.tone_mark_spans(text), [(5, 9, "old"), (10, 15, "new")])
+
+    def test_counts_use_span_classifier(self):
+        self.assertTrue(hasattr(COUNTERS, "tone_mark_spans"))
+        with mock.patch.object(COUNTERS, "tone_mark_spans", return_value=[(0, 1, "new")]):
+            self.assertEqual(COUNTERS.tone_marks("x"), {"old": 0, "new": 1})
+
     def test_both_places_count_every_sentence_the_same_way(self):
         for text, old, new in CASES:
             with self.subTest(text=unicodedata.normalize("NFC", text)):

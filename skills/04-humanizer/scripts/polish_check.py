@@ -41,6 +41,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from shared.scripts import vi_numbers as NUMBERS
+
 _SPEC = importlib.util.spec_from_file_location("editorial", ROOT / "shared/scripts/editorial.py")
 EDITORIAL = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(EDITORIAL)
@@ -261,7 +265,7 @@ def counter_rows(before, after, baseline, signal_baseline=None):
 # lý" lọt vào bản sau thì không ai đếm. Phép so tập token dưới đây là 0-token, không gọi mô hình,
 # và cố ý CHỈ CẢNH BÁO: nó không biết "TP. Hồ Chí Minh" là một tên hay ba token.
 
-NUMBER_RX = re.compile(r"\d+(?:[.,/]\d+)*%?")
+NUMBER_RX = NUMBERS.NUMBER_RX
 # Từ theo nghĩa Unicode: giữ nguyên dấu tiếng Việt, không nuốt chữ số.
 WORD_RX = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", re.UNICODE)
 # Ký tự dẫn đầu dòng của markdown và dấu mở ngoặc: đứng ngay sau chúng vẫn là đầu câu.
@@ -269,36 +273,10 @@ _LEAD_CHARS = " \t#*->_\"'“”‘’()[]|•·"
 _SENTENCE_END = ".!?:;…"
 
 
-# Nhóm nghìn: đầu 1–3 chữ số khác 0, sau là các nhóm đúng ba chữ số, cùng một loại dấu.
-_GROUPED_RX = re.compile(r"[1-9]\d{0,2}(?:([.,])\d{3})(?:\1\d{3})*")
-
-
 def _normalise_part(part):
     """Trả cách viết và cờ giữ nguyên cho từng phần số, trước khi ghép ngày và phần trăm."""
-    grouped = _GROUPED_RX.fullmatch(part)
-    if grouped:
-        # `1,000`: một nghìn hay một phẩy không? Một dấu phẩy thì giữ nguyên chuỗi, chỉ khớp chính nó.
-        if grouped.group(1) == "," and part.count(",") == 1:
-            return part, True
-        return re.sub(r"[.,]", "", part), False
-    marks = re.findall(r"[.,]", part)
-    if not marks:
-        return part, False
-    whole, _, fraction = part.rpartition(marks[-1])
-    if len(marks) == 1 and len(fraction) == 3 and len(whole) > 3:
-        return part, True  # `1500,000`, `1500.000`: phần lẻ hay một nhóm nghìn? Đọc được hai cách, giữ nguyên.
-    if len(marks) > 1:
-        # Chỉ là số khi phần trước là nhóm nghìn hợp lệ và dấu cuối khác loại: `1.234,5`, `1,234.5`.
-        head = _GROUPED_RX.fullmatch(whole)
-        if not head or head.group(1) == marks[-1]:
-            return part, True  # `20.11.2017`, `1.2.3`: không phải một số
-        if len(fraction) == 3:
-            return part, True  # `1.500,000`: phần lẻ hay thêm một nhóm nghìn? Đọc được hai cách, giữ nguyên.
-        whole = re.sub(r"[.,]", "", whole)
-    if marks[-1] == "," or len(marks) > 1:
-        # Một dấu chấm đơn thì giữ số 0 cuối: `1.10` có thể là ngày, phiên bản hay số mục, khác `1.1`.
-        fraction = fraction.rstrip("0")
-    return (f"{whole}.{fraction}" if fraction else whole), False
+    reading = NUMBERS.read_number_part(part)
+    return reading.value, reading.keep_literal
 
 
 def _normalise_number(token, *, comparison_key=False):
