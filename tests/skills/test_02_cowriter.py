@@ -357,6 +357,10 @@ class SentenceIndexLifecycleTests(unittest.TestCase):
         for relative in ("skills/04-humanizer/references/06-output-modes.md", "commands/04-humanize.md"):
             with self.subTest(file=relative):
                 self.assertIn('skills/05-forensics/scripts/extract.py"', self.read(relative))
+        command = r'sinh (lại )?bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract\.py"'
+        for relative in ("commands/03-critique.md", "commands/04-humanize.md", "commands/05-audit.md"):
+            with self.subTest(command=relative):
+                self.assertRegex(self.read(relative), command)
 
     def test_audit_regenerates_a_stale_index_and_reconciles_against_the_draft(self):
         command = self.read("commands/05-audit.md")
