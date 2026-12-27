@@ -15,7 +15,8 @@ lập luận và chuẩn thể loại; vì vậy **không chép ngưỡng** từ
 
 Nếu chưa có profile ngôn ngữ/thể loại, trả `insufficient_calibration`, `S=null`, `C=null` và không tạo
 action band. Vẫn được nêu finding định tính có trích dẫn và phản chứng, nhưng không xuất khoảng điểm
-hoặc tuyên bố độ chính xác.
+hoặc tuyên bố độ chính xác. Sổ corpus lưu kết quả đo, chưa có khuôn hồ sơ hiệu chỉnh máy đọc cho
+ngôn ngữ ngoài tiếng Việt. Vì vậy không dùng cờ `calibrated` trong kết quả để mở điểm khi dựng báo cáo.
 
 ## 2. Cách chuyển hóa phương pháp từ nguồn ngoại ngữ
 
@@ -34,7 +35,7 @@ Danh sách “AI words” ngoại ngữ không đạt cổng này.
 - Tách corpus theo **ngôn ngữ × thể loại × bối cảnh người viết**, không gộp thành một mốc chung.
 - Human fixture phải có bằng chứng nguồn gốc; AI fixture phải ghi model/prompt; mixed fixture phải có
   thao tác biên tập và span.
-- Đo false positive trước: nếu rule thường xuyên gắn cờ văn người thật, hạ trọng số hoặc loại rule.
+- Đo false positive trước: rule có precision dưới 50 % (đo trên tập có cả bài người và bài AI, số lượng bằng nhau) thì tắt hoặc chuyển vào hồ sơ thể loại. Luôn ghi kèm tỷ lệ bài người bị cờ đó gắn; cờ gắn bài người bằng hoặc nhiều hơn bài AI thì cũng tắt hoặc chuyển.
 - Chỉ thu hẹp khoảng S/C theo [giao thức đánh giá](../../../docs/SCORING.md), không theo cảm giác.
 
 ## 4. Ranh giới ngôn ngữ báo cáo

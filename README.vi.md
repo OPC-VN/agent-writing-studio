@@ -54,7 +54,7 @@ Viết một bài tử tế có năm việc, và bốn trong năm việc đó **
 | Giai đoạn | Tên trong repo | Việc thật sự làm |
 |---|---|---|
 | **1. Bối cảnh** | `01-context-architect` | Hỏi cho ra đề bài, luận đề, ai đọc, ai chấm, bằng chứng đang có trong tay. Chưa gỡ hết thì **dừng, không viết**. |
-| **2. Viết nháp** | `02-cowriter` | Dựng dàn ý ba tầng, **chờ bạn duyệt**, rồi mới viết văn xuôi — kèm bản tự khai câu nào do máy viết. |
+| **2. Viết nháp** | `02-cowriter` | Dựng dàn ý theo số tầng của thể loại, **chờ bạn duyệt**, rồi mới viết văn xuôi — kèm bản tự khai câu nào do máy viết. |
 | **3. Phản biện** | `03-critique` | Chấm từng tiêu chí riêng theo barem của thể loại, soi ngụy biện và chỗ khẳng định không có gì đỡ. **Không có điểm tổng** — điểm tổng che mất chỗ yếu. |
 | **4. Biên tập** | `04-humanizer` | Sửa văn về phía giọng của chính tác giả. Cấm thêm hay bớt số liệu, cấm đổi mức mạnh của khẳng định. |
 | **5. Giám định** | `05-forensics` | Đọc bài, chỉ ra chỗ có dấu hiệu do AI viết, kèm phản chứng và câu hỏi để xác minh. |
@@ -93,7 +93,7 @@ Nếu tách thành 25 skill thì:
 - thêm một thể loại mới nghĩa là viết thêm 5 skill.
 
 Vậy nên: **thể loại là dữ liệu, skill là logic.** Mỗi thể loại là **một file Markdown** trong
-`shared/genres/` có đúng năm mục đánh số — mục §1 cho giai đoạn 1, §2 cho giai đoạn 2, và cứ thế.
+`shared/genres/`; hồ sơ đầy đủ có đúng năm mục đánh số — mục §1 cho giai đoạn 1, §2 cho giai đoạn 2, và cứ thế.
 Giao điểm (giai đoạn *i*, thể loại *j*) = skill *i* đọc mục §*i* của file thể loại *j*. Thêm thể loại
 mới = thêm **một file**, không sửa dòng code nào. Không skill nào được phép viết `if genre == "novel"`.
 
@@ -121,8 +121,8 @@ Chín skill, **không có** router tổng — router chỉ nên xây khi năm tr
 
 ### Chín hồ sơ thể loại
 
-`full` = có đủ năm mục, dùng được cho cả năm trục. `partial` = **chỉ có §5**, dùng riêng cho giai
-đoạn giám định — đây là những thể loại đã phải giám định thật trước khi kịp soạn phần viết.
+`full` = có đủ năm mục, dùng được cho cả năm trục. `partial` = **chỉ có §5**; trục 1–4 theo khoá
+`write_with` của nó — đây là những thể loại đã phải giám định thật trước khi kịp soạn phần viết.
 
 | Hồ sơ | Trạng thái | Ghi chú |
 |---|---|---|
@@ -209,11 +209,11 @@ bước**: thiếu sản phẩm của bước trước thì nó nói rõ thiếu
 | Lệnh | Trục | Làm gì | Cần đầu vào | Ra file |
 |---|---|---|---|---|
 | `/agent-writing-studio:01-context` | Y1 | phỏng vấn ý đồ, luận đề, độc giả, ràng buộc | — (bước đầu) | `context.json` |
-| `/agent-writing-studio:02-draft` | Y2 | dàn ý ba tầng → chờ duyệt → viết văn xuôi | `context.json` | `draft.md` · `draft.meta.json` · `sentences.json` |
+| `/agent-writing-studio:02-draft` | Y2 | dàn ý theo số tầng của thể loại → chờ duyệt → viết văn xuôi | `context.json` | `draft.md` · `draft.meta.json` · `sentences.json` |
 | `/agent-writing-studio:03-critique` | Y3 | chấm từng tiêu chí theo barem thể loại | `draft.md` · `sentences.json` | `critique.json` |
-| `/agent-writing-studio:04-humanize` | Y4 | sửa về phía giọng tác giả, 3 chế độ đầu ra | `draft.md` · `sentences.json` | `polished.md` · `polish.diff.json` · sidecar provenance |
-| `/agent-writing-studio:05-audit` | Y5 | đọc mù → S/C → báo cáo; mặc định `audit` | văn bản · `sentences.json` | `evidence.json` · `report.md` |
-| `/agent-writing-studio:deliver-docx` | giao hàng | md → docx đúng quy cách Việt, đặt vào thư mục bạn chọn | `polished.md` | `<tên>.docx` + sidecar |
+| `/agent-writing-studio:04-humanize` | Y4 | sửa về phía giọng tác giả, 3 chế độ đầu ra | `draft.md` · `sentences.json` | `polished.md` · `polish.diff.json` · sidecar provenance khi có bản tự khai |
+| `/agent-writing-studio:05-audit` | Y5 | đọc mù → S/C → báo cáo; `audit` khi đủ hai file, còn lại `blind` | văn bản · `sentences.json` | `evidence.json` · `report.md` |
+| `/agent-writing-studio:deliver-docx` | giao hàng | md → docx đúng quy cách Việt, đặt vào thư mục bạn chọn. Cột đầu ra mô tả chế độ giao đủ hồ sơ. Bản xem trước chỉ kèm hồ sơ đủ điều kiện. | `polished.md` | `<tên>.docx` + sidecar khi có bản tự khai |
 | `/agent-writing-studio:list` | — | in chính bảng này, đọc động từ các file lệnh | — | — |
 
 Bảng trên là bản chép cho người đọc README. **Nguồn thật là bảy file trong `commands/`** — lệnh
@@ -227,7 +227,7 @@ viên nhận bài bằng Word. Bảo agent *"giao bản docx vào thư mục D:/
 
 Quy cách mặc định là chuẩn văn bản Việt phổ thông: **Times New Roman 13pt · giãn dòng 1,5 · lề trên
 và dưới 2cm, trái 3cm, phải 2cm · heading đậm cỡ 14–16**. Bản tự khai nguồn gốc được chép sang **cạnh**
-file docx, đúng luật "provenance đi theo bản giao".
+file docx khi có bản tự khai và chế độ giao cho phép. Bản xem trước chỉ kèm hồ sơ đủ điều kiện.
 
 Bước này cần thư viện `python-docx` ([mục 9](#9-thư-viện-phụ-trợ-và-chạy-test)); thiếu thì script báo
 đúng câu lệnh cần chạy chứ không lặng lẽ giao bản khác. Giới hạn đã biết: **bảng Markdown không được
@@ -252,7 +252,7 @@ mặc định là `workspaces/<tên-ca>/` ngay trong thư mục đang làm việ
 ├─ sentences.json               hệ đánh số câu dùng chung cho cả chuỗi (Y3/Y4/Y5 không tự đếm câu)
 ├─ critique.json                Y3 → điểm từng tiêu chí + danh sách việc phải sửa
 ├─ polished.md                  Y4 → bản đã biên tập
-├─ polished.provenance.json     Y4 → bản tự khai nguồn gốc ĐI KÈM bản giao (xem mục 5)
+├─ polished.provenance.json     Y4 → bản tự khai nguồn gốc lưu trong ca để giao đủ hồ sơ (xem mục 5)
 ├─ polish.diff.json             Y4 → từng nhát sửa: vị trí, lý do, trước và sau
 ├─ evidence.json                Y5 → gói bằng chứng giám định
 └─ report.md                    báo cáo cho người đọc
@@ -362,7 +362,7 @@ agent-writing-studio/
 │
 ├─ skills/                      NĂM THƯ MỤC, CHÍN SKILL — nguồn duy nhất, plugin nạp từ đây
 │  ├─ 01-context-architect/       Y1 · phỏng vấn bối cảnh, chân dung người viết và độc giả
-│  ├─ 02-cowriter/                Y2 · dàn ý ba tầng → duyệt → viết → tự khai nguồn gốc
+│  ├─ 02-cowriter/                Y2 · dàn ý theo số tầng của thể loại → duyệt → viết → tự khai nguồn gốc
 │  ├─ 03-critique/                Y3 · chấm từng tiêu chí, 13 lăng kính, 13 loại ngụy biện
 │  ├─ 04-humanizer/               Y4 · biên tập về phía giọng tác giả, có vùng cấm sửa
 │  └─ 05-forensics/               Y5 · router giám định + tài liệu chống báo oan
@@ -440,7 +440,8 @@ Kết quả:
 
 *(Con số 4,4% tính trên 45 câu — cách đếm câu tại thời điểm đo. Sau đó một lỗi nuốt câu ngắn đã được
 sửa và bài có 47 câu; tính lại là 2/47 = 4,3%. Chúng tôi giữ con số gốc kèm ghi chú thay vì làm tròn
-cho đẹp.)*
+cho đẹp. Số 4,4 % đo khi bộ tách câu còn bỏ câu < 15 ký tự (nay `vi_segment.py` giữ mọi câu):
+đo lại trước khi trích.)*
 
 ### Đọc con số này cho đúng
 
@@ -454,10 +455,11 @@ Vậy nên hai luật:
 > **Trên văn đã đi qua studio này, `low_signal` khi chấm mù là KẾT QUẢ KỲ VỌNG, không phải bằng chứng.**
 > Ai đọc điểm thấp thành "bài này do người viết" là đọc sai.
 
-> **Liêm chính đến từ provenance đi theo sản phẩm — `draft.meta.json` và sidecar
-> `polished.provenance.json` — chứ không đến từ điểm của máy giám định.**
-> *Provenance* = bản tự khai nguồn gốc: câu nào máy viết, câu nào người viết, bài đã qua biên tập máy
-> hay chưa. *Sidecar* = file đi kèm bản giao, nằm cạnh nó, không phải thứ ở lại trong máy người viết.
+> **Liêm chính dựa vào bản tự khai nguồn gốc** (`draft.meta.json` và `polished.provenance.json`), chứ không dựa vào điểm của máy giám định.
+> Bản tự khai (*provenance*) ghi câu nào máy viết, câu nào người viết và bài đã qua biên tập máy hay chưa.
+> Khi giao có kiểm, chỉ chế độ `full` bắt buộc đặt một bản hồ sơ (*sidecar*) cạnh Word. Thiếu bản này ở chế độ `full` là khiếm khuyết quy trình.
+> Với `document-only` và `author-original`, giao riêng Word và lưu hồ sơ trong ca là đúng quy trình.
+> Trong mọi trường hợp, việc thiếu hồ sơ cạnh bản Word không phải bằng chứng về nguồn gốc.
 
 Vì thế trục 5 có **hai chế độ**, và chọn nhầm chế độ là đọc nhầm kết quả. Chế độ không do người
 dùng nhớ mà do thư mục ca quyết: có **cả** `draft.meta.json` lẫn `sentences.json` thì lệnh `05-audit`
@@ -466,7 +468,7 @@ tự chạy `audit`; thiếu bản tự khai (tài liệu từ ngoài) thì ch�
 | Chế độ | Bật khi nào | Nhìn thấy gì | Dùng để làm gì |
 |---|---|---|---|
 | `blind` | không có bản tự khai, hoặc gõ `--blind` | chỉ bản văn và hệ đánh số câu | tài liệu **từ ngoài** vào; hiệu chuẩn; đối chứng độc lập |
-| `audit` | thư mục ca có cả `draft.meta.json` lẫn `sentences.json` | thêm `draft.meta.json` — **sau khi** bản đọc mù đã khoá | văn **từ chính studio**: đối chiếu bản tự khai với văn bản, báo câu máy viết mà chưa khai |
+| `audit` | thư mục ca có cả `draft.meta.json` lẫn `sentences.json` | thêm `draft.meta.json` — **sau khi** bản đọc mù đã khoá | văn **từ chính studio**: đối chiếu bản tự khai với văn bản, báo câu chưa khai |
 
 Chế độ `audit` trả về **báo cáo liêm chính**, không trả về điểm. Đó mới là câu hỏi đúng: *bản tự khai
 có khớp với bản văn không*, chứ không phải *máy có đoán ra được không*.
@@ -478,7 +480,7 @@ có khớp với bản văn không*, chứ không phải *máy có đoán ra đ�
 | **Không đầu ra nào đủ để kỷ luật một người** | Mọi kết quả là đầu vào cho một cuộc trao đổi, không phải một phán quyết |
 | **Mọi nhận định phải kèm phản chứng** | Không nghĩ ra được một lời giải thích vô tội cho câu đó thì bỏ nhận định đi |
 | **Văn hành chính Việt Nam vốn công thức** | "Trong bối cảnh…", "đóng vai trò quan trọng", bố cục "kết quả – tồn tại – phương hướng" là **văn phong được dạy trong trường**, có trước khi có mô hình ngôn ngữ. Mật độ sáo ngữ đo *thể loại*, không đo *nguồn gốc* |
-| **Trục 4 không phải dịch vụ né máy chấm** | Nó chỉ chạy trên bản thảo đã biết nguồn gốc, và mọi bản giao đều mang theo ghi chú "đã qua biên tập máy" |
+| **Trục 4 không phải dịch vụ né máy chấm** | Nó chỉ chạy trên bản thảo đã biết nguồn gốc. Bản tự khai ghi rõ bài đã qua biên tập máy; khi giao có kiểm, hồ sơ được lưu trong ca và chỉ đi kèm Word ở chế độ `full` |
 
 Hai con số nên nhớ trước khi tin bất kỳ máy dò AI nào:
 
@@ -498,7 +500,7 @@ Cả repo này được thiết kế xung quanh hai con số đó.
 |---|---|
 | **trục** (Y1…Y5) | một trong năm giai đoạn quy trình; mỗi trục là một skill |
 | **hồ sơ thể loại** | file `shared/genres/<slug>.md` có 5 mục — dữ liệu về một loại hình viết |
-| **`full` / `partial`** | hồ sơ có đủ 5 mục / chỉ có §5 (dùng riêng cho giám định) |
+| **`full` / `partial`** | hồ sơ có đủ 5 mục / chỉ có §5 (trục 1–4 theo `write_with`) |
 | **S** | *điểm dấu hiệu*, thang 0–100: dấu hiệu trong bài **mạnh** đến đâu. **Không phải xác suất bài do AI viết** — không có mô hình xác suất nào phía sau |
 | **C** | *độ phủ*, tính bằng phần trăm: dấu hiệu **phủ bao nhiêu phần** nội dung. S cao C thấp = dấu hiệu dồn một chỗ; S thấp C cao = nhiều khả năng đang đo văn phong thể loại |
 | **`low_signal` / `worth_reviewing` / `priority_check`** | ba nhãn hành động theo S: không làm gì / giảng viên xem lại trong ngữ cảnh / mời trao đổi và xin bản nháp |
@@ -508,8 +510,8 @@ Cả repo này được thiết kế xung quanh hai con số đó.
 | **`candidate` / `calibrated`** | trạng thái của một tell. `candidate` = đã có ví dụ và phản chứng, dùng được cho trục 4 nhưng **cấm** dùng để tạo nghi vấn ở trục 5. `calibrated` = đã đo trên bộ bài có nguồn gốc biết trước |
 | **lăng kính** | một cách đọc bài có tên, có câu hỏi và có bằng chứng bắt buộc phải trưng ra. 13 lăng kính, ví dụ `fallacy_scan` (soi ngụy biện), `pacing_curve` (nhịp truyện), `balance_check` (đã hỏi đủ các bên chưa) |
 | **`genre_baseline`** | danh sách tín hiệu **bình thường ở thể loại này**. Nó chỉ dùng để **hạ** nghi vấn, không bao giờ để tạo thêm. Đây là hàng rào chống báo oan quan trọng nhất trong repo |
-| **provenance** | bản tự khai nguồn gốc đi theo bản giao: câu nào máy viết, có qua biên tập máy không |
-| **`sentence_id`** | mã câu (`s0001`, `s0002`…) do studio sinh một lần vào `sentences.json`. Cả ba giai đoạn sau dùng chung mã đó; **tự đếm câu lại là sai** — ba hệ đánh số khác nhau đã từng làm hỏng một lần đối chiếu |
+| **provenance** | bản tự khai nguồn gốc ghi câu nào máy viết và bài đã qua biên tập máy hay chưa. Khi giao có kiểm, hồ sơ được lưu trong ca và chỉ đi kèm Word ở chế độ `full`. |
+| **`sentence_id`** | mã câu (`s0001`, `s0002`…) do studio ghi vào `sentences.json`, sinh từ bản văn cuối, sinh lại khi bản văn đổi. Cả ba giai đoạn sau dùng chung mã đó; **tự đếm câu lại là sai** — ba hệ đánh số khác nhau đã từng làm hỏng một lần đối chiếu |
 | **chấm mù** | người chấm không được xem bản tự khai và không được nhận câu hỏi mớm, cho tới khi đã khoá kết quả |
 
 ---
@@ -529,11 +531,9 @@ Repo này **không vendor, không chép code** từ nguồn nào. Nó *đọc đ
 viết lại bằng tiếng Việt với ví dụ tiếng Việt — có tham khảo ý tưởng từ cộng đồng mã nguồn mở, và sổ
 nguồn chi tiết (lấy gì, không lấy gì, SHA đã ghim) giữ ở xưởng, không nằm trong repo này.
 
-Một ngoại lệ có nghĩa vụ pháp lý: kho thành ngữ `skills/04-humanizer/assets/idioms.json` **dùng dữ
-liệu cấp phép MIT**, nên copyright notice và permission notice của nguồn nằm ngay trong file đó và
-**không được gỡ**.
+Repo này không mang theo dữ liệu bên thứ ba.
 
-Danh sách đầy đủ — dữ liệu đi kèm, thư viện tuỳ chọn và giấy phép của từng thứ — ở
+Danh sách đầy đủ — thư viện tuỳ chọn và giấy phép của từng thứ — ở
 [`NOTICE`](NOTICE) và [`provenance.json`](provenance.json) (test `tests/shared/test_provenance.py` canh).
 
 ### License & trích dẫn
@@ -542,7 +542,7 @@ Repo này phát hành theo **giấy phép MIT** — nguyên văn ở file [`LICE
 Nguyễn Quang Đức*. Nói bằng tiếng Việt thường: bạn được **dùng, sửa, phân phối lại và bán** phần mềm
 này cho mục đích gì cũng được, kể cả thương mại, không phải xin phép và không phải trả tiền. Ràng
 buộc **duy nhất**: mọi bản sao hay bản phái sinh phải **giữ nguyên copyright notice và permission
-notice** — đừng gỡ chúng khỏi file `LICENSE` cũng như khỏi `idioms.json`.
+notice** — đừng gỡ chúng khỏi file `LICENSE`.
 
 Ngoài nghĩa vụ đó, tác giả **đề nghị nhưng không ràng buộc**: nếu công trình của bạn dựa trên repo
 này, xin dẫn về nó — trang dự án: <https://github.com/OPC-VN/agent-writing-studio>. Định dạng trích dẫn có sẵn ở [`CITATION.cff`](CITATION.cff) — trên GitHub bạn bấm
@@ -557,9 +557,11 @@ bất cứ con số nào** ở trên.
 
 1. **Chưa có bộ bài mẫu để hiệu chuẩn — 0/33 dấu hiệu ở trạng thái `calibrated`.**
    `shared/rules/vi-ai-tells.json` có 33 mục: 32 `candidate` (đã có ví dụ và phản chứng, nhưng chưa
-   đo trên bài có nguồn gốc biết trước) và 1 `needs_corpus` (chưa đủ cơ sở để viết cả ví dụ). Theo
-   luật của chính repo, **trục 5 không được dùng dấu hiệu `candidate` để tạo nghi vấn** — nên khi
-   chưa có bộ mẫu, trục 5 chỉ ghi chú chứ không kết luận. `tests/fixtures/` hiện còn rỗng, và ngưỡng trong
+   đo trên bài có nguồn gốc biết trước) và 1 `needs_corpus` (chưa đủ cơ sở để viết cả ví dụ).
+   Chưa dấu hiệu nào trong danh mục được hiệu chuẩn, nên danh mục chỉ dùng
+   để **hạ** nghi vấn. Cờ nặng chỉ đặt khi dấu hiệu đứng thành cụm (từ hai họ trong một đoạn, hoặc một họ
+   lặp từ ba lượt), và mọi con số phải ghi «chưa hiệu chuẩn».
+   Trục 5 vẫn không kết luận ai viết. `tests/fixtures/` hiện còn rỗng, và ngưỡng trong
    `docs/SCORING.md` là **mốc tham chiếu với n rất nhỏ (1–3 văn bản)**, không phải phân vị của một
    cohort thật.
 

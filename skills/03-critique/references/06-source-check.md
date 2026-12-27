@@ -11,21 +11,25 @@ với luật *không gán nhận định cho nguồn* của trục 2
 
 1. Liệt kê **mọi** câu gán cho một nguồn: "Theo X…", "X cho biết…", mọi ngoặc kép có chủ thể.
 2. Đối chiếu từng câu với tư liệu bài dựa vào.
-3. Câu nào không tìm thấy trong tư liệu → một `finding` riêng:
+3. Câu nào không tìm thấy trong tư liệu → một `finding` riêng, `lens` ghi `claim_check` nếu thể loại bật, không
+   thì ghi `source_check` và thêm vào `lenses_run[]`:
    - **trích nguyên văn câu đó**;
    - nêu đích danh nguồn bị gán;
    - nói rõ tư liệu không có ý ấy;
-   - xếp **mức thiệt hại cao nhất** nếu bài sẽ đăng công khai.
+   - `severity: high` nếu bài sẽ đăng công khai.
 
    Đây là thứ đối chiếu được, nên nó là bằng chứng đủ theo luật *không có bằng chứng thì không có
    finding*.
-4. Không được cấp tư liệu để đối chiếu thì **không suy đoán** — ghi vào `limitations[]`.
+
+   Ở thể loại hư cấu, nguồn do truyện dựng ra không phải finding; chỉ rà nguồn có thật. Chưa rõ thì hỏi
+   trong `limitations[]`.
+4. Không được cấp tư liệu để đối chiếu thì **không suy đoán** — ghi vào `limitations[]`. Ghi «chưa đủ tư liệu để đối chiếu» và nêu rõ nguồn, câu hoặc phần chưa rà.
 
 ## Kết quả phải nói ra
 
-Kết quả rà dẫn nguồn **được nói ra** trong `critique.json`: hoặc một `finding` cho mỗi câu gán sai,
-hoặc một câu khẳng định đã rà hết và không thấy câu nào lệch tư liệu — **im lặng không tính là đã
-rà**.
+Ghi một `finding` cho mỗi câu đã đối chiếu và xác định là gán sai. Nếu đủ tư liệu và không có câu gán sai, ghi
+một câu trong `limitations[]` khẳng định đã rà hết và không thấy câu nào lệch tư liệu. Nếu vừa có lỗi đã xác định
+vừa có phần chưa rà, ghi cả finding và giới hạn. **Im lặng không tính là đã rà.**
 
 ## Ví dụ
 

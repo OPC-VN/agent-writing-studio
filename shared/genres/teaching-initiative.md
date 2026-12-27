@@ -4,8 +4,9 @@
 
 **Hồ sơ một phần (`partial`): chỉ có §5.** Thể loại này đã phải giám định thật trước khi tới lượt
 soạn phần viết, nên hồ sơ chỉ khai thứ trục 5 cần: yêu cầu bắt buộc của thể loại và các tín hiệu là
-văn phong chuẩn. Trục 1–3 không đọc file này; trục 4 chỉ đọc `§5 genre_baseline` dưới đây qua
-`polish_check.py`, để không báo oan các cột counter ở thể loại này.
+văn phong chuẩn. Trục 1–4 theo khoá `write_with` ở cuối mục 5: dùng
+§1–§4 của `research.md`. Dấu hiệu bình thường vẫn lấy ở `§5 genre_baseline` dưới đây (trục 4 đọc nó qua
+`polish_check.py`, để không báo oan các cột counter ở thể loại này).
 
 Phạm vi: sáng kiến kinh nghiệm của giáo viên, báo cáo giải pháp dự thi cấp trường – huyện – tỉnh,
 đề tài cải tiến phương pháp dạy học. Nguồn của mục dưới đây là bảng "thể loại bắt buộc có gì" ở
@@ -61,4 +62,5 @@ genre_baseline:
     - "Danh từ hoá và câu bị động không nêu chủ thể (T13)"
     - "Cụm dẫn quy ước 'có thể nói rằng', 'nhìn chung' (T23)"
     - "Câu kết bày tỏ quyết tâm và mong muốn nhân rộng (T25): quy ước của thể loại"
+write_with: research
 ```

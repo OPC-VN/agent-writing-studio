@@ -322,5 +322,125 @@ class GenreSchemaTests(unittest.TestCase):
             )
 
 
+class PartialGenreWriteWithTests(unittest.TestCase):
+    """Hồ sơ một phần khai `write_with`: trục 1–4 dùng §1–§4 của hồ sơ đầy đủ đó."""
+
+    WRITE_WITH = {
+        "commentary": "essay",
+        "internship-report": "research",
+        "teaching-initiative": "research",
+        "thesis-proposal": "research",
+    }
+    # Câu cũ: nói các trục viết không đọc, hay chỉ trục 5 dùng hồ sơ một phần.
+    STALE = re.compile(
+        r"[Tt]rục (1[–-][34]|2|1 đến trục 4) không đọc"
+        r"|riêng (cho )?(trục 5|giám định|giai đoạn giám định)"
+        r"|chỉ dùng cho trục 5"
+        r"|audit section only"
+        r"|\(axis 5 only\)|\(chỉ trục 5\)"
+    )
+
+    def yaml_of(self, slug):
+        sections = split_sections((GENRES_DIR / f"{slug}.md").read_text(encoding="utf-8"))
+        return yaml.safe_load(YAML_BLOCK.findall(sections[5][1])[0])
+
+    def test_each_partial_profile_points_at_a_full_one(self):
+        self.assertEqual(set(self.WRITE_WITH), PARTIAL_GENRES)
+        for slug, target in self.WRITE_WITH.items():
+            with self.subTest(genre=slug):
+                self.assertEqual(self.yaml_of(slug).get("write_with"), target)
+                self.assertIn(target, FULL_GENRES)
+                self.assertTrue((GENRES_DIR / f"{target}.md").is_file())
+
+    def test_full_profiles_do_not_declare_it(self):
+        for slug in sorted(FULL_GENRES):
+            with self.subTest(genre=slug):
+                self.assertNotIn("write_with", self.yaml_of(slug))
+
+    def test_schema_doc_explains_the_key_and_where_the_choice_is_recorded(self):
+        doc = SCHEMA_DOC.read_text(encoding="utf-8")
+        for token in ("`write_with`", "`constraints[]`", "`self_checks[]`",
+                      "`limitations[]`", "`warnings[]`"):
+            with self.subTest(token=token):
+                self.assertIn(token, doc)
+
+    def test_no_document_still_says_the_writing_axes_skip_partial_profiles(self):
+        paths = [ROOT / name for name in ("README.md", "README.vi.md", "GUIDE.md", "GUIDE.vi.md")]
+        for folder in ("shared", "docs", "skills"):
+            paths += sorted((ROOT / folder).rglob("*.md"))
+        for path in paths:
+            text = " ".join(path.read_text(encoding="utf-8").replace("*", "").split())
+            with self.subTest(path=path.relative_to(ROOT).as_posix()):
+                found = self.STALE.search(text)
+                self.assertIsNone(found, found and found.group(0))
+
+
+class WriteWithReachesEveryWritingStepTests(unittest.TestCase):
+    """Hồ sơ một phần chỉ dùng được khi từng bước viết biết theo `write_with`."""
+
+    def test_every_writing_step_names_the_key(self):
+        for relative in ("skills/01-context-architect/SKILL.md", "skills/02-cowriter/SKILL.md",
+                         "skills/03-critique/SKILL.md",
+                         "skills/04-humanizer/references/02-protected-zones.md"):
+            with self.subTest(file=relative):
+                self.assertIn("`write_with`", (ROOT / relative).read_text(encoding="utf-8"))
+
+    def test_the_editing_step_points_at_the_section_that_names_it(self):
+        skill = (ROOT / "skills/04-humanizer/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("thiếu `§4`: `references/02` mục 2", skill)
+        zones = (ROOT / "skills/04-humanizer/references/02-protected-zones.md").read_text(encoding="utf-8")
+        second = zones[zones.index("## 2. "):zones.index("## 3. ")]
+        self.assertIn("`write_with`", second)
+
+    def test_the_new_genre_checklist_asks_for_the_key(self):
+        self.assertIn("- [ ] Hồ sơ `partial` khai `write_with` trỏ một hồ sơ `full`.",
+                      (ROOT / "docs/GENRES.md").read_text(encoding="utf-8"))
+
+
+class BorrowedProfileRuleTests(unittest.TestCase):
+    """Dùng hồ sơ thay không được đổi thể loại của bài hay chấm oan thể loại đó."""
+
+    def read(self, relative):
+        return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+
+    def test_genre_stays_and_its_baseline_is_not_an_error(self):
+        doc = self.read("shared/genres/_schema.md")
+        self.assertIn(
+            "`genre` ở mọi file vẫn là slug của chính thể loại; không thay bằng slug của "
+            "`write_with`. Trục 3 không coi tín hiệu trong `genre_baseline` đó là lỗi.",
+            doc,
+        )
+
+    def test_the_user_is_told_which_profile_stands_in(self):
+        for relative in ("shared/genres/_schema.md",
+                         "skills/02-cowriter/references/04-anti-llm-patterns.md"):
+            with self.subTest(path=relative):
+                text = self.read(relative)
+                self.assertIn("nói với người dùng một câu", text)
+                self.assertIn("thể loại này chưa có hồ sơ viết riêng, đang dùng hồ sơ <slug>", text)
+
+    def test_criteria_that_cannot_apply_are_left_out_not_zeroed(self):
+        rubric = self.read("skills/03-critique/references/04-rubric-samples.md")
+        self.assertIn(
+            "Tiêu chí của hồ sơ dùng thay không áp được cho thể loại này (đề cương chưa có kết quả) "
+            "thì không đưa vào `criteria_scores[]`: không cho 0, không tự suy ra điểm; ghi tên tiêu "
+            "chí và lý do vào `limitations[]`.",
+            rubric,
+        )
+        self.assertIn("dựa dữ liệu thì lấy `research`, dựa lập luận thì lấy `essay`", rubric)
+        self.assertIn(
+            "phủ hết `criteria[]` áp được của `§3`", self.read("skills/03-critique/SKILL.md")
+        )
+
+    def test_critique_results_never_travel_without_their_limits(self):
+        command = self.read("commands/03-critique.md")
+        output = command.split("## Đầu ra", 1)[1].split("## ", 1)[0]
+        self.assertIn(
+            "Đưa kết quả chấm cho ai, dưới dạng nào, cũng kèm nguyên `limitations[]`; "
+            "`blind_referee: false` thì nói rõ.",
+            output,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

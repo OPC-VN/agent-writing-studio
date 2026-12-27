@@ -15,6 +15,8 @@ import re
 import unittest
 from pathlib import Path
 
+import yaml
+
 
 ROOT = Path(__file__).resolve().parents[2]
 COMMANDS = ROOT / "commands"
@@ -96,7 +98,7 @@ class HopDongThanBaiTests(unittest.TestCase):
     def test_tram_duoc_dinh_nghia_mot_cho(self):
         """`<trạm>` trong các lệnh là gốc station theo 5 bậc — `list.md` nói thứ tự và cách hỏi `doctor`."""
         text = doc("list")
-        for needle in ("`<trạm>`", "WS_AGENT_WRITING_STUDIO", "WRITING_STUDIO_DATA", "scripts/station_resolve.py root",
+        for needle in ("`<trạm>`", "WS_AGENT_WRITING_STUDIO", "WRITING_STUDIO_DATA", "scripts/station_resolve.py\" root",
                        "data-source"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)
@@ -159,6 +161,17 @@ class LenhGiaoDocxTests(unittest.TestCase):
                 for needle in ("--out", "DELIVERY", "PROJECT.md", "ô `exports`"):
                     self.assertIn(needle, text)
         self.assertIn("hai chỗ", doc("deliver-docx"))
+
+
+class TrungTenSkillTests(unittest.TestCase):
+    def test_lenh_trung_ten_skill_thi_mo_ta_bat_dau_bang_use_when(self):
+        # Danh mục của Claude hiện mô tả lệnh, không hiện mô tả skill trùng tên.
+        trung = sorted(ten for ten in MONG_DOI if (ROOT / "skills" / ten / "SKILL.md").is_file())
+        self.assertIn("03-critique", trung)
+        for ten in trung:
+            with self.subTest(lenh=ten):
+                mo_ta = yaml.safe_load(frontmatter(doc(ten)))["description"]
+                self.assertTrue(mo_ta.startswith("Use when "), mo_ta)
 
 
 if __name__ == "__main__":

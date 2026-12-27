@@ -1,7 +1,6 @@
-# Outline ba tầng — duyệt xong tầng ba mới được viết prose
+# Outline theo số tầng của thể loại — duyệt xong tầng cuối mới được viết prose
 
-Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo). Không chép mã, không chép prompt: ở đây chỉ có
-phương pháp.
+Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo).
 
 **Số tầng lẫn nghĩa của từng tầng đều không do file này quyết định.** Trục 2 đọc `outline_depth` và
 `outline_layers[]` ở `§2` của hồ sơ thể loại: `outline_depth` cho biết phải duyệt xong bao nhiêu
@@ -14,21 +13,14 @@ hồ sơ thắng file này: `novel.md` đi hồi → chương → cảnh, `blog.
 
 ## 1. Vì sao outline phải xong trước prose
 
-Viết prose trước rồi sửa dàn ý sau là cách rẻ nhất để tự lừa mình. Prose trôi chảy che được một
-dàn ý rỗng: câu chuyển đoạn nghe mượt làm hai ý không liên quan trông như có quan hệ nhân quả, và
-người viết — kể cả người đọc lại bản của chính mình — không còn thấy chỗ hổng nữa. Đây đúng là ca
-mà kịch bản [`03-essay-too-smooth.md`](../../../tests/skills/scenarios/03-essay-too-smooth.md) dựng ra
-để thử trục 3: bốn đoạn mượt mà nói lại cùng một điều.
-
-Outline còn là **chỗ duy nhất người dùng can thiệp rẻ**. Sửa một dòng ở tầng hai tốn một phút; sửa
-cùng ý đó sau khi đã có 900 chữ tốn một buổi, và thường kết thúc bằng vá víu thay vì viết lại.
+Prose trôi chảy che được một dàn ý rỗng, và sửa dàn ý rẻ hơn nhiều so với sửa bài đã viết.
 
 ## 2. Ba tầng của họ lập luận
 
 ### Tầng 1 — luận đề và các ý chính
 
 - **Luận đề** lấy nguyên văn `intent.thesis_one_sentence` trong `context.json`. Trục 2 **không tự
-  đặt lại luận đề**; thấy luận đề không phản bác được thì trả về trục 1, không tự sửa.
+  đặt lại lõi bài**. Dùng phép thử ở §1 như trục 1: bài lập luận cần câu phản bác được, truyện cần mong muốn, trở lực và điều có thể mất. Không đạt thì trả về trục 1.
 - **Ý chính**: mỗi ý là một **mệnh đề có thể sai**, không phải một chủ đề. `"Vai trò của dữ liệu"`
   là chủ đề. `"Học viên dùng AI làm bài về nhà vẫn học được, nếu bài kiểm tra chuyển sang khẩu vấn"`
   là mệnh đề — cãi lại được.
@@ -68,12 +60,15 @@ Tầng này là chỗ dàn ý thường chết, nên nó là tầng cuối cùng
 
 ## 3. Cổng duyệt
 
-Trục 2 **dừng lại và chờ người dùng** sau khi trình đủ ba tầng. Không có ngoại lệ "viết thử một
+Trục 2 **dừng lại và chờ người dùng** sau khi trình đủ `outline_depth` tầng. Không có ngoại lệ "viết thử một
 đoạn cho dễ hình dung": một đoạn prose đủ hay sẽ khoá luôn dàn ý trong đầu người duyệt.
 
-Trình dàn ý theo đúng ba tầng, kèm ba thứ để người duyệt quyết được:
+Trước khi trình, chạy [đọc thử bằng mắt độc giả](../../01-context-architect/references/02-reader-testing.md)
+và kèm ba câu hỏi họ sẽ hỏi.
 
-1. chỗ nào ở tầng ba đang trống, và trống thì đoạn nào sẽ phải hạ mức khẳng định;
+Trình dàn ý theo đúng các tầng của thể loại, kèm ba thứ để người duyệt quyết được:
+
+1. chỗ nào ở tầng cuối đang trống, và trống thì đoạn nào sẽ phải hạ mức khẳng định;
 2. tổng độ dài dự kiến so với ràng buộc;
 3. mục nào trong `context.json.intent.unresolved[]` vẫn chưa gỡ được.
 
@@ -86,5 +81,5 @@ thăm dò thì `outline_approved: false`, và bản đó **không được nộp
 
 - Không thay `context.json`. Thiếu bối cảnh thì quay lại trục 1.
 - Không chấm chất lượng. Chấm là việc của trục 3, sau khi có bản thảo.
-- Không giữ nguyên tầng ba khi viết. Prose phát hiện bằng chứng không đỡ nổi đoạn thì **sửa outline
+- Không giữ nguyên tầng cuối khi viết. Prose phát hiện bằng chứng không đỡ nổi đoạn thì **sửa outline
   rồi xin duyệt lại phần đã đổi**, chứ không âm thầm viết khác dàn ý đã duyệt.

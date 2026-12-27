@@ -20,12 +20,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILL = ROOT / "skills/04-humanizer/SKILL.md"
 REFERENCES = ROOT / "skills/04-humanizer/references"
 SCRIPT = ROOT / "skills/04-humanizer/scripts/polish_check.py"
-THANH_NGU = ROOT / "skills/04-humanizer/assets/idioms.json"
 TELLS = ROOT / "shared/rules/vi-ai-tells.json"
 SCENARIO = ROOT / "tests/skills/scenarios/04-human-formal-prose.md"
 
@@ -173,13 +174,116 @@ class ProtectedZoneTests(unittest.TestCase):
         for zone in ("Số liệu", "Trích dẫn nguyên văn", "Tên riêng", "frontmatter"):
             self.assertIn(zone, text, f"Thiếu vùng bảo vệ mặc định: {zone}")
 
-    def test_reference_scopes_the_fiction_exception_to_the_genre_profile(self):
+    def test_fiction_gets_no_exception_to_the_no_new_facts_rule(self):
+        """Truyện hư cấu không phải cửa thêm dữ kiện: `facts_added` rỗng ở mọi thể loại."""
         text = reference_text("02-protected-zones.md")
         self.assertIn("hư cấu", text)
         self.assertIn("không tự suy ra ngoại lệ", text)
+        flat = " ".join(text.split())
+        self.assertIn("không thêm, đổi hay xoá tình tiết nào", flat)
+        self.assertIn("`facts_added`/`facts_removed` vẫn phải rỗng", flat)
+        self.assertIn("Kể cả truyện.", skill_text())
+        schema = json.loads((ROOT / "shared/schemas/polish.schema.json").read_text(encoding="utf-8"))
+        for key in ("facts_added", "facts_removed"):
+            self.assertEqual(schema["properties"][key]["maxItems"], 0)
+        docs = [SKILL, ROOT / "shared/schemas/polish.schema.json", *sorted(REFERENCES.glob("*.md"))]
+        for path in docs:
+            with self.subTest(path=path.name):
+                joined = " ".join(path.read_text(encoding="utf-8").split())
+                self.assertNotIn("ngoại lệ hư cấu", joined.casefold())
+        self.assertIn("Luật áp cả cho truyện.", schema["description"])
+        self.assertIn("không thêm fact", " ".join(reference_text("01-two-pass-process.md").split()))
+
+
+class ExampleAndPointerTests(unittest.TestCase):
+    """Ví dụ trong hướng dẫn theo đúng luật của hướng dẫn; chỗ trỏ phải tới được."""
+
+    def test_every_after_example_adds_no_number_or_date(self):
+        quantity = re.compile(r"\d+(?:[.,/]\d+)*%?|\b(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|nửa)\s+(?:ngày|tuần|tháng|giờ)\b")
+        examples = []
+        for path in [SKILL, *sorted(REFERENCES.glob("*.md"))]:
+            examples += re.findall(
+                r'\*\*Trước:\*\*\s*"(.*?)".*?\*\*Sau:\*\*\s*"(.*?)"',
+                re.sub(r"\n>\s?", " ", path.read_text(encoding="utf-8")),
+                re.S,
+            )
+        self.assertTrue(examples, "không còn ví dụ Trước/Sau nào để kiểm")
+        for before, after in examples:
+            with self.subTest(after=after[:40]):
+                self.assertEqual(set(quantity.findall(after)) - set(quantity.findall(before)), set())
+
+    def test_the_examples_are_kept_word_for_word(self):
+        """So chữ số không thấy «ba phòng ban» hay một tên riêng chèn vào câu «Sau»; sửa ví dụ thì sửa ca."""
+        examples = []
+        for path in [SKILL, *sorted(REFERENCES.glob("*.md"))]:
+            examples += re.findall(
+                r'\*\*Trước:\*\*\s*"(.*?)".*?\*\*Sau:\*\*\s*"(.*?)"',
+                " ".join(re.sub(r"\n>\s?", " ", path.read_text(encoding="utf-8")).split()),
+            )
+        self.assertEqual([(
+            "Việc nhà trường đưa phần mềm vào duyệt đơn nghỉ học từ tháng 3/2026 đóng vai trò quan trọng, "
+            "giúp thời gian duyệt một đơn giảm từ hai ngày xuống nửa ngày.",
+            "Từ tháng 3/2026, nhà trường duyệt đơn nghỉ học bằng phần mềm. Nhờ đó, thời gian duyệt một đơn "
+            "giảm từ hai ngày xuống nửa ngày.",
+        )], examples)
+
+    def test_the_new_number_warning_keeps_its_old_instruction(self):
+        warning = load_polish_check().check_new_tokens("Họp ngày 12/9.", "Họp ngày 30/9.")[0]
+        self.assertIn("mỗi token phải chỉ được chỗ tương ứng trong bản trước, chỉ không được thì đó là fact thêm",
+                      warning)
+
+    def test_only_a_ready_profile_wins_where_the_skill_loads_it(self):
+        flat = " ".join(skill_text().split())
+        self.assertIn("writer profile (`ready` thì **thắng**; 1–2 bài mẫu chỉ gợi ý);", flat)
+        self.assertNotIn("bài mẫu thắng", flat)
+        self.assertIn("## 4. Hồ sơ `ready` thắng mọi luật", reference_text("01-two-pass-process.md"))
+
+    def test_shipped_files_point_at_no_missing_results_folder(self):
+        """`docs/results/` không nằm trong repo; chỉ `vi-ai-tells.json` được ghi nó làm mã nguồn gốc."""
+        scanned = [
+            path
+            for folder in ("skills", "shared")
+            for path in sorted((ROOT / folder).rglob("*"))
+            if path.suffix in {".md", ".py", ".json"} and path.name != "vi-ai-tells.json"
+        ]
+        self.assertIn(SCRIPT, scanned)
+        for path in scanned:
+            with self.subTest(path=path.relative_to(ROOT).as_posix()):
+                self.assertNotIn("docs/results", path.read_text(encoding="utf-8"))
+
+    def test_self_check_question_is_about_the_reader_not_the_tell_list(self):
+        text = skill_text()
+        self.assertIn("*còn câu nào làm người đọc khựng hay lệch giọng tác giả?*", text)
+        self.assertNotIn("còn câu nào khớp tell", text)
+
+    def test_the_forensics_axis_reads_blind_first_then_compares(self):
+        text = " ".join(skill_text().split())
+        self.assertIn("rục 5 đọc mù trước, đối chiếu bản tự khai sau.", text)
+        self.assertNotIn("phải chạy mù", text)
+
+    def test_only_a_ready_profile_beats_every_rule(self):
+        flat = " ".join(reference_text("01-two-pass-process.md").split())
+        self.assertIn("Khi có writer profile `status: ready` (dựng từ ≥3 bài chính chủ): **bài mẫu thắng**.", flat)
+        self.assertNotIn("đưa 1–3 bài cũ", flat)
+
+
 
 
 class ErrorMapTests(unittest.TestCase):
+    def test_every_family_outside_the_map_has_a_fix_in_the_registry(self):
+        text = reference_text("04-error-fix-map.md")
+        self.assertIn("Họ tell không có trong bảng: đọc thẳng cột `fix` của nó trong `shared/rules/vi-ai-tells.json`.",
+                      " ".join(text.split()))
+        mapped = set()
+        for line in text.splitlines():
+            if line.startswith("|"):
+                mapped |= set(re.findall(r"`(T\d{2})`", line))
+        outside = [e for e in json.loads(TELLS.read_text(encoding="utf-8"))["entries"] if e["id"] not in mapped]
+        self.assertTrue(outside)
+        for entry in outside:
+            with self.subTest(tell=entry["id"]):
+                self.assertTrue(entry["fix"].strip() or entry["status"] == "needs_corpus")
+
     def test_error_map_points_at_the_existing_table_instead_of_copying_it(self):
         text = reference_text("04-error-fix-map.md")
         self.assertIn("10-report-template-and-fixes.md", text)
@@ -309,63 +413,46 @@ class SpellingReferenceTests(unittest.TestCase):
         self.assertIn("nói về **người gõ**", text)
 
 
-class IdiomAssetTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.data = json.loads(THANH_NGU.read_text(encoding="utf-8"))
+class KeptWordingTests(unittest.TestCase):
+    def test_skill_keeps_spelling_optional_and_self_installed(self):
+        self.assertIn("[Chính tả](references/05-spelling.md): tuỳ chọn, tự cài.", skill_text())
 
-    def test_attribution_names_repo_license_and_pinned_sha(self):
-        attribution = self.data["attribution"]
-        self.assertIn("ReML-AI/VIVID", attribution["source_repo"])
-        self.assertEqual(attribution["license"], "MIT")
-        self.assertRegex(attribution["repo_commit"], r"^[0-9a-f]{40}$")
-        self.assertRegex(attribution["source_file_blob_sha"], r"^[0-9a-f]{40}$")
-
-    def test_attribution_carries_the_mit_notice_it_is_required_to_carry(self):
-        """MIT đặt đúng MỘT điều kiện: giữ notice khi phân phối lại. Không giữ là vi phạm."""
-        attribution = self.data["attribution"]
-        self.assertRegex(attribution["copyright_notice"], r"(?i)^copyright \(c\) \d{4} ")
-        notice = attribution["license_notice"]
-        self.assertIn("Permission is hereby granted", notice)
+    def test_vision_forbids_sprinkling(self):
         self.assertIn(
-            "The above copyright notice and this permission notice shall be included",
-            notice,
-            "Thiếu đúng câu ràng buộc của MIT thì notice chỉ là trang trí",
+            "**Thuần Việt hóa:** Ưu tiên từ và nhịp câu của chính tác giả; không chêm thành ngữ để bài nghe giống "
+            "người viết.",
+            (ROOT / "docs/VISION.md").read_text(encoding="utf-8"),
         )
-        self.assertIn("WITHOUT WARRANTY OF ANY KIND", notice)
 
-    def test_subset_is_selective_not_the_whole_corpus(self):
-        selection = self.data["selection"]
-        self.assertEqual(selection["selected"], len(self.data["entries"]))
-        self.assertLess(
-            selection["selected"],
-            selection["source_total"] // 10,
-            "Tập con phải là tập con thật, không phải bê cả kho vào",
+
+class ExcludedPatternTests(unittest.TestCase):
+    """Lý do loại chỉ ở dữ liệu; tài liệu nêu tên năm mẫu và điều cấm, không chép lại bảng."""
+
+    def test_the_registry_holds_all_five_with_a_reason(self):
+        excluded = json.loads(TELLS.read_text(encoding="utf-8"))["excluded_patterns"]
+        self.assertEqual(
+            {item["source"]: item["name"] for item in excluded},
+            {
+                "studio:catalog#14": "em dash / en dash",
+                "studio:catalog#15": "in đậm quá tay",
+                "studio:catalog#17": "Title Case",
+                "studio:catalog#19": "ngoặc kép cong",
+                "studio:catalog#26": "cặp gạch nối",
+            },
         )
-        self.assertTrue(selection["criteria_keep"])
-        self.assertTrue(selection["criteria_drop"])
+        for item in excluded:
+            with self.subTest(name=item["name"]):
+                self.assertTrue(item["why"].strip())
 
-    def test_every_entry_has_the_four_required_fields(self):
-        seen = set()
-        for entry in self.data["entries"]:
-            with self.subTest(entry=entry.get("id")):
-                for field in ("id", "thanh_ngu", "nghia", "ngu_canh", "the_loai"):
-                    self.assertTrue(entry.get(field), f"Thiếu trường {field}")
-                self.assertNotIn(entry["id"], seen, "id trùng")
-                seen.add(entry["id"])
-
-    def test_every_declared_genre_is_allowed_and_research_is_excluded(self):
-        allowed = set(self.data["the_loai_hop_le"])
-        self.assertNotIn("research", allowed, "§4 của research.md cấm thêm sắc thái đánh giá")
-        for entry in self.data["entries"]:
-            with self.subTest(entry=entry["id"]):
-                self.assertFalse(set(entry["the_loai"]) - allowed)
-
-    def test_usage_rules_forbid_sprinkling_idioms(self):
-        rules = " ".join(self.data["usage_rules"])
-        self.assertIn("THAY THẾ", rules)
-        self.assertIn("research", rules)
-        self.assertIn("Writer profile thắng", rules)
+    def test_the_reference_only_names_them_and_forbids_editing_for_them(self):
+        flat = " ".join(reference_text("03-anti-overcorrection.md").split())
+        self.assertIn(
+            "Danh mục tell đã loại năm mẫu, lý do ở `excluded_patterns[]` của `shared/rules/vi-ai-tells.json`: "
+            "**Em dash / en dash**, **Ngoặc kép cong**, **Title Case**, **mật độ in đậm**, **cặp gạch nối**. "
+            "Không sửa câu nào vì các mẫu này.",
+            flat,
+        )
+        self.assertNotIn("Vì sao loại", flat)
 
 
 class TellRegistryTests(unittest.TestCase):
@@ -397,6 +484,101 @@ class TellRegistryTests(unittest.TestCase):
         names = " ".join(item["name"] for item in self.data["excluded_patterns"]).lower()
         self.assertIn("em dash", names)
         self.assertIn("ngoặc kép cong", names)
+
+
+class ExternalTextTests(unittest.TestCase):
+    """Bài ngoài (không có draft.meta.json): một luật ở skill, tài liệu chế độ, hai lệnh và script."""
+
+    WARNING = "Bài không có `draft.meta.json`: không có bản tự khai đi kèm; bài đã qua biên tập máy."
+
+    @staticmethod
+    def flat(path):
+        return " ".join((ROOT / path).read_text(encoding="utf-8").split())
+
+    def test_skill_and_command_tie_the_record_to_draft_meta(self):
+        command = self.flat("commands/04-humanize.md")
+        self.assertIn("Chỉ khi có `draft.meta.json`", self.flat("skills/04-humanizer/references/06-output-modes.md"))
+        self.assertEqual(command.count("(chỉ khi có `draft.meta.json`)"), 2)
+        self.assertIn("và, khi có `draft.meta.json`, bản tự khai trước", command)
+        self.assertEqual(self.flat("commands/deliver-docx.md").count("(khi có bản tự khai)"), 2)
+        self.assertIn(self.WARNING, command)
+        for needle in ("không phát `polished.provenance.json`", "chú thích cuối bài", "không bịa mã băm"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, command)
+        self.assertIn("không xuất bản tự khai, không bịa mã băm", self.flat("skills/04-humanizer/SKILL.md"))
+        self.assertIn("**bản xem trước**, không `--review`, không `--provenance`, và nói rõ bài đã qua biên tập máy",
+                      self.flat("commands/deliver-docx.md"))
+
+    def test_recipient_and_caller_are_told(self):
+        for path in ("commands/04-humanize.md", "commands/deliver-docx.md"):
+            with self.subTest(path=path):
+                self.assertIn("Đề nghị người dùng báo lại điều này cho người nhận.", self.flat(path))
+        modes = self.flat("skills/04-humanizer/references/06-output-modes.md")
+        for needle in ("Bài ngoài: trả câu cảnh báo cho bên gọi trong trường dữ liệu, không bỏ qua.",
+                       "Thiếu `draft.meta.json` mà thư mục ca có `context.json` hoặc `draft.md`: hỏi người dùng bài "
+                       "do studio viết hay đưa từ ngoài vào.",
+                       "Do studio viết thì dừng, cùng tác giả dựng lại bản tự khai, không đoán, không coi là bài ngoài.",
+                       "Từ ngoài thì theo luật bài ngoài, ghi lời khai vào `source_declared.user_statement`.",
+                       "trừ khi người dùng nói rõ muốn nhận `.md`",
+                       "Có bản tự khai thì nó đi cùng bản giao (`--provenance`), không bỏ lại ở thư mục ca."):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, modes)
+        self.assertIn("không `--review`, không `--provenance`", self.flat("commands/deliver-docx.md"))
+
+    def test_guides_follow_the_same_rule(self):
+        vi, en = self.flat("GUIDE.vi.md"), self.flat("GUIDE.md")
+        self.assertNotIn("diff cạnh nó", vi)
+        self.assertNotIn("diff beside it", en)
+        self.assertIn("diff ở thư mục ca", vi)
+        self.assertIn("diff in the case folder", en)
+        self.assertIn("`polished.provenance.json` (chỉ khi có `draft.meta.json`", vi)
+        self.assertIn("`polished.provenance.json` (only when there is a `draft.meta.json`", en)
+
+    def test_user_declared_text_with_a_record_exits_one(self):
+        module = load_polish_check()
+        fixture = ROOT / "tests/shared/branch_samples/polish-external.json"
+        record = {"schema_version": "1.0", "genre": "essay", "stylometric_polish": True,
+                  "origin": {"sentences_total": 1, "machine_pct": 100, "machine_edited_pct": 0, "human_pct": 0},
+                  "model": {"name": "test"}, "draft_meta_sha256": "0" * 64}
+        with tempfile.TemporaryDirectory() as tmp:
+            text = Path(tmp) / "bai.md"
+            text.write_text("Một câu đủ dài để không ai nhầm nó với mảnh cụt.", encoding="utf-8")
+            module.provenance_path_for(text).write_text(json.dumps(record), encoding="utf-8")
+            diff = Path(tmp) / "polish.diff.json"
+            diff.write_bytes(fixture.read_bytes())
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = module.main(["--before", str(text), "--after", str(text), "--diff", str(diff)])
+            self.assertEqual(code, 1)
+            warnings = str(json.loads(diff.read_text(encoding="utf-8"))["warnings"])
+            self.assertIn("user_declared", warnings)
+            self.assertIn("ca có `draft.meta.json` thì sửa `source_declared.how` thành `draft_meta` và giữ bản "
+                          "tự khai; không có thì gỡ bản đó và nói cho người dùng.", warnings)
+
+    def test_each_record_goes_to_its_own_file(self):
+        for path in ("skills/04-humanizer/SKILL.md", "commands/04-humanize.md"):
+            with self.subTest(path=path):
+                text = self.flat(path)
+                self.assertIn("`review-manifest.json`", text)
+                self.assertIn("`polish.diff.json`", text)
+                self.assertNotIn("Ghi `inventory`", text)
+
+    def test_external_text_exits_one_and_says_why(self):
+        module = load_polish_check()
+        fixture = ROOT / "tests/shared/branch_samples/polish-external.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            text = Path(tmp) / "bai.md"
+            text.write_text("Một câu đủ dài để không ai nhầm nó với mảnh cụt.", encoding="utf-8")
+            diff = Path(tmp) / "polish.diff.json"
+            diff.write_bytes(fixture.read_bytes())
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = module.main(["--before", str(text), "--after", str(text), "--diff", str(diff)])
+            self.assertEqual(code, 1)
+            warnings = json.loads(diff.read_text(encoding="utf-8"))["warnings"]
+            self.assertIn(self.WARNING, warnings)
+            joined = " ".join(str(w) for w in warnings)
+            self.assertIn("Không có bản tự khai", joined)
+            self.assertIn("Bài ngoài không có `draft.meta.json` thì không xuất file này", joined)
+            self.assertEqual(list(Path(tmp).glob("*.provenance.json")), [])
 
 
 class PolishCheckTests(unittest.TestCase):
@@ -486,6 +668,22 @@ class PolishCheckTests(unittest.TestCase):
             "Nếu danh mục tell đã phủ cả TEMPLATES thì test này phải được viết lại, "
             "không phải xoá: điểm cần khoá là §5 vẫn được đọc",
         )
+
+    def test_section_five_signals_are_exactly_the_yaml_list(self):
+        genres = ROOT / "shared/genres"
+        slugs = sorted(path.stem for path in genres.glob("*.md") if path.stem != "_schema")
+        self.assertEqual(len(slugs), 9)
+        for slug in slugs:
+            text = (genres / f"{slug}.md").read_text(encoding="utf-8")
+            section = text[re.search(r"(?m)^## 5\.", text).end():]
+            block = re.search(r"(?ms)^```yaml\n(.*?)^```", section).group(1)
+            expected = len(yaml.safe_load(block)["genre_baseline"]["normal_signals"])
+            with self.subTest(genre=slug, newline="LF"):
+                self.assertEqual(len(self.module.genre_normal_signals(slug)), expected)
+            with tempfile.TemporaryDirectory() as folder:
+                (Path(folder) / f"{slug}.md").write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
+                with self.subTest(genre=slug, newline="CRLF"):
+                    self.assertEqual(len(self.module.genre_normal_signals(slug, Path(folder))), expected)
 
     def test_missing_genre_profile_is_reported_as_unknown_not_as_no_baseline(self):
         self.assertIsNone(self.module.genre_normal_signals("khong-co-the-loai-nay"))
@@ -682,6 +880,84 @@ class NewTokenTests(unittest.TestCase):
         after = "Trường có 1000 học sinh. Mỗi lớp có 0.5 suất ăn dự phòng."
         self.assertEqual(self.module.new_tokens(before, after)["numbers"], [])
 
+    def assert_number_pairs(self, pairs, warns):
+        for before, after in pairs:
+            with self.subTest(before=before, after=after):
+                found = self.module.new_tokens(f"Có {before} đơn vị.", f"Có {after} đơn vị.")
+                self.assertEqual(bool(found["numbers"]), warns, found["numbers"])
+
+    def test_a_changed_value_is_reported(self):
+        self.assert_number_pairs([
+            ("1,5", "15"), ("0,125", "125"), ("0.125", "125"), ("1,5%", "15%"), ("2,75", "275"),
+            ("1.000", "1,000"), ("1,000", "1.000"), ("1,000", "1000"), ("1,000", "1"), ("1,500", "1,5"),
+            ("1.500", "1,5"), ("1.234,5", "12345"), ("20.11.2017", "20112017"), ("5%", "5"),
+            ("1.10", "1.1"), ("2.10", "2.1"), ("3.0", "3"),
+        ], warns=True)
+
+    def test_three_digits_after_the_last_of_two_separator_kinds_stay_ambiguous(self):
+        """`1.500,000` đọc được hai cách (một nghìn năm trăm, hoặc một triệu rưỡi kiểu gõ lẫn): thà báo thừa."""
+        self.assert_number_pairs([
+            ("1.500,000", "1.500"), ("1,500.000", "1.500"), ("1.500.000,000", "1.500.000"),
+            ("1.234,567", "1234567"), ("1234.567", "1234567"),
+        ], warns=True)
+
+    def test_three_digits_after_a_single_mark_behind_a_long_head_stay_ambiguous(self):
+        """`1500,000`: phần lẻ ba chữ số hay một nhóm nghìn gõ thiếu dấu? Đọc được hai cách."""
+        self.assert_number_pairs([("1500,000", "1500")], warns=True)
+        self.assert_number_pairs([("1500,50", "1500,5")], warns=False)
+        for kept in ("1500,000", "1500.000", "12500,500"):
+            with self.subTest(kept=kept):
+                self.assertEqual(self.module._normalise_number(kept), kept)
+
+    def test_only_the_spelling_of_a_number_changed(self):
+        self.assert_number_pairs([
+            ("1.000", "1000"), ("1,5", "1.5"), ("1,50", "1,5"), ("0,5", "0.5"), ("0,500", "0,5"),
+            ("1.234.567", "1234567"), ("1,234,567", "1.234.567"), ("1.234,5", "1,234.5"),
+            ("12/9", "12/9"), ("63,5%", "63.5%"),
+        ], warns=False)
+
+    def test_over_reporting_that_is_accepted_on_purpose(self):
+        """Giá trị không đổi mà vẫn báo: cái giá để không bỏ lọt `1.10` → `1.1`. Đừng «sửa»."""
+        self.assert_number_pairs([("0.50", "0.5"), ("1,50", "1.50")], warns=True)
+
+    def test_each_rule_of_the_normal_form(self):
+        same = (
+            ("1.000", "1000"), ("1.234.567", "1234567"), ("1,234,567", "1.234.567"),
+            ("1,5", "1.5"), ("1,50", "1.5"), ("0,1250", "0.125"), ("1.234,5", "1,234.5"),
+            ("1.234,5", "1,234.50"), ("1.000/2,50", "1000/2,5"), ("1.000%", "1000%"),
+        )
+        different = (
+            ("1,000", "1.000"), ("1,000", "1000"), ("1,000", "1"), ("1.10", "1.1"), ("3.0", "3"),
+            ("0,125", "125"), ("12/9", "129"),
+        )
+        normal = self.module._normalise_number
+        for left, right in same:
+            with self.subTest(same=(left, right)):
+                self.assertEqual(normal(left), normal(right))
+        for left, right in different:
+            with self.subTest(different=(left, right)):
+                self.assertNotEqual(normal(left), normal(right))
+        for not_a_number in ("20.11.2017", "1.2.3", "1,000,5", "12.34,5"):
+            with self.subTest(kept=not_a_number):
+                self.assertEqual(normal(not_a_number), not_a_number)
+
+    def test_second_review_ambiguous_spelling_and_normalised_value_have_distinct_keys(self):
+        self.assert_number_pairs([
+            ("1234.567", "1234,5670"), ("1234,5670", "1234.567"),
+            ("1500.125", "1.500,1250"), ("1.500,1250", "1500.125"),
+        ], warns=True)
+        self.assert_number_pairs([("1234.567", "1234.567"), ("1500.125", "1500.125")], warns=False)
+
+    def test_an_ambiguous_number_warning_asks_for_a_human(self):
+        warnings = self.module.check_new_tokens("Có 1,000 đơn vị.", "Có 1.000 đơn vị.")
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("đưa vào `facts_added` và dừng", warnings[0])
+        self.assertTrue(warnings[0].endswith(
+            "Số có thể vẫn nằm ở bản trước dưới cách viết khác: `1,000` đọc được hai cách (một nghìn "
+            "hoặc một phẩy không), còn `0.50` và `0.5` được coi là khác nhau; giá trị không đổi thì cần "
+            "người xác nhận rồi mới đi tiếp."
+        ), warnings[0])
+
     def test_splitting_a_sentence_does_not_invent_a_name(self):
         """Tách câu đẩy một từ lên đầu câu; tiếng Việt viết hoa đầu câu nên đó không phải tên mới."""
         before = "Cô Hoa dạy lớp 6A và thầy Nam dạy lớp 6B trong học kỳ này."
@@ -742,6 +1018,40 @@ class NewTokenTests(unittest.TestCase):
             self.assertIn("Viện", output)
 
 
+class BanSentencePinTests(unittest.TestCase):
+    """Câu cấm và câu giới hạn chỉ còn chữ giữ: so nguyên câu."""
+
+    def assert_all(self, text, sentences):
+        text = " ".join(text.split())
+        for sentence in sentences:
+            with self.subTest(sentence=sentence[:40]):
+                self.assertIn(sentence, text)
+
+    def test_the_skill_bans(self):
+        self.assert_all(skill_text(), (
+            "- **Chỉ chạy khi biết nguồn gốc bài:** `draft.meta.json` của trục 2, hoặc người dùng tự khai; thiếu thì "
+            "dừng và hỏi.",
+            "- **Không đổi mức mạnh của khẳng định,** kể cả khi `must_fix` đòi hạ",
+        ))
+
+    def test_a_blocking_item_is_still_not_edited(self):
+        self.assert_all(reference_text("02-protected-zones.md"), ("1. **Không sửa.** Kể cả khi `blocking: true`.",))
+
+    def test_the_cliche_measurement_states_its_sample_size(self):
+        self.assert_all(reference_text("03-anti-overcorrection.md"), (
+            "§2 đã đo trên một cặp bài (một của người, một bị nghi vấn):",
+        ))
+
+    def test_the_number_check_states_what_it_cannot_see(self):
+        self.assert_all((ROOT / "skills/04-humanizer/scripts/polish_check.py").read_text(encoding="utf-8"), (
+            "Giới hạn, phép so chỉ nhìn chữ số và dấu phân cách nên các ca sau VẪN IM: đổi dấu âm (`-5` → `5`); đổi "
+            "đơn vị hay chữ đi kèm (`1,5 tỷ` → `1,5 triệu`, `100k` → `100`); ngày viết bằng chấm đổi sang phẩy "
+            "(`1.5` → `1,5`); `1.500` theo lối Anh (một phẩy năm) đổi thành `1500`, vì lối Việt đọc đó là một nghìn "
+            "năm trăm.",
+            "So theo tập số, nên `1,5` → `15` vẫn lọt nếu `15` đã có ở chỗ khác trong bản trước.",
+        ))
+
+
 class ScenarioTests(unittest.TestCase):
     def test_formal_human_scenario_protects_the_report_skeleton(self):
         self.assertTrue(SCENARIO.is_file(), "Thiếu kịch bản 04-human-formal-prose.md")
@@ -763,6 +1073,21 @@ class ScenarioTests(unittest.TestCase):
         text = SCENARIO.read_text(encoding="utf-8")
         self.assertIn("facts_added", text)
         self.assertIn("stylometric_polish", text)
+
+
+class ReadyProfileWinsTests(unittest.TestCase):
+    """Hồ sơ `ready` mới thắng; vài bài mẫu chỉ là gợi ý. Cùng một nghĩa ở ba nơi."""
+
+    RULE = "hồ sơ giọng `ready` (dựng từ ≥3 bài chính chủ) thắng mọi quy tắc style; 1–2 bài mẫu chỉ gợi ý"
+
+    def test_the_three_documents_state_the_same_condition(self):
+        root = Path(__file__).resolve().parents[2]
+        for relative in ("docs/GENRES.md", "shared/genres/_schema.md",
+                         "skills/01-context-architect/references/04-voice-calibration.md"):
+            text = " ".join((root / relative).read_text(encoding="utf-8").split())
+            with self.subTest(file=relative):
+                self.assertIn(self.RULE, text)
+                self.assertNotRegex(text, r"bài mẫu của người viết thắng mọi")
 
 
 if __name__ == "__main__":

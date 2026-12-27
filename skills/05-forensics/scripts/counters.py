@@ -61,7 +61,7 @@ TEMPLATES = {
     # Hai khuôn dưới đây thêm sau ca `ca-mau-01` (cổng Phase 5). Trên bài đó, người viết
     # nhận ra cả hai là mặc định của chính mình, người chấm mù bắt được một lượt (đọc thành lỗi lập
     # luận, không thành khuôn lặp), còn `template_repeats` trả về {} — danh mục cũ quá hẹp để tật
-    # thành số. Xem docs/results/self-audit-ca-mau-01.md §5 mục 2 và 3.
+    # thành số.
     #
     # `(?-i: … )` tắt IGNORECASE cục bộ: `template_repeats` chạy với re.I, mà không tắt thì "AI"
     # khớp \bai\b và mọi câu nhắc tới AI thành ứng viên khuôn phân đôi.
@@ -289,20 +289,32 @@ def assembly_marks(text):
             marks["lone_summary"] = {"summaries": len(summaries), "chapters": len(set(chapters))}
     return marks
 
+# KIỂU BỎ DẤU. Một phép đếm chung cho trục 5 và hồ sơ giọng (profile_build.py gọi lại hàm này).
+#   kiểu CŨ  đặt dấu lên nguyên âm ĐẦU:  hòa · khỏe · thủy
+#   kiểu MỚI đặt dấu lên nguyên âm CHÍNH: hoà · khoẻ · thuỷ
+# Luật đếm: chuẩn hoá NFC trước (chữ gõ tổ hợp vẫn đếm được); chỉ tính ÂM TIẾT MỞ của ba vần
+# oa, oe, uy (toán, khoảng, hoạt, hoài, huyện viết giống nhau ở cả hai kiểu); loại vần sau `q`
+# (`qu` trong quý, quỳ, quỷ là phụ âm đầu); không phân biệt hoa thường.
+# Giới hạn đã biết: tên nước ngoài như Chloé, Zoé, Noé hay chữ boá bị tính là kiểu mới, và năm lượt
+# như vậy đủ để profile_build.py gán nhãn «new» cho bài không có bằng chứng nào khác.
+_HET_VAN = r"(?![0-9A-Za-zÀ-ỹĐđ])"
+_DAU_CU = re.compile(rf"(?<!q)(?:[òóỏõọ][ae]|[ùúủũụ]y){_HET_VAN}", re.I)
+_DAU_MOI = re.compile(rf"(?<!q)(?:o[àáảãạèéẻẽẹ]|u[ỳýỷỹỵ]){_HET_VAN}", re.I)
+
+def tone_marks(text):
+    text = unicodedata.normalize("NFC", text)
+    return {"old": len(_DAU_CU.findall(text)), "new": len(_DAU_MOI.findall(text))}
+
 def unicode_scan(text):
     hidden = {n: text.count(c) for n, c in
               [("NBSP", " "), ("ZWSP", "​"), ("ZWNJ", "‌"),
                ("narrow_NBSP", " "), ("soft_hyphen", "­"),
                ("em_dash", "—"), ("curly_quote", "“")]}
     cyr = len(re.findall(r"[аеорсхАЕО]", text))
-    # FIX: "quý/quỹ/quỳ" là CHÍNH TẢ BẤT BIẾN, không phải lựa chọn kiểu dấu -> loại ngữ cảnh sau "q".
-    # FIX: thiếu re.I khiến "Ủy ban" (cực phổ biến trong văn hành chính) vô hình.
-    old = len(re.findall(r"(?<![qQ])(hòa|òa|úy|ùy|ủy|ũy|ụy)", text, re.I))
-    new = len(re.findall(r"(?<![qQ])(hoà|oà|uý|uỳ|uỷ|uỹ|uỵ)", text, re.I))
+    tone = tone_marks(text)
     return {"hidden_chars": {k: v for k, v in hidden.items() if v},
             "cyrillic_homoglyph": cyr,
-            "tone_style": {"old": old, "new": new,
-                           "mixed": bool(old and new)},
+            "tone_style": {**tone, "mixed": bool(tone["old"] and tone["new"])},
             "note": "NFC/NFD đã bị bác bỏ: Word tự chuẩn hoá NFC khi lưu"}
 
 def injection_scan(text):
@@ -371,7 +383,7 @@ def analyse(text, meta=None, sents=None):
         "G4_chuan_muc_the_loai": {
             "canonical_citations": {"count": len(canon), "per_1000_syllables": per_k(len(canon))},
             "note": "Ý nghĩa phụ thuộc THỂ LOẠI. Bài chính luận bảo vệ nền tảng tư tưởng mà "
-                    "thân bài gần như không trích kinh điển là bất thường mạnh. "
+                    "thân bài gần như không trích kinh điển là thiếu một yêu cầu; không nói ai viết. "
                     "Xem references/01 trục 4.",
         },
         "G5_lap_rap": assembly_marks(text),
@@ -397,7 +409,8 @@ def analyse(text, meta=None, sents=None):
             "created": meta.get("created"), "modified": meta.get("modified"),
             "ocr": meta.get("ocr", False),
             "note": "TotalTime PHẢI đọc theo tỷ lệ độ dài. Thấp KHÔNG phải bằng chứng gian lận "
-                    "(Google Docs/WPS/Word Online đều cho ~0). Cao là bằng chứng BÊNH VỰC.",
+                    "(Google Docs/WPS/Word Online đều cho ~0). TotalTime "
+                    "cao là dữ kiện có lợi cho tác giả, nên nêu; không tự chứng minh ai viết.",
         }
         if meta.get("ocr"):
             out["unicode"] = {

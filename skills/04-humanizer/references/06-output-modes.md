@@ -23,8 +23,9 @@ là *nhúng-trong-task*. Còn phân vân thì hỏi một câu.
 Không được im lặng giao mỗi bản mới. Ở chế độ này người dùng không có file để mở đối chiếu, nên phần
 diff là thứ duy nhất chứng minh trục 4 đã sửa gì; giấu nó đi là biến biên tập thành phép màu.
 
-Văn bản dán vào không có `sentences.json`: sinh `sentence_id` cho lượt đó và **in kèm bảng số câu**,
-để người dùng tra được. Không tự đếm câu trong đầu rồi ghi một con số không ai kiểm được.
+Văn bản dán vào không có `sentences.json`: lưu nó vào thư mục ca, chạy
+`python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <thư-mục-ca>`, và **in kèm bảng số
+câu** để người dùng tra được. Không tự đếm câu.
 
 ---
 
@@ -37,22 +38,21 @@ Văn bản dán vào không có `sentences.json`: sinh `sentence_id` cho lượt
   hoặc trong code, **bỏ qua đoạn đó** và ghi vào `warnings[]` thay vì sửa khéo.
 - Không chèn bình luận, không chèn dấu vết sửa, không đổi cách xuống dòng của phần không sửa. File
   sau khi ghi phải `diff` được với file trước và chỉ hiện đúng những dòng văn xuôi đã sửa.
-- `polish.diff.json` và `polished.provenance.json` ghi **cạnh** file đích, không chèn vào trong nó.
-  Trường hợp không được phép tạo file phụ: chèn provenance dưới dạng HTML-comment ở cuối file.
+- Chỉ khi có `draft.meta.json`: bản tự khai tên `<tên file đích>.provenance.json` (bài `a.polished.md` →
+  `a.polished.provenance.json`) ghi **cạnh** file đích, không chèn vào trong nó. Trường hợp không được phép
+  tạo file phụ: chèn provenance dưới dạng HTML-comment `<!-- provenance: {…} -->` ở cuối file.
+  Thiếu `draft.meta.json` mà thư mục ca có `context.json` hoặc `draft.md`: hỏi người dùng bài do studio viết
+  hay đưa từ ngoài vào. Do studio viết thì dừng, cùng tác giả dựng lại bản tự khai, không đoán, không coi là
+  bài ngoài. Từ ngoài thì theo luật bài ngoài, ghi lời khai vào `source_declared.user_statement`.
+- `polish.diff.json`, meta và bản trung gian ở lại thư mục ca: `<slug>/` dưới đường từ
+  `python "<gốc_plugin>/scripts/station_resolve.py" slot work`, hoặc `./workspaces/<slug>/` ở chế độ mặc định.
 - Ghi đè file gốc chỉ khi người dùng nói rõ. Mặc định ghi sang `<tên>.polished.<đuôi>`.
-- **Đích giao vs kho gốc.** **Bản giao** (file đích + sidecar) ghi **chính xác vào thư mục người dùng
-  đang làm việc hoặc đã chỉ định** — đó là nơi họ đọc và quản lý. Chưa có thư mục nào được chỉ định
-  thì hỏi một câu, đừng tự chọn hộ. Toàn bộ **file làm việc** của ca (`polish.diff.json`, meta, bản
-  trung gian) vẫn nằm trong `<slug>/` dưới đường từ
-  `python "<gốc_plugin>/scripts/station_resolve.py" slot work` hoặc `./workspaces/<slug>/` ở chế độ
-  mặc định. Station là **xưởng cục bộ của agent**;
-  bản trong thư mục người dùng là bản chép để giao. Sửa tiếp thì sửa từ ca trong station rồi giao
-  lại, không biến bản chép thành nguồn thứ hai.
-- **Giao thành phẩm thì mặc định là `.docx`.** Khi bản sửa đã là bản cuối cho người đọc (nộp bài,
-  gửi biên tập, lưu hồ sơ), xuất bằng
-  [`shared/scripts/export_docx.py`](../../../shared/scripts/export_docx.py) — quy cách văn bản Việt sẵn
-  trong script. `.md` chỉ giữ vai trò bản trung gian, trừ khi người dùng nói rõ muốn nhận `.md`.
-  Sidecar provenance đi cùng file `.docx` (`--provenance`), không bị bỏ lại ở station.
+- **Bản giao** ghi **chính xác vào thư mục người dùng đang làm việc hoặc đã chỉ định**. Chưa có thư mục nào
+  được chỉ định thì hỏi một câu, đừng tự chọn hộ. Sửa tiếp thì sửa từ ca rồi giao lại, không biến bản
+  chép thành nguồn thứ hai.
+- Bản cuối cho người đọc mặc định là `.docx`, trừ khi người dùng nói rõ muốn nhận `.md`: chuyển sang lệnh
+  `deliver-docx`, trục 4 không tự xuất. Khi giao đủ hồ sơ: Có bản tự khai thì nó đi cùng bản giao (`--provenance`), không bỏ lại ở
+  thư mục ca. Bản xem trước chỉ kèm hồ sơ đủ điều kiện.
 
 ---
 
@@ -65,7 +65,7 @@ một chuỗi văn bản để đưa sang bước sau; mọi câu thừa của t
 
 `polish.diff.json` **vẫn phải sinh** — ghi ra file hoặc trả về trong trường dữ liệu mà bên gọi quy
 định, không in vào phần văn bản. Im lặng ở đây là im lặng với người đọc cuối, không phải im lặng với
-sổ ghi.
+sổ ghi. Bài ngoài: trả câu cảnh báo cho bên gọi trong trường dữ liệu, không bỏ qua.
 
 Fail-closed vẫn nguyên: `facts_added`/`facts_removed` khác rỗng thì **trả bản gốc** và trả kèm một
 dòng lỗi, chứ không trả bản sửa. Bên gọi thà nhận bản gốc còn hơn nhận một bản đã lệch sự kiện mà

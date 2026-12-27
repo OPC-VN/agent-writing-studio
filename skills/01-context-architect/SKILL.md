@@ -11,22 +11,23 @@ Trục này không viết bài. Ghi `writing_mode` (author-only giữ bản gố
 
 ## Quy trình
 
-1. **Chọn hồ sơ thể loại.** Người dùng khai, hoặc hỏi. Đọc `§1`: `required_inputs`,
+1. **Chọn hồ sơ thể loại.** Người dùng khai, hoặc hỏi. Đọc `§1` (thiếu: theo `write_with`): `required_inputs`,
    `intent_questions[]`, `audience_fields[]`, `stop_if_missing[]`.
 2. **Phỏng vấn bốn lượt** — nguyên văn đề bài → từng câu trong `intent_questions[]` → lõi một câu
    → ràng buộc. Xem [phỏng vấn bối cảnh](references/01-brief-interview.md).
-3. **Dựng persona người viết.** `writer_profile_ref` trỏ tới `writers/<slug>/profile.yaml` (xem cầu nối),
+3. **Dựng persona người viết.** `writer_profile_ref` ghi slug hoặc đường tương đối (xem cầu nối),
    **không nhúng nội dung**; không có hồ sơ thì `null`. Xem
    [hiệu chỉnh giọng](references/04-voice-calibration.md).
-4. **Dựng chân dung độc giả** theo `audience_fields[]` của `§1`, hình dạng và ý nghĩa từng khoá ở
-   `shared/writers/audience.schema.json`.
+4. **Dựng chân dung độc giả** theo `audience_fields[]` của `§1` cộng khoá `required` (trừ `id`) của
+   `shared/writers/audience.schema.json`; hình dạng, ý nghĩa từng khoá ở file đó.
 5. **Trỏ tài liệu nền.** Đọc kho tri thức và thư mục dự án, ghi `brain_pointers[]`. Xem
    [cầu nối](references/03-knowledge-bridge.md).
-6. **Thử bằng mắt độc giả** khi đã có dàn ý: [reader testing](references/02-reader-testing.md) trả
-   ba câu hỏi họ sẽ hỏi.
-7. **[Xuất `context.json`](references/05-case-folder.md)** theo `shared/schemas/context.schema.json`.
+6. **[Xuất `context.json`](references/05-case-folder.md)** theo `shared/schemas/context.schema.json`.
 
-## Hai chế độ đầu vào
+Khi trục 2 đã có dàn ý, trước khi viết prose: chạy [reader testing](references/02-reader-testing.md),
+trả ba câu hỏi độc giả sẽ hỏi.
+
+## Hai chế độ
 
 - **Ý thô → angle:** đề xuất angle (chưa phác đoạn nào); chỗ tự suy gắn `inferred`.
 - **Nâng post → blog:** ghi `constraints[]` giữ giọng gốc; hỏi chỗ cần sâu hơn, nguồn thêm.
@@ -48,8 +49,8 @@ Trục này không viết bài. Ghi `writing_mode` (author-only giữ bản gố
 ## Kết quả tối thiểu
 
 - `context.json` hợp lệ theo schema; `answers[]` phủ hết `intent_questions[]`;
-- `intent.thesis_one_sentence` đạt phép thử `§1`;
-- `audience` đủ khoá `audience_fields[]` yêu cầu;
+- `intent.thesis_one_sentence` đạt phép thử `§1`, hoặc rỗng khi `unresolved[]` ghi lý do;
+- `audience` đủ cả hai nhóm khoá ở bước 4;
 - `brain_pointers[]` mỗi mục có `why`, hoặc mảng rỗng — rỗng là hợp lệ;
 - `constraints[]` đánh dấu `hard` cho thứ vi phạm là hỏng bài.
 

@@ -64,9 +64,9 @@ Ngoài 5 cột gốc, `shared/genres/` chứa thêm **thể loại Việt Nam đ
 là phôi của §5 các file này — v2 tách nó ra khỏi skill Y5 để cả Y2 (viết cho đủ) và Y3 (chấm cho đúng)
 cùng dùng.
 
-Bốn file đó ở trạng thái **`partial`**: chỉ có `## 5.`, dùng riêng cho trục 5. Đây là trạng thái hợp
-lệ do `_schema.md` khai, không phải file viết dở — trục 1–4 không đọc file `partial` nào. Cách soạn
-một hồ sơ mới: `docs/GENRES.md`.
+Bốn file đó ở trạng thái **`partial`**: chỉ có `## 5.`; trục 1–4 theo khoá `write_with` của nó. Đây là
+trạng thái hợp lệ do `_schema.md` khai, không phải file viết dở. Cách soạn một hồ sơ mới:
+`docs/GENRES.md`.
 
 ### Trạng thái 25 giao điểm
 
@@ -77,9 +77,11 @@ một hồ sơ mới: `docs/GENRES.md`.
   Ma trận thực tế vì thế là **5 × 9**, trong đó 5 × 5 = 25 ô có dữ liệu cho cả năm trục và 4 cột
   `partial` chỉ có ô hàng Y5.
 - **Còn thiếu**: router `writing-studio`, và — quan trọng hơn nhiều — **corpus hiệu chuẩn**. 33 tell
-  trong `vi-ai-tells.json` đang là 32 `candidate` + 1 `needs_corpus`, **0 `calibrated`**; theo luật
-  của chính repo, trục 5 chưa được dùng tell nào để tạo finding. Ô nào của ma trận cũng chạy được,
-  nhưng con số của hàng Y5 vẫn là con số chưa neo.
+  trong `vi-ai-tells.json` đang là 32 `candidate` + 1 `needs_corpus`, **0 `calibrated`**.
+  Chưa dấu hiệu nào trong danh mục được hiệu chuẩn, nên danh mục chỉ dùng
+  để **hạ** nghi vấn. Cờ nặng chỉ đặt khi dấu hiệu đứng thành cụm (từ hai họ trong một đoạn, hoặc một họ
+  lặp từ ba lượt), và mọi con số phải ghi «chưa hiệu chuẩn». Ô nào của ma trận cũng chạy được, nhưng con
+  số của hàng Y5 vẫn là con số chưa neo.
 - Tài sản v1 dùng lại được: `vi_segment.py` (tách câu), `counters.py` (đo),
   `result.schema.json` (mẫu schema), toàn bộ `references/` (đặc biệt 01, 02, 03 — Y4 cần chúng
   ngang Y5, xem §4 dưới).
@@ -96,10 +98,10 @@ một hồ sơ mới: `docs/GENRES.md`.
 | `skills/05-forensics/scripts/counters.py` | như trên | Y4 (đo trước/sau khi sửa), Y5 |
 | `shared/scripts/scoring.py` | **ĐÃ CÓ** — phép cộng tất định sau bản đọc mù: trần nhóm, khoảng vận hành, độ phủ C; không tự tạo finding | Y3, Y5 |
 | `shared/scripts/profile_build.py` | **ĐÃ CÓ** — dựng writer profile từ ≥3 bài đã xác nhận chính chủ; đọc `samples/`, lấy **trung vị** làm vân tay; <3 bài ⇒ profile ở trạng thái `draft` | Y1, Y4, Y5 |
-| `shared/scripts/check_spans.py` | **MỚI (P0, 30/08)** — cổng 0-token đối chiếu `machine_written_spans[].sentence_id` của `draft.meta.json` ↔ `sentences.json` bản cuối. Báo *id lệch*, *câu chưa khai*, và cờ **NGHI INDEX CŨ** khi bản tự khai viết theo hệ đánh số trước đó | Y5 (chế độ `audit`), người rà provenance |
-| `shared/scripts/export_docx.py` | **MỚI (v0.1.1)** — md ➜ docx quy cách Việt (Times New Roman 13pt, giãn dòng 1,5, lề 2/2/3/2cm, heading đậm 14–16); parser tự viết, không thêm phụ thuộc md; `--provenance` chép sidecar sang **cạnh** bản giao. Không dựng bảng Markdown — giới hạn đã khai | Y4 (giao thành phẩm), lệnh `/deliver-docx` |
+| `shared/scripts/check_spans.py` | **MỚI (P0, 30/08)** — cổng 0-token đối chiếu `machine_written_spans[].sentence_id` với chỉ mục của chính bản nháp. Nối câu bản cuối về nháp bằng nguyên văn hoặc nhật ký sửa. Báo *id lệch*, *câu chưa khai*, và cờ **NGHI INDEX CŨ** khi bản tự khai viết theo hệ đánh số trước đó | Y5 (chế độ `audit`), người rà provenance |
+| `shared/scripts/export_docx.py` | **MỚI (v0.1.1)** — md ➜ docx quy cách Việt (Times New Roman 13pt, giãn dòng 1,5, lề 2/2/3/2cm, heading đậm 14–16); parser tự viết, không thêm phụ thuộc md; `--provenance` chỉ định hồ sơ nguồn gốc; giao đủ hồ sơ đặt biên nhận **cạnh** Word. Bản xem trước vẫn xuất Word và bỏ hồ sơ khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ. Bỏ hồ sơ `author-only` kể cả khi không khai tỷ lệ. Hồ sơ khác không khai tỷ lệ được chép nguyên byte khi là đối tượng JSON hợp lệ và phần `origin`, nếu có, là đối tượng. Xem [hướng dẫn giao](../GUIDE.vi.md#kiểm-tra-bản-giao). Không dựng bảng Markdown — giới hạn đã khai | Y4 (giao thành phẩm), lệnh `/deliver-docx` |
 | `shared/scripts/evaluate.py` | **ĐÃ CÓ** — gộp bản ghi đánh giá thành aggregate; chỉ nhận nhãn, rule id và span số, từ chối nguyên văn | 05d |
-| `skills/04-humanizer/scripts/polish_check.py` | **MỚI** — cổng 0-token trước/sau khi biên tập: đọc `genre_baseline` trước khi in cột counter, gộp `warnings[]`, và **đòi sidecar provenance** cạnh bản giao (thiếu ⇒ exit 1) | Y4 |
+| `skills/04-humanizer/scripts/polish_check.py` | **MỚI** — cổng 0-token trước/sau khi biên tập: đọc `genre_baseline` trước khi in cột counter, gộp `warnings[]`, và **kiểm tra bản tự khai** của bản đã sửa (`--after`) trong tệp đi kèm hoặc chú thích cuối bài (thiếu ⇒ exit 1) | Y4 |
 | `skills/05-forensics/scripts/report.py` | **ĐÃ NÂNG** — renderer tùy chọn cho S/C, finding, phản chứng, cách sửa và câu hỏi | Y5 |
 
 Nguyên tắc không đổi từ v1: **script chỉ ĐO, không kết luận**; đọc là việc của agent. Hai script mới
@@ -162,7 +164,7 @@ schema đặt tại `shared/schemas/`:
 ├─ critique.json               Y3 → điểm barem + danh sách lỗi + việc phải sửa
 │                                   (shared/schemas/critique.schema.json)
 ├─ polished.md                 Y4 → bản đã biên tập
-├─ polished.provenance.json    Y4 → sidecar tự khai ĐI KÈM bản giao
+├─ polished.provenance.json    Y4 → sidecar tự khai lưu trong ca để giao đủ hồ sơ
 │                                   (shared/schemas/provenance.schema.json)
 ├─ polish.diff.json            Y4 → từng sửa đổi: vị trí, tín hiệu nào, trước/sau
 │                                   (shared/schemas/polish.schema.json)
@@ -175,7 +177,7 @@ Các schema trong `shared/schemas/` (`context` · `draft` · `critique` · `poli
 những schema có **từ hai consumer trở lên**. `result.schema.json` vẫn nằm ở `skills/05-forensics/assets/`
 vì tới giờ chỉ trục 5 đọc nó; chuyển sang `shared/` khi có consumer thứ hai, không chuyển trước.
 
-**`sentence_id` là hợp đồng, không phải tiện ích.** `sentences.json` do studio sinh một lần; Y3, Y4,
+**`sentence_id` là hợp đồng, không phải tiện ích.** `sentences.json` do studio sinh từ bản văn cuối, sinh lại khi bản văn đổi; Y3, Y4,
 Y5 **không được tự đếm câu**. Ca `ca-mau-01` đã trả giá cho luật này: ba hệ đánh số khác nhau (43 / 45 /
 46 câu) khiến bản tự khai phải map bằng trích dẫn thay vì bằng ID. `check_spans.py` là cổng kiểm.
 
@@ -194,15 +196,16 @@ Thư mục ca chứa văn của người thật, nên **không bao giờ vào Gi
    studio mà không có bản tự khai thì mất tư cách nói về liêm chính.
 4. **Y5 có hai chế độ, và chọn nhầm chế độ là đọc nhầm kết quả** *(mới, 30/08 — hệ quả của phép thử
    cột B; sổ đo nội bộ của đợt xây giữ số liệu thô)*:
-   - **`blind`** (mặc định) — chỉ thấy văn bản, kèm `sentences.json` để neo finding, **không** kèm
+   - **`blind`** — chỉ thấy văn bản, kèm `sentences.json` để neo finding, **không** kèm
      `draft.meta.json`. Dùng cho tài liệu từ ngoài, cho hiệu chuẩn, cho đối chứng độc lập.
-   - **`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`. Đọc hai file
-     đó **sau** khi `05a-reading` đã khoá bản đọc mù, rồi đối chiếu bản tự khai với văn bản và báo
-     câu máy chưa khai; phần đối chiếu ID chạy bằng `check_spans.py`, 0 gọi mô hình. Kết quả là một
+   - **`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`. `sentences.json`
+     dùng ngay từ bản đọc mù; chỉ `draft.meta.json` mở **sau** khi `05a-reading` đã khoá bản đọc mù, rồi đối
+     chiếu bản tự khai với văn bản và báo câu chưa khai; phần đối chiếu ID chạy bằng `check_spans.py`, 0 gọi mô hình. Kết quả là một
      **báo cáo liêm chính, không phải điểm**.
 
    Lý do phải tách: bài 100% máy do chính studio viết, chấm mù, cho `S=2` · `C=2,0%` · `low_signal` ·
-   **0 FLAG** · 2 NOTE (4,4% số câu). Trục 2 tránh đúng danh mục mà trục 5 dùng để soi — một danh
+   **0 FLAG** · 2 NOTE (4,4% số câu). Số 4,4 % đo khi bộ tách câu còn bỏ câu < 15 ký tự (nay
+   `vi_segment.py` giữ mọi câu): đo lại trước khi trích. Trục 2 tránh đúng danh mục mà trục 5 dùng để soi — một danh
    sách, hai chiều — nên **trên văn đã qua studio, `low_signal` mù là kết quả kỳ vọng, không phải
    bằng chứng**. Không lấy S/C mù của sản phẩm studio ra phán xét.
 5. **Bản giao có hồ sơ gắn với mã kiểm tra của Word.** Y4 xuất bản tự khai. Lệnh
@@ -210,6 +213,8 @@ Thư mục ca chứa văn của người thật, nên **không bao giờ vào Gi
    Mặc định giao hồ sơ cùng Word. Khi chỉ giao Word theo điều kiện được phép, lưu hồ sơ
    trong ca, giữ công bố bắt buộc trong tài liệu. Xem [quy trình](../GUIDE.vi.md#kiểm-tra-bản-giao).
    `editorial.py` hỗ trợ rà bản thảo và `checked_delivery.py` kiểm theo `review-manifest.schema.json`.
+   Với `author-only`, agent hỏi tác giả rồi mới ghi `author_confirmation`. Cổng giao kiểm lời xác nhận
+   và mã băm nội dung trước khi tạo Word hoặc biên nhận.
 
 ---
 
@@ -247,8 +252,10 @@ mình, và mọi lời hứa "Anti-AI-bias by design" của Y2 là khẩu hiệu
 **Đã đi tới đâu (30/08/2026):** bước 0 và 2–7 xong; bước 8 chưa (và chưa nên). **Bước 1 —
 `tests/fixtures/` — vẫn chưa làm, và đó là món nợ lớn nhất còn lại.** Thứ tự "xây tầng đo trước tầng sinh"
 vì thế đã bị đảo một nửa: máy viết có rồi, máy đo có rồi, nhưng **thước chưa được neo**. Hệ quả cụ
-thể: 0/33 tell `calibrated` ⇒ trục 5 chỉ được NOTE, không được tạo finding; và ngưỡng trong
-ngưỡng trong `SCORING.md` vẫn là mốc n=1÷3. Datum hiệu chuẩn số 1 đã có
+thể: 0/33 tell `calibrated`.
+Chưa dấu hiệu nào trong danh mục được hiệu chuẩn, nên danh mục chỉ dùng
+để **hạ** nghi vấn. Cờ nặng chỉ đặt khi dấu hiệu đứng thành cụm (từ hai họ trong một đoạn, hoặc một họ
+lặp từ ba lượt), và mọi con số phải ghi «chưa hiệu chuẩn». Ngưỡng trong `SCORING.md` vẫn là mốc n=1÷3. Datum hiệu chuẩn số 1 đã có
 (`skills/05-forensics/05d-calibration/references/01-corpus-log.md`), cần ≥5 bài máy từ studio + ≥5 bài chính chủ
 chấm mù bởi model khác trước khi bất kỳ tell nào lên `calibrated`.
 
@@ -291,7 +298,7 @@ agent-writing-studio/
 │  │  ├─ draft.schema.json            # ✅ (có `quote` tuỳ chọn để đối chiếu nội dung, không chỉ ID)
 │  │  ├─ critique.schema.json         # ✅ (`must_fix[].owner` enum: 02-cowriter / 04-humanizer / author)
 │  │  ├─ polish.schema.json           # ✅ (`warnings[]` nhận object có `route_to`)
-│  │  └─ provenance.schema.json       # ✅ sidecar đi theo bản giao
+│  │  └─ provenance.schema.json       # ✅ sidecar đi theo bản giao đủ hồ sơ
 │  ├─ genres/                         # ✅ 9 hồ sơ + _schema.md
 │  │  ├─ blog.md · essay.md · research.md · journalism.md · novel.md          (full)
 │  │  └─ commentary.md · thesis-proposal.md · internship-report.md

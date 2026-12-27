@@ -8,14 +8,16 @@
 
 ## 0. Cách đọc sổ này
 
-- Trạng thái danh mục tell lúc ghi: **29 `candidate` / 0 `calibrated`** (`shared/rules/vi-ai-tells.json`).
-  Khi 0 tell nào `calibrated`, Y5 chỉ được NOTE, không FLAG — nên `S` thấp trên bài máy là **kết quả
-  kỳ vọng** của luật, không phải bằng chứng bài là người viết. Mọi datum trước mốc "tell đầu tiên lên
+- Trạng thái danh mục tell lúc ghi datum #1: **29 `candidate` / 0 `calibrated`**; đếm lại trong
+  `shared/rules/vi-ai-tells.json` ở mỗi lần đo. Chưa dấu hiệu nào trong danh mục được hiệu chuẩn, nên danh mục chỉ dùng
+  để **hạ** nghi vấn. Cờ nặng chỉ đặt khi dấu hiệu đứng thành cụm (từ hai họ trong một đoạn, hoặc một họ
+  lặp từ ba lượt), và mọi con số phải ghi «chưa hiệu chuẩn». `S` thấp trên bài máy là **kết quả kỳ vọng**
+  của luật, không phải bằng chứng bài là người viết. Mọi datum trước mốc "tell đầu tiên lên
   `calibrated`" chỉ dùng để hiệu chuẩn, không dùng để phán xét.
 - Ba cột "đúng / trượt / oan" đếm ở mức **câu**, đối chiếu cờ của Y5 với `machine_written_spans[]`
   của `draft.meta.json` (đối với bài từ studio) hoặc với `spans[]` của manifest (đối với mixed).
-- `sentence_id` phải là ID của `sentences.json` **bản cuối** (sau Y4). Trước khi task P0 "sentence_id
-  ổn định xuyên chuỗi" xong, mọi ID trong sổ này là ID map bằng trích dẫn, ghi rõ ở cột ghi chú.
+- `sentence_id` phải là ID của `sentences.json` **bản cuối** (sau Y4). ID của datum đo khi bộ tách câu còn
+  bỏ câu ngắn là ID map bằng trích dẫn, ghi rõ ở cột ghi chú.
 
 ## 1. Datum
 
@@ -55,27 +57,19 @@ Kết quả Y5 **mù** (Codex qua bridge, chỉ thấy `polished.md`, `sealed_be
 
 Cả 2 NOTE trùng vùng Y3 đã thấy (F01 = evidence tiêu chí *evidence* không thành finding; F02 = bản sao
 kề của Y3 F2 mà Y4 sửa `s0034` nhưng bỏ sót `s0032`). Y5 mù không tìm ra lỗi mới — nó tìm phần Y3/Y4
-sửa chưa hết. Phân tích đầy đủ nằm ở sổ đo nội bộ của đợt xây.
+sửa chưa hết. Phân tích đầy đủ nằm ở sổ đo nội bộ (ngoài repo).
 
-#### 1.1 Ba chỗ máy-mà-không-cờ (người viết biết, Y5 không thấy) — ứng viên tell cho vòng sau
+#### 1.1 Ba chỗ máy-mà-không-cờ
 
-| # | Tật | `sentence_id` (polished) | Vì sao tell hiện tại không bắt | Ứng viên |
-|---|---|---|---|---|
-| 1 | Cụ-thể-**giả-định** đọc thành cụ-thể-**đã-sống**: toàn bài mở bằng "Giả sử…", 0 quan sát cá nhân | `s0002`–`s0004` (tình huống mở), lan cả bài | Rubric trục 5 gọi đích danh "không có một trải nghiệm hay quan sát cá nhân nào" nhưng không có tell nào mô tả; Codex đọc ví dụ cụ thể = dấu vết người | tell mới G3 `vi_du_gia_dinh_thay_trai_nghiem` — phản chứng: bài phương pháp luận đúng là dùng ví dụ giả định |
-| 2 | Mở đoạn bằng câu hỏi tu từ 3–5 từ rồi tự trả lời, 3/6 đoạn | 2 câu **không có ID** (bị `min_chars=15` nuốt, Đ1 · Đ2) + 1 câu Đ5 | Không tell nào mô tả; `counters.py` chỉ đếm 5 khuôn cố định; Codex xếp câu ngắn vào `SKIP` — tật bị loại khỏi phép đo ở cả hai lớp | tell mới G1 `cau_hoi_tu_tu_mo_doan` + khuôn `TEMPLATES` "câu hỏi ≤ 5 từ mở đoạn" |
-| 3 | Khuôn đối xứng phân đôi "X thì A; Y thì B" lặp 3 lần / 1.000 từ | `s0016` · `s0032` · `s0034` | T10/T31 nói bộ ba và câu chốt gương, không nói đối xứng phân đôi; `template_repeats` không có khuôn này; Codex bắt 1/3 như lỗi lập luận, không thấy là khuôn lặp | tell mới G1 `doi_xung_phan_doi_lap` + khuôn `TEMPLATES` "ai … thì …; ai … thì …" / "người … thì …" |
+Nay là `T36`, `T37`, `T38` (đều `candidate`) trong `shared/rules/vi-ai-tells.json`. Câu liên quan:
+`s0002`–`s0004`; hai câu không có ID và một câu Đ5; `s0016` · `s0032` · `s0034`.
 
 Ghi thêm, không tính: kết bài là phép đảo châm ngôn đã lưu truyền (`s0044`–`s0045`), T32 lẽ ra bắt khi
 sinh; Y2 tự kiểm "passed" — tự kiểm T32 bởi chính model sinh câu là tự kiểm mù.
 
-#### 1.2 Lỗi đo lường phát hiện nhờ datum này (phải sửa trước datum #2)
+#### 1.2 Giới hạn của số đo này
 
-- `vi_segment.split_sentences(min_chars=15)` nuốt câm 2 câu < 15 ký tự → "45/45 máy" là số của script,
-  văn bản có 47 câu. Task P0 ở `tasks.md`.
-- Ba hệ đánh số câu trong một ca (`draft.md` 43 · `sentences.json` 45 · Codex tự đếm 46); map bằng
-  trích dẫn, không map bằng ID. Task P0 `sentence_id` ổn định xuyên chuỗi.
-- **Hệ quả cho sổ này:** ID ở §1.1 là ID của `sentences.json` bản cuối, map tay; không trích số
-  "4,4 %" ra README/ARCHITECTURE cho tới khi hai task trên xong.
+Datum này đo khi bộ tách câu còn bỏ câu < 15 ký tự (nay `vi_segment.py` giữ mọi câu): `sentences.json` có 45 câu, văn bản có 47, ID ở §1.1 map tay. Đo lại trước khi trích số "4,4 %" ra README/ARCHITECTURE.
 
 #### 1.3 Điều datum #1 nói và không nói
 
@@ -96,7 +90,7 @@ Mục tiêu của đợt tối thiểu **không phải** đo FPR (cần ≥ 30 b
 
 | # | Thể loại | Cấu hình | Mục đích so sánh |
 |---|---|---|---|
-| A1 | `essay` | Y1→Y2→Y3→**Y4** | = datum #1, chạy lại **sau** khi P0 `min_chars` + `sentence_id` xong → cột đối chiếu sạch |
+| A1 | `essay` | Y1→Y2→Y3→**Y4** | = datum #1, chạy lại bằng bộ tách câu hiện tại → cột đối chiếu sạch |
 | A2 | `essay` | Y1→Y2→Y3, **không Y4** | tách hiệu ứng Y4: Y4 có xoá tín hiệu Y5 không (datum #1 nghi ngờ ở F2) |
 | A3 | `essay` | Y2 **không** đọc `anti_llm_defaults` (prompt trần, cùng đề) | đối chứng "một danh sách, hai chiều": tell có bắt được máy khi máy không được cảnh báo không |
 | A4 | `research` (structure `phan_tich_chinh_sach`) | Y1→Y2→Y3→Y4 | thể loại có baseline NOMINAL/TEMPLATES rộng nhất → đo Y5 còn nhìn được gì |
@@ -109,7 +103,7 @@ cho A1/A2/A4/A5/A6; A3 là `prompt_family` riêng (`bare-prompt`) — chia split
 
 ### 2.2 Nhánh `human` — ≥ 5 bài chính chủ (đối chứng oan)
 
-- 2 bài chủ repo đã chỉ ở cổng Phase 4 (`profile_build.py`, `ground_truth_level: edit_history_verified`)
+- 2 bài chủ repo đã chỉ (`profile_build.py`, `ground_truth_level: edit_history_verified`)
   + ≥ 3 bài nữa của chủ repo trước 2022 hoặc có lịch sử sửa (kho tri thức / blog cũ), đa thể loại (`essay`,
   `blog`, `research`). Không dùng bài học viên.
 - Chấm mù bởi cùng model đã chấm nhánh `ai`, cùng phiên bản rule. Số đo duy nhất có nghĩa ở cỡ này:
@@ -117,12 +111,12 @@ cho A1/A2/A4/A5/A6; A3 là `prompt_family` riêng (`bare-prompt`) — chia split
 
 ### 2.3 Điều kiện tiên quyết và thứ tự
 
-1. P0 `vi_segment` không nuốt câu + `sentence_id` ổn định xuyên chuỗi (nếu không, cột đúng/trượt/oan
-   không đối chiếu được — datum #1 đã phải map tay).
-2. Khoá phiên bản `vi-ai-tells.json` + `counters.py` trước khi chạy A1–A6; 3 ứng viên tell ở §1.1 đưa
-   vào dưới trạng thái `candidate`, **không** tạo finding.
+1. Trước khi đo, kiểm `sentence_id` khớp giữa các bước bằng `shared/scripts/check_spans.py` (bộ tách câu nay không còn
+   nuốt câu); lệch thì cột đúng/trượt/oan không đối chiếu được.
+2. Khoá phiên bản `vi-ai-tells.json` + `counters.py` trước khi chạy A1–A6; `T36`–`T38` (§1.1) còn
+   `candidate`, **không** tạo finding.
 3. Chạy `ai` trước, `human` sau, cùng một tuần; ghi mỗi datum ngay sau khi chấm.
-4. Kết quả kỳ vọng để ra quyết định: tell nào NOTE ≥ 2/5 bài máy **và** 0/5 bài người → ứng viên corpus
+4. Kết quả kỳ vọng để ra quyết định, chỉ áp cho ứng viên ở đợt tối thiểu (n = 5): tell nào NOTE ≥ 2/5 bài máy **và** 0/5 bài người → ứng viên corpus
    thật (≥ 30 + 30 theo `docs/SCORING.md` §8); tell nào NOTE bài người → tắt hoặc chuyển vào
    `genre_baseline`. Ở n=5 không kết luận gì về FPR.
 

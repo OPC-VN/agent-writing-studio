@@ -39,13 +39,8 @@ là việc của vòng viết lại (`02-cowriter`, vòng 2), không phải củ
 (`owner: 02-cowriter`). Trục 4 đọc `owner` trước khi đọc nội dung: `owner` khác `04-humanizer` thì
 dừng ở bước 2 bên trên.
 
-**Vì sao nghiêm đến thế.** Ca cột B (mục 3 và 6 trong sổ đo nội bộ của đợt xây): trục 3 chấm
-đúng một câu khái quát hoá vội, trục 4 hạ mức câu đó theo `must_fix` — nhát sửa **chính đáng**, có
-`reason` cho người đọc — và người chấm mù độc lập, vốn đã gắn `NOTE` cho câu ấy ở lượt trước, thôi
-gắn cờ. Không ai lách gì cả; "tốt cho người đọc" và "ít bị máy chấm để ý" đơn giản là **trùng nhau**
-ở đúng ranh này, và `polish.diff.json` không tách được hai động cơ ấy ra vì cả hai sinh ra cùng một
-diff. Thứ duy nhất tách được chúng là ai làm việc đó và ở bước nào: vòng viết lại có outline, có
-`context.json`, có người duyệt; biên tập câu chữ thì không.
+**Vì sao:** ở ranh này "tốt cho người đọc" và "ít bị máy chấm để ý" trùng nhau, `polish.diff.json` không
+tách được. Vòng viết lại có outline, `context.json` và người duyệt; biên tập câu chữ thì không.
 
 ---
 
@@ -59,17 +54,17 @@ Cách đọc: mỗi khoá trong `preserve[]` là một danh mục; gặp một c
   số**, điều kiện và giới hạn của kết luận, tên bộ dữ liệu. Sửa một chữ trong mô tả phương pháp có
   thể làm nghiên cứu không lặp lại được nữa — đây là vùng bảo vệ nghiêm nhất trong repo.
 
-Thể loại chưa có hồ sơ: dùng tầng mặc định và ghi vào `warnings[]` rằng chưa có `§4` để đọc.
+Hồ sơ chỉ có `§5`: đọc `§4` của hồ sơ mà `write_with` chỉ, để nguyên họ tell mà `genre_baseline` của chính thể loại
+khai là bình thường, và ghi vào `warnings[]` đang dùng `§4` của hồ sơ nào. Thể loại chưa có hồ sơ: dùng tầng mặc
+định và ghi vào `warnings[]` rằng chưa có `§4` để đọc.
 
 ---
 
-## 3. Ngoại lệ hư cấu
+## 3. Truyện hư cấu
 
-Luật "không thêm fact" có đúng một ngoại lệ: **hư cấu**. Trong tiểu thuyết và truyện, bịa chi tiết là
-việc của thể loại, không phải lỗi liêm chính.
-
-Ngoại lệ này chỉ có hiệu lực khi `§4` của hồ sơ thể loại khai nó ra (`novel.md`, Phase 1b). Cho tới
-khi hồ sơ đó tồn tại, trục 4 **không tự suy ra ngoại lệ** từ việc người dùng nói "đây là truyện".
+Trong tiểu thuyết, chi tiết hư cấu không phải lỗi liêm chính, nhưng hư cấu là việc của **tác giả**. Trục
+4 vẫn không thêm, đổi hay xoá tình tiết nào (`novel.md` §4), và `facts_added`/`facts_removed` vẫn phải
+rỗng. Trục 4 **không tự suy ra ngoại lệ** từ việc người dùng nói "đây là truyện".
 
 Ngay trong hư cấu, ba thứ vẫn được bảo vệ:
 

@@ -1,9 +1,5 @@
 # Barem mẫu — ba nguồn thật và cách nạp vào `criteria[]`
 
-File này **tự soạn**, không chưng cất từ repo nào. Lý do: năm lượt tìm trên GitHub không ra bộ barem
-tiếng Việt nào dùng được (xem `plan.md` §0 Q3). Ô này trống trên GitHub, nên nguồn phải lấy từ **barem
-thật đang được dùng để chấm người thật**.
-
 ## Luật nền: barem của nhiệm vụ thắng hồ sơ thể loại
 
 Ghi ở dòng đầu `shared/genres/essay.md` và áp cho mọi thể loại: nếu đề bài, hướng dẫn chấm hoặc quy
@@ -14,7 +10,7 @@ Vận hành:
 
 1. Có barem thật → ghi nguyên văn nguồn vào `rubric_source` của `critique.json`, dựng `criteria[]`
    theo barem đó, và ghi vào `limitations[]` chỗ nào hồ sơ thể loại đòi mà barem không đòi.
-2. Không có barem thật → dùng `criteria[]` của §3, và `rubric_source` để trống.
+2. Không có barem thật → dùng `criteria[]` của §3, và `rubric_source` để trống — kể cả đề IELTS/THPT; các bảng dưới chỉ để đối chiếu, không ghi vào `rubric_source`.
 3. **Không bao giờ** trộn hai bên rồi im lặng. Người học có quyền biết mình bị chấm theo cái gì.
 
 Hệ quả thứ hai: **không được thêm tiêu chí sau khi đã thấy lỗi.** Tiêu chí chốt trước bước 2 của
@@ -25,7 +21,8 @@ Hệ quả thứ hai: **không được thêm tiêu chí sau khi đã thấy l�
 ## Nguồn 1 — IELTS Writing Task 2, tiêu chí Task Response, band 5–8
 
 **Nguồn:** *IELTS Writing Band Descriptors: Task 2 (public version)*, UCLES. Bản public version là
-tài liệu công khai cho thí sinh; bản đầy đủ dùng cho giám khảo không được phát hành.
+tài liệu công khai cho thí sinh; bản đầy đủ dùng cho giám khảo không được phát hành. Bốn mức band dưới đây lấy từ
+bản đăng lại, chưa đối chiếu với trang chính chủ; có barem của nhiệm vụ thì dùng barem đó.
 
 Bốn tiêu chí của Task 2 là Task response · Coherence and cohesion · Lexical resource · Grammatical
 range and accuracy. Ở đây chỉ lấy **Task response**, vì đó là tiêu chí trả lời đúng câu hỏi mà trục 3
@@ -69,8 +66,8 @@ trong 40 phút. Lấy **cách phân mức**, không lấy **mức**.
 nghiệp THPT. Từ chương trình 2018, phần Viết gồm một câu viết đoạn và một câu viết bài, tổng 6,0 điểm.
 
 Điều lấy được là **bộ tiêu chí thành phần**, ổn định qua nhiều năm và qua cả hai chương trình.
-**Cố ý không ghi điểm của từng tiêu chí**: số điểm chưa đọc được nguyên văn trong phiên soạn (xem
-bảng *Mức xác minh* cuối file). Ai cần số thì mở đáp án chính thức của đúng năm đang chấm rồi ghi
+**Cố ý không ghi điểm của từng tiêu chí**: số điểm chưa đọc được nguyên văn (xem
+mục *Chưa xác minh* cuối file). Ai cần số thì mở đáp án chính thức của đúng năm đang chấm rồi ghi
 vào `rubric_source`; đừng lấy số từ trí nhớ hay từ bài giải mẫu trên mạng.
 
 | Tiêu chí trong hướng dẫn chấm | Nó thật sự kiểm cái gì |
@@ -86,7 +83,7 @@ gia cũng đã tách "viết đúng khuôn" khỏi "có gì của mình" — và
 là chỗ trục 3 và trục 5 gặp nhau mà không cần nói gì về nguồn gốc văn bản: một bài không có gì của
 người viết bị mất điểm ở tiêu chí đã có sẵn trong barem, không cần ai đi chứng minh nó do máy viết.
 
-**Map vào `criteria[]`** cho hồ sơ nghị luận xã hội (sẽ soạn ở Phase 1b):
+**Map vào `criteria[]`** khi chấm nghị luận xã hội theo barem này:
 
 ```yaml
 - id: xac_dinh_van_de
@@ -112,7 +109,7 @@ người viết bị mất điểm ở tiêu chí đã có sẵn trong barem, kh
 Điều quan trọng nhất rút ra **không phải** một bộ tiêu chí, mà là chỗ thẩm quyền nằm ở đâu: quy chế
 đặt khung — hội đồng đánh giá có ít nhất 5 thành viên trong đó 2 uỷ viên phản biện, điểm luận văn là
 trung bình cộng của các thành viên có mặt theo thang 10, đạt khi ≥ 5,5 (các con số này đọc qua bản
-tổng hợp, **chưa đối chiếu nguyên văn điều khoản** — xem bảng cuối file) — còn **tiêu chí và quy trình
+tổng hợp, **chưa đối chiếu nguyên văn điều khoản** — xem mục cuối file) — còn **tiêu chí và quy trình
 đánh giá chi tiết do quy chế của từng cơ sở đào tạo quy định**.
 
 **Điều đáng học nhất:** đây là bằng chứng cấp quy phạm cho luật "barem của nhiệm vụ thắng hồ sơ". Ở
@@ -142,13 +139,20 @@ với luận văn, khoá luận và đồ án, **hỏi phiếu chấm trước**
 
 ---
 
-## Mức xác minh của ba nguồn *(rà 30/08/2026)*
+## Chưa xác minh
 
-| Nguồn | Đã xác minh trong phiên này | Chưa xác minh |
-|---|---|---|
-| IELTS Task 2, Task Response band 5–8 | Đọc được nguyên văn bốn mức từ bản PDF *public version* của UCLES | Bản PDF đọc được là bản đăng lại trên một trang bên thứ ba; trang `ielts.org` truy cập trong phiên không hiển thị phần mô tả band. Nội dung khớp với bản public version, nhưng **chưa đối chiếu được trực tiếp trên tên miền chính chủ** |
-| Nghị luận xã hội THPT | Cấu trúc phần Viết và **tên** các tiêu chí thành phần | **Số điểm cụ thể của từng tiêu chí thành phần chưa đọc được nguyên văn**; vì vậy file này cố ý không ghi con số điểm nào. Cần đọc lại đáp án chính thức của năm đang dùng trước khi ghi số |
-| Tiêu chí luận văn | Khung của Thông tư 23/2021/TT-BGDĐT: hội đồng ≥ 5 thành viên, 2 phản biện, thang 10, đạt ≥ 5,5, tiêu chí chi tiết do cơ sở đào tạo quy định | Đọc qua bản tổng hợp của trang luật, **chưa đọc nguyên văn điều khoản**. Nội dung phiếu chấm của từng trường không thuộc phạm vi kiểm được ở đây |
+- **IELTS:** đọc từ bản đăng lại, chưa đối chiếu trên tên miền chính chủ.
+- **Nghị luận xã hội THPT:** chưa có số điểm từng tiêu chí; đọc đáp án chính thức của năm đang dùng trước khi ghi số.
+- **Luận văn:** các con số của Thông tư 23/2021/TT-BGDĐT đọc qua bản tổng hợp, chưa đọc nguyên văn điều khoản.
 
-Ai cập nhật file này: giữ nguyên cột "chưa xác minh". Một barem ghi sai số điểm còn nguy hiểm hơn
-không có barem, vì nó trông như đã kiểm.
+Chưa đối chiếu nguồn gốc thì không xoá các dòng này và không tự ghi số điểm.
+
+## Bài không khớp thể loại nào
+
+Đừng tạo hồ sơ thể loại mới giữa lúc đang chấm: thêm thể loại là một việc riêng, có ca kiểm riêng,
+không làm trong lúc một người đang chờ điểm.
+
+Bài không khớp thể loại nào: dựa dữ liệu thì lấy `research`, dựa lập luận thì lấy `essay`.
+
+Tiêu chí của hồ sơ dùng thay không áp được cho thể loại này (đề cương chưa có kết quả) thì không đưa
+vào `criteria_scores[]`: không cho 0, không tự suy ra điểm; ghi tên tiêu chí và lý do vào `limitations[]`.

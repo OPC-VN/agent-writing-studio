@@ -17,9 +17,13 @@ Nhưng nó **không bao giờ đủ để kết luận một mình**.
 | `revision` | Rất thấp (1–2) cho một tài liệu dài |
 | `created` → `modified` | Cách nhau vài chục phút cho một tài liệu lớn; hoặc `created` sau ngày giao đề chỉ vài giờ |
 
-### `docProps/app.xml` — **`python-docx` KHÔNG expose**, phải mở ZIP bằng `zipfile` + `lxml`
+Chỉ để hỏi, không nói ai viết.
 
-Chứa `TotalTime` (Total Editing Time), `Words`, `Pages`, `Application`, `AppVersion`, `Company`, `Template`.
+### `docProps/app.xml` — `extract.py` đã đọc sẵn vào `meta.json`
+
+Có `TotalTime` (Total Editing Time), `Words`, `Pages`, `Application`, `AppVersion`,
+`Company` (chỉ che email và dãy số viết liền dạng thường gặp; tự soát và che nốt trước khi ghi
+`evidence.json`), `Template`.
 
 ---
 
@@ -36,13 +40,10 @@ Word chỉ tăng `TotalTime` **khi tài liệu đang mở trong Word, đang có 
 phút_trên_100_từ = TotalTime / (Words / 100)
 ```
 
-Mốc tham chiếu thô cho văn học thuật nguyên gốc: **≥8–10 phút/100 từ** là hợp lý cho sáng tác;
-**≤5 phút/100 từ** nghiêng về biên tập/lắp ráp hơn là sáng tác.
+Chưa có mốc nào được kiểm trên nhiều bài. Chỉ dùng tỷ lệ này để đặt câu hỏi về cách soạn, không dùng để nói bài
+được sáng tác hay lắp ráp.
 
-*Ca 2026-08-29:* `TotalTime` 130 phút · `Words` 2707 → **4,8 phút/100 từ** cho một bài lý luận chính trị
-12 trang. Ban đầu bị đọc nhầm là bằng chứng bênh vực; thực ra nghiêng về lắp ráp.
-
-**Chiều ngược lại thì mạnh hơn:** `TotalTime` **cao** là bằng chứng **bênh vực** tác giả.
+**Chiều ngược lại:** `TotalTime` **cao** là dữ kiện có lợi cho tác giả, nên nêu; không tự chứng minh ai viết.
 
 ---
 
@@ -92,12 +93,8 @@ Khung này bảo vệ cả hai phía — hãy trình bày theo hướng đó, kh
 
 ---
 
-## Ký tự lạ — phần lớn đã bị bác bỏ cho tiếng Việt
+## Ký tự lạ
 
-Quét vẫn rẻ nên cứ quét, nhưng **kỳ vọng thấp**: trong ca thật, NBSP · ZWSP · narrow-NBSP · em-dash ·
-curly quotes · soft hyphen đều **bằng 0** ở cả bài AI lẫn bài người. Đây là tín hiệu tiếng Anh,
-không chuyển sang tiếng Việt qua `.docx`.
-
-**Chuẩn hoá NFC/NFD: đã bị bác bỏ hoàn toàn** — Word tự chuẩn hoá NFC khi lưu, nên mọi `.docx` đều thuần NFC.
-
-Còn dùng được: **homoglyph Cyrillic** (`а е о р с х` trông y hệt Latin) — hiếm nhưng khi có thì rất đáng ngờ.
+Phần lớn đã bị bác bỏ cho tiếng Việt, xem `03-false-positive-guard.md` mục 6. Còn dùng được: **homoglyph
+Cyrillic** (`а е о р с х` trông y hệt Latin) — hiếm; ghi nhận, không tính điểm, không nói ai viết; chỉ hỏi tác giả
+ở `priority_check`, `verified_fabrication`.

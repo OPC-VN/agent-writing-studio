@@ -25,10 +25,12 @@ Khi dùng trạm, lấy đường bộ mẫu bằng
 3. Chỉ chỉnh trên dev; test ẩn chạy một lần sau khi đóng băng.
 4. Đo FPR người thật, recall AI, precision từng finding, span overlap của mixed, abstention và độ ổn
    định qua ba lượt đọc.
-5. Rule có precision dưới 50% trên bài người bị tắt hoặc chuyển vào profile thể loại.
+5. Rule có precision dưới 50% (đo trên tập có cả bài người và bài AI) bị tắt hoặc chuyển vào profile thể loại. Đo trên số bài người và bài AI bằng nhau; luôn ghi kèm tỷ lệ bài người bị cờ đó gắn. Cờ gắn bài người bằng hoặc nhiều hơn bài AI thì cũng tắt hoặc chuyển.
 6. Chạy paraphrase, công cụ máy-làm-mượt, homoglyph, lỗi chính tả, đổi khoảng trắng và chèn đoạn người.
 7. Xuất số liệu kèm cỡ mẫu và khoảng; không công bố “X% chính xác” trần trụi.
 
+Ghi hoặc đối chiếu số đo: [sổ corpus](references/01-corpus-log.md), tổng hợp bằng
+`python "<gốc_plugin>/shared/scripts/evaluate.py" <bản ghi>`.
 Đọc [giao thức đánh giá](../../../docs/SCORING.md) và
 [chống báo oan](../references/03-false-positive-guard.md). Khi thêm ngôn ngữ, bắt buộc đọc
 [hướng dẫn hiệu chỉnh ngôn ngữ](../references/11-language-calibration.md).
@@ -41,9 +43,9 @@ Khi dùng trạm, lấy đường bộ mẫu bằng
 
 ## Thêm ngôn ngữ
 
-Chưng cất phương pháp từ nguồn ngoại ngữ thành tài liệu tiếng Việt; giữ nguyên tên kỹ thuật, câu
-trích và khóa tra cứu có chức năng. Không dịch blacklist rồi coi là language pack. Profile mới phải
-có corpus người/AI/mixed riêng, thể loại riêng và test báo oan trước khi mở S/C.
+Không dịch blacklist rồi coi là language pack. Profile mới phải có corpus người/AI/mixed riêng, thể loại
+riêng và test báo oan trước khi mở S/C. Sổ corpus chỉ lưu số đo. Chưa có hồ sơ máy đọc cho ngôn ngữ ngoài
+tiếng Việt, nên `report.py` không in S/C cho các bài đó.
 
 ## Ranh giới
 

@@ -221,6 +221,9 @@ class DeliveryTests(Case):
         original.write_text("Đoạn gốc.\n\n| a | b |\n\n[^1]: Nguồn", encoding="utf-8")
         before = original.read_bytes()
         self.plan.update(writing_mode="author-only", original_sha256=digest(before))
+        self.plan["author_confirmation"] = {
+            "no_machine_written_or_edited_sentences": True, "source_sha256": self.plan["source_sha256"],
+        }
         self.assertNotEqual(0, self.deliver("author-original", "--original", original))
         self.assertIn("bản gốc", self.message)
         self.assertEqual(before, original.read_bytes())
@@ -259,6 +262,9 @@ class DeliveryTests(Case):
         original.write_bytes(self.src.read_bytes())
         self.plan.update(writing_mode="author-only", original_sha256=digest(original.read_bytes()),
                          source_sha256=digest(self.src.read_bytes()))
+        self.plan["author_confirmation"] = {
+            "no_machine_written_or_edited_sentences": True, "source_sha256": self.plan["source_sha256"],
+        }
         self.plan["contributions"]["drafting"] = "author"
         for name in ("reading", "critique"):
             path = self.home / f"{name}.json"
@@ -275,6 +281,54 @@ class DeliveryTests(Case):
         for token in ("8%", "[^1]", "https://example.org"):
             self.assertIn(token, text)
         self.assertFalse(self.receipt()["stylometric_polish"])
+
+    def test_author_only_record_needs_no_outline_claims(self):
+        original = self.home / "original.md"
+        original.write_bytes(self.src.read_bytes())
+        self.plan.update(writing_mode="author-only", original_sha256=digest(original.read_bytes()))
+        self.plan["author_confirmation"] = {
+            "no_machine_written_or_edited_sentences": True, "source_sha256": self.plan["source_sha256"],
+        }
+        self.plan["contributions"].update(drafting="author", approval="approved")
+        dump(self.meta, {"schema_version": "1.0", "genre": "essay", "writing_mode": "author-only",
+                         "machine_written_spans": [], "model": {"name": "Test writer"}, "profile_used": None})
+        self.origin["origin"].update(machine_pct=0, human_pct=100)
+        self.origin.update(writing_mode="author-only", stylometric_polish=False,
+                           draft_meta_sha256=digest(self.meta.read_bytes()))
+        dump(self.prov, self.origin)
+        self.plan["provenance_sha256"] = digest(self.prov.read_bytes())
+        self.assertEqual(0, self.deliver("author-original", "--original", original), self.message)
+
+    def test_record_mode_differs_from_delivery_plan(self):
+        dump(self.meta, {"schema_version": "1.0", "genre": "essay", "writing_mode": "author-only",
+                         "machine_written_spans": [], "model": {"name": "Test writer"}, "profile_used": None})
+        self.origin["draft_meta_sha256"] = digest(self.meta.read_bytes())
+        dump(self.prov, self.origin)
+        self.plan["provenance_sha256"] = digest(self.prov.read_bytes())
+        checked = load(ROOT / "shared/scripts/checked_delivery.py")
+        with self.assertRaisesRegex(ValueError, "Chế độ viết trong bản tự khai khác kế hoạch giao"):
+            checked.check_origin(self.home, self.plan, self.prov)
+
+    def test_context_mode_differs_from_delivery_plan(self):
+        checked = load(ROOT / "shared/scripts/checked_delivery.py")
+        context = self.home / "context.json"
+        for same in ({"genre": "essay"}, {"writing_mode": "ai-drafting"}):
+            with self.subTest(context=same):
+                dump(context, same)
+                checked.check_origin(self.home, self.plan, self.prov)
+        dump(context, {"writing_mode": "co-writing"})
+        with self.assertRaisesRegex(ValueError, "Chế độ viết trong context.json khác kế hoạch giao"):
+            checked.check_origin(self.home, self.plan, self.prov)
+
+    def test_author_only_needs_the_authors_confirmation(self):
+        for relative, needle in (
+                ("skills/02-cowriter/references/06-continuity.md",
+                 "Chỉ khai vậy khi tác giả xác nhận không câu nào do máy viết hay sửa; có câu máy thì dùng "
+                 "`co-writing` hoặc `ai-drafting`; chưa rõ thì hỏi."),
+                ("skills/01-context-architect/references/06-authorship.md",
+                 "chỉ chọn `author-only` khi tác giả xác nhận không câu nào do máy viết hay sửa")):
+            with self.subTest(file=relative):
+                self.assertIn(needle, (ROOT / relative).read_text(encoding="utf-8"))
 
     def test_holds_and_conflicts(self):
         for override in ({"open_issues": ["Nguồn"]}, {"rounds_used": 4}, {"review_limit": 0},
@@ -324,3 +378,110 @@ class DeliveryTests(Case):
         self.assertEqual(0, self.deliver("full"), self.message)
         self.assertNotEqual(0, word.main([str(self.src), "--out", str(self.target)]))
         self.receipt()
+
+
+@unittest.skipUnless(importlib.util.find_spec("docx"), "Cần python-docx để đọc lại tệp")
+class AuthorConfirmationTests(Case):
+    def setUp(self):
+        super().setUp()
+        self.original = self.home / "original.md"
+        self.prepare_author_only()
+
+    def prepare_author_only(self):
+        content = self.review().content_hash(self.src.read_text(encoding="utf-8"))
+        self.original.write_bytes(self.src.read_bytes())
+        self.plan.update(writing_mode="author-only", source_sha256=content,
+                         original_sha256=digest(self.original.read_bytes()))
+        self.plan["contributions"]["drafting"] = "author"
+        self.plan.pop("outline_sha256", None)
+        self.plan.pop("approved_outline_ref", None)
+        for name in ("reading", "critique"):
+            path = self.home / f"{name}.json"
+            dump(path, dict(json.loads(path.read_bytes()), source_sha256=content))
+            self.plan["reviews"][name] = digest(path.read_bytes())
+        dump(self.meta, {"schema_version": "1.0", "genre": "essay", "writing_mode": "author-only",
+                         "machine_written_spans": [], "model": {"name": "Test writer"}, "profile_used": None})
+        self.origin["origin"].update(machine_pct=0, human_pct=100)
+        self.origin.update(writing_mode="author-only", stylometric_polish=False, source_sha256=content,
+                           draft_meta_sha256=digest(self.meta.read_bytes()))
+        dump(self.prov, self.origin)
+        self.plan["provenance_sha256"] = digest(self.prov.read_bytes())
+
+    def confirm(self, statement=True, source_sha256=None):
+        self.plan["author_confirmation"] = {
+            "no_machine_written_or_edited_sentences": statement,
+            "source_sha256": self.plan["source_sha256"] if source_sha256 is None else source_sha256,
+        }
+
+    def assert_refused_without_writing(self, advice, mode="author-original"):
+        self.assertNotEqual(0, self.deliver(mode, "--original", self.original), self.message)
+        self.assertIn("author_confirmation", self.message)
+        self.assertIn(advice, self.message)
+        self.assertFalse(self.target.parent.exists())
+        self.assertFalse((self.home / "deliveries").exists())
+
+    def test_author_confirmation_missing_even_when_other_reviews_accept(self):
+        for mode in ("author-original", "full", "document-only"):
+            with self.subTest(mode=mode):
+                self.assert_refused_without_writing("Hãy hỏi tác giả", mode)
+
+    def test_author_confirmation_rejects_pending_empty_and_false(self):
+        for statement in ("pending", "", False, "true"):
+            with self.subTest(statement=statement):
+                self.confirm(statement)
+                self.assert_refused_without_writing("Hãy hỏi tác giả")
+        self.plan["author_confirmation"] = "pending"
+        self.assert_refused_without_writing("Hãy hỏi tác giả")
+
+    def test_author_confirmation_rejects_a_wrong_hash(self):
+        self.confirm(source_sha256="0" * 64)
+        self.assert_refused_without_writing("xác nhận lại")
+
+    def test_author_confirmation_expires_after_content_changes(self):
+        self.confirm()
+        with self.src.open("a", encoding="utf-8") as stream:
+            stream.write("\n\nMột câu mới.")
+        self.prepare_author_only()
+        self.assert_refused_without_writing("xác nhận lại")
+
+    def test_author_confirmation_accepts_the_exact_confirmed_text(self):
+        self.plan["contributions"]["approval"] = "approved"
+        self.confirm()
+        self.assertEqual(0, self.deliver("author-original", "--original", self.original), self.message)
+        self.assertTrue(self.target.is_file())
+        key = digest(self.target.read_bytes())
+        receipt = json.loads((self.home / "deliveries" / f"{key}.json").read_bytes())
+        self.assertEqual(self.plan["author_confirmation"]["source_sha256"], receipt["source_sha256"])
+        self.assertEqual(100, receipt["origin"]["human_pct"])
+
+    def test_author_confirmation_manifest_condition_preserves_other_modes(self):
+        from jsonschema import Draft202012Validator
+
+        schema = json.loads((ROOT / "shared/schemas/review-manifest.schema.json").read_bytes())
+        validator = Draft202012Validator(schema)
+        self.assertFalse(validator.is_valid(self.plan))
+        self.confirm()
+        self.assertTrue(validator.is_valid(self.plan))
+        self.plan.pop("author_confirmation")
+        for mode in ("co-writing", "ai-drafting"):
+            with self.subTest(mode=mode):
+                self.assertTrue(validator.is_valid(dict(self.plan, writing_mode=mode,
+                    approved_outline_ref="outline.md", outline_sha256="0" * 64)))
+
+    def test_author_confirmation_preview_omits_the_human_only_sidecar(self):
+        for mode in ("author-only", None):
+            with self.subTest(mode=mode):
+                self.target = self.target.with_name(f"preview-{mode}.docx")
+                record = dict(self.origin)
+                if mode is None:
+                    record.pop("writing_mode")
+                dump(self.prov, record)
+                message = io.StringIO()
+                with contextlib.redirect_stdout(message):
+                    status = word.main([str(self.src), "--out", str(self.target),
+                                        "--provenance", str(self.prov)])
+                self.assertEqual(0, status, message.getvalue())
+                self.assertTrue(self.target.is_file())
+                self.assertFalse(self.target.with_suffix(".provenance.json").exists())
+                self.assertIn("Tỷ lệ nguồn gốc chưa được xác nhận", message.getvalue())
+                self.assertFalse((self.home / "deliveries").exists())

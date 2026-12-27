@@ -6,9 +6,9 @@ Cài `python-docx` và `jsonschema>=4.23` cho chế độ này. Tên tệp dư�
 
 1. **Chốt cách viết.** Ghi `writing_mode` ở bước 01. Chọn `author-only` khi tác giả tự viết toàn bộ, `co-writing` khi cùng biên soạn, `ai-drafting` khi máy soạn theo định hướng. Phân biệt vai trò cung cấp tư liệu, xác định luận đề, soạn câu chữ và duyệt bài. Không coi tỷ lệ câu là tỷ lệ đóng góp ý tưởng.
 2. **Ghi điều đã kiểm.** Lưu dàn ý đã duyệt, nhận định có căn cứ, thay đổi và lý do giữ từng cụm lặp. Chạy `polish_check.py` nếu có biên tập. Thay đổi nghĩa phải chuyển về bước viết. Giữ phiên bản trước để đối chiếu.
-3. **Phản biện đúng bản cuối.** Người chấm lưu `critique.json` đầy đủ theo schema. Người đọc độc lập khóa `reading.json` gồm `blind` bằng true, `reader_decision`, `summary`, `open_issues` và `source_sha256`. Cả hai phiếu phải ghi mã chính bản đã đọc và tóm tắt riêng. Không tạo phiếu thay người đọc. Đừng vượt số lượt đã duyệt.
+3. **Sau bước 04, chấm lại và đọc độc lập bản cuối.** Mỗi lượt chấm lại mở một phiên mới. Người chấm lưu `critique.json` đầy đủ theo schema. Người đọc độc lập khóa `reading.json` gồm `blind` bằng true, `reader_decision`, `summary`, `open_issues` và `source_sha256`. Cả hai phiếu phải ghi `source_sha256` của đúng bản cuối và có tóm tắt riêng. Phiếu của nháp có mã khác thì phải chấm hoặc đọc lại. Không tạo phiếu thay người đọc. Bước 05 dùng `forensic-reading.json`; giữ nguyên phiếu `reading.json` đã khóa. Đừng vượt số lượt đã duyệt.
 4. **Sau khi khóa**, chạy `python shared/scripts/editorial.py <bản.md> --address "Mai"`. Kiểm vị trí đoạn lặp với người đọc. Mã nội dung tính trên UTF-8, chuẩn hóa xuống dòng LF, giữ cả chú thích và nguồn. Các mã tệp khác tính trên byte gốc bằng SHA-256. Có thể dùng `Get-FileHash` và chuyển kết quả sang chữ thường.
-5. **Khớp câu.** Đối chiếu `sentences.json` và `draft.meta.json` của đúng bản cuối qua `shared/scripts/check_spans.py`. Tạo `polished.provenance.json` theo schema, ghi mã tệp khai câu, mã nội dung, vai trò và mức biên tập. Không tái dùng hồ sơ đã gắn tệp Word. Bản tác giả tự viết có `writing_mode` bằng `author-only`, `stylometric_polish` bằng false, không có câu máy và ghi rõ phạm vi chỉ đối chiếu với văn bản nhận được.
+5. **Chạy 05 trên bản cuối.** Tạo chỉ mục câu mới khi bản đã đổi. Sau khi khóa đọc mù, chạy `shared/scripts/check_spans.py` với bản tự khai và **bản nháp** mà nó mô tả. Nối câu cuối về câu nháp theo nguyên văn hoặc qua `after` → `before` trong nhật ký sửa, kể cả câu tách hay gộp. Ghi riêng câu chưa đối chiếu được. Tạo `polished.provenance.json` theo schema, ghi mã tệp khai câu, mã nội dung, vai trò và mức biên tập. Không tái dùng hồ sơ đã gắn tệp Word. Bản tác giả tự viết có `writing_mode` bằng `author-only`, `stylometric_polish` bằng false, không có câu máy và ghi rõ phạm vi chỉ đối chiếu với văn bản nhận được.
 6. **Lập [review-manifest.json](shared/schemas/review-manifest.schema.json)** ở thư mục chứa phiếu và bản khai câu. Điền đúng dữ liệu đã quan sát, không tự đặt số lượt, hash hay trạng thái. Khi còn lỗi hoặc hết lượt mà bản mới chưa được đọc, chỉ xuất xem trước và ghi rõ phần chưa kiểm.
 
 | Trường | Nội dung cần ghi |
@@ -16,6 +16,7 @@ Cài `python-docx` và `jsonschema>=4.23` cho chế độ này. Tên tệp dư�
 | `author`, `writing_mode`, `contributions` | Tên tác giả được xác nhận. Vai trò `thesis`, `drafting` (author, mixed hoặc ai), `approval` cùng các đóng góp khác được phép chia sẻ. |
 | `source_sha256`, `provenance_sha256`, `reviews` | Mã nội dung, mã tệp tự khai trước xuất, hai mã tệp riêng cho `critique` và `reading`. |
 | `approved_outline_ref`, `outline_sha256` | Tệp dàn ý trong ca và mã tệp. Với bản tác giả tự viết, thay bằng `original_sha256` và truyền `--original`. |
+| `author_confirmation` | Bắt buộc khi giao `author-only`. Hỏi tác giả xác nhận không câu nào do máy viết hay sửa trên bản cuối, rồi ghi `no_machine_written_or_edited_sentences: true` và `source_sha256` của bản đó. Agent không xác nhận thay. Đổi nội dung thì hỏi lại. |
 | `review_limit`, `rounds_used`, `open_issues` | Giới hạn đã duyệt, số lượt thực tế, danh sách việc chưa xử lý. |
 | `inventory` | Ít nhất một cụm đã đọc, ghi `location`, `action` (keep hoặc revise), `reason`. |
 | `edits` | Từng mục ghi `before`, `after`, `meaning` theo bước 04. Để mảng rỗng khi không sửa. |
@@ -31,7 +32,7 @@ python shared/scripts/export_docx.py case/final.md --review case/review-manifest
 
 Chế độ full lưu biên nhận theo mã tệp tại `case/deliveries/` và giao kèm một bản. Chỉ khi có yêu cầu phù hợp mới dùng `document-only` hoặc `author-original --original case/original.md` để giao riêng Word và giữ biên nhận trong ca. Chế độ tác giả tự viết giữ cả ký hiệu Markdown theo dòng. Các chế độ còn lại hiển thị bảng và chú thích dưới dạng văn bản. Xem lại bố cục trước khi phát hành. Không thay hồ sơ hay xóa công bố theo tùy chọn đóng gói. Dùng tên mới mỗi lần giao.
 
-Không có `--review` chỉ là chuyển định dạng. Lệnh không tự xác minh nội dung bài báo, danh tính người chấm hoặc nguồn gốc trước khi nhận văn bản. Chương trình chỉ kiểm sự nhất quán của dữ liệu khai, nên người phản biện phải đọc đủ bản cuối.
+Không có `--review` chỉ là chuyển định dạng xem trước, không cần tác giả xác nhận. Lệnh vẫn xuất Word và nêu lý do bỏ hồ sơ nếu hồ sơ khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ. Bỏ hồ sơ `author-only` kể cả khi không khai tỷ lệ. Hồ sơ khác không khai tỷ lệ được chép nguyên byte khi là đối tượng JSON hợp lệ và phần `origin`, nếu có, là đối tượng. Tệp chỉ định qua `--provenance` phải tồn tại và đọc được. Bỏ tùy chọn này nếu chỉ muốn xuất Word xem trước. Lệnh không tự xác minh nội dung bài báo, danh tính người chấm hoặc nguồn gốc trước khi nhận văn bản. Chương trình chỉ kiểm sự nhất quán của dữ liệu khai, nên người phản biện phải đọc đủ bản cuối.
 
 [English](GUIDE.md) · **Tiếng Việt**
 
@@ -234,8 +235,8 @@ mục repo**.
 
 [`docs/samples/bai-mau.md`](docs/samples/bai-mau.md) là một bài luận tự soạn, có **một** chỗ yếu cố ý. Nói với agent:
 
-> *"Chấm `docs/samples/bai-mau.md` theo hồ sơ `essay`, dùng bối cảnh `docs/samples/context.json`. Ghi
-> `critique.json` vào `workspaces/mau/`. Đừng mở `docs/samples/critique.expected.json` trước khi chấm xong."*
+> *"Chấm `docs/samples/bai-mau.md` theo hồ sơ `essay`, bối cảnh ở `docs/samples/context.json`, chỉ mở
+> `context.json` sau khi chấm xong. Ghi `critique.json` vào `workspaces/mau/`. Đừng mở `docs/samples/critique.expected.json` trước khi chấm xong."*
 
 Chấm xong, mở [`docs/samples/critique.expected.json`](docs/samples/critique.expected.json) mà so. Điểm từng tiêu chí
 được phép lệch. Không được lệch: bắt được câu *"Hầu hết người đi làm…"* thiếu bằng chứng, không có điểm
@@ -283,7 +284,7 @@ cũ, nằm ở [`docs/troubleshooting.md`](docs/troubleshooting.md).
 ---
 
 Phần dưới đi cùng bạn qua **một bài viết từ đầu đến cuối**: dựng bối cảnh → viết nháp → phản biện →
-biên tập → giao bản Word → giám định.
+biên tập → chấm lại và đọc độc lập bản cuối → giám định → giao bản Word.
 
 Bạn **nói tiếng Việt bình thường** với agent; agent tự chọn trục. Mỗi bước dưới đây ghi cả câu nói mẫu
 lẫn lệnh chạy lẻ tương đương (`/agent-writing-studio:<lệnh>` trong Claude Code; host khác thì bảo agent
@@ -317,9 +318,9 @@ có trong tay. Nó đọc mục §1 của hồ sơ thể loại (`shared/genres/
 
 > *"Đã có `context.json` ở ca `bai-luan-ai`. Dựng dàn ý rồi viết nháp."*
 
-Agent dựng **dàn ý ba tầng** và **chờ bạn duyệt**. Bạn sửa dàn ý bao nhiêu lần tuỳ ý; chỉ khi bạn đồng
+Agent dựng **dàn ý theo số tầng của thể loại** và **chờ bạn duyệt**. Bạn sửa dàn ý bao nhiêu lần tuỳ ý; chỉ khi bạn đồng
 ý nó mới viết văn xuôi. Mọi câu máy viết được khai trong `draft.meta.json` — đó là bản tự khai nguồn
-gốc, sẽ đi theo bài tới tận bản giao.
+gốc dùng để đối chiếu với bản nháp. Khi giao có kiểm, biên nhận được lưu trong ca. Chỉ chế độ `full` đặt thêm một bản cạnh Word.
 
 **Ra:** `draft.md`, `draft.meta.json`, `sentences.json` (hệ đánh số câu dùng chung cho các bước sau).
 
@@ -339,29 +340,27 @@ bạn sửa, hay trục 4 sửa.
 
 Agent sửa văn về phía **giọng của chính bạn** (theo hồ sơ giọng nếu có), trong khi cấm thêm hay bớt dữ
 kiện và cấm đổi mức mạnh của khẳng định. Ba chế độ đầu ra: dán-text (in tín hiệu → bản sửa → diff), file
-(ghi file đích + diff cạnh nó), nhúng-trong-task. **Cổng:** lỡ thêm hay bớt một dữ kiện → trả lại bản gốc.
+(ghi file đích; diff ở thư mục ca), nhúng-trong-task. **Cổng:** lỡ thêm hay bớt một dữ kiện → trả lại bản gốc.
 
-**Ra:** `polished.md`, `polish.diff.json` (từng nhát sửa), `polished.provenance.json` (đi kèm bản giao).
+**Ra:** `polished.md`, `polish.diff.json` (từng nhát sửa), `polished.provenance.json` (chỉ khi có `draft.meta.json`; lưu trong ca để giao đủ hồ sơ).
 
-## 5. Giao bản Word — `deliver-docx`
+## 5. Kiểm bản cuối và giám định — `05-audit` (trục Y5)
+
+> *"Giám định ca `bai-luan-ai`."*
+
+Ca có cả `draft.meta.json` và `sentences.json` thì chạy **`audit`**: đọc mù trước, khoá kết quả, rồi mới
+đối chiếu bản tự khai `draft.meta.json` với bản nháp; còn lại, hoặc khi gõ `--blind`, thì chạy **`blind`**. Với bản đã biên tập, lập lại chỉ mục và nối câu qua nhật ký sửa theo hướng dẫn ở đầu trang. Sau bước 04, mở phiên chấm lại và khóa phiếu đọc độc lập cho đúng bản cuối trước khi giám định.
+
+**Ra:** `evidence.json`, `report.md` — mỗi nhận định kèm phản chứng và câu hỏi xác minh. **Không đầu ra
+nào đủ để kết tội ai**; lý do ở [README mục 5](README.vi.md#5-ranh-giới-đạo-đức--phần-quan-trọng-nhất-của-repo-này).
+
+## 6. Giao bản Word — `deliver-docx`
 
 > *"Giao bản docx của ca `bai-luan-ai` vào thư mục D:/bai-nop."*
 
 Bản giao mặc định là `.docx` theo quy cách văn bản Việt (Times New Roman 13, giãn dòng 1,5, lề 2/2/3/2
-cm), ghi **đúng vào thư mục bạn chỉ**, kèm file provenance đặt cạnh. Cần `python-docx`; thiếu thì agent
+cm), ghi **đúng vào thư mục bạn chỉ**. Giao đủ hồ sơ thì đặt biên nhận cạnh Word. Bản xem trước chỉ kèm hồ sơ đủ điều kiện theo [phần kiểm tra bản giao](#kiểm-tra-bản-giao). Cần `python-docx`; thiếu thì agent
 báo đúng câu lệnh cài. Bảng Markdown chưa dựng thành bảng Word — bài có bảng thì dựng trong Word sau.
-
-## 6. Giám định — `05-audit` (trục Y5)
-
-> *"Giám định ca `bai-luan-ai`."*
-
-Với văn đi qua chính xưởng, mặc định là chế độ **`audit`**: đọc mù trước, khoá kết quả, rồi mới đối chiếu
-bản tự khai `draft.meta.json` với văn bản — câu hỏi đúng là *bản tự khai có khớp không*, không phải *máy
-có đoán ra không*. Chế độ **`blind`** (thêm `--blind`) dành cho tài liệu từ ngoài không có bản tự khai,
-hoặc để hiệu chuẩn.
-
-**Ra:** `evidence.json`, `report.md` — mỗi nhận định kèm phản chứng và câu hỏi xác minh. **Không đầu ra
-nào đủ để kết tội ai**; lý do ở [README mục 5](README.vi.md#5-ranh-giới-đạo-đức--phần-quan-trọng-nhất-của-repo-này).
 
 ## Mẹo và giới hạn
 
@@ -370,6 +369,6 @@ nào đủ để kết tội ai**; lý do ở [README mục 5](README.vi.md#5-ra
 - **Thiếu file của bước trước** thì lệnh nói rõ thiếu gì và lệnh nào sinh ra nó — nó không tự chạy lại
   cả chuỗi.
 - **Thể loại** có sẵn: `essay`, `research`, `blog`, `journalism`, `novel` (đủ năm trục); `commentary`,
-  `thesis-proposal`, `internship-report`, `teaching-initiative` (chỉ trục 5). Thêm thể loại: [`docs/GENRES.md`](docs/GENRES.md).
+  `thesis-proposal`, `internship-report`, `teaching-initiative` (chỉ có §5; trục 1–4 theo `write_with`). Thêm thể loại: [`docs/GENRES.md`](docs/GENRES.md).
 - **Có trục trặc:** `python studio.py doctor` (macOS: `python3.12`), rồi [`docs/troubleshooting.md`](docs/troubleshooting.md).
 - Xem mọi lệnh bất cứ lúc nào: `/agent-writing-studio:list`.

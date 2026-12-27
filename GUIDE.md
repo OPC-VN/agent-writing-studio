@@ -2,7 +2,9 @@
 
 ## Reviewed delivery
 
-Install python-docx and jsonschema for this path. Choose `author-only`, `co-writing` or `ai-drafting`. Preserve the author’s original text and separate comments in author-only mode. Before delivery, check the final revision against independently completed critique and reading records, attach the contribution statement and follow the [manifest instructions](GUIDE.vi.md#kiểm-tra-bản-giao). Run `shared/scripts/export_docx.py` with `--review` and `--provenance` on the final text. Without review the script only converts a file.
+Install python-docx and jsonschema for this path. Choose `author-only`, `co-writing` or `ai-drafting`. Preserve the author’s original text and separate comments in author-only mode. After humanizing, have a fresh session critique the final revision and lock a separate independent reading of that same text. Both records must carry its content hash. During the audit, lock the blind reading in `forensic-reading.json` and keep the locked delivery record `reading.json` intact. Open a new session for every new critique round. Then attach the contribution statement and follow the [manifest instructions](GUIDE.vi.md#kiểm-tra-bản-giao). Run `shared/scripts/export_docx.py` with `--review` and `--provenance` on the final text. Without review the script only converts a file.
+
+For `author-only` delivery, ask the author to confirm that AI wrote or edited none of the sentences in the final text. Record `author_confirmation` with `no_machine_written_or_edited_sentences: true` and the final text’s `source_sha256`. The agent cannot confirm on the author’s behalf. Ask again if the text changes. Previews need no confirmation. The Word preview still exports when its provenance declares fully human authorship, cannot be read as JSON or has invalid shares. The CLI explains why it omitted the provenance. `author-only` records are left out even without shares. Other records with no declared shares are copied byte for byte when they are valid JSON objects and `origin`, if present, is an object. A file passed with `--provenance` must exist and be readable. Leave out this option for a Word-only preview.
 
 The default `--delivery full` includes a provenance receipt. On explicit request, use `document-only` when permitted, or `author-original --original original.md` in author-only mode. Both retain an internal receipt. Required disclosure must appear as its own paragraph. Choose a new filename for each delivery. Older examples below describe the default packaging.
 
@@ -216,9 +218,9 @@ clone → open **the repository folder itself**.
 [`docs/samples/bai-mau.md`](docs/samples/bai-mau.md) is a self-written essay with **one** deliberate weak spot. Tell
 the agent (in Vietnamese — the studio works on Vietnamese text):
 
-> *"Chấm `docs/samples/bai-mau.md` theo hồ sơ `essay`, dùng bối cảnh `docs/samples/context.json`. Ghi
-> `critique.json` vào `workspaces/mau/`. Đừng mở `docs/samples/critique.expected.json` trước khi chấm xong."*
-> (Score `docs/samples/bai-mau.md` with the `essay` profile using the context in `docs/samples/context.json`. Write
+> *"Chấm `docs/samples/bai-mau.md` theo hồ sơ `essay`, bối cảnh ở `docs/samples/context.json`, chỉ mở
+> `context.json` sau khi chấm xong. Ghi `critique.json` vào `workspaces/mau/`. Đừng mở `docs/samples/critique.expected.json` trước khi chấm xong."*
+> (Score `docs/samples/bai-mau.md` with the `essay` profile; the context is in `docs/samples/context.json`, open it only after scoring. Write
 > `critique.json` to `workspaces/mau/`. Don't open the expected file until you are done.)
 
 Then compare with [`docs/samples/critique.expected.json`](docs/samples/critique.expected.json). Per-criterion scores
@@ -267,7 +269,7 @@ exist, is in [`docs/troubleshooting.md`](docs/troubleshooting.md).
 ---
 
 The rest of this page walks **one piece of writing from start to finish**: context → draft → critique →
-humanize → Word delivery → audit.
+humanize → fresh critique and independent reading of the final revision → audit → Word delivery.
 
 You **talk to the agent in plain Vietnamese** (the studio writes and reviews Vietnamese); the agent picks
 the axis. Each step lists a sample request and the equivalent single-step command
@@ -303,9 +305,9 @@ base (`WRITING_STUDIO_KNOWLEDGE`) it **points** to relevant documents; it never 
 
 > *"Đã có `context.json` ở ca `bai-luan-ai`. Dựng dàn ý rồi viết nháp."*
 
-The agent builds a **three-layer outline** and **waits for your approval**. Revise it as often as you
+The agent builds **an outline to the depth the genre asks for** and **waits for your approval**. Revise it as often as you
 like; prose comes only after you agree. Every machine-written sentence is declared in
-`draft.meta.json` — the provenance self-declaration that follows the text all the way to delivery.
+`draft.meta.json` — the provenance self-declaration used to check the draft. Every reviewed delivery keeps a receipt in the case. Only `full` also puts a copy beside the Word document.
 
 **Writes:** `draft.md`, `draft.meta.json`, `sentences.json` (the shared sentence numbering).
 
@@ -325,31 +327,29 @@ what — you, or axis 4.
 
 The agent edits toward **your own voice** (your voice profile if you have one) and is forbidden to add
 or drop facts or change claim strength. Three output modes: pasted text (signals → edited text → diff),
-file (target file + diff beside it), embedded in a task. **Gate:** a fact added or dropped → the original
+file (target file; diff in the case folder), embedded in a task. **Gate:** a fact added or dropped → the original
 is returned.
 
-**Writes:** `polished.md`, `polish.diff.json`, `polished.provenance.json` (travels with the delivery).
+**Writes:** `polished.md`, `polish.diff.json`, `polished.provenance.json` (only when there is a `draft.meta.json`; kept in the case for full delivery).
 
-## 5. Deliver as Word — `deliver-docx`
+## 5. Check the final revision and audit — `05-audit` (axis Y5)
+
+> *"Giám định ca `bai-luan-ai`."*
+
+When the case has both `draft.meta.json` and `sentences.json`, **`audit`** runs: blind reading first,
+locked, then the `draft.meta.json` self-declaration is checked against the draft; otherwise, or with `--blind`, **`blind`** runs. Regenerate the sentence index for edited text and map final sentences back to draft sentences by exact wording or via the edit log. For delivery, critique and independently read the final revision before auditing it.
+
+**Writes:** `evidence.json`, `report.md` — every finding with a counter-explanation and a verification
+question. **No output is enough to accuse anyone**; the reasoning is in [README.vi.md §5](README.vi.md).
+
+## 6. Deliver as Word — `deliver-docx`
 
 > *"Giao bản docx của ca `bai-luan-ai` vào thư mục D:/bai-nop."*
 
 The default delivery is `.docx` in standard Vietnamese document format (Times New Roman 13, 1.5 spacing,
-margins 2/2/3/2 cm), written **exactly to the folder you name**, with the provenance file beside it.
+margins 2/2/3/2 cm), written **exactly to the folder you name**. A full delivery puts the provenance file beside it when there is a self-declaration. A preview copies only eligible provenance.
 Needs `python-docx`; if missing, the agent prints the install command. Markdown tables are not yet
 converted to Word tables.
-
-## 6. Audit — `05-audit` (axis Y5)
-
-> *"Giám định ca `bai-luan-ai`."*
-
-For text produced by the studio the default is **`audit`** mode: blind reading first, locked, then the
-`draft.meta.json` self-declaration is checked against the text — the right question is *does the
-declaration match*, not *can a machine guess*. **`blind`** mode (`--blind`) is for outside documents
-with no declaration, and for calibration.
-
-**Writes:** `evidence.json`, `report.md` — every finding with a counter-explanation and a verification
-question. **No output is enough to accuse anyone**; the reasoning is in [README.vi.md §5](README.vi.md).
 
 ## Tips and limits
 
@@ -358,6 +358,6 @@ question. **No output is enough to accuse anyone**; the reasoning is in [README.
 - **Missing input file:** the command says which file is missing and which command produces it; it does
   not re-run the chain on its own.
 - **Genres:** `essay`, `research`, `blog`, `journalism`, `novel` (all five axes); `commentary`,
-  `thesis-proposal`, `internship-report`, `teaching-initiative` (axis 5 only). New genre: [`docs/GENRES.md`](docs/GENRES.md).
+  `thesis-proposal`, `internship-report`, `teaching-initiative` (only §5; axes 1–4 follow `write_with`). New genre: [`docs/GENRES.md`](docs/GENRES.md).
 - **Trouble:** `python studio.py doctor` (macOS: `python3.12`), then [`docs/troubleshooting.md`](docs/troubleshooting.md).
 - List every command any time: `/agent-writing-studio:list`.

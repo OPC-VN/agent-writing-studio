@@ -1,10 +1,9 @@
 # Mười ba loại ngụy biện — bản tiếng Việt
 
-Đây là bảng làm việc của lăng kính `fallacy_scan`.
+Chỉ tên 13 loại là thuật ngữ chung của logic học; định nghĩa, ví dụ và phản chứng tự biên bằng tiếng Việt.
+Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo).
 
-**Nguồn của danh sách tên:** taxonomy 13 loại là thuật ngữ logic học có từ lâu, dùng làm khung phân
-loại. Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo). Mọi định nghĩa, ví dụ và phản chứng dưới đây
-là **tự biên bằng tiếng Việt**.
+Đây là bảng làm việc của lăng kính `fallacy_scan`.
 
 ---
 

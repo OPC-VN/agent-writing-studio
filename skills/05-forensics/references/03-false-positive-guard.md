@@ -59,7 +59,7 @@ trong khi gần 0% với học sinh bản ngữ Mỹ. Nguyên nhân: văn ngư�
 do vốn từ hạn chế — **chính là tín hiệu bị coi là "AI"**.
 
 → Với bài tiếng Anh của học viên Việt Nam: **giảm mạnh trọng số mọi tín hiệu về "độ trơn tru ngôn ngữ"**,
-và dựa nhiều hơn vào chuẩn mực thể loại + dẫn chứng + forensics file.
+và dựa nhiều hơn vào chuẩn mực thể loại + dẫn chứng.
 
 ---
 
@@ -67,34 +67,31 @@ và dựa nhiều hơn vào chuẩn mực thể loại + dẫn chứng + forensi
 
 Khi so bài nghi vấn với một bài mốc, **bài mốc phải thật sự tương đương**.
 
-Trong ca 2026-08-29, bài mốc là một bài Tạp chí Cộng sản. Nó trích Mác–Lênin–Hồ Chí Minh–Văn kiện
+Trong một ca, bài mốc là một bài Tạp chí Cộng sản. Nó trích Mác–Lênin–Hồ Chí Minh–Văn kiện
 **15 lần** — nghĩa là một phần lớn văn bản là **trích nguyên văn tài liệu chính thống**, thứ mà bất kỳ
 mô hình ngôn ngữ nào cũng thấy **cực kỳ dễ đoán**. Perplexity thấp của bài mốc phần lớn phản ánh
-*mật độ trích dẫn*, không phản ánh *do người viết*. Bài mốc đó làm bài nghi vấn trông "người" hơn thực tế.
+*mật độ trích dẫn*, không phản ánh *do người viết*. Phép so đó không dùng được. Bài nghi vấn chưa rõ ai viết; ca này không cho biết cách đo nào đúng.
 
 **Luật rút ra:**
 - Bài mốc phải **loại bỏ hoặc chuẩn hoá phần trích dẫn nguyên văn** trước khi so sánh.
 - Một bài mốc **không phải** phân bố. Không được nói "phân vị" khi chỉ có một bài.
 - Mốc phải khớp: **thể loại · độ dài · trình độ tác giả · thời kỳ**.
 
+**Khi bản đọc và một công cụ đo khác bất đồng mạnh:** không lấy trung bình, phải điều tra chỗ lệch (bài mốc, thể loại,
+phần trích dẫn). Đọc và đo thống kê thấy những thứ khác nhau; cả hai đồng thuận cũng chưa chứng minh được nguồn gốc.
+Script hay model đối chứng là tùy chọn và không thay được nguồn, bản nháp hoặc vấn đáp. Chỉ
+trao đổi với tác giả, kiểm nguồn và xem bản nháp; không kết luận kỷ luật.
+
 ---
 
 ## 5. Diễn giải metadata cho đúng
 
-`TotalTime` (thời gian soạn thảo trong Word) phải đọc **theo tỷ lệ với độ dài**, không theo ngưỡng tuyệt đối.
-
-- 130 phút cho **12 trang lý luận chính trị nguyên gốc** là **NHANH** → khớp với biên tập/lắp ráp hơn là sáng tác.
-- 130 phút cho **một bài luận 500 từ** là chậm và bình thường.
-
-`TotalTime` **thấp KHÔNG phải bằng chứng gian lận** — nó bằng 0 hoàn toàn vô tội nếu soạn trên
-Google Docs, LibreOffice, WPS hay Word Online.
-
-`RSID` **không phục dựng được thứ tự thời gian** — cài đặt OOXML của Microsoft không tuân chuẩn.
-RSID gắn với *sự kiện sửa*, không phải *dấu thời gian*.
+Đọc `TotalTime` và `RSID` theo [forensics file](04-forensics-file.md). `TotalTime` **thấp KHÔNG phải bằng chứng gian
+lận**; `RSID` **không phục dựng được thứ tự thời gian**.
 
 ### 5.1 Metadata của chính studio: hai chế độ `blind` và `audit`
 
-Ba đoạn trên nói về metadata do phần mềm soạn thảo sinh ra. Còn một loại metadata khác, quan trọng
+Đoạn trên nói về metadata do phần mềm soạn thảo sinh ra. Còn một loại metadata khác, quan trọng
 hơn nhiều khi bài đi qua chính repo này: **bản tự khai nguồn gốc** — `draft.meta.json` của trục 2 và
 sidecar `polished.provenance.json` của trục 4. Đọc sai loại này cũng báo oan như đọc sai `TotalTime`,
 chỉ khác là báo oan theo chiều ngược lại: **kết luận vô tội từ một phép đo không có thẩm quyền**.
@@ -103,34 +100,46 @@ Trục 5 vì thế chạy ở một trong hai chế độ, và phải nói rõ m
 
 | Chế độ | Đầu vào | Dùng cho |
 |---|---|---|
-| `blind` (mặc định) | chỉ văn bản + `sentences.json` để neo finding; **không** nhận `draft.meta.json` | tài liệu từ ngoài, hiệu chuẩn, đối chứng độc lập |
+| `blind` (thiếu bản tự khai, hoặc người dùng gõ `--blind`) | chỉ văn bản + `sentences.json` để neo finding; **không** nhận `draft.meta.json` | tài liệu từ ngoài, hiệu chuẩn, đối chứng độc lập |
 | `audit` | thêm `draft.meta.json`, đọc **sau** khi bản đọc mù đã khoá; đối chiếu ID bằng `shared/scripts/check_spans.py` (0 gọi mô hình) | văn từ chính studio — trả **báo cáo liêm chính**, không trả điểm |
+
+Thiếu `sentences.json` thì sinh lại **trước khi** chọn chế độ. Có bản tự khai mà vẫn chạy `blind` thì báo cáo ghi rõ «chưa đối chiếu bản tự khai» và lý do.
+
+Bản tự khai thuộc `draft.md`. Ở `audit`, khi văn bản đọc là `polished.md` (index đã sinh lại từ nó), sau khi
+khoá bản đọc mù chạy `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md --out <ca>/doi-chieu.json`, **không** kèm `--sentences`.
+Nối câu của `polished.md` về **câu của `draft.md`**: trùng nguyên văn, hoặc qua `after` → `before`
+trong `polish.diff.json`; không theo mã câu. Rồi tra câu đó trong kết quả `check_spans.py`: nằm trong danh sách
+chưa khai thì ghi «chưa khai»; câu gộp có một phần chưa khai cũng ghi «chưa khai». Chỉ câu không nối được về
+`draft.md` mới ghi «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết, và ghi kèm
+«sổ sửa có thể thiếu». Báo cáo nêu số câu và liệt kê từng câu của cả hai loại; còn câu chưa đối chiếu thì
+không kết luận «khớp». Mã 0 không có nghĩa là không có câu chưa khai, phải đọc danh sách (`undeclared` trong
+`doi-chieu.json`). Câu chưa khai: `co-writing`, `author-only`: bản tự khai coi câu đó do người viết,
+liệt kê trung tính. `ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận», không kết luận «khớp». Không ghi
+`writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác giả», không kết luận «khớp».
+Cả ba đều không suy ra máy viết.
 
 **Luật đọc, không thương lượng:**
 
 > Trên văn đã đi qua chính studio này, `low_signal` ở chế độ mù là **kết quả kỳ vọng, không phải bằng
 > chứng**. Không lấy S/C mù của sản phẩm studio ra phán xét — dùng `audit`.
 
-Cơ sở là số đo, không phải suy luận. Ca `ca-mau-01` (30/08/2026, chi tiết trong sổ đo nội bộ
-của đợt xây): một bài **100 % do máy viết** qua trục 2 và trục 4, chấm mù bởi
-một model khác, cho **S = 2/100 · C = 2,0 % · `low_signal` · 0 FLAG (0 %) · 2 NOTE (2/45 câu = 4,4 %)**,
-và lớp đếm 0-token cho **0 tín hiệu**.
-
-Đó không phải lỗi cài đặt. `vi-ai-tells.json` tự nhận là *"một danh sách, hai chiều"*: trục 2 dùng nó
-để **tránh**, trục 5 dùng nó để **soi**. Văn được sinh ra bằng cách tránh đúng danh sách ấy thì chính
-danh sách ấy không thấy nó — **hằng đẳng thức, không phải lỗ hổng bị lợi dụng**. Thêm vào đó, ở trạng
-thái 0 tell `calibrated`, trục 5 chỉ nhìn thấy **tell rẻ** (cụm đệm, kết lạc quan, bộ ba); những tật
-đắt — cụ-thể-giả-định thay cho cụ-thể-đã-sống, khuôn đối xứng lặp cả bài — cần đọc trọn bài mới thấy.
+Lý do: trục 2 tránh đúng danh mục mà trục 5 dùng để soi, nên danh mục ấy không thấy được văn của studio. Điểm thấp ở đây không phải dấu hiệu tác giả cố lách.
+Ở trạng thái 0 tell `calibrated`, trục 5 chỉ nhìn thấy **tell rẻ** (cụm đệm, kết lạc quan, bộ ba); những tật
+đắt — cụ-thể-giả-định thay cho cụ-thể-đã-sống, khuôn đối xứng lặp cả bài — cần đọc trọn bài mới thấy. Số đo
+của datum đầu tiên nằm ở `05d-calibration/references/01-corpus-log.md`.
 
 Hệ quả cho người viết báo cáo:
 
 - Ở `blind`, câu *"không tìm thấy dấu hiệu"* chỉ được phát biểu kèm phạm vi: **không tìm thấy dấu hiệu
   trong danh mục hiện có**, và danh mục đó chưa hiệu chuẩn. Không suy ra "bài do người viết".
 - Ở `audit`, câu hỏi đổi hẳn: không phải *máy có đoán ra được không*, mà là **bản tự khai có khớp với
-  văn bản không** — câu nào máy viết mà chưa khai, ID nào trỏ trượt. Đó là câu hỏi trả lời được, và
+  văn bản không** — câu nào chưa khai (đọc theo `writing_mode`, không suy ra máy viết), ID nào trỏ trượt. Đó là câu hỏi trả lời được, và
   trả lời được bằng phép so tập hợp chứ không bằng phán đoán.
 - Bản giao thiếu sidecar provenance là một **khiếm khuyết quy trình** đáng nêu trong báo cáo — nhưng
   vẫn **không** phải bằng chứng về nguồn gốc. Hai chuyện khác nhau, đừng gộp.
+  Chỉ tính là khiếm khuyết khi chế độ giao đòi hồ sơ đi kèm (`full`). Với `document-only` và `author-original`, giao riêng
+  Word và lưu hồ sơ trong ca là đúng quy trình. Ở mọi chế độ, thiếu hồ sơ đều không phải bằng chứng về nguồn gốc.
+  Chưa rõ chế độ giao thì hỏi, không ghi là khiếm khuyết.
 
 ---
 
@@ -139,10 +148,9 @@ Hệ quả cho người viết báo cáo:
 | Tín hiệu | Vì sao bỏ |
 |---|---|
 | **Tỷ lệ NFC/NFD Unicode** | Word **tự chuẩn hoá NFC khi lưu**. Mọi file `.docx` đều thuần NFC. Vô dụng. |
-| Ký tự ẩn (ZWSP, NBSP), em-dash | Đo trong ca thật: **0 lần** ở cả bài AI lẫn bài người. Tín hiệu tiếng Anh, không chuyển sang tiếng Việt. |
+| Ký tự ẩn (ZWSP, NBSP, narrow-NBSP, soft hyphen), em-dash, curly quotes | Đo trong ca thật: **0 lần** ở cả bài AI lẫn bài người. Tín hiệu tiếng Anh, không chuyển sang tiếng Việt. |
 | MATTR-100 đơn độc | Thực đo: 0,851 / 0,823 / 0,865 cho bài nghi vấn / người / AI — **không phân biệt được**. |
 | Danh sách cliché viết tay | Xem mục 2. |
-| Điểm số kiểu `if std_dev < 6.0: += 35` | Hằng số không có cơ sở; kẹp `min(98, max(5, x))` khiến hệ thống không bao giờ được nói "không có dấu hiệu". |
 
 ---
 

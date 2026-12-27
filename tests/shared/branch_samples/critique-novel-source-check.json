@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "genre": "novel",
+  "blind_referee": true,
+  "criteria_scores": [
+    {"id": "character_consistency", "score": 60, "evidence": "Nhân vật giữ một động cơ suốt chương.", "question": "Có quyết định nào bị truyện loại trừ trước đó không? Chưa thấy."}
+  ],
+  "lenses_run": ["plot_consistency", "character_consistency", "pacing_curve", "three_chapter_selfcheck", "source_check"],
+  "findings": [
+    {
+      "id": "F01",
+      "criterion_id": "character_consistency",
+      "lens": "source_check",
+      "location": {"section": "Chương 1", "paragraph_index": 0, "sentence_id": "s0001"},
+      "quoted_text": "Theo niên giám khí tượng của tỉnh, năm ấy mưa liền bốn mươi ngày.",
+      "severity": "high",
+      "evidence": "Tư liệu được cấp không có câu nào nói mưa liền bốn mươi ngày.",
+      "counterevidence": "Niên giám có thể có trang nằm ngoài phần tư liệu được cấp.",
+      "suggested_fix": "Bỏ phần gán cho niên giám, hoặc dẫn đúng trang có ghi.",
+      "verification_question": "Bạn lấy con số bốn mươi ngày từ trang nào của niên giám?"
+    }
+  ],
+  "must_fix": [],
+  "limitations": ["Chỉ được cấp một chương."]
+}

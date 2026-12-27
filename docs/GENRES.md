@@ -22,7 +22,8 @@ Nên luật của repo là một câu:
 > **Thể loại là dữ liệu, skill là logic.**
 
 Một thể loại = **một file** `shared/genres/<slug>.md`, có đúng năm mục đánh số. Mục §1 dành cho trục
-1, §2 cho trục 2, và cứ thế. Trục *i* chỉ đọc mục §*i*. Thêm thể loại mới = thêm một file, không sửa
+1, §2 cho trục 2, và cứ thế. Trục *i* chỉ đọc mục §*i*. Hồ sơ một phần (`commentary`, `internship-report`,
+`teaching-initiative`, `thesis-proposal`) chỉ có §5; trục 1–4 theo khoá `write_with` của nó. Thêm thể loại mới = thêm một file, không sửa
 dòng code nào; và không skill nào được phép viết `if genre == "novel"`.
 
 Hợp đồng đầy đủ về hình dạng file nằm ở `shared/genres/_schema.md` — file đó là **luật**, tài liệu bạn
@@ -44,13 +45,14 @@ Mỗi mục §1…§5 gồm hai phần, và **cả hai đều bắt buộc**:
 | Trạng thái | Nhận biết | Dùng được cho |
 |---|---|---|
 | `full` | có đủ `## 1.` … `## 5.` | cả năm trục |
-| `partial` | **chỉ có `## 5.`** | riêng trục 5 (giám định) |
+| `partial` | **chỉ có `## 5.`** | trục 5 (giám định); trục 1–4 theo `write_with` |
 
 `partial` tồn tại vì một lý do thực tế: có những thể loại **đã phải giám định thật** trước khi ai kịp
 soạn phần viết cho chúng. Bốn thể loại Việt Nam đặc thù trong repo — `commentary`,
-`thesis-proposal`, `internship-report`, `teaching-initiative` — đang ở trạng thái này. Trục 1
-đến trục 4 **không đọc** file `partial` nào; chúng chỉ tồn tại để trục 5 có căn cứ hạ tín hiệu thay vì
-báo oan văn phong hành chính chuẩn.
+`thesis-proposal`, `internship-report`, `teaching-initiative` — đang ở trạng thái này. Chúng có để trục 5
+có căn cứ hạ tín hiệu thay vì báo oan văn phong hành chính chuẩn. Mỗi hồ sơ một phần khai
+`write_with` (slug một hồ sơ đầy đủ): trục 1–4 dùng §1–§4 của hồ sơ đó, dấu hiệu bình thường vẫn lấy ở §5
+của chính thể loại, và trục nào dùng thay thì ghi lại.
 
 Mọi tổ hợp khác đều là **lỗi**, không phải "một phần": một file có `## 3.` mà thiếu `## 1.` sẽ làm test
 đỏ. Lý do là hợp đồng phải đọc được bằng mắt — nhìn file là biết ngay trục nào dùng được.
@@ -62,7 +64,7 @@ Mọi tổ hợp khác đều là **lỗi**, không phải "một phần": một
 Đây không phải thứ tự tuỳ hứng. Mỗi bước dựa trên bước trước:
 
 1. **§5 trước tiên.** Đây là mục **ít mang định kiến nhất**: "bài loại này bắt buộc phải có gì" là
-   câu hỏi trả lời được mà chưa cần biết ai viết, viết hay hay dở. Liệt kê 2–4 mục bắt buộc, và liệt
+   câu hỏi trả lời được mà chưa cần biết ai viết, viết hay hay dở. Liệt kê mọi mục bắt buộc, và liệt
    kê những tín hiệu **bình thường** của thể loại.
 2. **§3 — chấm cái gì.** Từ danh sách "phải có" ở §5, suy ra "chấm cái gì và bằng chứng nào".
 3. **§2 — viết theo khung nào**, và cấm khuôn máy nào ngay từ bản nháp đầu.
@@ -148,7 +150,7 @@ Trục 3 chấm **riêng từng** tiêu chí (không cộng gộp thành một �
 |---|---|
 | `criteria` | mỗi tiêu chí có `id`, `name`, `evidence` (bằng chứng bắt buộc trưng ra) và `question` (câu hỏi người chấm phải trả lời) |
 | `lenses` | tập con của **danh mục 13 lăng kính** ở `_schema.md` mục 3 — hồ sơ chỉ **bật/tắt**, không định nghĩa lăng kính mới |
-| `blind_referee` | `true` = người chấm không được xem bản tự khai `draft.meta.json` trước khi chấm xong |
+| `blind_referee` | `true` = người chấm không được xem bản tự khai `draft.meta.json` và `context.json` trước khi chấm xong |
 
 | | `essay.md` | `novel.md` |
 |---|---|---|
@@ -183,8 +185,8 @@ các họ dấu hiệu liệt kê ở `tell_families`.
 | `tell_families` | mã dấu hiệu (`T01`, `T09`…) trong `shared/rules/vi-ai-tells.json` áp cho thể loại này |
 | `voice_priority` | thứ tự thắng khi mâu thuẫn |
 
-`voice_priority: [writer_profile, genre_default]` là luật **"bài mẫu của người viết thắng mọi quy tắc
-văn phong"**. Nếu hồ sơ giọng của tác giả ghi rằng họ hay mở đoạn bằng câu hỏi, trục 4 không được xoá
+`voice_priority: [writer_profile, genre_default]` là luật: **hồ sơ giọng `ready` (dựng từ ≥3 bài chính chủ) thắng mọi
+quy tắc style; 1–2 bài mẫu chỉ gợi ý**. Nếu hồ sơ giọng của tác giả ghi rằng họ hay mở đoạn bằng câu hỏi, trục 4 không được xoá
 thói quen đó — kể cả khi có một dấu hiệu nói rằng câu hỏi mở đoạn là khuôn máy.
 
 `moves_forbidden` của `essay.md` có một dòng đáng chép sang mọi thể loại mới: *"Đổi mức mạnh của khẳng
@@ -276,6 +278,7 @@ nghiên cứu sinh Việt Nam bắt buộc phải có.
 - [ ] Văn xuôi giải thích còn nguyên, không bị lược vì "máy không đọc".
 - [ ] Không có code, không có nhánh điều kiện, không mô tả quy trình trong hồ sơ thể loại.
 - [ ] `default_structure` là một `id` có thật trong `structures`.
+- [ ] Hồ sơ `partial` khai `write_with` trỏ một hồ sơ `full`.
 - [ ] `lenses[]` là tập con của danh mục 13 lăng kính ở `_schema.md` mục 3.
 - [ ] `tell_families[]` chỉ chứa mã có thật trong `shared/rules/vi-ai-tells.json`.
 - [ ] Mọi `verify` của `must_have` là **thao tác kiểm được**, không phải cảm nhận.

@@ -412,7 +412,7 @@
       <h1 class="reveal" style="--d:60ms">Xưởng viết tiếng Việt,<br><span class="hl">từ trang trắng đến bản giao</span></h1>
       <p class="lead reveal" style="--d:120ms">Năm trục quy trình — bối cảnh, đồng viết, phản biện,
         biên tập, giám định — nối nhau bằng file chứ không bằng trí nhớ hội thoại. Đổi agent giữa
-        chừng, tắt máy rồi mở lại, chuỗi vẫn liền; và mỗi bản giao mang theo bản tự khai nguồn gốc.</p>
+        chừng, tắt máy rồi mở lại, chuỗi vẫn liền; và mỗi bản giao có kiểm đều có hồ sơ nguồn gốc lưu trong ca.</p>
       <div class="hero-cta reveal" style="--d:180ms">
         <a class="btn btn-primary" href="#cai-dat">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
@@ -487,7 +487,7 @@
         <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
         <span class="yt">Y2</span>
         <h3>Đồng viết</h3>
-        <p>Dàn ý ba tầng → chờ duyệt → viết → tự khai câu nào máy viết.</p>
+        <p>Dàn ý theo số tầng của thể loại → chờ duyệt → viết → tự khai câu nào máy viết.</p>
         <span class="reads">đọc §2 Khung viết</span>
       </article>
       <article class="axis reveal" style="--d:140ms">
@@ -554,7 +554,7 @@
         <article class="step reveal" style="--d:70ms">
           <span class="dot">Y2</span>
           <h4>Đồng viết</h4>
-          <p>Dàn ý ba tầng, duyệt xong mới viết văn xuôi.</p>
+          <p>Dàn ý theo số tầng của thể loại, duyệt xong mới viết văn xuôi.</p>
           <span class="out"><span><b>→</b> draft.md</span><span><b>→</b> draft.meta.json</span></span>
         </article>
         <article class="step reveal" style="--d:140ms">
@@ -718,8 +718,9 @@
     <p class="prose reveal">Quy cách mặc định là chuẩn văn bản Việt phổ thông: <strong>Times New Roman
       13pt · giãn dòng 1,5 · lề trên và dưới 2cm, trái 3cm, phải 2cm · heading đậm cỡ 14–16</strong>.
       <code class="inline">--out</code> nhận thư mục hoặc đường dẫn <code class="inline">.docx</code> cụ
-      thể; <code class="inline">--provenance</code> chép bản tự khai nguồn gốc sang <strong>cạnh</strong>
-      file docx. Cần <code class="inline">python-docx</code>; bảng Markdown chưa được dựng thành bảng
+      thể. Lệnh trên xuất bản xem trước và chỉ chép hồ sơ nguồn gốc đủ điều kiện cạnh Word.
+      Nếu chỉ định <code class="inline">--provenance</code>, tệp hồ sơ phải tồn tại và đọc được.
+      Cần <code class="inline">python-docx</code>; bảng Markdown chưa được dựng thành bảng
       Word — bài có bảng thì dùng pandoc.</p>
     <div class="note reveal">
       <p><strong>Bản giao nằm ở thư mục của bạn, không nằm trong station.</strong>
@@ -745,11 +746,11 @@
         <thead><tr><th>Lệnh</th><th>Trục</th><th>Làm gì</th><th>Cần đầu vào</th><th>Ra file</th></tr></thead>
         <tbody>
           <tr><td class="rule"><code>01-context</code></td><td class="lbl">Y1</td><td>Phỏng vấn ý đồ, luận đề, độc giả, ràng buộc</td><td>— (bước đầu)</td><td><code>context.json</code></td></tr>
-          <tr><td class="rule"><code>02-draft</code></td><td class="lbl">Y2</td><td>Dàn ý ba tầng → chờ duyệt → viết văn xuôi</td><td><code>context.json</code></td><td><code>draft.md</code> · <code>draft.meta.json</code> · <code>sentences.json</code></td></tr>
+          <tr><td class="rule"><code>02-draft</code></td><td class="lbl">Y2</td><td>Dàn ý theo số tầng của thể loại → chờ duyệt → viết văn xuôi</td><td><code>context.json</code></td><td><code>draft.md</code> · <code>draft.meta.json</code> · <code>sentences.json</code></td></tr>
           <tr><td class="rule"><code>03-critique</code></td><td class="lbl">Y3</td><td>Chấm từng tiêu chí theo barem thể loại</td><td><code>draft.md</code> · <code>sentences.json</code></td><td><code>critique.json</code></td></tr>
-          <tr><td class="rule"><code>04-humanize</code></td><td class="lbl m">Y4</td><td>Sửa về phía giọng tác giả, ba chế độ đầu ra</td><td><code>draft.md</code> · <code>sentences.json</code></td><td><code>polished.md</code> · <code>polish.diff.json</code> · sidecar</td></tr>
-          <tr><td class="rule"><code>05-audit</code></td><td class="lbl m">Y5</td><td>Đọc mù → S/C → báo cáo; mặc định <code>audit</code></td><td>văn bản · <code>sentences.json</code></td><td><code>evidence.json</code> · <code>report.md</code></td></tr>
-          <tr><td class="rule"><code>deliver-docx</code></td><td class="lbl">giao</td><td>md → docx đúng quy cách Việt, đặt vào thư mục bạn chọn</td><td><code>polished.md</code></td><td><code>&lt;tên&gt;.docx</code> + sidecar</td></tr>
+          <tr><td class="rule"><code>04-humanize</code></td><td class="lbl m">Y4</td><td>Sửa về phía giọng tác giả, ba chế độ đầu ra</td><td><code>draft.md</code> · <code>sentences.json</code></td><td><code>polished.md</code> · <code>polish.diff.json</code> · sidecar khi có bản tự khai</td></tr>
+          <tr><td class="rule"><code>05-audit</code></td><td class="lbl m">Y5</td><td>Đọc mù → S/C → báo cáo; <code>audit</code> khi đủ hai file, còn lại <code>blind</code></td><td>văn bản · <code>sentences.json</code></td><td><code>evidence.json</code> · <code>report.md</code></td></tr>
+          <tr><td class="rule"><code>deliver-docx</code></td><td class="lbl">giao</td><td>md → docx đúng quy cách Việt, đặt vào thư mục bạn chọn. Cột đầu ra mô tả chế độ giao đủ hồ sơ. Bản xem trước chỉ kèm hồ sơ đủ điều kiện.</td><td><code>polished.md</code></td><td><code>&lt;tên&gt;.docx</code> + sidecar khi có bản tự khai</td></tr>
           <tr><td class="rule"><code>list</code></td><td class="lbl">—</td><td>In chính bảng này, đọc động từ các file lệnh</td><td>—</td><td>—</td></tr>
         </tbody>
       </table>
@@ -799,9 +800,9 @@
     </div>
 
     <div class="note reveal">
-      <p><strong>Liêm chính đến từ provenance đi theo sản phẩm, không đến từ điểm của máy giám định.</strong>
+      <p><strong>Liêm chính dựa vào bản tự khai nguồn gốc, không dựa vào điểm của máy giám định.</strong>
         Bản tự khai nguồn gốc — câu nào máy viết, bài đã qua biên tập máy hay chưa — nằm trong
-        <code class="inline">draft.meta.json</code> và trong file đi kèm bản giao. Câu hỏi đúng là <em>bản
+        <code class="inline">draft.meta.json</code> và trong hồ sơ đi kèm khi giao đủ hồ sơ. Câu hỏi đúng là <em>bản
         tự khai có khớp với bản văn không</em>, chứ không phải <em>máy có đoán ra được không</em>.</p>
       <p>Vì thế trục 5 có hai chế độ: <code class="inline">blind</code> chỉ thấy bản văn, dùng cho tài liệu
         từ ngoài; <code class="inline">audit</code> được xem bản tự khai <em>sau khi</em> bản đọc mù đã
@@ -815,7 +816,7 @@
           <tr><td class="rule">Không kỷ luật ai</td><td>Mọi kết quả là đầu vào cho một cuộc trao đổi, không phải một phán quyết.</td></tr>
           <tr><td class="rule">Luôn có phản chứng</td><td>Không nghĩ ra được một lời giải thích vô tội cho câu đó thì bỏ nhận định đi.</td></tr>
           <tr><td class="rule">Văn hành chính vốn công thức</td><td>“Trong bối cảnh…”, bố cục “kết quả – tồn tại – phương hướng” là văn phong được dạy trong trường, có trước khi có mô hình ngôn ngữ. Mật độ sáo ngữ đo <em>thể loại</em>, không đo <em>nguồn gốc</em>.</td></tr>
-          <tr><td class="rule">Không né máy chấm</td><td>Trục 4 chỉ chạy trên bản thảo đã biết nguồn gốc, và mọi bản giao đều mang theo ghi chú “đã qua biên tập máy”.</td></tr>
+          <tr><td class="rule">Không né máy chấm</td><td>Trục 4 chỉ chạy trên bản thảo đã biết nguồn gốc. Bản tự khai ghi rõ bài đã qua biên tập máy; khi giao có kiểm, hồ sơ được lưu trong ca và chỉ đi kèm Word ở chế độ <code>full</code>.</td></tr>
         </tbody>
       </table>
     </div>
@@ -846,7 +847,7 @@
       <div><dt><span class="t">S</span> — điểm dấu hiệu</dt><dd>0–100, dấu hiệu toàn tài liệu mạnh đến đâu. Không phải xác suất do AI viết.</dd></div>
       <div><dt><span class="t">C</span> — độ phủ</dt><dd>Phần trăm câu hợp lệ mang dấu hiệu đo được. Không phải “bao nhiêu phần trăm bài do AI viết”.</dd></div>
       <div><dt><span class="t">FLAG / NOTE</span></dt><dd>Nhãn câu khi đọc mù: nhiều dấu hiệu hội tụ / một dấu hiệu đơn lẻ.</dd></div>
-      <div><dt>Provenance</dt><dd>Bản tự khai nguồn gốc đi kèm bản giao: câu nào máy viết, đã qua biên tập máy hay chưa.</dd></div>
+      <div><dt>Provenance</dt><dd>Bản tự khai nguồn gốc: câu nào máy viết, đã qua biên tập máy hay chưa.</dd></div>
       <div><dt>Đọc mù</dt><dd>Chấm khi chỉ nhìn thấy bản văn, chưa được xem bản tự khai — và phải khoá kết quả trước khi xem.</dd></div>
       <div><dt>Phản chứng</dt><dd>Lời giải thích vô tội cho chính dấu hiệu vừa nêu; thiếu nó thì nhận định chưa hoàn chỉnh.</dd></div>
       <div><dt>Thư mục ca</dt><dd>Một bài một thư mục, chứa toàn bộ sản phẩm trung gian của chuỗi Y1→Y5.</dd></div>

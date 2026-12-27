@@ -3,8 +3,8 @@
 """
 polish_check.py — CỔNG 0-TOKEN cho trục 4. Không gọi mô hình, không sửa văn bản.
 
-Ý tưởng cổng-khi-lưu thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong
-repo). Không chép một dòng mã nào; ở đây chỉ có phép so trước/sau.
+Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo).
+Không chép một dòng mã nào; ở đây chỉ có phép so trước/sau.
 
 Script này ĐO và CHẶN. Nó không bao giờ nói bản nào hay hơn:
 
@@ -22,7 +22,7 @@ Script này ĐO và CHẶN. Nó không bao giờ nói bản nào hay hơn:
      vẫn được in nhưng kèm nhãn "baseline thể loại" và KHÔNG được coi là chỗ phải sửa.
   6. Đòi PROVENANCE ĐI THEO BẢN GIAO: cạnh `--after` phải có sidecar `<tên bản giao>.provenance.json`
      (hoặc footer HTML-comment ngay trong bản giao, nếu người dùng chọn cách đó). Thiếu là cảnh báo,
-     mã thoát 1. Lý do ở docs/results/self-audit-ca-mau-01.md mục 4: sau trục 4, văn bản không mang một
+     mã thoát 1. Lý do: sau trục 4, văn bản không mang một
      dấu nào cho biết nó đã qua biên tập máy — ranh giới đạo đức chỉ quan sát được từ sidecar, mà
      sidecar thì ở lại trong thư mục ca còn bản giao thì đi.
 
@@ -174,7 +174,7 @@ def genre_normal_signals(genre, genres_dir=GENRES_DIR):
         if not block:
             return None
         signals = re.search(
-            r"(?ms)^genre_baseline:\s*\n\s+normal_signals:\s*\n((?:\s+-\s.*\n?)+)", block.group(1)
+            r"(?m)^genre_baseline:[^\S\n]*\n[^\S\n]+normal_signals:[^\S\n]*\n((?:[^\S\n]+-\s.*\n?)+)", block.group(1)
         )
         if not signals:
             return []
@@ -269,24 +269,69 @@ _LEAD_CHARS = " \t#*->_\"'“”‘’()[]|•·"
 _SENTENCE_END = ".!?:;…"
 
 
-def _normalise_number(token):
-    """`1.000`, `1,000`, `1000` về cùng một dạng; giữ `/` của ngày tháng và giữ `%`.
+# Nhóm nghìn: đầu 1–3 chữ số khác 0, sau là các nhóm đúng ba chữ số, cùng một loại dấu.
+_GROUPED_RX = re.compile(r"[1-9]\d{0,2}(?:([.,])\d{3})(?:\1\d{3})*")
 
-    Đổi cách viết dấu phân cách là việc biên tập hợp lệ, không phải thêm số liệu.
+
+def _normalise_part(part):
+    """Trả cách viết và cờ giữ nguyên cho từng phần số, trước khi ghép ngày và phần trăm."""
+    grouped = _GROUPED_RX.fullmatch(part)
+    if grouped:
+        # `1,000`: một nghìn hay một phẩy không? Một dấu phẩy thì giữ nguyên chuỗi, chỉ khớp chính nó.
+        if grouped.group(1) == "," and part.count(",") == 1:
+            return part, True
+        return re.sub(r"[.,]", "", part), False
+    marks = re.findall(r"[.,]", part)
+    if not marks:
+        return part, False
+    whole, _, fraction = part.rpartition(marks[-1])
+    if len(marks) == 1 and len(fraction) == 3 and len(whole) > 3:
+        return part, True  # `1500,000`, `1500.000`: phần lẻ hay một nhóm nghìn? Đọc được hai cách, giữ nguyên.
+    if len(marks) > 1:
+        # Chỉ là số khi phần trước là nhóm nghìn hợp lệ và dấu cuối khác loại: `1.234,5`, `1,234.5`.
+        head = _GROUPED_RX.fullmatch(whole)
+        if not head or head.group(1) == marks[-1]:
+            return part, True  # `20.11.2017`, `1.2.3`: không phải một số
+        if len(fraction) == 3:
+            return part, True  # `1.500,000`: phần lẻ hay thêm một nhóm nghìn? Đọc được hai cách, giữ nguyên.
+        whole = re.sub(r"[.,]", "", whole)
+    if marks[-1] == "," or len(marks) > 1:
+        # Một dấu chấm đơn thì giữ số 0 cuối: `1.10` có thể là ngày, phiên bản hay số mục, khác `1.1`.
+        fraction = fraction.rstrip("0")
+    return (f"{whole}.{fraction}" if fraction else whole), False
+
+
+def _normalise_number(token, *, comparison_key=False):
+    """Hai cách viết của cùng một giá trị về cùng một dạng; giữ `%`, tách `/` thành từng phần.
+
+    Đổi cách viết dấu phân cách là việc biên tập hợp lệ, không phải thêm số liệu; đổi giá trị thì
+    phải báo. Không chắc thì thà báo thừa: `1,000` chỉ khớp chính nó, `0.50` khác `0.5`.
+
+    Giới hạn, phép so chỉ nhìn chữ số và dấu phân cách nên các ca sau VẪN IM: đổi dấu âm
+    (`-5` → `5`); đổi đơn vị hay chữ đi kèm (`1,5 tỷ` → `1,5 triệu`, `100k` → `100`); ngày viết
+    bằng chấm đổi sang phẩy (`1.5` → `1,5`); `1.500` theo lối Anh (một phẩy năm) đổi thành `1500`,
+    vì lối Việt đọc đó là một nghìn năm trăm. So theo tập số, nên `1,5` → `15` vẫn lọt nếu `15` đã
+    có ở chỗ khác trong bản trước.
+
+    Mới im vì luật `1,50` = `1,5`: `1,10` → `1,1`, `7,30` → `7,3`, `1.1` → `1,10`.
+
+    Im từ trước: nghìn cách bằng khoảng trắng (`5 000 000` → `5 000`); mất số 0 đầu (`5` → `,5`
+    hay `.5`); đảo khoảng và giờ (`1-2` → `2-1`, `7:30` → `30:7`); mất số mũ (`10^6` → `10`).
     """
     token = token.rstrip(".,")
-    percent = token.endswith("%")
-    core = token.rstrip("%").replace(".", "").replace(",", "")
-    return core + ("%" if percent else "")
+    percent = "%" if token.endswith("%") else ""
+    parts = tuple(_normalise_part(part) for part in token.rstrip("%").split("/"))
+    if comparison_key:
+        return parts, percent
+    return "/".join(value for value, _ in parts) + percent
 
 
 def number_tokens(text):
-    """{dạng chuẩn hoá: dạng nguyên văn gặp đầu tiên}."""
+    """{khóa so sánh có phân biệt cách viết mơ hồ: dạng nguyên văn đầu tiên}."""
     found = {}
     for raw in NUMBER_RX.findall(text):
-        key = _normalise_number(raw)
-        if key:
-            found.setdefault(key, raw)
+        key = _normalise_number(raw, comparison_key=True)
+        found.setdefault(key, raw)
     return found
 
 
@@ -337,7 +382,9 @@ def check_new_tokens(text_before, text_after):
         warnings.append(
             "Bản sau có {} token SỐ không có ở bản trước: {}. Biên tập không sinh ra số liệu; "
             "mỗi token phải chỉ được chỗ tương ứng trong bản trước, chỉ không được thì đó là "
-            "fact thêm — đưa vào `facts_added` và dừng.".format(
+            "fact thêm — đưa vào `facts_added` và dừng. Số có thể vẫn nằm ở bản trước dưới cách viết khác: "
+            "`1,000` đọc được hai cách (một nghìn hoặc một phẩy không), còn `0.50` và `0.5` được coi là "
+            "khác nhau; giá trị không đổi thì cần người xác nhận rồi mới đi tiếp.".format(
                 len(found["numbers"]), ", ".join(found["numbers"])
             )
         )
@@ -353,7 +400,7 @@ def check_new_tokens(text_before, text_after):
 
 
 # ---------- provenance đi theo bản giao ----------
-# Nguồn: docs/results/self-audit-ca-mau-01.md mục 4. Người chấm mù đọc `polished.md` không thấy gì cho
+# Lý do: người chấm mù đọc `polished.md` không thấy gì cho
 # biết bài đã qua trục 4; `metadata.stylometric_polish: true` nằm trong polish.diff.json, mà file đó
 # không đi cùng bản giao. Sidecar dưới đây là bản tự khai TỐI THIỂU đi theo file văn bản.
 
@@ -386,7 +433,7 @@ def load_provenance(after_path, text_after, explicit=None):
     return None, None
 
 
-def check_provenance(after_path, text_after, explicit=None):
+def check_provenance(after_path, text_after, explicit=None, declared_how=None):
     """Cảnh báo (mã thoát 1) khi bản giao đi ra mà không mang bản tự khai theo."""
     data, source = load_provenance(after_path, text_after, explicit)
     if data is None:
@@ -394,11 +441,18 @@ def check_provenance(after_path, text_after, explicit=None):
             "Không có bản tự khai đi kèm bản giao. Trục 4 phải xuất `{}` cạnh bản đã sửa (hoặc "
             "footer HTML-comment trong chính file, nếu người dùng chọn). Không có nó thì người "
             "nhận cầm một văn bản đã qua biên tập máy mà không có cách nào biết — ranh giới đạo "
-            "đức của trục 4 chỉ còn là lời hứa.".format(provenance_path_for(after_path).name)
+            "đức của trục 4 chỉ còn là lời hứa. Bài ngoài không có `draft.meta.json` thì không xuất "
+            "file này, hãy nói điều đó cho người dùng.".format(provenance_path_for(after_path).name)
         ]
     warnings = []
+    if declared_how == "user_declared":
+        warnings.append(
+            f"Bài khai `user_declared` mà vẫn có bản tự khai ({source}): ca có `draft.meta.json` thì sửa "
+            "`source_declared.how` thành `draft_meta` và giữ bản tự khai; không có thì gỡ bản đó và nói cho "
+            "người dùng."
+        )
     if not data:
-        return ["Footer provenance có mặt nhưng không đọc được JSON bên trong."]
+        return warnings + ["Footer provenance có mặt nhưng không đọc được JSON bên trong."]
     missing = [key for key in PROVENANCE_REQUIRED if key not in data]
     if missing:
         warnings.append(
@@ -576,6 +630,11 @@ def main(argv=None):
     normal_signals = genre_normal_signals(args.genre)
     rows = counter_rows(before, after, baseline, baseline_from_signals(normal_signals))
 
+    declared_how = None
+    if args.diff and Path(args.diff).is_file():
+        declared = json.loads(Path(args.diff).read_text(encoding="utf-8")).get("source_declared") or {}
+        declared_how = declared.get("how")
+
     warnings = (
         check_burstiness(
             before,
@@ -585,7 +644,7 @@ def main(argv=None):
         )
         + check_new_tokens(text_before, text_after)
         + check_flags(after)
-        + check_provenance(args.after, text_after, args.provenance)
+        + check_provenance(args.after, text_after, args.provenance, declared_how)
     )
     problems = []
 

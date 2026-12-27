@@ -1,5 +1,5 @@
 ---
-description: Axis 5 — forensic review for AI-written passages; audit mode by default, blind only for calibration
+description: Axis 5 — forensic review for AI-written passages; audit mode when both draft.meta.json and sentences.json exist, otherwise blind
 argument-hint: [slug ca hoặc đường dẫn tài liệu; thêm --blind để chấm mù]
 ---
 
@@ -19,31 +19,46 @@ Chuẩn mực thể loại nằm ở **mục §5** của `shared/genres/<thể-l
 
 ## Chọn chế độ — chọn sai là đọc sai kết quả
 
-- **`audit` (mặc định)** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`. Đọc
-  hai file đó **sau** khi bản đọc mù đã khoá, đối chiếu với bản tự khai và **báo câu máy chưa khai**.
-  Phần đối chiếu ID chạy bằng `python shared/scripts/check_spans.py`, 0 gọi mô hình. Kết quả là
+- **`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`. Chỉ mở
+  `draft.meta.json` **sau** khi bản đọc mù đã khoá, đối chiếu với bản tự khai và **báo câu chưa khai** (không suy ra máy viết).
+  Phần đối chiếu ID chạy bằng `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md --sentences <ca>/sentences.json`, 0 gọi mô hình.
+  Báo cáo nêu từng lệnh `check_spans.py` đã chạy và mã thoát thật của nó; lệnh chưa chạy thì ghi là chưa chạy. Mã khác 0 mà không in bảng đối chiếu là lệnh hỏng, không phải bản khai lệch.
+  Bản tự khai thuộc `draft.md`. Văn bản đọc là `polished.md` (index đã sinh lại từ nó) thì sau khi khoá bản đọc mù chạy
+  `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md --out <ca>/doi-chieu.json`, **không** kèm `--sentences`.
+  Nối câu của `polished.md` về **câu của `draft.md`**: trùng nguyên văn, hoặc qua `after` → `before`
+  trong `polish.diff.json`; không theo mã câu. Câu tách nối về cùng câu gốc, câu gộp nối về mọi câu góp phần.
+  Rồi tra câu đó trong kết quả `check_spans.py`: nằm trong danh sách
+  chưa khai thì ghi «chưa khai»; câu gộp có một phần chưa khai cũng ghi «chưa khai». Chỉ câu không nối được về
+  `draft.md` mới ghi «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết, và ghi kèm
+  «sổ sửa có thể thiếu». Báo cáo nêu số câu và liệt kê từng câu của cả hai loại; còn câu chưa đối chiếu thì
+  không kết luận «khớp». Mã 0 không có nghĩa là không có câu chưa khai, phải đọc danh sách (`undeclared` trong
+  `doi-chieu.json`). Câu chưa khai: `co-writing`, `author-only`: bản tự khai coi câu đó do người viết,
+  liệt kê trung tính. `ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận», không kết luận «khớp». Không ghi
+  `writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác giả», không kết luận «khớp».
+  Cả ba đều không suy ra máy viết. Kết quả là
   **báo cáo liêm chính, không phải điểm**.
-- **`blind`** — chỉ khi người dùng gõ `--blind`, hoặc tài liệu đến từ ngoài và không có bản tự khai.
+- **`blind`** — mọi trường hợp còn lại (tài liệu từ ngoài không có bản tự khai), hoặc khi người dùng gõ `--blind`.
   Dùng cho hiệu chuẩn và đối chứng độc lập.
 
-Trên văn đã đi qua chính studio này, `low_signal` ở chế độ mù là **kết quả kỳ vọng, không phải bằng
-chứng** — trục 2 tránh đúng danh mục mà trục 5 dùng để soi. Nói rõ điều đó trong báo cáo.
+Thiếu `sentences.json` thì sinh lại **trước khi** chọn chế độ. Có bản tự khai mà vẫn chạy `blind` thì báo cáo ghi rõ «chưa đối chiếu bản tự khai» và lý do.
+
+Báo cáo phải nói rõ: trên văn của studio, `low_signal` mù là **kết quả kỳ vọng, không phải bằng chứng**.
 
 ## Đầu vào
 
 Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work` và thêm `<slug>/`
-vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. văn bản cần đọc (`polished.md`
+vào đường trả về. Không có trạm thì dùng `./workspaces/<slug>/`. Cần đọc: văn bản (`polished.md`
 hoặc `draft.md`, hoặc file người dùng đưa), `sentences.json`, và — cho chế độ `audit` —
 `draft.meta.json`.
 
-Thiếu `sentences.json`: sinh bằng `python skills/05-forensics/scripts/extract.py <file> --out <ca>`
+Thiếu `sentences.json`, hoặc văn bản cần đọc khác bản đã sinh ra nó (như `polished.md` sau trục 4): sinh lại bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <ca>`
 rồi nói rõ đã sinh. Thiếu `draft.meta.json`: **không chạy `audit`**, nói rõ đang chạy `blind` vì
 không có bản tự khai (bài của studio thì `/agent-writing-studio:02-draft` là chỗ sinh ra nó), và
 đừng đọc điểm mù thành phán xét.
 
 ## Đầu ra
 
-Với bản chuẩn bị giao, khóa thêm `reading.json` theo `references/06-final-reading.md` của trục 5.
+Với bản chuẩn bị giao, chấm lại ở phiên mới và khóa phiếu đọc độc lập theo [hướng dẫn đọc bản cuối](../skills/05-forensics/references/06-final-reading.md) trước bước 05. `critique.json` và `reading.json` ghi mã nội dung của đúng bản cuối. Bước 05 ghi nhãn câu vào `forensic-reading.json` và không ghi đè `reading.json`.
 
 `<thư-mục-ca>/evidence.json` (theo `skills/05-forensics/assets/result.schema.json`) và `report.md`.
 Mọi finding phải có vị trí, trích dẫn, **phản chứng** và cách kiểm tra. Không đầu ra nào đủ để kỷ
@@ -57,6 +72,6 @@ Không tự sửa bài sau khi giám định. Hiệu chuẩn ngưỡng và dựn
 ## Tóm tắt cho `/agent-writing-studio:list`
 
 - **Trục:** Y5 · Giám định
-- **Làm gì:** đọc mù → S/C → báo cáo; mặc định `audit`, `--blind` chỉ để hiệu chuẩn
+- **Làm gì:** đọc mù → S/C → báo cáo; `audit` khi có cả `draft.meta.json` và `sentences.json`, còn lại `blind`; `--blind` ép chạy mù
 - **Cần đầu vào:** văn bản + `sentences.json` (thêm `draft.meta.json` cho `audit`)
 - **Ra file:** `evidence.json` · `report.md`

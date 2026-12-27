@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "genre": "essay",
+  "writing_mode": "author-only",
+  "machine_written_spans": [],
+  "model": {"name": "Test writer"},
+  "profile_used": null
+}

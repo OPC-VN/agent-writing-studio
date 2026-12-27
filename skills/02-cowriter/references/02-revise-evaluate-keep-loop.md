@@ -1,7 +1,7 @@
 # Vòng sửa – đánh giá – giữ
 
-Sơ đồ ba bước này là kiến thức chung của ngành, và ở đây được viết lại **hoàn toàn bằng lời của
-repo này**. Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo).
+Sơ đồ ba bước là kiến thức chung của ngành, viết lại bằng lời của repo.
+Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo).
 
 ---
 
@@ -13,7 +13,7 @@ Chạy trên cả bài thì lúc thước đo kêu, không ai biết chỗ nào 
 1. **Sửa** — viết đoạn, hoặc viết lại đoạn vừa có theo một hướng khác. "Hướng khác" nghĩa là đổi
    thứ tự lập luận, đổi chỗ đặt bằng chứng, đổi độ dài câu chủ đề — không phải đổi vài từ.
 2. **Đánh giá** — chạy đúng hai thước, không hơn:
-   - `python skills/05-forensics/scripts/counters.py` trên đoạn vừa viết, để có số;
+   - `python "<gốc_plugin>/skills/05-forensics/scripts/counters.py" <file>` trên đoạn vừa viết, để có số;
    - **một hoặc hai lăng kính** của trục 3, chọn từ `lenses[]` mà `§3` hồ sơ thể loại đã bật.
      Một hai, không phải tất cả: chạy đủ bộ là làm việc của trục 3, và trục 2 chấm bài của chính
      mình đủ bộ thì cái phiếu ấy không dùng được cho ai.
@@ -71,9 +71,8 @@ Bản mới chỉ thắng khi qua được cả bốn, theo đúng thứ tự n�
 
 ## 5. Tự kiểm theo cụm ba chương — cho truyện dài
 
-Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo). **Đây là luật đang chạy**: `shared/genres/novel.md`
-khai `three_chapter_selfcheck` trong `lenses[]` ở `§3`, nên với thể loại truyện dài trục 2 phải chạy
-mục này, không phải chỉ đọc để biết.
+**Đây là luật đang chạy**: `shared/genres/novel.md`
+khai `three_chapter_selfcheck` trong `lenses[]` ở `§3`, nên với truyện dài trục 2 phải chạy mục này.
 
 Truyện dài hỏng theo cách mà vòng lặp một-đoạn không thấy: nhân vật đổi tính giữa các chương, một
 manh mối được cài rồi bỏ quên, nhịp thắt–mở phẳng dần. Nên ngoài vòng lặp cấp đoạn, cứ **ba chương**

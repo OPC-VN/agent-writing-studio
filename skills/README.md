@@ -7,7 +7,7 @@ là **một giai đoạn** của việc viết, và agent tự nạp khi gặp �
 | Thư mục | Trục | Làm gì |
 |---|---|---|
 | `01-context-architect/` | Y1 | Hỏi cho ra đề bài, luận đề, ai đọc, ai chấm. Chưa rõ thì **dừng, không viết**. |
-| `02-cowriter/` | Y2 | Dàn ý ba tầng → chờ bạn duyệt → viết văn xuôi, kèm bản tự khai câu nào máy viết. |
+| `02-cowriter/` | Y2 | Dàn ý theo số tầng của thể loại → chờ bạn duyệt → viết văn xuôi, kèm bản tự khai câu nào máy viết. |
 | `03-critique/` | Y3 | Chấm từng tiêu chí theo barem thể loại, có câu trích làm bằng. Không có điểm tổng. |
 | `04-humanizer/` | Y4 | Sửa văn về phía giọng tác giả. Cấm đụng số liệu, cấm đổi mức mạnh của khẳng định. |
 | `05-forensics/` | Y5 | Đọc bài, chỉ chỗ có dấu hiệu máy viết, kèm phản chứng và câu hỏi xác minh. |
@@ -25,8 +25,8 @@ Vậy là **chín skill trong năm thư mục**.
 ## Điều quan trọng nhất về cách chúng hoạt động
 
 Không skill nào biết trước bạn đang viết thể loại gì. Kiến thức thể loại nằm ở **dữ liệu**, tại
-`shared/genres/<thể-loại>.md` — mỗi hồ sơ có đúng năm mục đánh số, và **trục *N* đọc mục §*N*** của
-hồ sơ đó. Trục 3 chấm bài luận thì đọc §3 của `essay.md`; chấm chương tiểu thuyết thì đọc §3 của
+`shared/genres/<thể-loại>.md` — mỗi hồ sơ đầy đủ có đúng năm mục đánh số, và **trục *N* đọc mục §*N*** của
+hồ sơ đó. Hồ sơ một phần (`commentary`, `internship-report`, `teaching-initiative`, `thesis-proposal`) chỉ có §5; trục 1–4 theo khoá `write_with` của nó. Trục 3 chấm bài luận thì đọc §3 của `essay.md`; chấm chương tiểu thuyết thì đọc §3 của
 `novel.md`. Cùng một quy trình, khác bộ tiêu chí.
 
 Nên: thêm một thể loại mới = thêm **một file** trong `shared/genres/`, không sửa skill nào cả.

@@ -49,9 +49,8 @@ Hình dạng ở `shared/schemas/context.schema.json`, mục `brain_pointers[]`:
 
 ## Ba lỗ rò mà trần 300 không tự bịt
 
-Trần `excerpt ≤ 300` chỉ chặn **một trường của một con trỏ**. Ba đường khác đưa nguyên văn kho tri thức
-vào `context.json` mà schema hiện không chặn — nên phải chặn bằng luật, và Phase 4 đã ghi task đưa
-ba con số dưới đây vào `context.schema.json`:
+Trần `excerpt ≤ 300` chỉ chặn **một trường của một con trỏ**. Schema không chặn ba đường dưới đây, nên
+tự giữ:
 
 1. **`why` không phải chỗ chứa phần thừa của `excerpt`.** `why` là *lý do liên quan tới bài đang
    viết*, viết bằng lời của trục 1, **≤ 200 ký tự**. Có một câu trích trong `why` là đã rò.
@@ -83,7 +82,7 @@ cho đường tương đối → (3) gốc repo. Chuỗi **không chứa `/`** l
 Hồ sơ giọng là **con trỏ, không phải bản sao**: trục 1 chỉ ghi đường, không copy số đo hay
 `voice_notes` vào `context.json`.
 
-**Bài mẫu trong kho tri thức thường có frontmatter YAML.** `profile_build.py --samples-dir <thư mục
+**Bài mẫu trong kho tri thức thường có frontmatter YAML.** `python "<gốc_plugin>/shared/scripts/profile_build.py" --writer <slug> --samples-dir <thư mục
 bài mẫu> --out <đường profile>` tự bỏ khối frontmatter ở **đầu** file `.md`/`.txt` trước khi đo, nên
 mã băm và số đo không phụ thuộc metadata của kho. Vạch `---` giữa thân bài là câu chữ của tác giả,
 không bị đụng. Sửa thân bài mẫu thì mã băm trong hồ sơ lệch — đó là tín hiệu, không phải lỗi.
@@ -92,9 +91,7 @@ không bị đụng. Sửa thân bài mẫu thì mã băm trong hồ sơ lệch 
 
 1. **Đọc `context.json` một mình, không mở tài liệu gốc — có dùng được nội dung không?** Có nghĩa là
    đã copy quá tay. Con trỏ phải *đòi* người đọc mở tài liệu gốc.
-2. **Xoá tài liệu gốc đi thì con trỏ còn giá trị không?** Không. Đúng như vậy — đó là định nghĩa của
-   con trỏ.
-3. **Trích dẫn này có tên người, số tiền, số điện thoại, địa chỉ, mã số nào không?** Có thì cắt.
+2. **Trích dẫn này có tên người, số tiền, số điện thoại, địa chỉ, mã số nào không?** Có thì cắt.
 
 ## Chiều ngược lại
 

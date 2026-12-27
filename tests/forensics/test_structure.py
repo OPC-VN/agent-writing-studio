@@ -61,6 +61,19 @@ class SkillStructureTests(unittest.TestCase):
             "Router phải nói rõ low_signal mù trên văn của studio là kết quả kỳ vọng",
         )
 
+    def test_only_extract_runs_before_the_blind_reading_is_sealed(self):
+        router = " ".join((ROOT / "skills/05-forensics/SKILL.md").read_text(encoding="utf-8").split())
+        command = " ".join((ROOT / "commands/05-audit.md").read_text(encoding="utf-8").split())
+        self.assertIn(
+            "Không chạy script trước khi khóa bản đọc mù, trừ `extract.py` để sinh `sentences.json`; "
+            "chưa mở `meta.json`.",
+            router,
+        )
+        for name, text in (("router", router), ("05-audit", command)):
+            with self.subTest(file=name):
+                self.assertIn("Chỉ mở `draft.meta.json` **sau** khi", text)
+                self.assertNotIn("Đọc hai file đó", text)
+
     def test_reading_skill_anchors_on_the_generated_sentence_index(self):
         """Ba hệ đánh số trong một ca (43 · 45 · 46) làm mọi đối chiếu phải map bằng trích dẫn."""
         reading = (ROOT / "skills/05-forensics/05a-reading/SKILL.md").read_text(encoding="utf-8")
@@ -75,6 +88,22 @@ class SkillStructureTests(unittest.TestCase):
         self.assertIn("PLAIN", reading)
         self.assertIn("NOTE", reading)
         self.assertIn("FLAG", reading)
+
+
+class UncalibratedGuidanceTests(unittest.TestCase):
+    def read(self, relative):
+        return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+
+    def test_counters_wait_for_the_sealed_reading(self):
+        self.assertIn(
+            "Chỉ sau đó mới được đo bổ trợ.", self.read("skills/05-forensics/05a-reading/SKILL.md")
+        )
+
+    def test_report_template_drops_scores_for_the_uncalibrated_label(self):
+        self.assertIn(
+            "`insufficient_calibration`: bỏ bảng S/C, dòng đếm và khuyến nghị; ghi lý do chưa tính.",
+            self.read("skills/05-forensics/references/10-report-template-and-fixes.md"),
+        )
 
 
 if __name__ == "__main__":

@@ -55,7 +55,7 @@ Writing a decent piece takes five jobs, and four of them are **not typing**:
 | Stage | Name in the repo | What actually happens |
 |---|---|---|
 | **1. Context** | `01-context-architect` | Interview until the brief, thesis, reader, grader and evidence are real. Anything still open → **stop, do not write**. |
-| **2. Draft** | `02-cowriter` | Three-layer outline, **wait for your approval**, then prose — with a machine-written self-declaration of which sentences the machine wrote. |
+| **2. Draft** | `02-cowriter` | An outline to the depth the genre asks for, **wait for your approval**, then prose — with a machine-written self-declaration of which sentences the machine wrote. |
 | **3. Critique** | `03-critique` | Score each criterion separately against the genre rubric, look for fallacies and unsupported claims. **No total score** — a total hides the weak spot. |
 | **4. Humanize** | `04-humanizer` | Edit toward the author's own voice. Never add or drop a fact, never change how strong a claim is. |
 | **5. Audit** | `05-forensics` | Read the text, point at passages with signs of AI writing, each with a counter-explanation and a question to verify. |
@@ -64,7 +64,7 @@ The five stages are the **Y axis**, run in order. An exam essay and a novel chap
 same way, so the genre-specific part lives on the **X axis**: each genre is **one data file** in
 `shared/genres/`, not a separate skill. Nine genre profiles ship today (`essay`, `research`, `blog`,
 `journalism`, `novel` are `full`; `commentary`, `thesis-proposal`, `internship-report`,
-`teaching-initiative` are `partial` — audit section only). See [`docs/GENRES.md`](docs/GENRES.md).
+`teaching-initiative` are `partial` — only §5; axes 1–4 follow their `write_with` key). See [`docs/GENRES.md`](docs/GENRES.md).
 
 Axis 5 routes to four sub-skills inside `skills/05-forensics/`: `05a-reading` (blind sentence
 labelling), `05b-scoring` (S and C after the reading is locked), `05c-reporting` (Vietnamese report),
@@ -160,9 +160,9 @@ missing it says which command produces it instead of re-running the chain.
 | `01-context` | Y1 | — | `context.json` |
 | `02-draft` | Y2 | `context.json` | `draft.md` · `draft.meta.json` · `sentences.json` |
 | `03-critique` | Y3 | `draft.md` · `sentences.json` | `critique.json` |
-| `04-humanize` | Y4 | `draft.md` · `sentences.json` | `polished.md` · `polish.diff.json` · provenance sidecar |
+| `04-humanize` | Y4 | `draft.md` · `sentences.json` | `polished.md` · `polish.diff.json` · provenance sidecar when there is a self-declaration |
 | `05-audit` | Y5 | text · `sentences.json` | `evidence.json` · `report.md` |
-| `deliver-docx` | delivery | `polished.md` | `<name>.docx` + sidecar |
+| `deliver-docx` | delivery | `polished.md` | `<name>.docx` + sidecar when allowed by the delivery mode |
 | `list` | — | — | prints this table, read live from `commands/` |
 
 Three hard gates: Y1 with open questions → stop and ask; Y2 without an approved outline → no prose;
@@ -174,10 +174,12 @@ Y4 that added or dropped a fact → return the original.
 
 The studio both **writes** (axes 2 and 4) and **audits provenance** (axis 5) with **the same catalogue
 of tells**, so text that went through the studio scores `low_signal` under a blind audit *by
-construction* — that is an identity, not evidence of human authorship. Integrity therefore comes from
-**provenance that travels with the deliverable** (`draft.meta.json`, `polished.provenance.json`), not
-from a detector score. No output is enough to discipline a person; every finding carries a
-counter-explanation. Full discussion, numbers and sources: [README.vi.md §5](README.vi.md).
+construction* — that is an identity, not evidence of human authorship. Integrity therefore depends on
+**documented provenance** (`draft.meta.json`, `polished.provenance.json`), not on a detector score. Every reviewed delivery keeps a receipt in the case.
+A missing sidecar is a process error only in `full` mode, which requires a copy beside the Word document.
+Both `document-only` and `author-original` deliver just the Word document by design.
+A missing sidecar is never evidence of authorship. No output is enough to discipline a person; every finding carries a
+counter-explanation. `audit` runs only when the case has both `draft.meta.json` and `sentences.json`; otherwise `blind`. Full discussion, numbers and sources: [README.vi.md §5](README.vi.md).
 
 ---
 
@@ -226,10 +228,8 @@ Role and handoffs: [`ECOSYSTEM.md`](ECOSYSTEM.md). Explore OpcOS: <https://opc-v
 
 ## 7. License and credits
 
-MIT — see [`LICENSE`](LICENSE). Third-party data and optional libraries: [`NOTICE`](NOTICE) and
-[`provenance.json`](provenance.json). The idiom list in `skills/04-humanizer/assets/idioms.json` is
-MIT-licensed data whose copyright and permission notices must stay in that file. How to cite:
-[`CITATION.cff`](CITATION.cff).
+MIT — see [`LICENSE`](LICENSE). The repo ships no third-party data; optional libraries are listed in
+[`NOTICE`](NOTICE) and [`provenance.json`](provenance.json). How to cite: [`CITATION.cff`](CITATION.cff).
 
 Project home: <https://github.com/OPC-VN/agent-writing-studio>. Non-binding request (not a license condition): if you build on or adapt this
 project, please link back to it so readers can find the original.

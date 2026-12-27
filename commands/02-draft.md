@@ -1,5 +1,5 @@
 ---
-description: Axis 2 — build a three-layer outline, wait for approval, then draft prose with a machine-written self-declaration
+description: Axis 2 — build an outline to the depth the genre asks for, wait for approval, then draft prose with a machine-written self-declaration
 argument-hint: [slug ca, hoặc đường dẫn thư mục ca]
 ---
 
@@ -26,7 +26,7 @@ tự bịa bối cảnh để viết cho xong — một bản nháp dựng trên
 
 ## Cổng cứng giữa lệnh
 
-Dàn ý ba tầng phải được **người dùng duyệt** rồi mới viết văn xuôi. Đây là cổng của chính trục 2,
+Dàn ý theo số tầng của thể loại (`outline_depth`) phải được **người dùng duyệt** rồi mới viết văn xuôi. Đây là cổng của chính trục 2,
 không phải nghi thức: trình dàn ý, chờ trả lời, rồi mới viết.
 
 ## Đầu ra
@@ -36,15 +36,17 @@ không phải nghi thức: trình dàn ý, chờ trả lời, rồi mới viết
   `shared/schemas/draft.schema.json`
 - `<thư-mục-ca>/sentences.json` — hệ đánh số câu dùng chung cho cả chuỗi
 
-`sentences.json` sinh **một lần** ở đây. Các trục sau đọc lại, **không trục nào được tự đếm câu**.
+`sentences.json` sinh ở đây từ `draft.md` cuối và **sinh lại mỗi khi `draft.md` đổi**. Các trục sau đọc lại, **không trục nào được tự đếm câu**.
 
 ## Chỉ làm đúng bước này
 
 Xong bản nháp thì dừng. Không tự chấm, không tự biên tập — đó là `03-critique` và `04-humanize`.
+Khi báo xong, nhắc người dùng đưa thể loại, đề bài, barem và tư liệu nguồn lúc gọi bước 3, và gọi bước 3 ở phiên mới
+vì phiên đã viết bài thì không chấm mù được.
 
 ## Tóm tắt cho `/agent-writing-studio:list`
 
 - **Trục:** Y2 · Đồng viết
-- **Làm gì:** dàn ý ba tầng → chờ duyệt → viết văn xuôi + tự khai phần máy viết
+- **Làm gì:** dàn ý theo số tầng của thể loại (`outline_depth`) → chờ duyệt → viết văn xuôi + tự khai phần máy viết
 - **Cần đầu vào:** `context.json` (từ `/01-context`)
 - **Ra file:** `draft.md` · `draft.meta.json` · `sentences.json`

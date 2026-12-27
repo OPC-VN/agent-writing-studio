@@ -11,25 +11,26 @@ Chấm theo `§3`. Đọc [kiểm chứng và phiên bản](references/07-review
 
 ## Quy trình
 
-1. **Nạp hồ sơ và barem.** Đọc `shared/genres/<genre>.md`, mục `§3`. Có barem thật của nhiệm vụ thì
-   **barem của nhiệm vụ thắng hồ sơ**; ghi vào `rubric_source`.
-   Xem [barem mẫu](references/04-rubric-samples.md).
-2. **Chấm mù, bốn bước, đúng thứ tự:** đọc trôi → chấm từng tiêu chí → chạy lăng kính → mở phong bì
-   rồi viết `must_fix`. Không xem `draft.meta.json` và không nhận câu hỏi mớm trước khi chấm xong.
-   Xem [chấm mù](references/03-blind-referee.md).
-3. **Chạy lăng kính.** Đúng những lăng kính `lenses[]` bật, không hơn không kém; chạy thừa hay thiếu
-   đều ghi vào `limitations[]`. Xem [lăng kính](references/01-lenses.md) và
+1. **Nạp hồ sơ và barem.** Đọc `shared/genres/<genre>.md` (chưa rõ thể loại thì hỏi), mục `§3`. Có barem thật thì
+   **barem của nhiệm vụ thắng hồ sơ**; ghi vào `rubric_source`. Có barem thật,
+   đề IELTS/THPT, luận văn/khoá luận/đồ án mới mở [barem mẫu](references/04-rubric-samples.md).
+   Không có hồ sơ đầy đủ thì theo `write_with`,
+   không khớp thể loại nào thì lấy hồ sơ gần nhất; ghi `limitations[]`.
+2. **Chấm mù, bốn bước, đúng thứ tự:** đọc trôi → chấm từng tiêu chí → chạy lăng kính và rà dẫn nguồn → mở
+   phong bì rồi viết `must_fix`. Không xem `draft.meta.json`, `context.json` và không nhận câu hỏi mớm trước khi chấm xong.
+   [Chấm mù](references/03-blind-referee.md).
+3. **Trong bước lăng kính:** đúng những lăng kính `lenses[]` bật, không hơn không kém; chạy thừa/thiếu
+   đều ghi `limitations[]`. [Lăng kính](references/01-lenses.md); bật `fallacy_scan` thì đọc
    [ngụy biện](references/02-fallacies-13-vi.md).
-4. **Rà dẫn nguồn — bắt buộc, không phụ thuộc `lenses[]`.** Xem
+4. **Rà dẫn nguồn — bắt buộc, không phụ thuộc `lenses[]`**, trước khi mở phong bì. Xem
    [rà dẫn nguồn](references/06-source-check.md).
 5. **Xuất file.** `critique.json` theo `shared/schemas/critique.schema.json`.
 
 ## Luật không được đảo
 
 - **Văn trơn tru không phải lập luận tốt.** Câu đẹp mà không thêm thông tin vẫn là câu yếu; điểm
-  ngôn ngữ cao không được kéo điểm logic hay bằng chứng lên. Đây là luật số một của trục này.
-- **Chấm riêng từng tiêu chí; không có điểm tổng.** Cộng gộp che mất chỗ ngôn ngữ đang gánh cho lập
-  luận yếu.
+  ngôn ngữ cao không được kéo điểm logic hay bằng chứng lên. Luật số một của trục này.
+- **Chấm riêng từng tiêu chí; không có điểm tổng.**
 - **Trưng `evidence` và trả lời `question` trước khi cho điểm**, không phải sau.
 - **Không có bằng chứng thì không có finding.** Bằng chứng là thứ trích được, đếm được hoặc đối chiếu
   được; cảm giác "đoạn này yếu" thì chưa.
@@ -42,8 +43,9 @@ Chấm theo `§3`. Đọc [kiểm chứng và phiên bản](references/07-review
 
 ## Kết quả tối thiểu
 
-- `criteria_scores[]` phủ hết `criteria[]` của `§3`: điểm riêng, bằng chứng, câu trả lời;
-- `lenses_run[]` khớp `lenses[]` đã bật;
+- `criteria_scores[]` phủ hết `criteria[]` áp được của `§3`: điểm riêng, bằng chứng, câu trả lời;
+- `lenses_run[]` khớp `lenses[]` đã bật, cộng `source_check` khi rà dẫn nguồn chạy ở thể loại không
+  bật `claim_check`;
 - `findings[]` có vị trí và phản chứng; bài tốt được phép có 0 finding;
 - **kết quả rà dẫn nguồn được nói ra** — im lặng không tính là đã rà;
 - `must_fix[]` xếp theo mức thiệt hại, trỏ tới finding chứ không chép lại nó; việc đòi **đổi mức
@@ -52,5 +54,4 @@ Chấm theo `§3`. Đọc [kiểm chứng và phiên bản](references/07-review
 
 ## Bàn giao
 
-`critique.json` là đầu vào của trục 4 khi người viết muốn sửa. Gọi làm trục chuyên môn để chấm bài
-học viên: xem [tích hợp](references/05-project-feedback-integration.md).
+`critique.json` là đầu vào của trục 4 khi người viết muốn sửa, kèm nguyên `limitations[]`.

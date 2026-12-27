@@ -8,8 +8,8 @@ phát hiện được nếu chúng vỡ:
 2. **`draft.meta.json` với `machine_written_spans[]` là bắt buộc** (`ARCHITECTURE.md` §2.5).
    Đây là bản tự khai của chính studio, và là ground truth duy nhất để đo trục 5. Mất nó thì
    repo mất tư cách nói về liêm chính.
-3. **Chống khuôn áp NGAY KHI SINH.** `anti_llm_defaults[]` của §2 phải có mặt đủ trong
-   `references/04-anti-llm-patterns.md`; thiếu một mục là một khuôn lọt xuống tận trục 4, nơi gỡ
+3. **Chống khuôn áp NGAY KHI SINH.** `references/04-anti-llm-patterns.md` phải trỏ tới
+   `anti_llm_defaults[]` của §2 và bảo đọc trước khi viết; bỏ sót thì khuôn lọt xuống tận trục 4, nơi gỡ
    nó đồng nghĩa với viết lại cả đoạn.
 """
 
@@ -321,20 +321,106 @@ class SelfDeclarationReferenceTests(unittest.TestCase):
         self.assertIn("Trục 5 chạy mù", text)
 
 
+class SentenceIndexLifecycleTests(unittest.TestCase):
+    """`sentences.json` sinh ở bước 2, sinh lại khi bản văn đổi, bước sau đọc lại hoặc sinh khi thiếu."""
+
+    def read(self, relative):
+        return normalise((ROOT / relative).read_text(encoding="utf-8"))
+
+    def test_cowriter_lists_the_index_as_an_output(self):
+        self.assertIn("`sentences.json` sinh từ `draft.md` cuối", normalise(SKILL.read_text(encoding="utf-8")))
+
+    def test_draft_command_regenerates_the_index_when_the_draft_changes(self):
+        text = self.read("commands/02-draft.md")
+        self.assertNotIn("sinh **một lần**", text)
+        self.assertIn("**sinh lại mỗi khi `draft.md` đổi**", text)
+
+    def test_declaration_example_carries_a_quote_and_fits_the_schema(self):
+        text = reference_text("03-provenance-self-declaration.md")
+        example = json.loads(re.search(r'(?s)\{ "sentence_id".*?\}', text).group(0))
+        self.assertIn("quote", example)
+        schema = json.loads(DRAFT_SCHEMA.read_text(encoding="utf-8"))
+        Draft202012Validator(schema["properties"]["machine_written_spans"]["items"]).validate(example)
+
+    def test_declaration_rechecks_ids_and_has_no_way_around_the_review(self):
+        text = self.read("skills/02-cowriter/references/03-provenance-self-declaration.md")
+        self.assertIn('check_spans.py" --meta <thư mục ca>/draft.meta.json --text <thư mục ca>/draft.md', text)
+        self.assertIn("Đừng bê mảng cũ sang", text)
+        self.assertNotIn("không đủ thời gian soát", text)
+
+    def test_referee_compares_ids_only_after_the_score_is_sealed(self):
+        text = self.read("skills/03-critique/references/03-blind-referee.md")
+        self.assertIn('**sau khi khoá phần chấm** mới chạy `python "<gốc_plugin>/shared/scripts/check_spans.py"', text)
+        self.assertNotIn("Phase 5", text)
+
+    def test_later_steps_generate_a_missing_index_with_extract(self):
+        for relative in ("skills/04-humanizer/references/06-output-modes.md", "commands/04-humanize.md"):
+            with self.subTest(file=relative):
+                self.assertIn('skills/05-forensics/scripts/extract.py"', self.read(relative))
+        command = r'sinh (lại )?bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract\.py"'
+        for relative in ("commands/03-critique.md", "commands/04-humanize.md", "commands/05-audit.md"):
+            with self.subTest(command=relative):
+                self.assertRegex(self.read(relative), command)
+
+    def test_audit_regenerates_a_stale_index_and_reconciles_against_the_draft(self):
+        command = self.read("commands/05-audit.md")
+        self.assertRegex(command, r'văn bản cần đọc khác bản đã sinh ra nó[^:]*: sinh lại bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py"')
+        for relative in ("commands/05-audit.md", "skills/05-forensics/references/03-false-positive-guard.md"):
+            with self.subTest(file=relative):
+                text = self.read(relative)
+                self.assertIn('--meta <ca>/draft.meta.json --text <ca>/draft.md --out <ca>/doi-chieu.json`, **không** kèm `--sentences`', text)
+                flat = " ".join(text.split())
+                for needle in (
+                        "Nối câu của `polished.md` về **câu của `draft.md`**: trùng nguyên văn, hoặc qua `after` → `before` trong `polish.diff.json`; không theo mã câu.",
+                        "nằm trong danh sách chưa khai thì ghi «chưa khai»; câu gộp có một phần chưa khai cũng ghi «chưa khai»",
+                        "Chỉ câu không nối được về `draft.md` mới ghi «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết, và ghi kèm «sổ sửa có thể thiếu»",
+                        "Báo cáo nêu số câu và liệt kê từng câu của cả hai loại; còn câu chưa đối chiếu thì không kết luận «khớp».",
+                        "Mã 0 không có nghĩa là không có câu chưa khai, phải đọc danh sách (`undeclared` trong `doi-chieu.json`)."):
+                    with self.subTest(needle=needle):
+                        self.assertIn(needle, flat)
+                self.assertNotIn("theo `quote`", flat)
+
+    def test_every_reader_regenerates_an_index_of_another_text(self):
+        for relative in ("commands/03-critique.md", "commands/04-humanize.md", "commands/05-audit.md"):
+            with self.subTest(file=relative):
+                self.assertIn("hoặc văn bản cần đọc khác bản đã sinh ra nó", " ".join(self.read(relative).split()))
+
+    def test_every_statement_of_the_no_script_rule_names_the_extract_exception(self):
+        protocol = self.read("skills/05-forensics/references/08-sentence-reading-protocol.md")
+        self.assertIn("không được phép chạy trước nó, trừ `extract.py` để sinh `sentences.json`.", protocol)
+        self.assertIn("Chỉ bây giờ mới được chạy script, trừ `extract.py` để sinh `sentences.json`", protocol)
+        router = self.read("skills/05-forensics/SKILL.md")
+        self.assertIn("Ngoài `extract.py`, script là tùy chọn **sau** bản đọc mù: đếm lặp", router)
+
+    def test_scoring_names_the_two_required_arguments(self):
+        text = self.read("skills/05-forensics/05b-scoring/SKILL.md")
+        self.assertIn("kèm hai tham số `genre=<slug>` và `rules=` nội dung `shared/rules/forensics-scoring-v3.json`", text)
+
+    def test_architecture_holds_back_only_the_declaration(self):
+        text = " ".join(self.read("docs/ARCHITECTURE.md").split())
+        self.assertNotIn("Đọc hai file đó", text)
+        self.assertIn("chỉ `draft.meta.json` mở **sau** khi `05a-reading` đã khoá bản đọc mù", text)
+
+    def test_public_docs_say_the_index_follows_the_latest_text(self):
+        for relative in ("README.vi.md", "docs/ARCHITECTURE.md"):
+            with self.subTest(file=relative):
+                self.assertIn("sinh từ bản văn cuối, sinh lại khi bản văn đổi", self.read(relative))
+
+
 class AntiTemplateReferenceTests(unittest.TestCase):
-    """`anti_llm_defaults[]` phải được gom đủ, không được rơi mục nào."""
+    """`anti_llm_defaults[]` chỉ có một nguồn là hồ sơ thể loại; tài liệu trỏ tới đó, không chép lại."""
 
     @classmethod
     def setUpClass(cls):
         cls.text = normalise(reference_text("04-anti-llm-patterns.md"))
 
-    def test_every_anti_llm_default_of_every_genre_is_present(self):
+    def test_the_full_profiles_declare_at_least_33_non_empty_patterns(self):
         collected = 0
         for path in sorted(GENRES_DIR.glob("*.md")):
             if path.name == "_schema.md":
                 continue
             text = path.read_text(encoding="utf-8")
-            # Hồ sơ `partial` chỉ có §5 (4 thể loại VN đặc thù): trục 2 không đọc chúng,
+            # Hồ sơ `partial` chỉ có §5 (4 thể loại VN đặc thù): trục 2 theo `write_with` của chúng,
             # nên chúng không khai anti_llm_defaults và không được tính vào phép gom này.
             if not re.search(r"(?m)^##\s+2\.\s", text):
                 continue
@@ -342,10 +428,22 @@ class AntiTemplateReferenceTests(unittest.TestCase):
             for item in defaults:
                 collected += 1
                 with self.subTest(genre=path.stem, default=item[:40]):
-                    self.assertIn(normalise(item), self.text)
+                    self.assertTrue(str(item).strip(), "khuôn rỗng")
         self.assertGreaterEqual(
-            collected, 33, "Năm hồ sơ đầy đủ khai 33 khuôn; gom thiếu là lỗi"
+            collected, 33, "Năm hồ sơ đầy đủ khai 33 khuôn; thiếu là lỗi"
         )
+
+    def test_reference_sends_the_writer_to_the_profile_list_before_writing(self):
+        self.assertIn(
+            "Đọc `anti_llm_defaults[]` của **một** thể loại đang viết **trước khi viết**; **nguồn thật vẫn là "
+            "`§2` của hồ sơ**. Không mang danh sách của thể loại này sang thể loại khác.",
+            self.text,
+        )
+
+    def test_every_always_on_family_keeps_its_replacement(self):
+        for tell_id in ALWAYS_ON_TELLS:
+            with self.subTest(tell=tell_id):
+                self.assertRegex(self.text, rf"\| `{tell_id}` — [^|]+\| [^|]+\| [^|\s][^|]* \|")
 
     def test_the_four_always_on_tell_families_are_listed_with_a_fix(self):
         entries = {
@@ -368,6 +466,222 @@ class AntiTemplateReferenceTests(unittest.TestCase):
 
     def test_reference_says_the_genre_profile_is_the_real_source(self):
         self.assertIn("nguồn thật vẫn là", self.text)
+
+class AuthorOnlyOutlineFieldsTests(unittest.TestCase):
+    """Hai ô dàn ý không áp cho `author-only`; mọi chỗ đòi chúng phải nói vậy."""
+
+    def test_exception_is_stated_where_the_fields_are_required(self):
+        for path, needle in (
+            ("skills/02-cowriter/SKILL.md", "`outline_approved` (`author-only` bỏ hai ô này)"),
+            ("skills/02-cowriter/references/03-provenance-self-declaration.md",
+             "`author-only` không khai `outline_approved` và `structure_id`"),
+        ):
+            with self.subTest(path=path):
+                root = Path(__file__).resolve().parents[2]
+                self.assertIn(needle, " ".join((root / path).read_text(encoding="utf-8").split()))
+
+
+class AuthorOnlyModelNameTests(unittest.TestCase):
+    def test_model_name_does_not_claim_the_model_wrote_anything(self):
+        text = (ROOT / "skills/02-cowriter/references/06-continuity.md").read_text(encoding="utf-8")
+        bullet = next(line for line in text.splitlines() if line.startswith("- `author-only`"))
+        self.assertIn(
+            "`model.name` ghi mô hình lập hồ sơ này; tên ở đó không có nghĩa là mô hình đã viết "
+            "hay sửa câu nào.",
+            bullet,
+        )
+
+
+class OutlineDepthFollowsTheGenreTests(unittest.TestCase):
+    def test_skill_command_and_presentation_do_not_demand_three_layers(self):
+        command = (ROOT / "commands/02-draft.md").read_text(encoding="utf-8")
+        reference = reference_text("01-three-layer-outline.md")
+        presentation = reference[reference.index("## 3. Cổng duyệt"):reference.index("## 4.")]
+        for name, text in (("skill", skill_text()), ("command", command), ("presentation", presentation)):
+            flat_text = " ".join(text.split())
+            with self.subTest(where=name):
+                self.assertNotRegex(flat_text, r"(?i)ba tầng(?!\]\()|three layers|three-layer outline")
+                self.assertIn("outline_depth", flat_text)
+        self.assertIn("outline to the depth the genre asks for", skill_text())
+        self.assertIn("build an outline to the depth the genre asks for", command)
+        self.assertEqual(command.count("dàn ý theo số tầng của thể loại (`outline_depth`)")
+                         + command.count("Dàn ý theo số tầng của thể loại (`outline_depth`)"), 2)
+
+    def test_pointers_may_start_at_the_project_root(self):
+        self.assertIn("`WRITING_STUDIO_KNOWLEDGE` hoặc gốc dự án", " ".join(skill_text().split()))
+
+    def test_review_budget_names_the_manifest_field(self):
+        text = " ".join(reference_text("06-continuity.md").split())
+        self.assertNotIn("ngân sách phản biện", text)
+        self.assertIn("(`review_limit` của `review-manifest.json`)", text)
+
+
+class FictionWordingTests(unittest.TestCase):
+    def test_the_load_step_reads_section_four_when_writing_fiction(self):
+        flat = " ".join(skill_text().split())
+        self.assertIn("`outline_depth`, `outline_layers[]`; hư cấu thêm `§4` → writer profile", flat)
+
+    def test_only_this_step_may_invent_and_only_where_the_genre_says(self):
+        flat = " ".join(skill_text().split())
+        self.assertIn("Riêng bước này hư cấu theo `§4` khai, không tự suy.", flat)
+        self.assertNotIn("Ngoại lệ hư cấu", flat)
+
+
+THREE_LAYERS = re.compile(
+    r"(?i)(dàn ý|outline)(\s+(phải|đủ|gồm|có|theo|với))*\W{0,4}(ba|3)[ -](tầng|lớp)|(ba|3)[ -](tầng|lớp)\W{0,4}(dàn ý|outline|→|->)"
+    r"|(?<!\d\d-)(three|3)[- ](layer|tier|level)s?\W{0,3}outline|outline in (three|3) (layers|tiers|levels)")
+
+
+class OutlineWordingAndGateTests(unittest.TestCase):
+    """Số tầng theo thể loại ở mọi trang giới thiệu; cổng duyệt và câu tự suy giữ nguyên văn."""
+
+    def flat(self, relative):
+        return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+
+    def test_no_page_promises_a_three_layer_outline(self):
+        paths = [ROOT / name for name in ("README.md", "README.vi.md", "GUIDE.md", "GUIDE.vi.md", "skills/README.md")]
+        for pattern in ("docs/**/*.md", "docs/**/*.html", "commands/*.md", "skills/**/*.md"):
+            paths += ROOT.glob(pattern)
+        for path in paths:
+            relative = path.relative_to(ROOT).as_posix()
+            text = self.flat(relative)
+            if relative.endswith("05d-calibration/references/01-corpus-log.md"):
+                # sổ ghi việc đã làm: chỉ miễn đúng chuỗi cũ này, chữ khác trong tệp vẫn quét
+                text = text.replace("`context.json` → outline 3 tầng → Y2", "")
+            with self.subTest(file=relative):
+                self.assertNotRegex(text, THREE_LAYERS)
+
+    def test_the_skills_index_line_names_the_genre_depth(self):
+        self.assertIn("| `02-cowriter/` | Y2 | Dàn ý theo số tầng của thể loại → chờ bạn duyệt → viết văn xuôi, "
+                      "kèm bản tự khai câu nào máy viết. |", self.flat("skills/README.md"))
+
+    def test_the_site_step_keeps_the_depth_and_the_approval(self):
+        self.assertIn("<p>Dàn ý theo số tầng của thể loại, duyệt xong mới viết văn xuôi.</p>",
+                      self.flat("docs/index.html"))
+
+    def test_the_outline_reference_waits_for_the_last_layer(self):
+        text = self.flat("skills/02-cowriter/references/01-three-layer-outline.md")
+        self.assertTrue(text.startswith("# Outline theo số tầng của thể loại — duyệt xong tầng cuối mới được viết prose"))
+        for needle in ("1. chỗ nào ở tầng cuối đang trống, và trống thì đoạn nào sẽ phải hạ mức khẳng định;",
+                       "- Không giữ nguyên tầng cuối khi viết."):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+
+    def test_the_approval_gate_stays_in_the_command_skill_and_reference(self):
+        for relative, sentence in (
+                ("commands/02-draft.md",
+                 "Dàn ý theo số tầng của thể loại (`outline_depth`) phải được **người dùng duyệt** rồi mới viết văn "
+                 "xuôi. Đây là cổng của chính trục 2, không phải nghi thức: trình dàn ý, chờ trả lời, rồi mới viết."),
+                ("skills/02-cowriter/SKILL.md",
+                 "3. **Dừng, trình outline, chờ duyệt.** Cổng cứng, không phải lời mời góp ý."),
+                ("skills/02-cowriter/SKILL.md",
+                 "- **Không viết prose trước khi outline được duyệt.** Chưa duyệt mà vẫn cần bản thăm dò thì "
+                 "`outline_approved: false`, và bản đó không được nộp."),
+                ("skills/02-cowriter/references/01-three-layer-outline.md",
+                 "Trục 2 **dừng lại và chờ người dùng** sau khi trình đủ `outline_depth` tầng. Không có ngoại lệ "
+                 "\"viết thử một đoạn cho dễ hình dung\"")):
+            with self.subTest(file=relative, sentence=sentence[:50]):
+                self.assertIn(sentence, self.flat(relative))
+
+    def test_readers_are_tried_before_the_outline_is_shown(self):
+        text = self.flat("skills/02-cowriter/references/01-three-layer-outline.md")
+        check = ("Trước khi trình, chạy [đọc thử bằng mắt độc giả](../../01-context-architect/references/"
+                 "02-reader-testing.md) và kèm ba câu hỏi họ sẽ hỏi.")
+        self.assertIn(check, text)
+        self.assertLess(text.index(check), text.index("Trình dàn ý theo đúng các tầng của thể loại"))
+
+    def test_an_inferred_answer_still_has_to_be_confirmed(self):
+        for relative, sentence in (
+                ("skills/01-context-architect/SKILL.md",
+                 "- **Không tự trả lời hộ.** Suy ra đáp án thì `answers[].source` ghi `inferred` và phải được người "
+                 "dùng xác nhận trước khi trục 2 dùng."),
+                ("skills/01-context-architect/SKILL.md", "chỗ tự suy gắn `inferred`."),
+                ("skills/01-context-architect/references/01-brief-interview.md",
+                 "Nếu buộc phải suy, mục `answers[].source` phải ghi `inferred`, và người dùng phải xác nhận trước "
+                 "khi trục 2 chạy."),
+                ("skills/01-context-architect/references/01-brief-interview.md",
+                 "Câu nào lời giao hoặc tài liệu đã trả lời thì ghi luôn, `source` là `user` hoặc `document`, không "
+                 "hỏi lại."),
+                ("skills/01-context-architect/references/01-brief-interview.md",
+                 "- mọi `answers[].source: inferred` đã được xác nhận;")):
+            with self.subTest(file=relative, sentence=sentence[:50]):
+                self.assertIn(sentence, self.flat(relative))
+
+
+class BanSentencePinTests(unittest.TestCase):
+    """Câu cấm và câu chở luật của bước 2 mà schema không giữ hộ: so nguyên câu."""
+
+    def test_the_skill_still_forces_the_outline_depth(self):
+        self.assertIn("2. **Dựng outline đủ `outline_depth` tầng.**", normalise(skill_text()))
+
+    def test_anti_pattern_list_loads_first_and_the_writers_sample_wins(self):
+        text = normalise(reference_text("04-anti-llm-patterns.md"))
+        for sentence in (
+            "Nên trục 2 nhận danh sách này **trước khi gõ câu đầu tiên**, ở bước nạp hồ sơ.",
+            "3. **Bài mẫu của người viết thắng cả hai.**",
+        ):
+            with self.subTest(sentence=sentence[:30]):
+                self.assertIn(sentence, text)
+
+    def test_the_machine_spans_field_is_required_even_when_empty(self):
+        self.assertIn(
+            "**Trường bắt buộc, được phép rỗng.** Mảng rỗng nghĩa là *\"không câu nào do máy viết\"* — một khẳng "
+            "định, không phải một chỗ trống. Bỏ hẳn trường đi thì file không hợp lệ theo schema, và đó là chủ ý.",
+            normalise(reference_text("03-provenance-self-declaration.md")),
+        )
+
+
+class OutlineDepthSentencePinTests(unittest.TestCase):
+    def test_the_reference_says_how_many_layers_must_be_approved(self):
+        self.assertIn(
+            "Trục 2 đọc `outline_depth` và `outline_layers[]` ở `§2` của hồ sơ thể loại: `outline_depth` cho "
+            "biết phải duyệt xong bao nhiêu tầng, `outline_layers[]` cho biết mỗi tầng là gì.",
+            " ".join(reference_text("01-three-layer-outline.md").split()),
+        )
+
+
+class OutlinePinsTests(unittest.TestCase):
+    def flat(self, relative):
+        return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+
+    def test_the_banned_wording_also_covers_its_variants(self):
+        for text in ("Dựng dàn ý đủ ba tầng", "dàn ý ba lớp", "Dàn ý 3 tầng → chờ duyệt", "3 tầng dàn ý",
+                     "a 3-layer outline", "Dàn ý gồm 3 tầng", "Dàn ý gồm đủ ba tầng", "Dàn ý phải có 3 tầng"):
+            with self.subTest(text=text):
+                self.assertRegex(text, THREE_LAYERS)
+
+    def test_profile_paths_stay_relative_and_gaps_stay_gaps(self):
+        for relative, sentence in (
+                ("skills/01-context-architect/SKILL.md",
+                 "`writer_profile_ref` ghi slug hoặc đường tương đối (xem cầu nối), **không nhúng nội dung**"),
+                ("skills/01-context-architect/references/03-knowledge-bridge.md",
+                 "Đường **tương đối**, agent tự ghép"),
+                ("skills/01-context-architect/references/03-knowledge-bridge.md",
+                 "`null` = giọng mặc định thể loại. Không bao giờ ghi đường tuyệt đối."),
+                ("skills/02-cowriter/SKILL.md", "chỗ trống ở tầng cuối là chỗ trống thật"),
+                ("skills/02-cowriter/references/01-three-layer-outline.md",
+                 "- **Chỗ trống ở tầng ba là chỗ trống thật.** Không được lấp bằng prose."),
+                ("skills/01-context-architect/references/01-brief-interview.md",
+                 "`source` là `user` hoặc `document`, không hỏi lại. Còn lại hỏi **từng câu**, không gộp năm câu vào "
+                 "một tin nhắn")):
+            with self.subTest(file=relative, sentence=sentence):
+                self.assertIn(sentence, self.flat(relative))
+
+    def test_nothing_says_an_inferred_answer_needs_no_question(self):
+        for path in (ROOT / "skills/01-context-architect").rglob("*.md"):
+            with self.subTest(file=path.name):
+                self.assertNotRegex(" ".join(path.read_text(encoding="utf-8").split()),
+                                    r"(?i)tự suy[^.]{0,40}không (cần |phải )?hỏi")
+
+
+class HypotheticalExampleTests(unittest.TestCase):
+    def test_the_mandatory_reading_forbids_invented_names_in_examples(self):
+        self.assertIn(
+            "Ví dụ giả định phải ghi là giả định và gọi người theo vai («người phụ trách»); không đặt t"
+            "ên riêng hay nguồn ngoài chất liệu; con số giả định phải có nhãn ngay cạnh. Hư cấu theo `§4` của hồ sơ thể loại.",
+            " ".join(reference_text("06-continuity.md").split()),
+        )
+        self.assertIn("Đọc [chế độ viết và mạch bài](references/06-continuity.md).", skill_text())
 
 
 if __name__ == "__main__":

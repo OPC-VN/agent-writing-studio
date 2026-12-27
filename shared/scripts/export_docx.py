@@ -26,9 +26,11 @@ GIAO CHỈ VÀO HAI CHỖ (0.5.0). Có `--out` → thư mục dự án đó: doc
 không đặt trạm thì `workspaces/out/` trong repo). Đích nằm trong trạm mà ngoài `out/` (xưởng `work/`,
 `corpus/`…) hoặc nằm trong cây source của repo → **từ chối trước khi ghi bất cứ thứ gì**. Riêng
 Ô `dev_cases` (vùng UAT/QA của sprint) được nhận như một thư mục dự án thử.
-`--provenance` chép sidecar tự khai nguồn gốc sang **cạnh** file docx, đúng luật "provenance đi theo
-bản giao" (`docs/ARCHITECTURE.md` §2.5 mục 5). Không có sidecar thì bản giao không tự chứng minh được
-nguồn gốc — script chỉ cảnh báo, không tự bịa ra một file tự khai.
+`--provenance` chỉ định hồ sơ nguồn gốc. Chế độ giao đủ hồ sơ đặt biên nhận cạnh Word.
+Bản xem trước bỏ hồ sơ khai toàn bộ do người viết, hồ sơ JSON không đọc được hoặc có tỷ lệ
+không hợp lệ. Bỏ hồ sơ `author-only` kể cả khi không khai tỷ lệ.
+Hồ sơ khác không khai tỷ lệ được chép nguyên byte khi là đối tượng JSON hợp lệ
+và phần `origin`, nếu có, là đối tượng.
 
 PHẦN MARKDOWN ĐƯỢC HIỂU (parser tự viết, không thêm phụ thuộc): frontmatter YAML (bỏ qua), heading
 `#`…`###` (sâu hơn quy về mức 3), đoạn văn, danh sách gạch đầu dòng và danh sách đánh số, trích dẫn
@@ -46,10 +48,11 @@ import argparse
 import datetime
 import hashlib
 import importlib.util
+import json
 import os
 import re
-import shutil
 import sys
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 EXIT_OK, EXIT_LOI, EXIT_TU_CHOI = 0, 1, 2
@@ -461,7 +464,7 @@ def la_thu_muc_du_an(thu_muc):
 
 
 def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
-         review=None, delivery="full", original=None):
+         review=None, delivery="full", original=None, thong_bao=None):
     """Giao một bản: kiểm đích → xuất docx (+ sidecar) → dòng `DELIVERY` khi có thư mục dự án.
 
     Trả `(đường docx, dòng DELIVERY hoặc None)`. Không `--out` → `out/` của trạm, không ghi `PROJECT.md`.
@@ -486,7 +489,7 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
     elif delivery != "full" or original:
         raise TuChoi("Chế độ này cần --review")
     else:
-        dich = xuat(nguon, dich, provenance, quy_cach)
+        dich = xuat(nguon, dich, provenance, quy_cach, thong_bao=thong_bao)
     if not co_du_an:
         return dich, None
     sha = hashlib.sha256(dich.read_bytes()).hexdigest()
@@ -496,21 +499,89 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
     return dich, dong
 
 
-def xuat(nguon, out, provenance=None, quy_cach=None):
-    """Chạy trọn một lượt: đọc md ➜ dựng docx ➜ ghi đĩa (+ chép sidecar). Trả về đường dẫn docx."""
+class _LoiJsonProvenance(ValueError):
+    """Lỗi JSON kèm lý do cố định, không chứa dữ liệu trong hồ sơ."""
+
+
+def _ho_so_khong_lap_khoa(pairs):
+    record = dict(pairs)
+    if len(record) != len(pairs):
+        raise _LoiJsonProvenance("tệp JSON có khóa lặp")
+    return record
+
+
+def _tu_choi_so_khong_huu_han(_value):
+    raise _LoiJsonProvenance("tệp JSON có giá trị số không hữu hạn")
+
+
+def _ly_do_bo_provenance_xem_truoc(record):
+    toan_bo_nguoi_viet = (
+        "Tỷ lệ nguồn gốc chưa được xác nhận nên bản xem trước bỏ hồ sơ khai toàn bộ câu do người viết."
+    )
+    if not isinstance(record, dict):
+        return "Bản xem trước bỏ hồ sơ vì tệp không chứa một đối tượng JSON."
+    if record.get("writing_mode") == "author-only":
+        return toan_bo_nguoi_viet
+
+    origin = record.get("origin", {})
+    if not isinstance(origin, dict):
+        return "Bản xem trước bỏ hồ sơ vì phần nguồn gốc không có dạng đối tượng JSON."
+    rates = [origin[key] for key in ("machine_pct", "machine_edited_pct", "human_pct") if key in origin]
+    if any(not isinstance(rate, Decimal) or not rate.is_finite() or not 0 <= rate <= 100 for rate in rates):
+        return "Bản xem trước bỏ hồ sơ vì tỷ lệ nguồn gốc phải là số hữu hạn từ 0 đến 100."
+    if rates and "human_pct" not in origin:
+        return "Bản xem trước bỏ hồ sơ vì thiếu tỷ lệ câu do người viết."
+    if origin.get("human_pct") == 100:
+        return toan_bo_nguoi_viet
+    return None
+
+
+def _provenance_xem_truoc(provenance, *, thong_bao=None):
+    """Bỏ hồ sơ xem trước khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ."""
+    if not provenance:
+        return None
+    try:
+        data = Path(provenance).read_bytes()
+    except OSError as loi:
+        if loi.filename is None:
+            loi.filename = str(provenance)
+        raise
+    try:
+        record = json.loads(
+            data.decode("utf-8-sig"),
+            object_pairs_hook=_ho_so_khong_lap_khoa,
+            parse_constant=_tu_choi_so_khong_huu_han,
+            parse_int=Decimal,
+            parse_float=Decimal,
+        )
+    except _LoiJsonProvenance as error:
+        ly_do = f"Bản xem trước bỏ hồ sơ vì {error}."
+    except (ValueError, InvalidOperation, RecursionError):
+        ly_do = "Bản xem trước bỏ hồ sơ vì tệp không phải JSON hợp lệ."
+    else:
+        ly_do = _ly_do_bo_provenance_xem_truoc(record)
+        if ly_do is None:
+            return data
+    if thong_bao is not None:
+        thong_bao(ly_do)
+    return None
+
+
+def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None):
+    """Xuất Word xem trước, chép hồ sơ đủ điều kiện và trả đường dẫn Word."""
     nguon = Path(nguon)
     van_ban = nguon.read_text(encoding="utf-8")
     dich = duong_dan_dich(nguon, out)
+    sidecar = dich.with_suffix(".provenance.json")
+    data = _provenance_xem_truoc(provenance, thong_bao=thong_bao)
     dich.parent.mkdir(parents=True, exist_ok=True)
-    if dich.exists() or dich.with_suffix(".provenance.json").exists():
+    if dich.exists() or sidecar.exists():
         raise TuChoi("Tên bản xuất đã tồn tại, hãy chọn tên mới")
     with dich.open("xb") as target:
         dung_tai_lieu(phan_tich_markdown(van_ban), quy_cach).save(target)
 
-    if provenance:
-        canh_ben = dich.with_suffix("")
-        canh_ben = canh_ben.with_name(canh_ben.name + ".provenance.json")
-        shutil.copyfile(str(Path(provenance)), str(canh_ben))
+    if data is not None:
+        sidecar.write_bytes(data)
     return dich
 
 
@@ -533,7 +604,8 @@ def main(argv=None):
     bo_doc.add_argument(
         "--provenance",
         default=None,
-        help="sidecar tự khai nguồn gốc, sẽ được chép sang cạnh file docx",
+        help="hồ sơ nguồn gốc; bản xem trước bỏ hồ sơ khai toàn bộ do người viết "
+             "hoặc có định dạng hay tỷ lệ không hợp lệ",
     )
     bo_doc.add_argument("--review", help="review-manifest.json cho bản đã kiểm")
     bo_doc.add_argument("--original", help="bản gốc khi tác giả tự viết")
@@ -545,18 +617,21 @@ def main(argv=None):
     if not nguon.is_file():
         print(f"Không thấy file nguồn: {nguon}", file=sys.stderr)
         return EXIT_LOI
-    if tham_so.provenance and not Path(tham_so.provenance).is_file():
-        print(f"Không thấy sidecar provenance: {tham_so.provenance}", file=sys.stderr)
-        return EXIT_LOI
-
     try:
+        if tham_so.provenance and not Path(tham_so.provenance).is_file():
+            print(f"Không thấy sidecar provenance: {tham_so.provenance}", file=sys.stderr)
+            return EXIT_LOI
         dich, dong = giao(nguon, tham_so.out, tham_so.provenance, review=tham_so.review,
-                          delivery=tham_so.delivery, original=tham_so.original)
+                          delivery=tham_so.delivery, original=tham_so.original, thong_bao=print)
     except (TuChoi, STATION.StationError) as loi:
         print(f"Từ chối: {loi}.", file=sys.stderr)
         return EXIT_TU_CHOI
     except (RuntimeError, ValueError, OSError, KeyError, TypeError, AttributeError, ImportError) as loi:
-        print(str(loi), file=sys.stderr)
+        if (isinstance(loi, OSError) and loi.filename and tham_so.provenance
+                and Path(loi.filename) == Path(tham_so.provenance)):
+            print(f"Không đọc được hồ sơ nguồn gốc: {tham_so.provenance}", file=sys.stderr)
+        else:
+            print(str(loi), file=sys.stderr)
         return EXIT_LOI
 
     print(f"Đã xuất: {dich.resolve()}")
@@ -573,11 +648,14 @@ def main(argv=None):
     if tham_so.review and tham_so.delivery != "full":
         print("Bản đọc Word, lưu hồ sơ riêng theo chính sách đã khai.")
     elif tham_so.provenance:
-        print(f"Sidecar provenance: {dich.with_name(dich.stem + '.provenance.json').resolve()}")
+        sidecar = dich.with_suffix(".provenance.json")
+        if sidecar.is_file():
+            print(f"Sidecar provenance: {sidecar.resolve()}")
     else:
         print(
-            "⚠️  Không có sidecar provenance đi kèm. Bản giao của studio phải mang theo bản tự khai "
-            "nguồn gốc — chạy lại với `--provenance` khi bài đã qua trục 2 hoặc trục 4."
+            "⚠️  Đây là bản xem trước, không có hồ sơ nguồn gốc đi kèm. Khi giao có kiểm, dùng `--review` và "
+            "`--provenance`; chỉ chế độ `full` đặt bản sao cạnh Word. Bài ngoài không có `draft.meta.json` "
+            "thì không tạo file này; hãy nói rõ bài đã qua biên tập máy."
         )
     return EXIT_OK
 

@@ -575,7 +575,7 @@ class ProfileBuildTests(unittest.TestCase):
                              {"id": "khung_ngay_xua_bay_gio", "seen_in_samples": 2, "total_hits": 8})
             self.assertIn("semantic model", rebuilt["necessary_english_terms"])
             self.assertIn("Dòng viết tay để thử cơ chế giữ.", rebuilt["limitations"])
-            self.assertEqual(rebuilt["provenance"]["built_by"], "profile_build.py 1.1")
+            self.assertEqual(rebuilt["provenance"]["built_by"], "profile_build.py 1.2")
             self.assertNotIn("Hay kể một buổi", result.stdout + result.stderr,
                              "--keep-manual chỉ được in số lượng, không in nội dung")
 
@@ -616,6 +616,85 @@ class PrivacyTests(unittest.TestCase):
                     re.search(r"/profile\.ya?ml$", path),
                     f"Hồ sơ người thật bị theo dõi bởi git: {path}",
                 )
+
+class AudienceAndEmptyThesisTests(unittest.TestCase):
+    """SKILL.md phải nói đủ hai nhóm khoá độc giả và ca chưa có luận đề."""
+
+    def test_skill_states_both_audience_groups_and_the_empty_thesis(self):
+        text = " ".join((ROOT / "skills/01-context-architect/SKILL.md").read_text(encoding="utf-8").split())
+        for needle in ("cộng khoá `required` (trừ `id`) của `shared/writers/audience.schema.json`",
+                       "hoặc rỗng khi `unresolved[]` ghi lý do;",
+                       "`audience` đủ cả hai nhóm khoá ở bước 4;"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+
+
+class NoRepeatQuestionTests(unittest.TestCase):
+    def test_interview_skips_what_the_request_already_answered(self):
+        text = " ".join(reference_text("01-brief-interview.md").split())
+        self.assertIn("Câu nào lời giao hoặc tài liệu đã trả lời thì ghi luôn, `source` là `user` hoặc `document`, "
+                      "không hỏi lại.", text)
+        self.assertIn("Còn lại hỏi **từng câu**", text)
+
+    def test_writer_profile_reference_is_a_slug_or_a_relative_path(self):
+        text = " ".join(skill_text().split())
+        self.assertIn("`writer_profile_ref` ghi slug hoặc đường tương đối (xem cầu nối)", text)
+        self.assertNotIn("writers/<slug>/profile.yaml", text)
+
+    def test_voice_calibration_keeps_the_floor_without_an_unsourced_ceiling(self):
+        text = " ".join(reference_text("04-voice-calibration.md").split())
+        self.assertIn("ít nhất 3 bài cũ của chính tác giả", text)
+        self.assertIn("Không trộn nhiều giai đoạn, nhiều thể loại.", text)
+        self.assertNotRegex(text, r"3\s?[–-]\s?6 bài|Trên sáu bài")
+
+
+class TrimmedReferencePinTests(unittest.TestCase):
+    """Câu cấm và câu ngưỡng còn lại ở tài liệu kèm sau khi rút gọn."""
+
+    def test_the_sentences_stay_word_for_word(self):
+        for name, sentence in (
+            ("02-reader-testing.md",
+             "- **Không suy ra chân dung từ chính bài đang viết.** Suy ngược như vậy chỉ khẳng định lại bài."),
+            ("03-knowledge-bridge.md",
+             "1. **Đọc `context.json` một mình, không mở tài liệu gốc — có dùng được nội dung không?** Có nghĩa là "
+             "đã copy quá tay. Con trỏ phải *đòi* người đọc mở tài liệu gốc."),
+        ):
+            with self.subTest(name=name):
+                self.assertIn(sentence, " ".join((REFERENCES / name).read_text(encoding="utf-8").split()))
+
+
+class BanAndThresholdPinTests(unittest.TestCase):
+    """Khuôn không chặn những ngưỡng và điều cấm này, chỉ còn chữ giữ: so nguyên câu."""
+
+    def flat(self, name):
+        return " ".join(reference_text(name).split())
+
+    def assert_all(self, name, sentences):
+        text = self.flat(name)
+        for sentence in sentences:
+            with self.subTest(sentence=sentence[:40]):
+                self.assertIn(sentence, text)
+
+    def test_the_five_thresholds_the_schema_does_not_enforce(self):
+        self.assert_all("03-knowledge-bridge.md", (
+            "viết bằng lời của trục 1, **≤ 200 ký tự**. Có một câu trích trong `why` là đã rò.",
+            "Một tài liệu → **tối đa 2 con trỏ** (hai đoạn khác nhau của cùng file); cả `context.json` → **tối đa 6 "
+            "con trỏ** và **tổng `excerpt` ≤ 900 ký tự**.",
+            "`answers[].answer` ghi *kết luận của người trả lời*, **≤ 600 ký tự**, và không chứa đoạn chép từ kho "
+            "tri thức",
+        ))
+
+    def test_stylometry_neither_generates_nor_judges_authorship(self):
+        self.assert_all("04-voice-calibration.md", (
+            "Không được dùng để **sinh** văn theo giọng, không được dùng để kết luận **có phải AI viết không**",
+        ))
+
+    def test_reader_testing_bans_and_timing(self):
+        self.assert_all("02-reader-testing.md", (
+            "Chạy **trước** khi viết prose:",
+            "**Không** đọc `intent.thesis_one_sentence` trước khi ra câu hỏi.",
+            "- **Không bịa độc giả.** Chân dung `source: inferred` phải được người dùng xác nhận trước",
+        ))
 
 
 if __name__ == "__main__":

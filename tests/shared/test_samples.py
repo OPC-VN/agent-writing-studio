@@ -55,7 +55,12 @@ class SampleShapeTests(unittest.TestCase):
         self.assertEqual(context["intent"]["unresolved"], [])
         text = (ROOT / "shared/genres/essay.md").read_text(encoding="utf-8")
         fields = yaml.safe_load(re.search(r"(?ms)^```yaml\r?\n(.*?)^```", text).group(1))["audience_fields"]
-        self.assertEqual(sorted(context["audience"]), sorted(fields))
+        # Bước đọc thử đọc thêm các khoá của audience.schema; `id` là mã nhóm, mẫu không buộc ghi.
+        shape = json.loads((ROOT / "shared/writers/audience.schema.json").read_text(encoding="utf-8"))
+        wanted = set(fields) | (set(shape["required"]) - {"id"})
+        self.assertEqual(sorted(context["audience"]), sorted(wanted))
+        validator = Draft202012Validator(shape)
+        self.assertEqual([e.message for e in validator.iter_errors({**context["audience"], "id": "mau"})], [])
 
 
 class ExpectedCritiqueTests(unittest.TestCase):

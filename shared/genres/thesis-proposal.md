@@ -4,8 +4,9 @@
 
 **Hồ sơ một phần (`partial`): chỉ có §5.** Thể loại này đã phải giám định thật trước khi tới lượt
 soạn phần viết, nên hồ sơ chỉ khai thứ trục 5 cần: yêu cầu bắt buộc của thể loại và các tín hiệu là
-văn phong chuẩn. Trục 1–3 không đọc file này; trục 4 chỉ đọc `§5 genre_baseline` dưới đây qua
-`polish_check.py`, để không báo oan các cột counter ở thể loại này.
+văn phong chuẩn. Trục 1–4 theo khoá `write_with` ở cuối mục 5: dùng
+§1–§4 của `research.md`. Dấu hiệu bình thường vẫn lấy ở `§5 genre_baseline` dưới đây (trục 4 đọc nó qua
+`polish_check.py`, để không báo oan các cột counter ở thể loại này).
 
 **Quan hệ với `research.md` — đọc trước khi dùng.** Hai slug này không trùng nhau và không thay được
 cho nhau. Khi **viết** một đề cương, dùng `research.md` với `structures[].id = de_cuong`: ở đó có
@@ -65,4 +66,5 @@ genre_baseline:
     - "Cụm 'đóng vai trò quan trọng', 'có ý nghĩa lý luận và thực tiễn' (T08)"
     - "Danh từ hoá và câu bị động không nêu chủ thể (T13): văn phong chuẩn của văn bản học thuật hành chính"
     - "Danh mục tài liệu tham khảo dài hơn phần thân: yêu cầu của thể loại, không phải dấu hiệu độn chữ"
+write_with: research
 ```

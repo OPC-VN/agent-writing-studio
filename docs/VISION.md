@@ -102,7 +102,7 @@ Hệ thống được thiết kế như một **Ma trận 5 × 5 (25 Giao điể
 * **Kỹ thuật thực hiện:**
   * **De-nominalization:** Xóa bỏ triệt để các tiền tố danh từ hóa sáo rỗng (*"sự phát triển của...", "việc thực hiện quá trình..."*).
   * **Burstiness Injection:** Điều chỉnh độ dài câu trập trùng, nhịp điệu thở tự nhiên của con người.
-  * **Thuần Việt hóa:** Chêm xen ngôn ngữ giàu hình ảnh, thành ngữ thuần Việt phù hợp với ngữ cảnh.
+  * **Thuần Việt hóa:** Ưu tiên từ và nhịp câu của chính tác giả; không chêm thành ngữ để bài nghe giống người viết.
 
 ---
 

@@ -37,7 +37,7 @@ nên không gộp.
 
 ## 0. Ba luật đứng trên mọi con số
 
-1. **Tất định:** cùng một `reading.json` đã khóa + cùng thể loại + cùng rules ⇒ cùng điểm.
+1. **Tất định:** cùng một `forensic-reading.json` đã khóa + cùng thể loại + cùng rules ⇒ cùng điểm.
    Agent **không được cộng/trừ điểm ngoài bảng**. Việc của agent là gán nhãn câu, ghi finding và
    xác định thể loại; script tùy chọn chỉ tính lại phép cộng.
 2. **Không số trần trụi:** mọi S và C xuất ra phải kèm khoảng bất định theo §5. `report.py` từ chối
@@ -50,7 +50,7 @@ nên không gộp.
 
 ## 1. Bảng ánh xạ tất định: số đo → điểm
 
-Input: `counters.json` (script) + `genre` + nhãn câu từ bản đọc mù của agent (`reading.json`).
+Input: `counters.json` (script) + `genre` + nhãn câu từ bản đọc mù của agent (`forensic-reading.json`).
 Mọi ngưỡng dưới đây rút từ mốc thực đo trong `references/02` (n=1÷3 văn bản) — chúng là **phiên bản
 0 của bảng**, sẽ được thay bằng phân vị của fixtures theo phần II, nhưng từ hôm nay agent hết quyền bịa.
 
@@ -63,8 +63,7 @@ Mọi ngưỡng dưới đây rút từ mốc thực đo trong `references/02` (
 | CV độ dài câu | `counters.G1.sentence_len.cv` | ≥0,45 → **0** · [0,35–0,45) → **2** · [0,25–0,35) → **5** · <0,25 → **10** |
 | Đối xứng bullet (SD số bullet mỗi khối, cần ≥3 khối) | `counters.G1.bullet_symmetry.sd` | null hoặc <3 khối → **0** · ≤0,5 → **6** · (0,5–1,0] → **3** · >1,0 → **0** |
 
-Cơ sở ngưỡng khuôn: `references/01` trục 3 — người viết giỏi dùng 1–2 lần; ≥5 lần cùng khuôn là
-bất thường mạnh (thực đo: 7 lần/18k ký tự).
+Cơ sở ngưỡng khuôn: `references/01` trục 3 — người viết giỏi dùng 1–2 lần; ≥5 lần cùng khuôn thì đọc lại (7 lần/18k ký tự: đo trên một bài chưa rõ ai viết, chưa hiệu chuẩn).
 
 ### G2 · Từ vựng ngoại lai — trần 20
 
@@ -74,7 +73,7 @@ bất thường mạnh (thực đo: 7 lần/18k ký tự).
 | Danh từ hoá /1000 âm tiết | `counters.G2.nominalisation.per_1000_syllables` | <8 → **0** · [8–15) → **2** · [15–25) → **5** · ≥25 → **8** |
 | MATTR-100 | — | **0 điểm, vĩnh viễn** — đã bị bác bỏ thực nghiệm (`references/03` mục 6). Giữ trong JSON để tham khảo, cấm đưa vào điểm |
 
-Cơ sở: AI ≈ 5,8 gloss/1000, người chuyên nghiệp ≈ 0,26/1000 (chênh 22×). ⚠️ **Hiệu chỉnh writer
+Mốc đo trên hai bài: một bài nghi vấn chưa rõ ai viết ≈ 5,8 gloss/1000; một bài của người viết chuyên nghiệp ≈ 0,26/1000. Chưa đủ để nói mức nào là của máy. ⚠️ **Hiệu chỉnh writer
 profile:** nếu có hồ sơ giọng chính chủ (phân giải `writer_profile_ref`: kho tri thức `WRITING_STUDIO_KNOWLEDGE`
 → station `<trạm>/writers/` → `shared/writers/`) và gloss baseline chính chủ ≥3/1000 (dân kỹ thuật viết vậy thật), hạ một bậc điểm
 gloss. Nếu khuôn lặp trùng `pet_templates` của chính chủ, hạ một bậc điểm khuôn ở G1. Việc hạ bậc là
@@ -93,20 +92,24 @@ gloss. Nếu khuôn lặp trùng `pet_templates` của chính chủ, hạ một 
 
 Điểm G4 chấm theo **danh mục must-have tiền đăng ký** trong `shared/genres/<genre>.md` §5 —
 viết ra TRƯỚC khi đọc bài, không được thêm mục sau khi đã thấy bài (chống chọn tiêu chí theo kết quả).
-Mỗi genre khai 2–4 mục, mỗi mục gắn nhãn `core` hoặc `minor` và một phép đo kiểm được.
+Mỗi thể loại khai mọi mục ở §5, mỗi mục gắn nhãn `core` hoặc `minor` và một phép đo kiểm được.
 
 | Tình trạng | Điểm |
 |---|---|
 | Đủ mọi mục | **0** |
-| Thiếu 1 mục `minor` | **8** |
-| Thiếu 1 mục `core` | **18** |
+| Thiếu ≥1 mục `minor`, đủ mọi mục `core` | **8** |
+| Chỉ thiếu 1 mục, là mục `core` | **18** |
 | Thiếu ≥2 mục trong đó có `core` | **25** |
+
+Bảng điểm 3.1: làm rõ ca thiếu từ hai mục phụ = 8.
+
+Thể loại còn tạm: cho G4 và khoản thiếu trải nghiệm riêng của G3 bằng 0. Ghi «chưa chấm chuẩn thể loại» trong giới hạn.
 
 Ví dụ đã có thực đo — `commentary.md` §5:
 - `core` · Trích kinh điển (Mác–Lênin–HCM–Văn kiện) **trong thân bài**: đo `counters.G4.canonical_citations`
   sau khi loại phần danh mục tham khảo. Mốc: người viết chuyên nghiệp 15 lượt ≈ 3,8/1000 âm tiết;
   ngưỡng "thiếu" = <0,25/1000 trong thân bài.
-- `minor` · Có liên hệ chủ trương/chính sách cụ thể (số hiệu văn bản): `counters.G3.legal_ids` ≥2.
+- `minor` · Có liên hệ thực tiễn ở địa phương, ngành hoặc cơ quan của tác giả với số liệu cụ thể.
 
 ⚠️ G4 đo **mức am hiểu thể loại**, không đo nguồn gốc — người viết yếu/viết vội cũng thiếu đúng thứ đó
 (`references/08` bước D). Vì vậy G4 cao bắt buộc sinh **câu hỏi vấn đáp chuyên môn** trong báo cáo,
@@ -114,8 +117,7 @@ không sinh cáo buộc.
 
 ### G5 · Lắp ráp và G6 · File — **0 điểm**
 
-Vỡ đánh số, mục tổng kết đơn độc, lỗi Telex, TotalTime chuẩn hoá, RSID: chỉ dùng để **diễn giải
-kịch bản** (người viết ↔ người ghép) và làm bằng chứng bênh vực/đảo chiều trong báo cáo. Đưa chúng
+Vỡ đánh số, mục tổng kết đơn độc, lỗi Telex, TotalTime chuẩn hoá, RSID: chỉ dùng để nêu **chỗ cần hỏi** trong báo cáo, không nói ai viết. Đưa chúng
 vào điểm là trộn hai câu hỏi khác nhau ("có dấu hiệu AI?" và "quy trình soạn thảo ra sao?").
 
 ### Tín hiệu phụ trợ không điểm
@@ -159,11 +161,11 @@ cả tử và mẫu số — bài học GLTR: đầu bảng toàn tiêu đề l�
 
 ### 3.2 Trọng số câu từ bản đọc mù
 
-`reading.json` được khóa trước mọi số đếm. Script không tự gán hoặc nâng nhãn câu:
+`forensic-reading.json` được khóa trước mọi số đếm. Phiếu đọc độc lập để giao vẫn ở `reading.json`. Script không tự gán hoặc nâng nhãn câu:
 
 | Nhãn | w |
 |---|---|
-| `FLAG` (nhiều dấu hiệu hội tụ, có phản chứng) | 1,0 |
+| `FLAG` (≥2 họ dấu hiệu khác bản chất trong cùng một đoạn, hoặc một khuôn đặc hiệu lặp ≥3 lượt toàn bài; có phản chứng) | 1,0 |
 | `NOTE` (một dấu hiệu) | 0,4 |
 | `PLAIN` | 0 |
 
@@ -187,7 +189,7 @@ với lăng kính này; văn người thật công thức cũng có thể bị g
 - C >25% số câu bị NOTE/FLAG bởi agent → kích hoạt luật số 6 của SKILL.md (đang chấm sai, đọc lại `03`).
 - S ≥60 nhưng C <10% → bằng chứng chủ yếu ở **mức tài liệu** (G4, G3) chứ không ở mức câu — báo cáo
   phải nói rõ "dấu hiệu tập trung ở cấu trúc/chuẩn mực, không phải văn phong từng câu".
-- C ≥30% nhưng S <30 → cờ dàn trải nhưng yếu — nhiều khả năng đo nhầm văn phong thể loại; hạ nhãn một bậc.
+- C ≥30% nhưng S <30 → cờ dàn trải nhưng yếu — nhiều khả năng đo nhầm văn phong thể loại; nhãn giữ `low_signal`.
 
 ---
 
@@ -201,11 +203,15 @@ Dải band khớp với `report.py` hiện hành (0/30/60) và thang hành độ
 | 30–59 | 🟡 `worth_reviewing` | 10–25% | Chỉ giảng viên xem trong ngữ cảnh; không thông báo học viên |
 | 60–100 | 🔴 `priority_check` | thường >20% hoặc S dồn vào G3+G4 | Mời trao đổi/vấn đáp; yêu cầu nguồn cho con số và bản nháp |
 | bất kỳ | `insufficient_evidence` | — | <300 âm tiết · sai thể loại · OCR → dừng, không điểm |
+| bất kỳ | `insufficient_calibration` | — | chưa có profile (hồ sơ hiệu chỉnh) cho ngôn ngữ × thể loại → không điểm, không mức hành động, chỉ giao nhận xét định tính; bài tiếng Việt đã có profile mà corpus chưa đủ thì vẫn cho điểm với ±25/±10; ngôn ngữ khác phải qua `05d` trước |
 | bất kỳ | `verified_fabrication` | — | Chỉ sau khi NGƯỜI tra tay nguồn bịa → quy trình liêm chính đầy đủ |
+
+`report.py` chỉ in nhãn `verified_fabrication` khi `citations[]` có ít nhất một mục `status: verified_fabrication` kèm `checked_by_human: true`. Agent không tự điền `checked_by_human: true`: chỉ ghi khi người dùng nói rõ ai đã tra nguồn nào.
 
 **Luật hành động bất đối xứng** (mấu chốt, ăn theo triết lý "thà bỏ lọt còn hơn bắt oan"):
 
-- Hành động **rẻ và đảo ngược được** (đọc kỹ lại, hỏi tác giả, xin nguồn) → theo **S danh nghĩa**.
+- Hành động **rẻ và đảo ngược được** → theo **S danh nghĩa**: đọc kỹ lại; hỏi tác giả, xin nguồn chỉ khi nhãn là
+  `priority_check` hoặc `verified_fabrication`.
 - Hành động **đắt hoặc không đảo ngược được** (lưu hồ sơ nghi vấn, báo hội đồng, ghi vào học bạ)
   → theo **CẬN DƯỚI của khoảng bất định**. Khoảng [39–89] thì được mời trao đổi (danh nghĩa 64 🔴)
   nhưng **không được lưu hồ sơ** (cận dưới 39 < 60).
@@ -226,9 +232,10 @@ duy nhất quyết định "được phép nói gì"; phần II mô tả cách g
 | ≥300 human | — | — | Mới được tuyên bố kiểm chứng vùng FPR 1% (3/300) |
 
 Cách render: `S = 64/100 (khoảng 39–89, chưa hiệu chuẩn)` · `C = 13% câu hợp lệ (khoảng 3–23%)`.
-Precision của từng loại cờ (bao nhiêu cờ trên fixtures human là oan) đo được ngay từ bậc ≥10+10,
-và là con số quyết định ε — cờ nào precision <50% trên fixtures thì **hạ trọng số về một nửa** ở
-bản kế tiếp (quy trình sửa bảng: đo → sửa tài liệu này → tăng version `scoring.py`, không sửa nóng).
+Precision của từng loại cờ đo trên tập **có cả bài người và bài AI**; cờ nào dưới 50 % thì tắt hoặc chuyển vào hồ sơ thể loại ở
+bản kế tiếp (quy trình sửa bảng: đo → sửa tài liệu này → tăng version `scoring.py`, không sửa nóng). Đo trên số bài người và bài AI bằng nhau; luôn ghi kèm tỷ lệ bài người bị cờ đó
+gắn. Cờ gắn bài người bằng hoặc nhiều hơn bài AI thì cũng tắt hoặc chuyển. Số này đo được
+ngay từ bậc ≥10+10 và là con số quyết định ε.
 
 ---
 
@@ -282,7 +289,9 @@ Cùng một thang với §5, nhìn từ phía corpus:
 
 1. Chạy baseline chưa sửa.
 2. Chỉnh rule/trọng số chỉ trên dev.
-3. Tắt hoặc giảm rule có precision dưới 50% trên human.
+3. Rule có precision dưới 50 % (đo trên tập có cả bài người và bài AI) thì tắt hoặc chuyển vào hồ sơ thể loại.
+   Đo trên số bài người và bài AI bằng nhau; luôn ghi kèm tỷ lệ bài người bị cờ đó gắn. Cờ gắn bài người bằng hoặc
+   nhiều hơn bài AI thì cũng tắt hoặc chuyển.
 4. Đóng băng version rules.
 5. Chạy hidden test đúng một lần.
 6. Công bố cỡ mẫu, slices, FPR, recall, abstention và failure modes.
@@ -335,10 +344,16 @@ Báo cáo bắt buộc có:
 # BÁO CÁO RÀ SOÁT DẤU HIỆU AI TRONG VĂN BẢN
 
 > Đây không phải kết luận về tác giả và không phải xác suất AI. Các chỉ số chỉ giúp
-> xếp thứ tự phần cần đọc lại, hỏi nguồn hoặc vấn đáp.
+> xếp thứ tự phần cần đọc lại; chỉ `priority_check`, `verified_fabrication` mới hỏi nguồn hoặc vấn đáp.
 
 **Tài liệu:** {tên hoặc hash} · **Ngôn ngữ:** {language} · **Thể loại:** {genre}
 **Phạm vi:** {toàn văn/phần đọc được} · **Hiệu chỉnh:** {trạng thái corpus}
+
+## Đối chiếu bản tự khai (chỉ chế độ `audit`; đứng trước S/C)
+
+- Số câu, số câu đã khai, ID không có hoặc trùng, trích không khớp.
+- Số câu «chưa khai» và «chưa đối chiếu được», liệt kê từng câu.
+- S/C ghi sau mục này là điểm mù, không dùng để phán xét.
 
 | Chỉ số | Kết quả | Khoảng vận hành | Cách đọc |
 |---|---:|---:|---|
@@ -347,6 +362,8 @@ Báo cáo bắt buộc có:
 
 **Phép đếm C:** {FLAG} FLAG + 0,4 × {NOTE} NOTE / {eligible} câu hợp lệ
 **Nhãn:** `{label}` · **Độ tin cậy:** `{confidence}`
+
+Nếu là `verified_fabrication`: «Nguồn không tồn tại là lỗi dẫn chứng, không nói ai viết.»
 
 ## Điểm theo nhóm
 
@@ -379,6 +396,10 @@ Báo cáo bắt buộc có:
 
 ## Câu hỏi trao đổi với tác giả
 
+{chỉ `priority_check` và `verified_fabrication` dùng tiêu đề này; `low_signal`, `worth_reviewing`,
+`insufficient_calibration` đổi thành «Câu hỏi để tự kiểm khi đọc lại (chưa gửi tác giả)»; tối đa 5 câu, 0 câu khi
+không có nhận xét đứng vững, lúc đó bỏ cả mục}
+
 1. {câu hỏi rút từ finding mạnh nhất}
 2. {câu hỏi kiểm nguồn hoặc quyết định lập luận}
 3. {câu hỏi về quá trình tạo bản nháp}
@@ -390,7 +411,10 @@ Báo cáo bắt buộc có:
 
 ## Khuyến nghị
 
-{đọc lại trong ngữ cảnh → xin nguồn/bản nháp → vấn đáp; không dùng báo cáo làm căn cứ kỷ luật độc lập}
+{`priority_check`, `verified_fabrication`: đọc lại trong ngữ cảnh → xin nguồn/bản nháp → vấn đáp; `low_signal`,
+`worth_reviewing`: «đọc lại trong ngữ cảnh, chưa thông báo tác giả», `low_signal` thêm «không lưu hồ sơ nghi vấn»;
+`insufficient_evidence`, `insufficient_calibration`: không yêu cầu hỏi tác giả; mức nào cũng không dùng báo cáo
+làm căn cứ kỷ luật độc lập}
 ```
 
 ## 15. Quy tắc trình bày S/C khi render
@@ -411,8 +435,8 @@ Một finding `high` không được dựa trên một cụm từ sáo rỗng đ
 
 ## 17. Hành động
 
-Ưu tiên hành động rẻ và đảo ngược được: hỏi tác giả, xin nguồn, xem bản nháp, đối chiếu lịch sử chỉnh
-sửa. Không lưu hồ sơ nghi vấn hoặc đưa ra quyết định bất lợi chỉ từ S/C. `verified_fabrication` chỉ
+Ưu tiên hành động rẻ và đảo ngược được: đọc lại trong ngữ cảnh; ở `priority_check` hoặc
+`verified_fabrication` thì hỏi tác giả, xin nguồn, xem bản nháp, đối chiếu lịch sử chỉnh sửa. Không lưu hồ sơ nghi vấn hoặc đưa ra quyết định bất lợi chỉ từ S/C. `verified_fabrication` chỉ
 dùng sau khi con người kiểm chứng nguồn cụ thể.
 
 Renderer tùy chọn: `python skills/05-forensics/scripts/report.py evidence.json --out report.md`.

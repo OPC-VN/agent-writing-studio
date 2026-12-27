@@ -1,6 +1,8 @@
 # Chấm mù — quy trình bốn bước
 
-Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo). Luật gốc: **người chấm không được nhận câu hỏi
+Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo).
+
+Luật gốc: **người chấm không được nhận câu hỏi
 mớm, và không được biết phần nào do máy viết, trước khi chấm xong.** Đây là luật quan trọng nhất của
 trục 3; hồ sơ thể loại bật nó bằng `blind_referee: true` ở §3.
 
@@ -21,14 +23,20 @@ Ba cơ chế, cơ chế nào cũng đủ để làm hỏng một lượt chấm:
 
 ### Bước 1 — Đọc trôi
 
+Trước khi đọc bài, lấy thể loại, đề bài, barem và tư liệu nguồn từ lời người dùng; thiếu thì hỏi một lượt, nói rõ là
+không tự lấy từ `context.json`. Người dùng nói không có barem thì dùng §3.
+
 Đọc hết một mạch. **Chưa chấm, chưa ghi finding.** Ghi đúng ba dòng:
 
 - bài này nói gì, viết lại thành một câu;
 - chỗ nào phải đọc lại lần hai mới hiểu;
 - câu hỏi đầu tiên muốn hỏi tác giả.
 
-Được xem: bản thảo, đề bài hoặc barem thật (`rubric_source`), §3 của hồ sơ thể loại.
-Cấm xem: `draft.meta.json`, lịch sử hội thoại của trục 2, mọi lời dặn kiểu "chú ý đoạn X".
+Được xem: bản thảo, đề bài hoặc barem thật (`rubric_source`), §3 của hồ sơ thể loại, và tư liệu nguồn mà
+người dùng đưa thẳng cho lượt chấm.
+Cấm xem: `context.json`, `draft.meta.json`, lịch sử hội thoại của trục 2, mọi lời dặn kiểu "chú ý đoạn X".
+Thiếu chân dung độc giả hoặc tư liệu thì **không** mở phong bì sớm: `retention` dùng độc giả mặc định của thể
+loại, rà dẫn nguồn không suy đoán; cả hai ghi vào `limitations[]`.
 
 ### Bước 2 — Chấm từng tiêu chí
 
@@ -39,17 +47,21 @@ biến ấn tượng thành điểm số.
 Chấm **riêng** từng tiêu chí. `critique.schema.json` cố ý không có điểm tổng: cộng gộp che mất
 chuyện văn trơn tru đang gánh cho lập luận yếu, đúng thứ repo này tồn tại để không làm.
 
+Tiêu chí của hồ sơ dùng thay không áp được cho thể loại này (đề cương chưa có kết quả) thì không đưa
+vào `criteria_scores[]`: không cho 0, không tự suy ra điểm; ghi tên tiêu chí và lý do vào `limitations[]`.
+
 ### Bước 3 — Chạy lăng kính
 
 Chạy đúng các `lenses[]` mà §3 bật, không hơn không kém, theo
 [`01-lenses.md`](01-lenses.md). Mỗi finding phải có vị trí, câu trích, bằng chứng, **phản
-chứng** và câu hỏi xác minh.
+chứng** và câu hỏi xác minh. Rà dẫn nguồn ([`06-source-check.md`](06-source-check.md)) bắt buộc, không phụ
+thuộc `lenses[]`, chạy xong ở bước này, trước khi mở phong bì.
 
 Vị trí neo bằng `sentence_id` của `sentences.json` **do studio sinh** (`extract.py`), **không tự đếm
-câu**. Ca cổng Phase 5 có ba hệ đánh số cho cùng một bài — bản thảo 43, `sentences.json` 45, người
-chấm tự đếm 46 — nên `critique.json`, `draft.meta.json` và báo cáo của trục 5 không map được vào
-nhau bằng ID, phải map bằng trích dẫn. Không có `sentences.json` thì xin sinh trước khi chấm; sinh
-rồi mà văn bản còn sửa thì sinh lại, và chạy `shared/scripts/check_spans.py` để biết id nào đã dịch. Lăng kính chạy thừa hoặc không chạy được đều ghi vào `limitations[]`.
+câu**. Không có `sentences.json` thì xin sinh trước khi chấm; sinh
+rồi mà văn bản còn sửa thì sinh lại; **sau khi khoá phần chấm** mới chạy
+`python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md`
+để biết id nào đã dịch. Lăng kính chạy thừa hoặc không chạy được đều ghi vào `limitations[]`.
 
 Điểm ở bước 2 được phép hạ nếu lăng kính tìm ra thứ chưa thấy — nhưng phải ghi rõ finding nào làm
 đổi điểm nào.
@@ -67,7 +79,7 @@ không đổi vì biết ai viết ra nó.
 ## Niêm phong
 
 Chỉ ghi `blind_referee: true` vào `critique.json` khi cả bốn bước đã chạy đúng thứ tự. Nếu người dùng
-đã kịp mớm câu hỏi, hoặc `draft.meta.json` đã nằm sẵn trong ngữ cảnh trước bước 1, thì:
+đã kịp mớm câu hỏi, hoặc `draft.meta.json` hay `context.json` đã nằm sẵn trong ngữ cảnh trước bước 1, thì:
 
 - vẫn chấm bình thường;
 - ghi `blind_referee: false`;

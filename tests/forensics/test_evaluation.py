@@ -120,5 +120,15 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(result["cohort"], {"language": "vi", "genre": "essay"})
 
 
+class InsufficientCalibrationEvaluationTests(unittest.TestCase):
+    def test_new_label_counts_as_abstention(self):
+        from shared.scripts.evaluate import evaluate
+
+        record = {"language": "vi", "genre": "essay", "truth": "human",
+                  "label": "insufficient_calibration"}
+        result = evaluate([record, dict(record, label="low_signal")])
+        self.assertEqual(result["abstention"], {"count": 1, "total": 2, "rate": 0.5})
+
+
 if __name__ == "__main__":
     unittest.main()

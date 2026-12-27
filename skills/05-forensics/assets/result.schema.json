@@ -81,8 +81,8 @@
         "genre": {
           "type": "string",
           "description": "BẮT BUỘC. Mọi ngưỡng đều phụ thuộc thể loại.",
-          "examples": ["chinh_luan", "de_cuong_nghien_cuu", "bao_cao_thuc_tap",
-                       "sang_kien_kinh_nghiem", "bai_luan_hoc_vien", "blog"]
+          "examples": ["commentary", "thesis-proposal", "internship-report",
+                       "teaching-initiative", "essay", "blog"]
         },
         "ocr": { "type": "boolean" },
         "extraction_warnings": { "type": "array", "items": { "type": "string" } }
@@ -93,11 +93,11 @@
       "required": ["review_priority", "review_priority_range", "ai_signal_coverage", "label", "confidence", "limitations"],
       "properties": {
         "review_priority": {
-          "type": "integer", "minimum": 0, "maximum": 100,
+          "type": ["integer", "null"], "minimum": 0, "maximum": 100,
           "description": "S — ĐIỂM NGHI VẤN/MỨC ƯU TIÊN XEM LẠI. Không phải xác suất do AI viết."
         },
         "review_priority_range": {
-          "type": "object",
+          "type": ["object", "null"],
           "additionalProperties": false,
           "required": ["low", "high", "calibrated"],
           "properties": {
@@ -111,9 +111,9 @@
           "description": "C — tỷ lệ câu có trọng số mang dấu hiệu AI; không phải tỷ lệ thật do AI sinh.",
           "required": ["percent", "flag_count", "note_count", "eligible_sentence_count"],
           "properties": {
-            "percent": { "type": "number", "minimum": 0, "maximum": 100 },
-            "low": { "type": "number", "minimum": 0, "maximum": 100 },
-            "high": { "type": "number", "minimum": 0, "maximum": 100 },
+            "percent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+            "low": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+            "high": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
             "flag_count": { "type": "integer", "minimum": 0 },
             "note_count": { "type": "integer", "minimum": 0 },
             "eligible_sentence_count": {
@@ -126,7 +126,8 @@
         },
         "label": {
           "enum": ["low_signal", "worth_reviewing", "priority_check",
-                   "insufficient_evidence", "verified_fabrication"]
+                   "insufficient_evidence", "verified_fabrication",
+                   "insufficient_calibration"]
         },
         "confidence": { "enum": ["low", "medium", "high"] },
         "group_scores": {
@@ -206,7 +207,7 @@
               }
             }
           },
-          "review_priority": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "review_priority": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
           "reason": { "type": "string" },
           "alternative_explanation": {
             "type": "string",
@@ -256,7 +257,7 @@
     },
     "unsourced_numbers": {
       "type": "array",
-      "description": "Bảng con số không nguồn -> đưa cho tác giả yêu cầu trưng nguồn.",
+      "description": "Bảng số chưa có nguồn. Chỉ yêu cầu tác giả trưng nguồn ở priority_check hoặc verified_fabrication.",
       "items": {
         "type": "object",
         "properties": {
@@ -328,6 +329,69 @@
           "verdict": {
             "properties": { "review_priority": { "minimum": 60 } }
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["verdict"],
+        "properties": {
+          "verdict": {
+            "required": ["label"],
+            "properties": { "label": { "const": "insufficient_calibration" } }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "properties": {
+              "review_priority": { "type": "null" },
+              "review_priority_range": { "type": "null" },
+              "ai_signal_coverage": {
+                "required": ["low", "high"],
+                "properties": {
+                  "percent": { "type": "null" },
+                  "low": { "type": "null" },
+                  "high": { "type": "null" }
+                }
+              },
+              "group_scores": false,
+              "confidence": { "const": "low" },
+              "action_band": false,
+              "S": false,
+              "C": false
+            }
+          },
+          "sentences": {
+            "items": {
+              "properties": {
+                "review_priority": { "type": "null" },
+                "label": false,
+                "signals": {
+                  "properties": { "agent": { "items": { "properties": { "strength": false } } } }
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "verdict": {
+            "properties": {
+              "review_priority": { "type": "integer" },
+              "review_priority_range": { "type": "object" },
+              "ai_signal_coverage": {
+                "properties": {
+                  "percent": { "type": "number" },
+                  "low": { "type": "number" },
+                  "high": { "type": "number" }
+                }
+              }
+            }
+          },
+          "sentences": { "items": { "properties": { "review_priority": { "type": "integer" } } } }
         }
       }
     }

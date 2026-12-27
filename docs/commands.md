@@ -9,7 +9,7 @@ Gõ theo dạng `/agent-writing-studio:<tên-lệnh>`. Số đầu tên chính l
 | Lệnh | Trục | Làm gì |
 |---|---|---|
 | `/agent-writing-studio:01-context` | Y1 | Phỏng vấn ý đồ, luận đề, độc giả, ràng buộc |
-| `/agent-writing-studio:02-draft` | Y2 | Dàn ý ba tầng → chờ bạn duyệt → viết văn xuôi |
+| `/agent-writing-studio:02-draft` | Y2 | Dàn ý theo số tầng của thể loại → chờ bạn duyệt → viết văn xuôi |
 | `/agent-writing-studio:03-critique` | Y3 | Chấm từng tiêu chí theo barem thể loại |
 | `/agent-writing-studio:04-humanize` | Y4 | Sửa về phía giọng tác giả, ba chế độ đầu ra |
 | `/agent-writing-studio:05-audit` | Y5 | Đọc bài tìm dấu hiệu máy viết, kèm phản chứng |
@@ -18,6 +18,8 @@ Gõ theo dạng `/agent-writing-studio:<tên-lệnh>`. Số đầu tên chính l
 
 Hai lệnh cuối không mang số vì chúng **không thuộc trục nào**: `deliver-docx` là bàn giao thành phẩm,
 `list` là tra cứu.
+
+**`<gốc_plugin>`** là thư mục gốc của plugin: `${CLAUDE_PLUGIN_ROOT}` khi cài dạng plugin, còn lại là thư mục chứa `skills/` và `commands/` của xưởng. Thay bằng đường thật trước khi chạy. Đường nào có dấu cách thì bọc trong nháy kép.
 
 ## Luật của mọi lệnh: chỉ làm đúng bước của nó
 

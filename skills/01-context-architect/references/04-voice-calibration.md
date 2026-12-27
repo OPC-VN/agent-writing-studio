@@ -1,13 +1,13 @@
 # Hiệu chỉnh giọng — dựng writer profile
 
-Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo). Hai nguyên lý nền:
+Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo).
 
-- **Hiệu chỉnh giọng từ 3–6 bài cũ của chính tác giả** trước khi viết. Ba là sàn chứ không phải con
-  số tròn cho đẹp — dưới ba bài thì không tách được thói quen của NGƯỜI ra khỏi đặc thù của BÀI.
-  Trên sáu bài thì lợi ích thêm nhỏ dần, trong khi rủi ro trộn nhiều giai đoạn và nhiều thể loại
-  tăng lên.
-- **Đọc một bài mẫu theo bốn chiều** — **độ dài câu, cách mở đoạn, dấu câu, cụm lặp** — và luật
-  *bài mẫu của người viết thắng mọi luật văn phong*. Mọi ví dụ trong file này là tiếng Việt tự soạn.
+Hai nguyên lý nền:
+
+- **Hiệu chỉnh giọng từ ít nhất 3 bài cũ của chính tác giả** trước khi viết. Dưới ba bài thì không
+  tách được thói quen của NGƯỜI ra khỏi đặc thù của BÀI. Không trộn nhiều giai đoạn, nhiều thể loại.
+- **Đọc một bài mẫu theo bốn chiều** — **độ dài câu, cách mở đoạn, dấu câu, cụm lặp** — và luật:
+  *hồ sơ giọng `ready` (dựng từ ≥3 bài chính chủ) thắng mọi quy tắc style; 1–2 bài mẫu chỉ gợi ý*. Mọi ví dụ trong file này là tiếng Việt tự soạn.
 
 Bốn chiều ấy ánh xạ thẳng vào bốn trường của hồ sơ:
 
@@ -33,8 +33,8 @@ Hồ sơ `status: draft` (dưới 3 bài) **chỉ dùng để tham khảo, khôn
 ## Dựng bằng `profile_build.py`
 
 ```
-python shared/scripts/profile_build.py --writer <slug> --genre <genre>
-python shared/scripts/profile_build.py --writer <slug> --genre <genre> --samples-dir <thư mục bài mẫu> --out <đường profile>
+python "<gốc_plugin>/shared/scripts/profile_build.py" --writer <slug> --genre <genre>
+python "<gốc_plugin>/shared/scripts/profile_build.py" --writer <slug> --genre <genre> --samples-dir <thư mục bài mẫu> --out <đường profile>
 ```
 
 Đọc `.txt` / `.md` / `.docx` trong thư mục `--samples-dir` (mặc định `<writers>/<slug>/samples/`);
@@ -81,6 +81,3 @@ minh *bài này có giống baseline của chính người này không*. Không 
 giọng, không được dùng để kết luận **có phải AI viết không** — hai việc khác nhau, và cái sau không
 phải bài toán mà stylometry trả lời được với vài bài mẫu. Kết quả đo, nếu có, là bằng chứng phụ ghi
 vào `limitations[]`, không phải điểm số.
-
-Repo này **không cài** thư viện nào cho việc đó ở đợt hiện tại; mục này ghi ranh giới trước để lần
-sau không ai vượt qua mà không nhận ra.

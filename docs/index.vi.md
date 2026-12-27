@@ -16,6 +16,7 @@ bằng nguồn gốc văn bản thay vì điểm của máy dò.
 |---|---|
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Vì sao là năm skill cộng dữ liệu thể loại, file nào là nguồn sự thật của cái gì |
 | [`SCORING.md`](SCORING.md) | Điểm dấu hiệu S và độ phủ C của trục giám định, ngưỡng và mẫu báo cáo |
+| [`CITATION-TOOLS.md`](CITATION-TOOLS.md) | Công cụ tra nguồn, giấy phép và giới hạn gọi API (chép từ tháng 8/2026, chưa kiểm lại) |
 | [`GENRES.md`](GENRES.md) | Cách soạn một hồ sơ thể loại mới |
 | [`commands.md`](commands.md) | Bảy lệnh chạy lẻ từng bước và thứ tự chạy |
 | [`samples/`](samples/README.md) | Một ca mẫu tổng hợp kèm bản chấm kỳ vọng, `doctor` kiểm offline |

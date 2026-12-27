@@ -1,5 +1,7 @@
 # Danh mục lăng kính
 
+Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo).
+
 Lăng kính là **tài sản của trục 3**. Hồ sơ thể loại chỉ bật hoặc tắt bằng `lenses[]` ở §3; nó không
 được định nghĩa lăng kính mới, và trục 3 không được thêm lăng kính vì thấy bài "có vẻ cần". Danh mục
 này là danh sách đóng: thêm một lăng kính là sửa file này, không phải sửa một hồ sơ thể loại.
@@ -12,9 +14,6 @@ Một lăng kính gồm đúng bốn phần, và phải đủ cả bốn mới �
 | **Câu hỏi** | Một câu hỏi duy nhất mà lăng kính này trả lời |
 | **Bằng chứng cần** | Thứ phải trưng ra được; không có thì không có finding |
 | **Đầu ra** | Ghi vào đâu trong `critique.json` |
-
-Khung "một việc – một câu hỏi – một hợp đồng đầu ra" là nguyên lý tổ chức chung. Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo).
-Toàn bộ câu hỏi dưới đây là tự soạn cho tiếng Việt.
 
 ---
 
@@ -145,15 +144,15 @@ Toàn bộ câu hỏi dưới đây là tự soạn cho tiếng Việt.
 - **Đầu ra:** `findings[]` cho đoạn rỗng, `suggested_fix` là gộp hoặc xoá.
 - **Cạm bẫy — vùng không được chạm:** (1) mọi phần mà `structures[]` ở §2 của hồ sơ thể loại đặt tên
   là tóm tắt, kết luận, chốt hay kiến nghị — lặp là **chức năng** của các phần đó; (2) câu chốt cuối
-  đoạn (Link trong PEEL, xem `vi-ai-tells.json` T31/T34); (3) lặp mà `genre_baseline` ở §5 khai là
+  đoạn (Link trong PEEL, xem `vi-ai-tells.json` T31); (3) lặp mà `genre_baseline` ở §5 khai là
   bình thường — ví dụ tóm tắt bài nghiên cứu lặp gần nguyên văn thân bài; (4) đoạn nhắc lại **có chủ
   ý** để nhấn. Lăng kính này chỉ được đề nghị xoá **đoạn thân**, không bao giờ đề nghị xoá phần kết cấu
   của thể loại. Đối chiếu `05-forensics/references/03-false-positive-guard.md` §2, §6.
 
 ## 12. `retention` — người đọc bỏ đọc ở đâu
 
-- **Đầu vào:** chân dung độc giả từ `context.json` nếu có; nếu không, giả định độc giả mặc định của
-  thể loại.
+- **Đầu vào:** chân dung độc giả đọc được ở lượt này (`context.json` chỉ đọc khi hồ sơ khai
+  `blind_referee: false`); không có thì giả định độc giả mặc định của thể loại.
 - **Câu hỏi:** Nếu độc giả này bỏ đọc, họ bỏ ở câu nào và vì sao?
 - **Bằng chứng cần:** vị trí cụ thể + lý do thuộc một trong bốn nhóm: chưa thấy lý do đọc tiếp · gặp
   thuật ngữ chưa được giải thích · đã đoán được phần còn lại · mất niềm tin vào tác giả.
@@ -166,29 +165,10 @@ Toàn bộ câu hỏi dưới đây là tự soạn cho tiếng Việt.
 
 ## 13. `three_chapter_selfcheck` — tự kiểm theo cụm ba chương
 
-Lăng kính thứ 13, dành riêng cho truyện dài kỳ; danh mục lõi ở trên là 12. Luật tự kiểm theo cụm
-chương thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo).
+Dành riêng cho truyện dài kỳ.
 
 - **Đầu vào:** ba chương gần nhất, đọc liền một mạch.
 - **Câu hỏi:** Ba chương này có tự mâu thuẫn, lặp cùng một nước cờ, hay để rơi một tuyến đã mở không?
 - **Bằng chứng cần:** danh sách thứ đã hứa với người đọc trong ba chương và trạng thái của từng thứ
   (đã trả · đang treo · bị bỏ quên).
 - **Đầu ra:** `findings[]`; tuyến bị bỏ quên vào `must_fix[]` khi nó đã được hứa tường minh.
-
----
-
-## Lăng kính nào đổ vào tiêu chí nào
-
-Bảng gợi ý, không phải ràng buộc — `criterion_id` do §3 của thể loại quyết định.
-
-| Lăng kính | Tiêu chí thường nhận bằng chứng |
-|---|---|
-| `fallacy_scan` | logic, mạch lập luận |
-| `claim_check` | bằng chứng, kết quả |
-| `task_response` | trả lời đề bài |
-| `source_reliability`, `source_independence` | bằng chứng, trích dẫn và nguồn |
-| `balance_check` | phản biện, cân bằng |
-| `method_rigor` | phương pháp, bàn luận và giới hạn |
-| `plot_consistency`, `character_consistency`, `three_chapter_selfcheck` | nhất quán |
-| `pacing_curve`, `retention` | nhịp, sức giữ người đọc |
-| `value_density` | liên kết, mật độ thông tin |

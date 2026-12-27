@@ -173,8 +173,7 @@ thành *thứ đã có trên trang*.
 Vùng bảo vệ nặng nhất là hội thoại. Lời nhân vật không phải văn của tác giả: nhân vật được phép nói
 sai ngữ pháp, nói lặp, nói cụt, dùng phương ngữ và tiếng lóng. Sửa những chỗ đó là xoá nhân vật chứ
 không phải sửa văn. Phép cấm đặc trưng của thể loại là **làm phẳng giọng**: ép mọi nhân vật về cùng
-một độ dài câu, cùng vốn từ, cùng cách xưng hô. Đó cũng chính là chỗ bản thảo do máy sinh hỏng nặng
-nhất, nên một trục biên tập vô ý sẽ xoá đúng thứ mà trục 3 vừa chấm.
+một độ dài câu, cùng vốn từ, cùng cách xưng hô. Biên tập vô ý sẽ xoá đúng thứ mà trục 3 vừa chấm.
 
 ```yaml
 preserve:

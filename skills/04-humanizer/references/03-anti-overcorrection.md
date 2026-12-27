@@ -1,19 +1,18 @@
 # Chống sửa oan
 
+Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo).
+
 File quan trọng nhất của trục 4.
 
 Trục 5 báo oan thì tác giả còn cãi được: finding nằm trên giấy, có phản chứng, có câu hỏi. Trục 4 sửa
 oan thì **văn bản đã đổi rồi**. Người dùng bấm nhận bản mới, và một khung được dạy trong trường, một
 phép lặp có chủ ý, một câu chốt bắt buộc của thể loại đã bị xoá mất mà không ai kịp phản đối.
 
-Kế thừa và hợp nhất: danh sách "những thứ không được gắn cờ" cùng "chi tiết người phải giữ" của bộ
-luật studio, và `skills/05-forensics/references/03-false-positive-guard.md` mục 2 và mục 6. Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo).
-
 ---
 
 ## 1. Nguồn sửa oan số một: văn hành chính – học thuật Việt vốn là văn công thức
 
-`03-false-positive-guard` §2 đã đo trên ca thật ngày 29/08/2026:
+`03-false-positive-guard` §2 đã đo trên một cặp bài (một của người, một bị nghi vấn):
 
 | Văn bản | Cliché / 1000 âm tiết |
 |---|---|
@@ -60,11 +59,11 @@ và phải viết được lý do đó vào `reason` bằng ngôn ngữ của ng
      (T29/T31).
    - (c) Không rơi vào (a) lẫn (b) → **giữ** và ghi vào `warnings[]` cho tác giả tự quyết. Nghi ngờ
      nghiêng về giữ, vì xoá là không đảo được.
-   Ca kiểm 30/08 trên `ca-mau-02` mục 5: câu cuối *"Nói cách khác, chúng ta cần xây năng lực của hệ
+   Ví dụ: câu cuối *"Nói cách khác, chúng ta cần xây năng lực của hệ
    thống, không xây một mô hình phụ thuộc vào vài cá nhân tiên phong"* rơi vào (a) — giữ.
 
 5. **Tóm tắt, kết luận, kiến nghị, phần chốt.** Lặp là **chức năng** của các phần đó. Đây là carve-out
-   `value_density` mà cổng Phase 2 đã chốt: bốn vùng không được chạm là (1) phần mà `structures[]` ở
+   `value_density`: bốn vùng không được chạm là (1) phần mà `structures[]` ở
    `§2` đặt tên là tóm tắt/kết luận/chốt/kiến nghị, (2) câu chốt cuối đoạn, (3) lặp mà
    `genre_baseline` khai là bình thường, (4) đoạn nhắc lại có chủ ý. Trục 3 chỉ được đề nghị xoá
    **đoạn thân**; trục 4 chỉ được thi hành đề nghị đó, không được tự mở rộng.
@@ -99,8 +98,8 @@ không phải khuyết điểm cần chữa.
 
 ## 3. Chi tiết người — phải giữ, thậm chí phải bênh
 
-Những thứ dưới đây thường bị người biên tập "làm sạch" đầu tiên vì trông lệch chuẩn. Chúng chính là
-chỗ chứng minh có người ngồi viết.
+Những thứ dưới đây thường bị người biên tập "làm sạch" đầu tiên vì trông lệch chuẩn. Chúng mang thông tin
+và giọng riêng của bài.
 
 - **Số lẻ không tròn:** "37 học viên", "2,7 triệu đồng". Không làm tròn thành "gần 40", "khoảng 3
   triệu". Làm tròn là sửa số liệu, thuộc vùng bảo vệ.
@@ -123,22 +122,12 @@ chỗ chứng minh có người ngồi viết.
 
 ## 4. Năm mẫu bị loại khỏi danh mục
 
-Danh mục tell của studio (`shared/rules/vi-ai-tells.json`) đã loại năm mẫu dưới đây — xem
-`excluded_patterns[]` ở file đó. Lý do phải được nhắc lại ở đây vì chúng rất dễ bò ngược vào qua một
-lần "cải tiến" sau này.
+Danh mục tell đã loại năm mẫu, lý do ở `excluded_patterns[]` của `shared/rules/vi-ai-tells.json`: **Em dash /
+en dash**, **Ngoặc kép cong**, **Title Case**, **mật độ in đậm**, **cặp gạch nối**. Không sửa câu nào vì các
+mẫu này.
 
-| Mẫu bị loại | Vì sao loại |
-|---|---|
-| **Em dash / en dash** (#14) | Tín hiệu tiếng Anh. Thực đo trong ca giám định: **0 lần** ở cả bài người lẫn bài máy tiếng Việt. `03-false-positive-guard` §6 đã bác. Cấm em dash như một luật văn phong không có cơ sở trong tiếng Việt |
-| **Ngoặc kép cong** (#19) | Word **tự chuẩn hoá** dấu nháy khi lưu. Đo được là đo trình soạn thảo, không đo người viết. Đã bác bằng thực đo |
-| **Title Case** (#17) | Tiếng Việt không có khái niệm Title Case. Không chuyển được |
-| **In đậm quá tay ở dạng mật độ thuần** (#15) | Mật độ chữ đậm không phân biệt được người với máy. Chỉ giữ phần có nghĩa: danh sách tiêu đề đậm **thay cho** đoạn văn, tức T16 |
-| **Cặp gạch nối** (#26) | Không có tương đương trong chính tả tiếng Việt |
-
-Và một mẫu bị **treo**, không bị loại: **danh sách từ mà mô hình hay dùng** (#7) nằm ở
-`vi-ai-tells.json` với `status: needs_corpus`, ba trường ví dụ / phản chứng / cách sửa **để rỗng**.
-Chỗ trống đó là câu trả lời trung thực. Dịch một danh sách từ tiếng Anh sang tiếng Việt rồi gọi nó là
-language pack đúng là thứ `05d-calibration` cấm. **Không ai được điền vào ô đó bằng trực giác.**
+Danh sách từ mà mô hình hay dùng (`T07`) còn `status: needs_corpus` và để rỗng có chủ ý. Không dịch danh
+sách tiếng Anh sang để điền. **Không ai được điền vào ô đó bằng trực giác.**
 
 ---
 
@@ -151,8 +140,6 @@ language pack đúng là thứ `05d-calibration` cấm. **Không ai được đi
 Ở thể loại có baseline khai tín hiệu đó là bình thường, cột counter được in kèm nhãn
 **"baseline thể loại"** và **không được coi là chỗ phải sửa**. Con số vẫn hiện, vì che số đi là nói
 dối, nhưng nó là mô tả chứ không phải việc cần làm.
-
-Nguồn của luật này: cổng Phase 0 của đợt dựng bốn trục viết, ghi trong nhật ký cổng nội bộ.
 
 ---
 

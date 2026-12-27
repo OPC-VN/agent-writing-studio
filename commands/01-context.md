@@ -27,7 +27,7 @@ Lệnh này là **bước đầu chuỗi** — không cần artifact nào có s�
 
 Tuỳ chọn có thì tốt: hồ sơ giọng người viết — trong kho tri thức cá nhân (`WRITING_STUDIO_KNOWLEDGE`) hoặc
 ô `writers` từ `python "<gốc_plugin>/scripts/station_resolve.py" slot writers`, tại `<slug>/profile.yaml`; dựng bằng
-`shared/scripts/profile_build.py --samples-dir … --out …` (cần ≥3 bài chính chủ). Thứ tự tra đủ ba gốc: xem [cầu kho tri thức](../skills/01-context-architect/references/03-knowledge-bridge.md).
+`python "<gốc_plugin>/shared/scripts/profile_build.py" --writer <slug> --samples-dir <thư mục bài mẫu> --out <đường profile>` (cần ≥3 bài chính chủ). Thứ tự tra đủ ba gốc: xem [cầu kho tri thức](../skills/01-context-architect/references/03-knowledge-bridge.md).
 
 ## Đầu ra
 

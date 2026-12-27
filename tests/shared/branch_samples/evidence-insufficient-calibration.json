@@ -1,0 +1,71 @@
+{
+  "schema_version": "2.0",
+  "run": {
+    "created_at": "2026-12-27T00:00:00+07:00",
+    "skill_version": "2.0",
+    "measurement_mode": "agent_read",
+    "branches": {
+      "blind_agent": {
+        "model": "agent",
+        "sealed_before_counters": true
+      },
+      "deterministic": {}
+    }
+  },
+  "document": {
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "language": "ja",
+    "genre": "essay"
+  },
+  "verdict": {
+    "review_priority": null,
+    "review_priority_range": null,
+    "ai_signal_coverage": {
+      "percent": null,
+      "low": null,
+      "high": null,
+      "flag_count": 0,
+      "note_count": 1,
+      "eligible_sentence_count": 12
+    },
+    "label": "insufficient_calibration",
+    "confidence": "low",
+    "limitations": [
+      "Chưa có hồ sơ hiệu chỉnh cho ngôn ngữ và thể loại này."
+    ]
+  },
+  "findings": [
+    {
+      "id": "F01",
+      "rule_id": "G2-EMPTY-CLAIM",
+      "group": "G2",
+      "tier": "agent",
+      "stability": "unstable",
+      "location": {
+        "section": "1",
+        "paragraph_index": 1,
+        "sentence_id": "s0001",
+        "quote_anchor": "Technology matters"
+      },
+      "quoted_text": "Technology matters a great deal today.",
+      "severity": "medium",
+      "evidence": "Không có chủ thể và không có gì kiểm được.",
+      "counterevidence": "Có thể chỉ là câu mở đoạn thông thường.",
+      "suggested_fix": "Nêu ai đã làm gì và kết quả ra sao.",
+      "verification_question": "Nhóm nào đã đổi việc gì và đo bằng gì?",
+      "genre_basis": "essay"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "s0001",
+      "text": "Technology matters a great deal today.",
+      "offset": {
+        "start": 0,
+        "end": 38
+      },
+      "review_priority": null,
+      "alternative_explanation": "Có thể chỉ là câu mở đoạn thông thường."
+    }
+  ]
+}

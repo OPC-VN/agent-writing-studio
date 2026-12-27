@@ -23,7 +23,8 @@ Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot 
 vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. Từ thư mục ca:
 
 - văn bản cần sửa — `draft.md`, hoặc file người dùng chỉ định, hoặc đoạn dán thẳng;
-- `sentences.json` — để mỗi nhát sửa neo được vào `sentence_id`;
+- `sentences.json` — để mỗi nhát sửa neo được vào `sentence_id`; chưa có, hoặc văn bản cần đọc khác bản đã sinh ra nó, thì sinh lại bằng
+  `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <ca>`;
 - `critique.json` — nên có: `must_fix[]` nào có `owner: 04-humanizer` là việc của lượt này;
 - `draft.meta.json` — **ranh giới đạo đức**: trục 4 chỉ chạy trên bản thảo đã biết nguồn gốc. Trường
   `profile_used` khác `null` thì nạp hồ sơ giọng theo luật phân giải của
@@ -34,9 +35,10 @@ vào đường trả về. Chế độ mặc định của xưởng dùng `./wor
 
 Thiếu văn bản thì dừng và nói rõ. Thiếu `critique.json` thì vẫn sửa được, nhưng nói rõ đang sửa mà
 chưa có danh sách việc phải sửa của trục 3 (`/agent-writing-studio:03-critique <slug>`). Thiếu
-`draft.meta.json` mà bài đến từ ngoài studio: vẫn sửa được, nhưng phải nói thẳng rằng bản giao sẽ
-mang ghi chú "đã qua biên tập máy" và **không** có bản tự khai nguồn gốc phần trước đó. Trục 4
-**không phải dịch vụ né máy chấm AI**.
+`draft.meta.json` mà bài đến từ ngoài studio: vẫn sửa được, nhưng không phát `polished.provenance.json`,
+cả dạng file lẫn chú thích cuối bài; không bịa mã băm hay tỷ lệ. Ghi vào `warnings[]` của
+`polish.diff.json` câu «Bài không có `draft.meta.json`: không có bản tự khai đi kèm; bài đã qua biên tập
+máy.» và nói lại câu đó cho người dùng. Đề nghị người dùng báo lại điều này cho người nhận. Trục 4 **không phải dịch vụ né máy chấm AI**.
 
 ## Cổng fail-closed
 
@@ -47,14 +49,14 @@ Phát hiện mình đã thêm hoặc bớt một dữ kiện (`facts_added` / `f
 
 - `<thư-mục-ca>/polished.md`
 - `<thư-mục-ca>/polish.diff.json` — từng nhát sửa: vị trí, lý do, trước/sau
-- `polished.provenance.json` lưu trong ca, mặc định giao kèm. Ghi `inventory` và `meaning` theo skill. Nếu chọn `author-only`, không chạy sửa văn bản.
+- `polished.provenance.json` (chỉ khi có `draft.meta.json`) lưu trong ca để dùng khi giao đủ hồ sơ. `inventory` ghi vào `review-manifest.json`; `sentence_id`, `meaning` ghi vào `polish.diff.json`. Nếu chọn `author-only`, không chạy sửa văn bản.
 
-Kiểm bằng `python skills/04-humanizer/scripts/polish_check.py` trước khi báo xong.
+Ghi `polish.diff.json` và, khi có `draft.meta.json`, bản tự khai trước, rồi chạy `python "<gốc_plugin>/skills/04-humanizer/scripts/polish_check.py" --before <bản gốc> --after <bản sửa> --genre <slug> --diff <ca>/polish.diff.json`. Mã 2: trả bản gốc. Mã 1: nêu mọi cảnh báo cho người dùng.
 
 ## Chỉ làm đúng bước này
 
 Không tự giám định, không tự xuất docx. Giao thành phẩm là `/agent-writing-studio:deliver-docx`
-— bước xuất bản đó nhận `--out <thư mục dự án>` (bản giao + sidecar + dòng `DELIVERY` trong
+— bước xuất bản đó nhận `--out <thư mục dự án>` (Word, hồ sơ nếu đủ điều kiện kèm theo và dòng `DELIVERY` trong
 `PROJECT.md`); không có `--out` thì vào ô `exports` của trạm (`workspaces/out/` ở chế độ mặc định). Không bao giờ ghi bản giao ra chỗ khác.
 
 ## Tóm tắt cho `/agent-writing-studio:list`
@@ -62,4 +64,4 @@ Không tự giám định, không tự xuất docx. Giao thành phẩm là `/age
 - **Trục:** Y4 · Biên tập
 - **Làm gì:** sửa về phía giọng tác giả, có vùng cấm sửa; 3 chế độ đầu ra
 - **Cần đầu vào:** `draft.md` + `sentences.json` (nên có `critique.json`, `draft.meta.json`)
-- **Ra file:** `polished.md` · `polish.diff.json` · `polished.provenance.json`
+- **Ra file:** `polished.md` · `polish.diff.json` · `polished.provenance.json` (chỉ khi có `draft.meta.json`)

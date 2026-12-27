@@ -12,33 +12,35 @@ Không né máy chấm. Với `author-only` chỉ góp ý riêng.
 - **Chỉ chạy khi biết nguồn gốc bài:** `draft.meta.json` của trục 2, hoặc người dùng tự khai;
   thiếu thì dừng và hỏi.
 - **Không xem điểm trục 5 của bài đang sửa** — sửa cho điểm đẹp lên là tối ưu theo thước đo; ghi
-  `metadata.forensics_score_seen: false`.
-- Khai `metadata.stylometric_polish: true` trong [hồ sơ](../../shared/schemas/provenance.schema.json).
+  `metadata.forensics_score_seen: false` trong `polish.diff.json`.
+- Ghi `metadata.stylometric_polish: true` trong `polish.diff.json`; có bản tự khai thì ghi `stylometric_polish: true` ở gốc `polished.provenance.json`.
 
 `reason` mỗi nhát nói bản sau tốt hơn **cho người đọc** ở chỗ nào; "để bớt giống AI" không hợp lệ.
 
 ## Quy trình
 
-0. **Nạp:** `§4` của `shared/genres/<genre>.md`; writer profile hoặc bài mẫu nếu có (**bài mẫu
-   thắng**); cột `fix` của `shared/rules/vi-ai-tells.json` — họ kèm phản chứng,
+0. **Nạp:** `§4` của `shared/genres/<genre>.md` (thiếu `§4`: `references/02` mục 2); writer profile (`ready` thì **thắng**; 1–2 bài
+   mẫu chỉ gợi ý); cột `fix` của `shared/rules/vi-ai-tells.json` — họ kèm phản chứng,
    không phải từ cấm.
-1. [Nhận diện trọn bài và giữ nghĩa](references/07-meaning.md) trước khi sửa. Ghi `inventory`, `sentence_id` và `meaning` cho từng sửa đổi.
+1. **Nhận diện trọn bài** ([mục 0b](references/01-two-pass-process.md)) và
+   [giữ nghĩa](references/07-meaning.md) trước khi sửa. Mỗi nhát ghi `sentence_id`, `meaning` vào
+   `polish.diff.json`; `inventory` chỉ ở `review-manifest.json`.
 2. **[Lượt một](references/01-two-pass-process.md) — viết lại theo nghĩa:** gộp, tách, đổi thứ
    tự câu; **sửa cụm dày trước, tell lẻ để lượt hai.** Viết được "đoạn này để làm gì" thì sửa,
    không thì đoạn rỗng — báo, đừng vá.
-3. **Hai câu kiểm, trả lời bằng liệt kê:** *còn câu nào khớp tell G1–G4 hay lệch `fingerprint`?*
+3. **Hai câu kiểm, trả lời bằng liệt kê:** *còn câu nào làm người đọc khựng hay lệch giọng tác giả?*
    và *tôi thêm/bớt sự kiện, tên, số, ngày, trích dẫn nào?*
 4. **Lượt hai — sửa nhỏ,** không mở lại cấu trúc.
-5. **Cổng 0-token:** `scripts/polish_check.py --before … --after … --genre … --diff …`, rồi
-   **xuất** `polish.diff.json` theo `shared/schemas/polish.schema.json`.
+5. **Cổng 0-token:** ghi `polish.diff.json` (`shared/schemas/polish.schema.json`), rồi chạy
+   `python "<gốc_plugin>/skills/04-humanizer/scripts/polish_check.py" --before … --after … --genre … --diff …`.
+   Mã 2: trả bản gốc; 1: người xem.
 6. **Chốt chế độ trả từ đầu lượt** —
-   [dán-text · file · nhúng-trong-task](references/06-output-modes.md); cả ba đều sinh diff, và ở đó
-   có luật bài mẫu ad-hoc khi chưa có profile.
+   [dán-text · file · nhúng-trong-task](references/06-output-modes.md); cả ba đều sinh diff.
 
 ## Luật không được đảo
 
 - **`facts_added` và `facts_removed` phải rỗng.** Khác rỗng là fail-closed: dừng, trả bản gốc, báo
-  người dùng. Ngoại lệ hư cấu do `§4` khai.
+  người dùng. Kể cả truyện.
 - **[Vùng bảo vệ](references/02-protected-zones.md) đứng trên mọi phép sửa:** số liệu, trích dẫn, nguồn,
   tên riêng, thuật ngữ, code, luận điểm.
 - **Không đổi mức mạnh của khẳng định,** kể cả khi `must_fix` đòi hạ — đó là đổi điều được nói,
@@ -53,6 +55,6 @@ Không né máy chấm. Với `author-only` chỉ góp ý riêng.
 
 ## Bàn giao
 
-Trả `polished.md` + `polished.provenance.json` + `polish.diff.json`; trục 5 chạy sau phải chạy mù.
-`assets/idioms.json` chỉ dùng khi thành ngữ thay được cả câu giải thích;
-[chính tả](references/05-spelling.md) là phụ thuộc tuỳ chọn, tự cài.
+Trả `polished.md` + `polish.diff.json` + `polished.provenance.json`. Thiếu `draft.meta.json`: nói rõ,
+ghi `warnings[]`, không xuất bản tự khai, không bịa mã băm. Trục 5 đọc mù trước, đối chiếu bản tự khai sau.
+[Chính tả](references/05-spelling.md): tuỳ chọn, tự cài.

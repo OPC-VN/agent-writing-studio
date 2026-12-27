@@ -16,6 +16,7 @@ voice, and review with provenance instead of a detector score.
 |---|---|
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Why five skills plus genre data files, and which file is the source of truth for what |
 | [`SCORING.md`](SCORING.md) | The signal score S and coverage C of the forensic axis, thresholds and report template |
+| [`CITATION-TOOLS.md`](CITATION-TOOLS.md) | Citation-checking tools, their licences and API rate limits (copied from August 2026, not re-checked) |
 | [`GENRES.md`](GENRES.md) | How to write a new genre profile |
 | [`commands.md`](commands.md) | The seven single-step commands and their order |
 | [`samples/`](samples/README.md) | A synthetic sample case with the expected critique, checked offline by `doctor` |

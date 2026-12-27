@@ -1,5 +1,5 @@
 ---
-description: Axis 3 — score a draft per criterion against the genre rubric, with quotable evidence and no total score
+description: "Use when a draft needs scoring or critique before editing: axis 3 scores each criterion against the genre rubric with quotable evidence and no total score. Not for grading learner projects, reviewing a research paper, or detecting AI writing."
 argument-hint: [slug ca, hoặc đường dẫn file cần chấm]
 ---
 
@@ -16,23 +16,30 @@ Người dùng muốn **phản biện** (trục Y3): **$ARGUMENTS**
 ## Đầu vào
 
 Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work` và thêm `<slug>/`
-vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. Từ thư mục ca:
+vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`.
+
+Trước khi đọc bài, lấy thể loại, đề bài, barem và tư liệu nguồn từ lời người dùng; thiếu thì hỏi một lượt, nói rõ là
+không tự lấy từ `context.json`. Người dùng nói không có barem thì dùng §3.
+
+Từ thư mục ca:
 
 - `draft.md` (hoặc file người dùng đưa thẳng) — **bắt buộc**;
 - `sentences.json` — **bắt buộc** để neo mọi nhận xét vào `sentence_id`;
-- `context.json` — nên có: barem và kỳ vọng độc giả nằm trong đó.
+- `context.json` — nên có, nhưng **chỉ mở ở bước «mở phong bì»**, sau khi chấm xong (trừ hồ sơ khai `blind_referee: false`);
+  barem thật của nhiệm vụ thì nhận riêng (`rubric_source`).
 
-Thiếu `draft.md` hoặc `sentences.json` thì **dừng và nói rõ thiếu gì**, kèm lệnh sinh ra nó
-(`/agent-writing-studio:02-draft <slug>`). Bài từ ngoài đưa vào mà chưa có `sentences.json`: sinh
-index cho lượt này, ghi xuống thư mục ca, và **nói rõ đã sinh** — đừng đếm câu trong đầu.
+Thiếu `draft.md` thì dừng, kèm lệnh sinh ra nó (`/agent-writing-studio:02-draft <slug>`). Thiếu `sentences.json`,
+hoặc văn bản cần đọc khác bản đã sinh ra nó, thì sinh lại bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <ca>` và **nói rõ đã sinh**; không tự đếm câu.
 
-Thiếu `context.json` thì vẫn chấm được, nhưng phải ghi vào phần giới hạn của báo cáo rằng barem đang
-lấy mặc định của thể loại chứ không lấy barem người chấm thật.
+Không nhận được barem thật thì vẫn chấm theo §3 và ghi vào `limitations[]`. Mở phong bì mới thấy barem thì không
+đổi điểm; ghi hạn chế và báo người dùng chấm lại với barem đó ở phiên mới.
 
 ## Đầu ra
 
 `<thư-mục-ca>/critique.json` theo `shared/schemas/critique.schema.json`. **Không có điểm tổng** —
 điểm tổng che mất chỗ yếu. Mỗi nhận xét phải có `sentence_id`, câu trích và việc phải sửa.
+
+Đưa kết quả chấm cho ai, dưới dạng nào, cũng kèm nguyên `limitations[]`; `blind_referee: false` thì nói rõ.
 
 ## Chỉ làm đúng bước này
 
