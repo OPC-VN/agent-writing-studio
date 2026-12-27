@@ -33,7 +33,7 @@ tự nghĩ hộ nội dung.
 - **Mỗi lệnh chạy độc lập được giữa chừng.** Thiếu artifact của bước trước thì lệnh đó nói rõ thiếu
   gì và lệnh nào sinh ra nó — **không** tự chạy lại cả chuỗi.
 - **`<gốc_plugin>`** là thư mục gốc của plugin: `${CLAUDE_PLUGIN_ROOT}` khi cài dạng plugin, còn lại là thư mục chứa `skills/` và `commands/` của xưởng. Thay bằng đường thật trước khi chạy.
-- **`<trạm>`** là gốc station, tìm theo thứ tự `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (bí danh cũ, vẫn chạy) → cây trạm chung qua `scripts/station_resolve.py root` (`python "<gốc_plugin>/scripts/station_resolve.py" root`) → `workspaces/` trong repo; dòng `data-source` của
+- **`<trạm>`** là gốc station, tìm theo thứ tự `--station` → `WS_AGENT_WRITING_STUDIO` → `WRITING_STUDIO_DATA` (bí danh cũ, vẫn chạy) → cây trạm chung qua `python "<gốc_plugin>/scripts/station_resolve.py" root` → `workspaces/` trong repo; dòng `data-source` của
   `python "<gốc_plugin>/studio.py" doctor` cho biết bậc nào đang thắng.
 - **Chuỗi nối nhau bằng file**, trong `<slug>/` dưới đường do `python "<gốc_plugin>/scripts/station_resolve.py" slot work` trả về
   (chế độ mặc định của xưởng dùng `./workspaces/<slug>/`), không nối bằng trí nhớ hội thoại.

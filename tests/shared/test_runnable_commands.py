@@ -25,12 +25,6 @@ SCRIPTS = {
     for pattern in ("*.py", "scripts/*.py", "shared/scripts/*.py", "skills/**/scripts/*.py")
     for path in ROOT.glob(pattern)
 }
-# `test_commands.py` còn ghim nguyên văn cụm tên này ở dòng nói thứ tự tìm trạm. Chỉ miễn khi chính
-# file đó cũng đưa câu lệnh chạy được.
-NAMED_ONLY = {
-    ("commands/list.md", "scripts/station_resolve.py root"):
-        'python "<gốc_plugin>/scripts/station_resolve.py" root',
-}
 
 FENCE = re.compile(r"^[ \t]*```[^\n]*\n(.*?)^[ \t]*```", re.DOTALL | re.MULTILINE)
 SPAN = re.compile(r"`([^`]+)`")
@@ -138,9 +132,6 @@ def problems_in(text, name="mẫu.md"):
     for match, rest in calls(text):
         path = match["path"]
         mention = f"{path} {' '.join(rest.split()[:1])}".strip()
-        full = NAMED_ONLY.get((name, mention))
-        if full and not match["python"] and full in text:
-            continue
         reasons = []
         if not (match["python"] and match["quote"] and path.startswith(PLACEHOLDER)):
             reasons.append('thiếu python "<gốc_plugin>/…"')

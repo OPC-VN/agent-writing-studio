@@ -96,7 +96,7 @@ class HopDongThanBaiTests(unittest.TestCase):
     def test_tram_duoc_dinh_nghia_mot_cho(self):
         """`<trạm>` trong các lệnh là gốc station theo 5 bậc — `list.md` nói thứ tự và cách hỏi `doctor`."""
         text = doc("list")
-        for needle in ("`<trạm>`", "WS_AGENT_WRITING_STUDIO", "WRITING_STUDIO_DATA", "scripts/station_resolve.py root",
+        for needle in ("`<trạm>`", "WS_AGENT_WRITING_STUDIO", "WRITING_STUDIO_DATA", "scripts/station_resolve.py\" root",
                        "data-source"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)
