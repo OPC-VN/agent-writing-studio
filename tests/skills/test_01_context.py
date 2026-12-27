@@ -575,7 +575,7 @@ class ProfileBuildTests(unittest.TestCase):
                              {"id": "khung_ngay_xua_bay_gio", "seen_in_samples": 2, "total_hits": 8})
             self.assertIn("semantic model", rebuilt["necessary_english_terms"])
             self.assertIn("Dòng viết tay để thử cơ chế giữ.", rebuilt["limitations"])
-            self.assertEqual(rebuilt["provenance"]["built_by"], "profile_build.py 1.1")
+            self.assertEqual(rebuilt["provenance"]["built_by"], "profile_build.py 1.2")
             self.assertNotIn("Hay kể một buổi", result.stdout + result.stderr,
                              "--keep-manual chỉ được in số lượng, không in nội dung")
 

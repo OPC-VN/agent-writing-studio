@@ -48,7 +48,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-TOOL_VERSION = "profile_build.py 1.1"
+TOOL_VERSION = "profile_build.py 1.2"
 
 ROOT = Path(__file__).resolve().parents[2]
 FORENSICS_SCRIPTS = ROOT / "skills/05-forensics/scripts"
@@ -81,24 +81,6 @@ MIN_SAMPLES_FOR_PET_TEMPLATE = 2
 MIN_SAMPLES_FOR_ENGLISH_TERM = 2
 
 SUPPORTED_SUFFIXES = {".txt": "txt", ".md": "md", ".docx": "docx"}
-
-# KIỂU BỎ DẤU. Chỉ đếm ba vần không nhập nhằng: oa, oe, uy.
-#   kiểu CŨ  đặt dấu lên nguyên âm ĐẦU:  hòa · khỏe · thủy   -> chuỗi "òa" "ỏe" "ủy"
-#   kiểu MỚI đặt dấu lên nguyên âm CHÍNH: hoà · khoẻ · thuỷ  -> chuỗi "oà" "oẻ" "uỷ"
-# Hai điều kiện lọc, thiếu một là đếm sai gần hết văn bản tiếng Việt:
-#   (a) chỉ tính ÂM TIẾT MỞ — vần phải kết thúc ngay tại đó. Âm tiết có phụ âm cuối
-#       (toán, khoảng, hoạt, hoài, huyện) viết GIỐNG NHAU ở cả hai kiểu, không phải bằng chứng.
-#   (b) loại trừ `qu`: trong "quý / quỳ / quỷ" chữ u thuộc phụ âm đầu `qu`, dấu luôn nằm
-#       trên y ở cả hai kiểu.
-_END = r"(?![0-9A-Za-zÀ-ỹĐđ])"
-_TONE_OLD_RX = re.compile(
-    rf"(?:[òóỏõọ]a|[òóỏõọ]e|(?<![qQ])[ùúủũụ]y){_END}",
-    re.UNICODE,
-)
-_TONE_NEW_RX = re.compile(
-    rf"(?:o[àáảãạ]|o[èéẻẽẹ]|(?<![qQ])u[ỳýỷỹỵ]){_END}",
-    re.UNICODE,
-)
 
 
 def _load(module_name, path):
@@ -149,9 +131,8 @@ def collect_samples(samples_dir):
 # ---------- đo một bài ----------
 def detect_tone_style(text):
     """Đếm kiểu bỏ dấu. Trả (nhãn, {'old': n, 'new': n})."""
-    old_hits = len(_TONE_OLD_RX.findall(text))
-    new_hits = len(_TONE_NEW_RX.findall(text))
-    evidence = {"old": old_hits, "new": new_hits}
+    evidence = COUNTERS.tone_marks(text)
+    old_hits, new_hits = evidence["old"], evidence["new"]
     total = old_hits + new_hits
     if total < 5:
         return "unknown", evidence

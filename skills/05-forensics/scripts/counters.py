@@ -289,20 +289,32 @@ def assembly_marks(text):
             marks["lone_summary"] = {"summaries": len(summaries), "chapters": len(set(chapters))}
     return marks
 
+# KIỂU BỎ DẤU. Một phép đếm chung cho trục 5 và hồ sơ giọng (profile_build.py gọi lại hàm này).
+#   kiểu CŨ  đặt dấu lên nguyên âm ĐẦU:  hòa · khỏe · thủy
+#   kiểu MỚI đặt dấu lên nguyên âm CHÍNH: hoà · khoẻ · thuỷ
+# Luật đếm: chuẩn hoá NFC trước (chữ gõ tổ hợp vẫn đếm được); chỉ tính ÂM TIẾT MỞ của ba vần
+# oa, oe, uy (toán, khoảng, hoạt, hoài, huyện viết giống nhau ở cả hai kiểu); loại vần sau `q`
+# (`qu` trong quý, quỳ, quỷ là phụ âm đầu); không phân biệt hoa thường.
+# Giới hạn đã biết: tên nước ngoài như Chloé, Zoé, Noé hay chữ boá bị tính là kiểu mới, và năm lượt
+# như vậy đủ để profile_build.py gán nhãn «new» cho bài không có bằng chứng nào khác.
+_HET_VAN = r"(?![0-9A-Za-zÀ-ỹĐđ])"
+_DAU_CU = re.compile(rf"(?<!q)(?:[òóỏõọ][ae]|[ùúủũụ]y){_HET_VAN}", re.I)
+_DAU_MOI = re.compile(rf"(?<!q)(?:o[àáảãạèéẻẽẹ]|u[ỳýỷỹỵ]){_HET_VAN}", re.I)
+
+def tone_marks(text):
+    text = unicodedata.normalize("NFC", text)
+    return {"old": len(_DAU_CU.findall(text)), "new": len(_DAU_MOI.findall(text))}
+
 def unicode_scan(text):
     hidden = {n: text.count(c) for n, c in
               [("NBSP", " "), ("ZWSP", "​"), ("ZWNJ", "‌"),
                ("narrow_NBSP", " "), ("soft_hyphen", "­"),
                ("em_dash", "—"), ("curly_quote", "“")]}
     cyr = len(re.findall(r"[аеорсхАЕО]", text))
-    # FIX: "quý/quỹ/quỳ" là CHÍNH TẢ BẤT BIẾN, không phải lựa chọn kiểu dấu -> loại ngữ cảnh sau "q".
-    # FIX: thiếu re.I khiến "Ủy ban" (cực phổ biến trong văn hành chính) vô hình.
-    old = len(re.findall(r"(?<![qQ])(hòa|òa|úy|ùy|ủy|ũy|ụy)", text, re.I))
-    new = len(re.findall(r"(?<![qQ])(hoà|oà|uý|uỳ|uỷ|uỹ|uỵ)", text, re.I))
+    tone = tone_marks(text)
     return {"hidden_chars": {k: v for k, v in hidden.items() if v},
             "cyrillic_homoglyph": cyr,
-            "tone_style": {"old": old, "new": new,
-                           "mixed": bool(old and new)},
+            "tone_style": {**tone, "mixed": bool(tone["old"] and tone["new"])},
             "note": "NFC/NFD đã bị bác bỏ: Word tự chuẩn hoá NFC khi lưu"}
 
 def injection_scan(text):
