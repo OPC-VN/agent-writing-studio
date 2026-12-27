@@ -3,7 +3,10 @@
 Đã có `evidence.json`: chạy `python "<gốc_plugin>/skills/05-forensics/scripts/report.py" <ca>/evidence.json --out <ca>/report.md`
 (cần `jsonschema`), rồi bổ sung phần còn thiếu ở mục 5. Không chạy được thì viết theo mẫu dưới. `report.py` từ chối thì
 sửa `evidence.json` theo lời từ chối, không viết tay bảng S/C để thay. Ở `audit`, chèn mục
-đối chiếu lên đầu và ghi ngay cạnh S/C: điểm mù, không dùng để phán xét.
+đối chiếu lên đầu và ghi ngay cạnh S/C: điểm mù, không dùng để phán xét. Ngoại lệ: chưa có người thật tra nguồn thì KHÔNG tự ghi `checked_by_human: true`:
+ghi `status: not_found` và hạ nhãn theo S (chưa có hồ sơ hiệu chỉnh thì `insufficient_calibration`). Chỉ ghi `true`
+khi người dùng nói rõ ai đã tra nguồn nào. Viết tay cũng không dùng `verified_fabrication` khi chưa có mục nguồn đã
+người kiểm.
 
 ## 1. Khối kết quả đầu báo cáo
 

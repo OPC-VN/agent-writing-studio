@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -314,9 +315,16 @@ class CalibrationProfileGateTests(unittest.TestCase):
 class FabricationNeedsAHumanCheckTests(unittest.TestCase):
     """Nhãn «bịa nguồn đã xác minh» chỉ in được khi có một mục nguồn đã người tra tay."""
 
-    REFUSAL = (r"TỪ CHỐI RENDER: nhãn verified_fabrication cần ít nhất một mục `citations\[\]` có "
-               r"`status: verified_fabrication` và `checked_by_human: true`\. Nhờ người tra nguồn rồi ghi vào "
-               r"`citations\[\]`, hoặc hạ nhãn\.")
+    WHAT_NOW = (
+        "Chưa có người thật tra nguồn thì KHÔNG tự ghi `checked_by_human: true`: ghi `status: not_found` và hạ "
+        "nhãn theo S (chưa có hồ sơ hiệu chỉnh thì `insufficient_calibration`). Chỉ ghi `true` khi người dùng "
+        "nói rõ ai đã tra nguồn nào. `report.md` cũ, nếu có, là của lần trước, đừng giao.")
+    REFUSAL = "^" + re.escape(
+        "TỪ CHỐI RENDER: nhãn verified_fabrication cần ít nhất một mục `citations[]` có "
+        "`status: verified_fabrication` và `checked_by_human: true`. " + WHAT_NOW) + "$"
+    BLANK_SOURCE = "^" + re.escape(
+        "TỪ CHỐI RENDER: mục nguồn đã người kiểm phải ghi `raw` là nguồn nào, không để rỗng. " + WHAT_NOW) + "$"
+    CHECKED_HEADING = "## Nguồn được ghi là đã có người kiểm"
 
     @classmethod
     def setUpClass(cls):
@@ -348,6 +356,12 @@ class FabricationNeedsAHumanCheckTests(unittest.TestCase):
                 "citations": [{"raw": "Nguồn X", "status": "not_found", "checked_by_human": True}]},
             "citations không phải mảng": {"citations": "Nguồn X"},
             "citations là số": {"citations": 1},
+            "citations null": {"citations": None},
+            "mục null": {"citations": [None]},
+            "mục là chuỗi": {"citations": ["Nguồn X"]},
+            "checked_by_human null": {"citations": [dict(unchecked, checked_by_human=None)]},
+            "ambiguous kèm true": {
+                "citations": [{"raw": "Nguồn X", "status": "ambiguous", "checked_by_human": True}]},
         }
         for name, extra in cases.items():
             with self.subTest(case=name):
@@ -358,6 +372,45 @@ class FabricationNeedsAHumanCheckTests(unittest.TestCase):
         other = {"raw": "Nguồn Y", "status": "not_found"}
         rendered = self.module.render(self.evidence(citations=[other, dict(HUMAN_CHECKED)]))
         self.assertIn("verified\\_fabrication", rendered)
+
+    def test_the_report_lists_the_sources_recorded_as_checked(self):
+        citations = [{"raw": "Nguồn Y", "status": "not_found"},
+                     dict(HUMAN_CHECKED, raw="Trần A. (2020)\n## giả *đậm*"),
+                     dict(HUMAN_CHECKED, raw="Nguồn Z")]
+        lines = self.module.render(self.evidence(citations=citations)).split("\n")
+        start = lines.index(self.CHECKED_HEADING)
+        self.assertEqual(["", "- Trần A. \\(2020\\) \\#\\# giả \\*đậm\\*", "- Nguồn Z", ""],
+                         lines[start + 1:start + 5])
+        self.assertNotIn("Nguồn Y", "\n".join(lines))
+
+    def test_other_labels_do_not_print_that_section(self):
+        rendered = self.module.render(self.evidence("worth_reviewing", citations=[dict(HUMAN_CHECKED)]))
+        self.assertNotIn(self.CHECKED_HEADING, rendered)
+
+    def test_a_checked_source_must_say_which_source_it_is(self):
+        no_raw = {"status": "verified_fabrication", "checked_by_human": True}
+        for name, entry in (("thiếu raw", no_raw), ("raw rỗng", dict(no_raw, raw="")),
+                            ("raw toàn khoảng trắng", dict(no_raw, raw=" \t\n\u00a0")),
+                            ("raw không phải chuỗi", dict(no_raw, raw=7))):
+            for citations in ([entry], [dict(HUMAN_CHECKED), entry]):
+                with self.subTest(case=name, entries=len(citations)):
+                    with self.assertRaisesRegex(SystemExit, self.BLANK_SOURCE):
+                        self.module.render(self.evidence(citations=citations))
+
+    def test_the_documents_tell_the_agent_not_to_fill_in_the_checker(self):
+        for relative, text in (
+            ("docs/SCORING.md",
+             "`report.py` chỉ in nhãn `verified_fabrication` khi `citations[]` có ít nhất một mục "
+             "`status: verified_fabrication` kèm `checked_by_human: true`. Agent không tự điền "
+             "`checked_by_human: true`: chỉ ghi khi người dùng nói rõ ai đã tra nguồn nào."),
+            ("skills/05-forensics/references/10-report-template-and-fixes.md",
+             "mù, không dùng để phán xét. Ngoại lệ: chưa có người thật tra nguồn thì KHÔNG tự ghi "
+             "`checked_by_human: true`: ghi `status: not_found` và hạ nhãn theo S (chưa có hồ sơ hiệu chỉnh thì "
+             "`insufficient_calibration`). Chỉ ghi `true` khi người dùng nói rõ ai đã tra nguồn nào. Viết tay cũng "
+             "không dùng `verified_fabrication` khi chưa có mục nguồn đã người kiểm."),
+        ):
+            with self.subTest(path=relative):
+                self.assertIn(text, " ".join((ROOT / relative).read_text(encoding="utf-8").split()))
 
     def test_one_checked_source_does_not_excuse_an_unchecked_one(self):
         unchecked = {"raw": "Nguồn Y", "status": "verified_fabrication"}

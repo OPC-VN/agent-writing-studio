@@ -128,23 +128,40 @@ def _check_calibration_profile(evidence: dict[str, Any]) -> None:
         )
 
 
+NO_HUMAN_CHECK_YET = (
+    "Chưa có người thật tra nguồn thì KHÔNG tự ghi `checked_by_human: true`: ghi `status: not_found` và hạ "
+    "nhãn theo S (chưa có hồ sơ hiệu chỉnh thì `insufficient_calibration`). Chỉ ghi `true` khi người dùng "
+    "nói rõ ai đã tra nguồn nào. `report.md` cũ, nếu có, là của lần trước, đừng giao."
+)
+
+
+def _human_checked_sources(evidence: dict[str, Any]) -> list[dict[str, Any]]:
+    """Mục `citations[]` mang trạng thái bịa nguồn và được ghi là đã có người tra tay."""
+    citations = evidence.get("citations")
+    return [
+        citation
+        for citation in (citations if isinstance(citations, list) else [])
+        if isinstance(citation, dict)
+        and citation.get("status") == "verified_fabrication"
+        and citation.get("checked_by_human") is True
+    ]
+
+
 def _check_fabrication_evidence(evidence: dict[str, Any]) -> None:
     """Nhãn bịa nguồn đã xác minh chỉ in được khi có nguồn đã người tra tay. Schema không buộc điều này."""
     if (evidence.get("verdict") or {}).get("label") != "verified_fabrication":
         return
-    citations = evidence.get("citations")
-    for citation in citations if isinstance(citations, list) else []:
-        if (
-            isinstance(citation, dict)
-            and citation.get("status") == "verified_fabrication"
-            and citation.get("checked_by_human") is True
-        ):
-            return
-    raise SystemExit(
-        "TỪ CHỐI RENDER: nhãn verified_fabrication cần ít nhất một mục `citations[]` có "
-        "`status: verified_fabrication` và `checked_by_human: true`. Nhờ người tra nguồn rồi ghi vào "
-        "`citations[]`, hoặc hạ nhãn."
-    )
+    sources = _human_checked_sources(evidence)
+    if not sources:
+        raise SystemExit(
+            "TỪ CHỐI RENDER: nhãn verified_fabrication cần ít nhất một mục `citations[]` có "
+            "`status: verified_fabrication` và `checked_by_human: true`. " + NO_HUMAN_CHECK_YET
+        )
+    if any(not isinstance(item.get("raw"), str) or not item["raw"].strip() for item in sources):
+        raise SystemExit(
+            "TỪ CHỐI RENDER: mục nguồn đã người kiểm phải ghi `raw` là nguồn nào, không để rỗng. "
+            + NO_HUMAN_CHECK_YET
+        )
 
 
 def _validate_render_contract(evidence: dict[str, Any]) -> None:
@@ -281,6 +298,11 @@ def render(evidence: dict[str, Any]) -> str:
     )
     if label == "verified_fabrication":
         add("Nguồn không tồn tại là lỗi dẫn chứng, không nói ai viết.\n")
+        # «Được ghi là»: máy không biết ai đã điền ô người kiểm.
+        add("## Nguồn được ghi là đã có người kiểm\n")
+        for source in _human_checked_sources(evidence):
+            add(f"- {_inline(source['raw'])}")
+        add("")
 
     if verdict.get("label") == "insufficient_evidence":
         add("## Dừng đánh giá\n")

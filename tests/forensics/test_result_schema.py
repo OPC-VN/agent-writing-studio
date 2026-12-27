@@ -124,6 +124,18 @@ class ResultSchemaTests(unittest.TestCase):
         self.assertEqual(list(self.bundle_validator.iter_errors(bundle)), [])
 
 
+class VerifiedFabricationFlagTests(unittest.TestCase):
+    """Khuôn không nhận mục bịa nguồn mà ô người kiểm ghi `false`."""
+
+    def test_false_is_not_a_human_check(self):
+        base = ResultSchemaTests("test_complete_bundle_is_valid")
+        base.setUp()
+        bundle = base.valid_bundle()
+        bundle["citations"] = [{"raw": "Nguồn X", "status": "verified_fabrication", "checked_by_human": False}]
+        errors = [list(error.absolute_path) for error in base.bundle_validator.iter_errors(bundle)]
+        self.assertEqual([["citations", 0, "checked_by_human"]], errors)
+
+
 class InsufficientCalibrationTests(unittest.TestCase):
     """Nhãn chưa đủ mẫu: mọi mức điểm là null; mọi nhãn khác vẫn phải có số."""
 
