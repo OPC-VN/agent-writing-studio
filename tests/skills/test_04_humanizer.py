@@ -399,6 +399,54 @@ class TellRegistryTests(unittest.TestCase):
         self.assertIn("ngoặc kép cong", names)
 
 
+class ExternalTextTests(unittest.TestCase):
+    """Bài ngoài (không có draft.meta.json): một luật ở skill, tài liệu chế độ, hai lệnh và script."""
+
+    WARNING = "Bài không có `draft.meta.json`: không có bản tự khai đi kèm; bài đã qua biên tập máy."
+
+    @staticmethod
+    def flat(path):
+        return " ".join((ROOT / path).read_text(encoding="utf-8").split())
+
+    def test_skill_and_command_tie_the_record_to_draft_meta(self):
+        command = self.flat("commands/04-humanize.md")
+        self.assertIn("Chỉ khi có `draft.meta.json`", self.flat("skills/04-humanizer/references/06-output-modes.md"))
+        self.assertIn("(chỉ khi có `draft.meta.json`)", command)
+        self.assertIn(self.WARNING, command)
+        for needle in ("không phát `polished.provenance.json`", "chú thích cuối bài", "không bịa mã băm"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, command)
+        self.assertIn("không xuất bản tự khai, không bịa mã băm", self.flat("skills/04-humanizer/SKILL.md"))
+        self.assertIn("**bản xem trước**, không `--review`, và nói rõ bài đã qua biên tập máy",
+                      self.flat("commands/deliver-docx.md"))
+
+    def test_each_record_goes_to_its_own_file(self):
+        for path in ("skills/04-humanizer/SKILL.md", "commands/04-humanize.md"):
+            with self.subTest(path=path):
+                text = self.flat(path)
+                self.assertIn("`review-manifest.json`", text)
+                self.assertIn("`polish.diff.json`", text)
+                self.assertNotIn("Ghi `inventory`", text)
+
+    def test_external_text_exits_one_and_says_why(self):
+        module = load_polish_check()
+        fixture = ROOT / "tests/shared/branch_samples/polish-external.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            text = Path(tmp) / "bai.md"
+            text.write_text("Một câu đủ dài để không ai nhầm nó với mảnh cụt.", encoding="utf-8")
+            diff = Path(tmp) / "polish.diff.json"
+            diff.write_bytes(fixture.read_bytes())
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = module.main(["--before", str(text), "--after", str(text), "--diff", str(diff)])
+            self.assertEqual(code, 1)
+            warnings = json.loads(diff.read_text(encoding="utf-8"))["warnings"]
+            self.assertIn(self.WARNING, warnings)
+            joined = " ".join(str(w) for w in warnings)
+            self.assertIn("Không có bản tự khai", joined)
+            self.assertIn("Bài ngoài không có `draft.meta.json` thì không xuất file này", joined)
+            self.assertEqual(list(Path(tmp).glob("*.provenance.json")), [])
+
+
 class PolishCheckTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -35,9 +35,10 @@ vào đường trả về. Chế độ mặc định của xưởng dùng `./wor
 
 Thiếu văn bản thì dừng và nói rõ. Thiếu `critique.json` thì vẫn sửa được, nhưng nói rõ đang sửa mà
 chưa có danh sách việc phải sửa của trục 3 (`/agent-writing-studio:03-critique <slug>`). Thiếu
-`draft.meta.json` mà bài đến từ ngoài studio: vẫn sửa được, nhưng phải nói thẳng rằng bản giao sẽ
-mang ghi chú "đã qua biên tập máy" và **không** có bản tự khai nguồn gốc phần trước đó. Trục 4
-**không phải dịch vụ né máy chấm AI**.
+`draft.meta.json` mà bài đến từ ngoài studio: vẫn sửa được, nhưng không phát `polished.provenance.json`,
+cả dạng file lẫn chú thích cuối bài; không bịa mã băm hay tỷ lệ. Ghi vào `warnings[]` của
+`polish.diff.json` câu «Bài không có `draft.meta.json`: không có bản tự khai đi kèm; bài đã qua biên tập
+máy.» và nói lại câu đó cho người dùng. Trục 4 **không phải dịch vụ né máy chấm AI**.
 
 ## Cổng fail-closed
 
@@ -48,9 +49,9 @@ Phát hiện mình đã thêm hoặc bớt một dữ kiện (`facts_added` / `f
 
 - `<thư-mục-ca>/polished.md`
 - `<thư-mục-ca>/polish.diff.json` — từng nhát sửa: vị trí, lý do, trước/sau
-- `polished.provenance.json` lưu trong ca, mặc định giao kèm. Ghi `inventory` và `meaning` theo skill. Nếu chọn `author-only`, không chạy sửa văn bản.
+- `polished.provenance.json` (chỉ khi có `draft.meta.json`) lưu trong ca, mặc định giao kèm. `inventory` ghi vào `review-manifest.json`; `sentence_id`, `meaning` ghi vào `polish.diff.json`. Nếu chọn `author-only`, không chạy sửa văn bản.
 
-Ghi `polish.diff.json` và bản tự khai trước, rồi chạy `python "<gốc_plugin>/skills/04-humanizer/scripts/polish_check.py" --before <bản gốc> --after <bản sửa> --genre <slug> --diff <ca>/polish.diff.json`. Mã 2: trả bản gốc. Mã 1: nêu mọi cảnh báo cho người dùng.
+Ghi `polish.diff.json` và, khi có `draft.meta.json`, bản tự khai trước, rồi chạy `python "<gốc_plugin>/skills/04-humanizer/scripts/polish_check.py" --before <bản gốc> --after <bản sửa> --genre <slug> --diff <ca>/polish.diff.json`. Mã 2: trả bản gốc. Mã 1: nêu mọi cảnh báo cho người dùng.
 
 ## Chỉ làm đúng bước này
 
@@ -63,4 +64,4 @@ Không tự giám định, không tự xuất docx. Giao thành phẩm là `/age
 - **Trục:** Y4 · Biên tập
 - **Làm gì:** sửa về phía giọng tác giả, có vùng cấm sửa; 3 chế độ đầu ra
 - **Cần đầu vào:** `draft.md` + `sentences.json` (nên có `critique.json`, `draft.meta.json`)
-- **Ra file:** `polished.md` · `polish.diff.json` · `polished.provenance.json`
+- **Ra file:** `polished.md` · `polish.diff.json` · `polished.provenance.json` (chỉ khi có `draft.meta.json`)

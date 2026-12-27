@@ -22,7 +22,9 @@ Không né máy chấm. Với `author-only` chỉ góp ý riêng.
 0. **Nạp:** `§4` của `shared/genres/<genre>.md`; writer profile hoặc bài mẫu nếu có (**bài mẫu
    thắng**); cột `fix` của `shared/rules/vi-ai-tells.json` — họ kèm phản chứng,
    không phải từ cấm.
-1. [Nhận diện trọn bài và giữ nghĩa](references/07-meaning.md) trước khi sửa. Ghi `inventory`, `sentence_id` và `meaning` cho từng sửa đổi.
+1. **Nhận diện trọn bài** ([mục 0b](references/01-two-pass-process.md)) và
+   [giữ nghĩa](references/07-meaning.md) trước khi sửa. Mỗi nhát ghi `sentence_id`, `meaning` vào
+   `polish.diff.json`; `inventory` chỉ ở `review-manifest.json`.
 2. **[Lượt một](references/01-two-pass-process.md) — viết lại theo nghĩa:** gộp, tách, đổi thứ
    tự câu; **sửa cụm dày trước, tell lẻ để lượt hai.** Viết được "đoạn này để làm gì" thì sửa,
    không thì đoạn rỗng — báo, đừng vá.
@@ -53,6 +55,7 @@ Không né máy chấm. Với `author-only` chỉ góp ý riêng.
 
 ## Bàn giao
 
-Trả `polished.md` + `polished.provenance.json` + `polish.diff.json`; trục 5 chạy sau phải chạy mù.
+Trả `polished.md` + `polish.diff.json` + `polished.provenance.json`. Thiếu `draft.meta.json`: nói rõ,
+ghi `warnings[]`, không xuất bản tự khai, không bịa mã băm; trục 5 chạy sau phải chạy mù.
 `assets/idioms.json` chỉ dùng khi thành ngữ thay được cả câu giải thích;
 [chính tả](references/05-spelling.md) là phụ thuộc tuỳ chọn, tự cài.

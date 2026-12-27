@@ -46,7 +46,9 @@ vào đường trả về. Chế độ mặc định của xưởng dùng `./wor
 - `polished.md` — bản đã biên tập; chưa có thì chỉ xuất `draft.md` làm **bản xem trước**, không `--review`
   (đường đó đòi hồ sơ khai `stylometric_polish: true`), và **nói rõ đang giao bản chưa biên tập**, kèm lệnh
   `/agent-writing-studio:04-humanize <slug>`. Không khai `true` cho bản chưa qua trục 4. Riêng `author-only`
-  giao bản gốc bằng `--review` và `--original`, hồ sơ khai `stylometric_polish: false`;
+  giao bản gốc bằng `--review` và `--original`, hồ sơ khai `stylometric_polish: false`. Bài ngoài không có
+  `polished.provenance.json` cũng chỉ xuất **bản xem trước**, không `--review`, và nói rõ bài đã qua biên tập máy
+  mà không có bản tự khai;
 - `polished.provenance.json` — sidecar tự khai nguồn gốc.
 
 Không có file `.md` nào để giao thì dừng và nói rõ thiếu gì cùng lệnh sinh ra nó. **Không tự viết
@@ -85,5 +87,5 @@ lại, không tự chạy lại chuỗi để "cho chắc".
 
 - **Trục:** giao hàng (sau Y4)
 - **Làm gì:** md → docx đúng quy cách Việt, đặt vào thư mục người dùng, kèm sidecar provenance
-- **Cần đầu vào:** `polished.md` (nên có `polished.provenance.json`)
+- **Cần đầu vào:** `polished.md` (nên có `polished.provenance.json` khi có bản tự khai)
 - **Ra file:** `<tên>.docx` + `<tên>.provenance.json` trong thư mục dự án (`--out`) + dòng `DELIVERY` trong `PROJECT.md`; không `--out` → ô `exports` của trạm (`workspaces/out/` ở chế độ mặc định)

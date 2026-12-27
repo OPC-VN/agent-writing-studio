@@ -394,7 +394,8 @@ def check_provenance(after_path, text_after, explicit=None):
             "Không có bản tự khai đi kèm bản giao. Trục 4 phải xuất `{}` cạnh bản đã sửa (hoặc "
             "footer HTML-comment trong chính file, nếu người dùng chọn). Không có nó thì người "
             "nhận cầm một văn bản đã qua biên tập máy mà không có cách nào biết — ranh giới đạo "
-            "đức của trục 4 chỉ còn là lời hứa.".format(provenance_path_for(after_path).name)
+            "đức của trục 4 chỉ còn là lời hứa. Bài ngoài không có `draft.meta.json` thì không xuất "
+            "file này, hãy nói điều đó cho người dùng.".format(provenance_path_for(after_path).name)
         ]
     warnings = []
     if not data:

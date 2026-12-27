@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "genre": "essay",
+  "source_declared": {"how": "user_declared", "user_statement": "Bài do người dùng đưa."},
+  "profile_used": null,
+  "edits": [],
+  "facts_added": [],
+  "facts_removed": [],
+  "counters_before": {},
+  "counters_after": {},
+  "warnings": ["Bài không có `draft.meta.json`: không có bản tự khai đi kèm; bài đã qua biên tập máy."],
+  "metadata": {"stylometric_polish": true, "forensics_score_seen": false}
+}

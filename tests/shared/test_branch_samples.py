@@ -87,5 +87,27 @@ class NovelSourceCheckTests(unittest.TestCase):
         self.assertIn("source_check", sample["lenses_run"])
 
 
+class ExternalTextTests(unittest.TestCase):
+    def setUp(self):
+        self.sample = branch("polish-external.json")
+
+    def test_external_polish_diff_is_valid_without_hashes(self):
+        self.assertEqual(self.sample["source_declared"]["how"], "user_declared")
+        self.assertTrue(self.sample["warnings"])
+        self.assertEqual(errors("polish", self.sample), [])
+
+    def test_inventory_does_not_belong_in_the_diff(self):
+        self.sample["inventory"] = []
+        self.assertTrue(errors("polish", self.sample))
+
+    def test_provenance_needs_a_real_meta_hash(self):
+        record = dict(samples.PROVENANCE_SAMPLE)
+        self.assertEqual(errors("provenance", record), [])
+        record["draft_meta_sha256"] = "không có"
+        self.assertTrue(errors("provenance", record))
+        del record["draft_meta_sha256"]
+        self.assertTrue(errors("provenance", record))
+
+
 if __name__ == "__main__":
     unittest.main()

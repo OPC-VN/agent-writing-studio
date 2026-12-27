@@ -38,22 +38,16 @@ câu** để người dùng tra được. Không tự đếm câu.
   hoặc trong code, **bỏ qua đoạn đó** và ghi vào `warnings[]` thay vì sửa khéo.
 - Không chèn bình luận, không chèn dấu vết sửa, không đổi cách xuống dòng của phần không sửa. File
   sau khi ghi phải `diff` được với file trước và chỉ hiện đúng những dòng văn xuôi đã sửa.
-- `polish.diff.json` và `polished.provenance.json` ghi **cạnh** file đích, không chèn vào trong nó.
-  Trường hợp không được phép tạo file phụ: chèn provenance dưới dạng HTML-comment ở cuối file.
+- Chỉ khi có `draft.meta.json`: bản tự khai tên `<tên file đích>.provenance.json` (bài `a.polished.md` →
+  `a.polished.provenance.json`) ghi **cạnh** file đích, không chèn vào trong nó. Trường hợp không được phép
+  tạo file phụ: chèn provenance dưới dạng HTML-comment `<!-- provenance: {…} -->` ở cuối file.
+- `polish.diff.json`, meta và bản trung gian ở lại thư mục ca: `<slug>/` dưới đường từ
+  `python "<gốc_plugin>/scripts/station_resolve.py" slot work`, hoặc `./workspaces/<slug>/` ở chế độ mặc định.
 - Ghi đè file gốc chỉ khi người dùng nói rõ. Mặc định ghi sang `<tên>.polished.<đuôi>`.
-- **Đích giao vs kho gốc.** **Bản giao** (file đích + sidecar) ghi **chính xác vào thư mục người dùng
-  đang làm việc hoặc đã chỉ định** — đó là nơi họ đọc và quản lý. Chưa có thư mục nào được chỉ định
-  thì hỏi một câu, đừng tự chọn hộ. Toàn bộ **file làm việc** của ca (`polish.diff.json`, meta, bản
-  trung gian) vẫn nằm trong `<slug>/` dưới đường từ
-  `python "<gốc_plugin>/scripts/station_resolve.py" slot work` hoặc `./workspaces/<slug>/` ở chế độ
-  mặc định. Station là **xưởng cục bộ của agent**;
-  bản trong thư mục người dùng là bản chép để giao. Sửa tiếp thì sửa từ ca trong station rồi giao
-  lại, không biến bản chép thành nguồn thứ hai.
-- **Giao thành phẩm thì mặc định là `.docx`.** Khi bản sửa đã là bản cuối cho người đọc (nộp bài,
-  gửi biên tập, lưu hồ sơ), xuất bằng
-  [`shared/scripts/export_docx.py`](../../../shared/scripts/export_docx.py) — quy cách văn bản Việt sẵn
-  trong script. `.md` chỉ giữ vai trò bản trung gian, trừ khi người dùng nói rõ muốn nhận `.md`.
-  Sidecar provenance đi cùng file `.docx` (`--provenance`), không bị bỏ lại ở station.
+- **Bản giao** ghi **chính xác vào thư mục người dùng đang làm việc hoặc đã chỉ định**. Chưa có thư mục nào
+  được chỉ định thì hỏi một câu, đừng tự chọn hộ. Sửa tiếp thì sửa từ ca rồi giao lại, không biến bản
+  chép thành nguồn thứ hai.
+- Bản cuối cho người đọc mặc định là `.docx`: chuyển sang lệnh `deliver-docx`, trục 4 không tự xuất.
 
 ---
 
