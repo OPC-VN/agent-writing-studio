@@ -190,6 +190,13 @@ class LensCatalogueTests(unittest.TestCase):
         schema = json.loads((ROOT / "shared/schemas/critique.schema.json").read_text(encoding="utf-8"))
         self.assertIn("cộng `source_check`", schema["properties"]["lenses_run"]["description"])
 
+    def test_fiction_invented_sources_are_not_findings(self):
+        flat = " ".join((REFERENCES / "06-source-check.md").read_text(encoding="utf-8").split())
+        self.assertIn("Ở thể loại hư cấu, nguồn do truyện dựng ra không phải finding; chỉ rà nguồn có thật. "
+                      "Chưa rõ thì hỏi trong `limitations[]`.", flat)
+        sample = json.loads(BRANCH_SAMPLE.read_text(encoding="utf-8"))
+        self.assertNotIn("sổ làng", json.dumps(sample, ensure_ascii=False).lower())
+
     def test_retention_stays_advisory_and_never_reaches_must_fix(self):
         """Quyết định cổng Phase 2 (30/08): `retention` là lăng kính tư vấn.
 
