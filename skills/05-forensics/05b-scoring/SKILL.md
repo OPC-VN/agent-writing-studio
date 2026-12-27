@@ -24,15 +24,10 @@ Khoảng ±25/±10 chỉ áp dụng khi profile phù hợp đã có nhưng corpu
 
 ## Luật cụm — cổng vào của G1/G2
 
-**Tín hiệu đứng cụm mới được cộng điểm.** Đứng cụm nghĩa là thoả một trong hai: cùng một đoạn có
-**≥2 họ tín hiệu khác nhau**, hoặc **một họ lặp ≥3 lượt** toàn bài. Cả hai đều phải liệt kê được
-`sentence_id` từng lượt; không liệt kê được thì không tính.
-
-Tín hiệu **đơn lẻ** tối đa `NOTE`, **không bao giờ `FLAG`**, **không cộng điểm** — vẫn ghi vào bản
-đọc, nhưng ghi nhận không phải buộc tội. Lý do: một khuôn lẻ là văn người bình thường; nhiều họ dồn
-một chỗ, hoặc một họ lặp như phản xạ, mới là dáng máy. Rule máy đọc: `cluster_requirement` trong
-`shared/rules/forensics-scoring-v3.json`. Luật này **không đổi thang** — G1 vẫn 30, G2 vẫn 20 — chỉ
-thêm điều kiện trước khi tra bậc. G3, G4 không chịu luật cụm.
+Tín hiệu chỉ được cộng điểm khi cùng một đoạn có **≥2 họ tín hiệu khác nhau**, hoặc **một họ lặp ≥3 lượt** toàn bài, và
+liệt kê được `sentence_id` từng lượt. Tín hiệu **đơn lẻ** tối đa `NOTE`, **không bao giờ `FLAG`**, **không cộng điểm**.
+G3, G4 không chịu luật cụm. Lý do và chi tiết: mục 1b của bảng điểm; rule máy đọc: `cluster_requirement` trong
+`shared/rules/forensics-scoring-v3.json`.
 
 ## Tính S
 

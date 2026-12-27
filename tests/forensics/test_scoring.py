@@ -239,5 +239,89 @@ class ClusterRequirementTests(unittest.TestCase):
         self.assertIn("lượt hai", text)
 
 
+COMMON_RULE = (
+    "Chưa dấu hiệu nào trong danh mục được hiệu chuẩn, nên danh mục chỉ dùng để **hạ** nghi vấn. Cờ nặng chỉ đặt "
+    "khi dấu hiệu đứng thành cụm (từ hai họ trong một đoạn, hoặc một họ lặp từ ba lượt), và mọi con số phải ghi "
+    "«chưa hiệu chuẩn»."
+)
+
+
+def flat_text(relative):
+    return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+
+
+class OneHeavyFlagRuleTests(unittest.TestCase):
+    """Một luật cờ nặng ở skill, dữ liệu và tài liệu: số lấy từ `cluster_requirement`."""
+
+    FORENSICS = "skills/05-forensics/"
+
+    @classmethod
+    def setUpClass(cls):
+        cluster = json.loads(
+            (ROOT / "shared/rules/forensics-scoring-v3.json").read_text(encoding="utf-8")
+        )["cluster_requirement"]
+        cls.families = cluster["distinct_families_in_one_paragraph"]
+        cls.repeats = cluster["same_family_repeats_in_document"]
+
+    def test_every_place_states_the_cluster_numbers_of_the_rule_file(self):
+        words = {2: "hai", 3: "ba", 4: "bốn", 5: "năm"}
+        two, three = self.families, self.repeats
+        for relative, clauses in (
+            ("05a-reading/SKILL.md",
+             (f"`FLAG` cần {words[two]} họ bằng chứng khác bản chất cùng hội tụ, hoặc một khuôn đặc hiệu lặp ở ít "
+              f"nhất {words[three]} vị trí;",)),
+            ("05b-scoring/SKILL.md",
+             (f"cùng một đoạn có **≥{two} họ tín hiệu khác nhau**, hoặc **một họ lặp ≥{three} lượt** toàn bài",)),
+            ("references/08-sentence-reading-protocol.md",
+             (f"| `FLAG` | ≥{two} họ dấu hiệu khác nhau trong cùng một đoạn, hoặc một họ lặp ≥{three} lượt toàn bài "
+              "| Ghi đủ: dấu hiệu · phản chứng · câu hỏi vấn đáp |",)),
+            ("references/09-agent-first-scoring.md",
+             (f"trong cùng một đoạn có **≥{two} họ tín hiệu khác nhau**",
+              f"**một họ lặp ≥{three} lượt** trên toàn bài")),
+        ):
+            for clause in clauses:
+                with self.subTest(path=relative, clause=clause[:30]):
+                    self.assertIn(clause, flat_text(self.FORENSICS + relative))
+
+    def test_the_three_documents_carry_the_same_rule(self):
+        self.assertIn(f"từ hai họ trong một đoạn, hoặc một họ lặp từ ba lượt", COMMON_RULE)
+        self.assertEqual((2, 3), (self.families, self.repeats))
+        for relative in ("docs/ARCHITECTURE.md", "README.vi.md",
+                         self.FORENSICS + "05d-calibration/references/01-corpus-log.md"):
+            with self.subTest(path=relative):
+                self.assertIn(COMMON_RULE, flat_text(relative))
+        self.assertEqual(2, flat_text("docs/ARCHITECTURE.md").count(COMMON_RULE))
+
+    def test_no_document_still_says_notes_only(self):
+        old = ("chỉ được note", "chỉ được `note`", "không được flag", "chưa được dùng tell nào",
+               "chỉ ghi chú chứ không kết luận", "không được dùng dấu hiệu `candidate`")
+        for path in ROOT.rglob("*.md"):
+            relative = path.relative_to(ROOT).as_posix()
+            if relative.startswith((".", "tests/", "workspaces/")) or path.name == "CHANGELOG.md":
+                continue
+            text = " ".join(path.read_text(encoding="utf-8").split()).lower()
+            for phrase in old:
+                with self.subTest(path=relative, phrase=phrase):
+                    self.assertNotIn(phrase, text)
+
+    def test_the_limits_around_the_rule_stay(self):
+        for relative, sentence in (
+            (self.FORENSICS + "05b-scoring/SKILL.md",
+             "liệt kê được `sentence_id` từng lượt. Tín hiệu **đơn lẻ** tối đa `NOTE`, **không bao giờ `FLAG`**, "
+             "**không cộng điểm**. G3, G4 không chịu luật cụm. Lý do và chi tiết: mục 1b của bảng điểm;"),
+            (self.FORENSICS + "references/01-rubric-5-axes.md",
+             "Người mê phép đối có thể lạm dụng. Lặp 3–4 lần mới chỉ đủ cụm để xét (điểm theo `09`); chỉ tính là "
+             "tín hiệu mạnh khi **cùng một khuôn** lặp ≥5 lần."),
+            (self.FORENSICS + "05d-calibration/references/01-corpus-log.md",
+             "`S` thấp trên bài máy là **kết quả kỳ vọng** của luật, không phải bằng chứng bài là người viết. Mọi "
+             'datum trước mốc "tell đầu tiên lên `calibrated`" chỉ dùng để hiệu chuẩn, không dùng để phán xét.'),
+            ("docs/ARCHITECTURE.md",
+             "2 NOTE (4,4% số câu). Số 4,4 % đo khi bộ tách câu còn bỏ câu < 15 ký tự (nay `vi_segment.py` giữ mọi "
+             "câu): đo lại trước khi trích."),
+        ):
+            with self.subTest(path=relative):
+                self.assertIn(sentence, flat_text(relative))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -77,9 +77,11 @@ trạng thái hợp lệ do `_schema.md` khai, không phải file viết dở. C
   Ma trận thực tế vì thế là **5 × 9**, trong đó 5 × 5 = 25 ô có dữ liệu cho cả năm trục và 4 cột
   `partial` chỉ có ô hàng Y5.
 - **Còn thiếu**: router `writing-studio`, và — quan trọng hơn nhiều — **corpus hiệu chuẩn**. 33 tell
-  trong `vi-ai-tells.json` đang là 32 `candidate` + 1 `needs_corpus`, **0 `calibrated`**; theo luật
-  của chính repo, trục 5 chưa được dùng tell nào để tạo finding. Ô nào của ma trận cũng chạy được,
-  nhưng con số của hàng Y5 vẫn là con số chưa neo.
+  trong `vi-ai-tells.json` đang là 32 `candidate` + 1 `needs_corpus`, **0 `calibrated`**.
+  Chưa dấu hiệu nào trong danh mục được hiệu chuẩn, nên danh mục chỉ dùng
+  để **hạ** nghi vấn. Cờ nặng chỉ đặt khi dấu hiệu đứng thành cụm (từ hai họ trong một đoạn, hoặc một họ
+  lặp từ ba lượt), và mọi con số phải ghi «chưa hiệu chuẩn». Ô nào của ma trận cũng chạy được, nhưng con
+  số của hàng Y5 vẫn là con số chưa neo.
 - Tài sản v1 dùng lại được: `vi_segment.py` (tách câu), `counters.py` (đo),
   `result.schema.json` (mẫu schema), toàn bộ `references/` (đặc biệt 01, 02, 03 — Y4 cần chúng
   ngang Y5, xem §4 dưới).
@@ -202,7 +204,8 @@ Thư mục ca chứa văn của người thật, nên **không bao giờ vào Gi
      **báo cáo liêm chính, không phải điểm**.
 
    Lý do phải tách: bài 100% máy do chính studio viết, chấm mù, cho `S=2` · `C=2,0%` · `low_signal` ·
-   **0 FLAG** · 2 NOTE (4,4% số câu). Trục 2 tránh đúng danh mục mà trục 5 dùng để soi — một danh
+   **0 FLAG** · 2 NOTE (4,4% số câu). Số 4,4 % đo khi bộ tách câu còn bỏ câu < 15 ký tự (nay
+   `vi_segment.py` giữ mọi câu): đo lại trước khi trích. Trục 2 tránh đúng danh mục mà trục 5 dùng để soi — một danh
    sách, hai chiều — nên **trên văn đã qua studio, `low_signal` mù là kết quả kỳ vọng, không phải
    bằng chứng**. Không lấy S/C mù của sản phẩm studio ra phán xét.
 5. **Bản giao có hồ sơ gắn với mã kiểm tra của Word.** Y4 xuất bản tự khai. Lệnh
@@ -247,8 +250,10 @@ mình, và mọi lời hứa "Anti-AI-bias by design" của Y2 là khẩu hiệu
 **Đã đi tới đâu (30/08/2026):** bước 0 và 2–7 xong; bước 8 chưa (và chưa nên). **Bước 1 —
 `tests/fixtures/` — vẫn chưa làm, và đó là món nợ lớn nhất còn lại.** Thứ tự "xây tầng đo trước tầng sinh"
 vì thế đã bị đảo một nửa: máy viết có rồi, máy đo có rồi, nhưng **thước chưa được neo**. Hệ quả cụ
-thể: 0/33 tell `calibrated` ⇒ trục 5 chỉ được NOTE, không được tạo finding; và ngưỡng trong
-ngưỡng trong `SCORING.md` vẫn là mốc n=1÷3. Datum hiệu chuẩn số 1 đã có
+thể: 0/33 tell `calibrated`.
+Chưa dấu hiệu nào trong danh mục được hiệu chuẩn, nên danh mục chỉ dùng
+để **hạ** nghi vấn. Cờ nặng chỉ đặt khi dấu hiệu đứng thành cụm (từ hai họ trong một đoạn, hoặc một họ
+lặp từ ba lượt), và mọi con số phải ghi «chưa hiệu chuẩn». Ngưỡng trong `SCORING.md` vẫn là mốc n=1÷3. Datum hiệu chuẩn số 1 đã có
 (`skills/05-forensics/05d-calibration/references/01-corpus-log.md`), cần ≥5 bài máy từ studio + ≥5 bài chính chủ
 chấm mù bởi model khác trước khi bất kỳ tell nào lên `calibrated`.
 

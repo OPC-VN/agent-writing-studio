@@ -8,9 +8,11 @@
 
 ## 0. Cách đọc sổ này
 
-- Trạng thái danh mục tell lúc ghi: **29 `candidate` / 0 `calibrated`** (`shared/rules/vi-ai-tells.json`).
-  Khi 0 tell nào `calibrated`, Y5 chỉ được NOTE, không FLAG — nên `S` thấp trên bài máy là **kết quả
-  kỳ vọng** của luật, không phải bằng chứng bài là người viết. Mọi datum trước mốc "tell đầu tiên lên
+- Trạng thái danh mục tell lúc ghi datum #1: **29 `candidate` / 0 `calibrated`**; đếm lại trong
+  `shared/rules/vi-ai-tells.json` ở mỗi lần đo. Chưa dấu hiệu nào trong danh mục được hiệu chuẩn, nên danh mục chỉ dùng
+  để **hạ** nghi vấn. Cờ nặng chỉ đặt khi dấu hiệu đứng thành cụm (từ hai họ trong một đoạn, hoặc một họ
+  lặp từ ba lượt), và mọi con số phải ghi «chưa hiệu chuẩn». `S` thấp trên bài máy là **kết quả kỳ vọng**
+  của luật, không phải bằng chứng bài là người viết. Mọi datum trước mốc "tell đầu tiên lên
   `calibrated`" chỉ dùng để hiệu chuẩn, không dùng để phán xét.
 - Ba cột "đúng / trượt / oan" đếm ở mức **câu**, đối chiếu cờ của Y5 với `machine_written_spans[]`
   của `draft.meta.json` (đối với bài từ studio) hoặc với `spans[]` của manifest (đối với mixed).

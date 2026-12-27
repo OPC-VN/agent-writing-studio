@@ -557,9 +557,10 @@ bất cứ con số nào** ở trên.
 
 1. **Chưa có bộ bài mẫu để hiệu chuẩn — 0/33 dấu hiệu ở trạng thái `calibrated`.**
    `shared/rules/vi-ai-tells.json` có 33 mục: 32 `candidate` (đã có ví dụ và phản chứng, nhưng chưa
-   đo trên bài có nguồn gốc biết trước) và 1 `needs_corpus` (chưa đủ cơ sở để viết cả ví dụ). Theo
-   luật của chính repo, **trục 5 không được dùng dấu hiệu `candidate` để tạo nghi vấn** — nên khi
-   chưa có bộ mẫu, trục 5 chỉ ghi chú chứ không kết luận. `tests/fixtures/` hiện còn rỗng, và ngưỡng trong
+   đo trên bài có nguồn gốc biết trước) và 1 `needs_corpus` (chưa đủ cơ sở để viết cả ví dụ).
+   Chưa dấu hiệu nào trong danh mục được hiệu chuẩn, nên danh mục chỉ dùng
+   để **hạ** nghi vấn. Cờ nặng chỉ đặt khi dấu hiệu đứng thành cụm (từ hai họ trong một đoạn, hoặc một họ
+   lặp từ ba lượt), và mọi con số phải ghi «chưa hiệu chuẩn». `tests/fixtures/` hiện còn rỗng, và ngưỡng trong
    `docs/SCORING.md` là **mốc tham chiếu với n rất nhỏ (1–3 văn bản)**, không phải phân vị của một
    cohort thật.
 

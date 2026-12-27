@@ -48,7 +48,7 @@ Khuôn cần tìm:
 
 Kèm theo: ẩn dụ "kho" lặp lại (*"dữ liệu là dầu mỏ mới"*, *"chủ đất kỹ thuật số"*), và các cụm tự khen (*"phân tích sâu sắc"*, *"hiển hiện rõ nét hơn bao giờ hết"*).
 
-⚠️ **Phản chứng bắt buộc:** phép đối là kỹ thuật được **dạy** trong văn nghị luận Việt Nam. Người mê phép đối có thể lạm dụng. Chỉ tính là tín hiệu mạnh khi **cùng một khuôn** lặp ≥5 lần.
+⚠️ **Phản chứng bắt buộc:** phép đối là kỹ thuật được **dạy** trong văn nghị luận Việt Nam. Người mê phép đối có thể lạm dụng. Lặp 3–4 lần mới chỉ đủ cụm để xét (điểm theo `09`); chỉ tính là tín hiệu mạnh khi **cùng một khuôn** lặp ≥5 lần.
 
 ---
 
