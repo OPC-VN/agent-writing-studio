@@ -72,6 +72,66 @@ REMOVED_INFERENCES = (
     "dấu tay người", "**bênh vực** tác giả", "bằng chứng có người ngồi", "chứng minh có người ngồi viết",
     )
 
+# Mọi bậc điểm và hành động: đổi một số hay một chữ là phải sửa ca này có chủ ý.
+SCORE_TABLES = {
+    "docs/SCORING.md": (
+        (('## 1.', '## 2.'), ('## 4.', '## 5.')),
+        [
+            '| Quan sát | Nguồn đo | Bậc → điểm |',
+            '| Khuôn tu từ lặp nhiều nhất (max count của MỘT khuôn trong `template_repeats`) | `counters.G1.template_repeats` | 0–2 → **0** · 3–4 → **8** · 5–6 → **14** · ≥7 → **18** |',
+            '| Khuôn phụ: mỗi khuôn KHÁC đạt count ≥3 | như trên | +**3** mỗi khuôn, tối đa +**6** |',
+            '| CV độ dài câu | `counters.G1.sentence_len.cv` | ≥0,45 → **0** · [0,35–0,45) → **2** · [0,25–0,35) → **5** · <0,25 → **10** |',
+            '| Đối xứng bullet (SD số bullet mỗi khối, cần ≥3 khối) | `counters.G1.bullet_symmetry.sd` | null hoặc <3 khối → **0** · ≤0,5 → **6** · (0,5–1,0] → **3** · >1,0 → **0** |',
+            '| Quan sát | Nguồn đo | Bậc → điểm |',
+            '| Gloss tiếng Anh /1000 âm tiết | `counters.G2.english_gloss.per_1000_syllables` | <1 → **0** · [1–3) → **4** · [3–6) → **9** · ≥6 → **12** |',
+            '| Danh từ hoá /1000 âm tiết | `counters.G2.nominalisation.per_1000_syllables` | <8 → **0** · [8–15) → **2** · [15–25) → **5** · ≥25 → **8** |',
+            '| MATTR-100 | — | **0 điểm, vĩnh viễn** — đã bị bác bỏ thực nghiệm (`references/03` mục 6). Giữ trong JSON để tham khảo, cấm đưa vào điểm |',
+            '| Quan sát | Nguồn đo | Bậc → điểm |',
+            '| Tỷ lệ con số có nguồn `r` (chỉ tính khi tổng số thực chứng N ≥5; N<5 → 0đ vì thiếu chất liệu) | `counters.G3.numbers.sourced_ratio` | ≥0,5 → **0** · [0,25–0,5) → **5** · [0,1–0,25) → **9** · <0,1 → **12** |',
+            '| Mật độ số /1000 âm tiết (chỉ tính khi r <0,5 — không phạt bài giàu số liệu CÓ nguồn) | `counters.G3.numbers.per_1000_syllables` | <6 → **0** · [6–12) → **2** · ≥12 → **4** |',
+            '| Nguồn mơ hồ ("theo các nghiên cứu gần đây"…) | `counters.G3.vague_sources` (đếm) | 0 → **0** · 1–2 → **2** · ≥3 → **4** |',
+            '| Vắng trải nghiệm cá nhân (regex + agent xác nhận khi đọc) | `counters.G3.personal_experience` = rỗng | thể loại KỲ VỌNG trải nghiệm (báo cáo thực tập, SKKN) → **5** · thể loại trung tính (blog, chính luận, bài luận) → **2** · thể loại KHÔNG kỳ vọng (nghiên cứu, báo chí thuần tin) → **0** |',
+            '| Tình trạng | Điểm |',
+            '| Đủ mọi mục | **0** |',
+            '| Thiếu ≥1 mục `minor`, đủ mọi mục `core` | **8** |',
+            '| Thiếu 1 mục `core` | **18** |',
+            '| Thiếu ≥2 mục trong đó có `core` | **25** |',
+            '| S (danh nghĩa) | Nhãn | C tham chiếu | Hành động |',
+            '| 0–29 | ⚪ `low_signal` | thường <10% | **Không làm gì, không lưu hồ sơ nghi vấn** |',
+            '| 30–59 | 🟡 `worth_reviewing` | 10–25% | Chỉ giảng viên xem trong ngữ cảnh; không thông báo học viên |',
+            '| 60–100 | 🔴 `priority_check` | thường >20% hoặc S dồn vào G3+G4 | Mời trao đổi/vấn đáp; yêu cầu nguồn cho con số và bản nháp |',
+            '| bất kỳ | `insufficient_evidence` | — | <300 âm tiết · sai thể loại · OCR → dừng, không điểm |',
+            '| bất kỳ | `insufficient_calibration` | — | chưa có profile (hồ sơ hiệu chỉnh) cho ngôn ngữ × thể loại → không điểm, không mức hành động, chỉ giao nhận xét định tính; bài tiếng Việt đã có profile mà corpus chưa đủ thì vẫn cho điểm với ±25/±10; ngôn ngữ khác phải qua `05d` trước |',
+            '| bất kỳ | `verified_fabrication` | — | Chỉ sau khi NGƯỜI tra tay nguồn bịa → quy trình liêm chính đầy đủ |',
+        ]),
+    "skills/05-forensics/references/09-agent-first-scoring.md": (
+        (('## 2.', '## 4.'),),
+        [
+            '| Quan sát | Điểm |',
+            '| Khuôn tu từ lặp nhiều nhất: 0–2 / 3–4 / 5–6 / ≥7 lượt | 0 / 8 / 14 / 18 |',
+            '| Mỗi khuôn khác lặp ≥3 lượt | +3, tối đa +6 |',
+            '| Nhịp/khung đoạn quá đều: không / nhẹ / lặp rõ ở ≥3 đoạn / xuyên suốt | 0 / 2 / 5 / 10 |',
+            '| Đối xứng bullet hoặc section máy móc: không / vừa / rõ | 0 / 3 / 6 |',
+            '| Quan sát | Điểm |',
+            '| Gloss/thuật ngữ Anh không cần thiết: không / cụm cục bộ / lặp nhiều đoạn / xuyên suốt | 0 / 4 / 8 / 12 |',
+            '| Danh từ hóa, chủ thể mờ, câu đệm rỗng: không / nhẹ / lặp ≥3 đoạn / xuyên suốt | 0 / 2 / 5 / 8 |',
+            '| Quan sát | Điểm |',
+            '| Tỷ lệ khẳng định có nguồn `r`: ≥0,5 / 0,25–<0,5 / 0,1–<0,25 / <0,1 | 0 / 5 / 9 / 12 |',
+            '| Rắc số liệu tròn, dàn đều nhưng không làm rõ đơn vị/phạm vi: không / vừa / rõ | 0 / 2 / 4 |',
+            '| Nguồn mơ hồ: 0 / 1–2 / ≥3 lượt | 0 / 2 / 4 |',
+            '| Thiếu trải nghiệm riêng: thể loại không cần / trung tính / bắt buộc cần | 0 / 2 / 5 |',
+            '| Tình trạng | Điểm |',
+            '| Đủ mọi mục | 0 |',
+            '| Thiếu ≥1 mục `minor`, đủ mọi mục `core` | 8 |',
+            '| Thiếu 1 mục `core` | 18 |',
+            '| Thiếu ≥2 mục, trong đó có `core` | 25 |',
+            '| S | Nhãn | Hành động |',
+            '| 0–29 | `low_signal` | Không lưu hồ sơ nghi vấn |',
+            '| 30–59 | `worth_reviewing` | Đọc lại trong ngữ cảnh, chưa thông báo tác giả |',
+            '| 60–100 | `priority_check` | Vấn đáp, xin nguồn và bản nháp |',
+        ]),
+}
+
 
 def flat(relative):
     return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
@@ -184,6 +244,16 @@ class RegistrationAndScoreTableTests(unittest.TestCase):
         rules = flat("shared/rules/forensics-scoring-v3.json")
         self.assertIn('"schema_version": "3.1"', rules)
 
+    def test_every_score_tier_and_action_stays_as_registered(self):
+        for relative, (spans, expected) in SCORE_TABLES.items():
+            text = (ROOT / relative).read_text(encoding="utf-8")
+            rows = []
+            for start, end in spans:
+                section = text[text.index("\n" + start):text.index("\n" + end)]
+                rows += [line for line in section.splitlines() if line.startswith("|") and not line.startswith("|-")]
+            with self.subTest(file=relative):
+                self.assertEqual(expected, rows)
+
     def test_both_documents_carry_the_same_genre_score_table(self):
         expected = ["| Tình trạng | Điểm |",
                     "| Đủ mọi mục | 0 |",
@@ -214,10 +284,12 @@ class RegistrationAndScoreTableTests(unittest.TestCase):
         protocol = flat("skills/05-forensics/references/08-sentence-reading-protocol.md")
         for sentence in ("Mở danh sách đã đăng ký, kiểm từng mục bài có không.",
                          "Chỉ đối chiếu với các mục `must_have` đã chép trước khi đọc; không thêm mục. Không có hồ sơ "
-                         "thể loại thì ghi giới hạn, không chấm G4.",
+                         "thể loại thì không chấm điểm, không gọi `score_evidence`: trả `insufficient_calibration`, ghi "
+                         "giới hạn.",
                          "Nhận định về số lần mà script không đo được thì liệt kê từng vị trí; không liệt kê được thì rút."):
             with self.subTest(sentence=sentence):
                 self.assertIn(sentence, protocol)
+        self.assertNotIn("không chấm G4", protocol)
         self.assertNotIn("hãy tự xây kỳ vọng", protocol)
         rubric = flat("skills/05-forensics/references/01-rubric-5-axes.md")
         self.assertIn("Dùng đúng các mục `must_have` đã đăng ký ở §5 hồ sơ thể loại.", rubric)

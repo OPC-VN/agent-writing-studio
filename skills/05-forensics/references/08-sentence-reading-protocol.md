@@ -116,7 +116,7 @@ hoặc chưa từng dự thi loại này cũng thiếu đúng thứ đó. Nhãn 
 **"cần hỏi chuyên môn"**, không phải "do AI viết".
 
 Chỉ đối chiếu với các mục `must_have` đã chép trước khi đọc; không thêm mục. Không có hồ sơ thể loại thì
-ghi giới hạn, không chấm G4.
+không chấm điểm, không gọi `score_evidence`: trả `insufficient_calibration`, ghi giới hạn.
 
 ---
 
