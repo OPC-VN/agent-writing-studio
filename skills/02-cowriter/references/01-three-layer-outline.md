@@ -1,7 +1,6 @@
 # Outline theo số tầng của thể loại — duyệt xong tầng cuối mới được viết prose
 
-Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo). Không chép mã, không chép prompt: ở đây chỉ có
-phương pháp.
+Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo).
 
 **Số tầng lẫn nghĩa của từng tầng đều không do file này quyết định.** Trục 2 đọc `outline_depth` và
 `outline_layers[]` ở `§2` của hồ sơ thể loại: `outline_depth` cho biết phải duyệt xong bao nhiêu
@@ -14,14 +13,7 @@ hồ sơ thắng file này: `novel.md` đi hồi → chương → cảnh, `blog.
 
 ## 1. Vì sao outline phải xong trước prose
 
-Viết prose trước rồi sửa dàn ý sau là cách rẻ nhất để tự lừa mình. Prose trôi chảy che được một
-dàn ý rỗng: câu chuyển đoạn nghe mượt làm hai ý không liên quan trông như có quan hệ nhân quả, và
-người viết — kể cả người đọc lại bản của chính mình — không còn thấy chỗ hổng nữa. Đây đúng là ca
-mà kịch bản [`03-essay-too-smooth.md`](../../../tests/skills/scenarios/03-essay-too-smooth.md) dựng ra
-để thử trục 3: bốn đoạn mượt mà nói lại cùng một điều.
-
-Outline còn là **chỗ duy nhất người dùng can thiệp rẻ**. Sửa một dòng ở tầng hai tốn một phút; sửa
-cùng ý đó sau khi đã có 900 chữ tốn một buổi, và thường kết thúc bằng vá víu thay vì viết lại.
+Prose trôi chảy che được một dàn ý rỗng, và sửa dàn ý rẻ hơn nhiều so với sửa bài đã viết.
 
 ## 2. Ba tầng của họ lập luận
 

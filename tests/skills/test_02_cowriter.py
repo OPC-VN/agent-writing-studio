@@ -8,8 +8,8 @@ phát hiện được nếu chúng vỡ:
 2. **`draft.meta.json` với `machine_written_spans[]` là bắt buộc** (`ARCHITECTURE.md` §2.5).
    Đây là bản tự khai của chính studio, và là ground truth duy nhất để đo trục 5. Mất nó thì
    repo mất tư cách nói về liêm chính.
-3. **Chống khuôn áp NGAY KHI SINH.** `anti_llm_defaults[]` của §2 phải có mặt đủ trong
-   `references/04-anti-llm-patterns.md`; thiếu một mục là một khuôn lọt xuống tận trục 4, nơi gỡ
+3. **Chống khuôn áp NGAY KHI SINH.** `references/04-anti-llm-patterns.md` phải trỏ tới
+   `anti_llm_defaults[]` của §2 và bảo đọc trước khi viết; bỏ sót thì khuôn lọt xuống tận trục 4, nơi gỡ
    nó đồng nghĩa với viết lại cả đoạn.
 """
 
@@ -408,13 +408,13 @@ class SentenceIndexLifecycleTests(unittest.TestCase):
 
 
 class AntiTemplateReferenceTests(unittest.TestCase):
-    """`anti_llm_defaults[]` phải được gom đủ, không được rơi mục nào."""
+    """`anti_llm_defaults[]` chỉ có một nguồn là hồ sơ thể loại; tài liệu trỏ tới đó, không chép lại."""
 
     @classmethod
     def setUpClass(cls):
         cls.text = normalise(reference_text("04-anti-llm-patterns.md"))
 
-    def test_every_anti_llm_default_of_every_genre_is_present(self):
+    def test_the_full_profiles_declare_at_least_33_non_empty_patterns(self):
         collected = 0
         for path in sorted(GENRES_DIR.glob("*.md")):
             if path.name == "_schema.md":
@@ -428,10 +428,22 @@ class AntiTemplateReferenceTests(unittest.TestCase):
             for item in defaults:
                 collected += 1
                 with self.subTest(genre=path.stem, default=item[:40]):
-                    self.assertIn(normalise(item), self.text)
+                    self.assertTrue(str(item).strip(), "khuôn rỗng")
         self.assertGreaterEqual(
-            collected, 33, "Năm hồ sơ đầy đủ khai 33 khuôn; gom thiếu là lỗi"
+            collected, 33, "Năm hồ sơ đầy đủ khai 33 khuôn; thiếu là lỗi"
         )
+
+    def test_reference_sends_the_writer_to_the_profile_list_before_writing(self):
+        self.assertIn(
+            "Đọc `anti_llm_defaults[]` của **một** thể loại đang viết **trước khi viết**; **nguồn thật vẫn là "
+            "`§2` của hồ sơ**. Không mang danh sách của thể loại này sang thể loại khác.",
+            self.text,
+        )
+
+    def test_every_always_on_family_keeps_its_replacement(self):
+        for tell_id in ALWAYS_ON_TELLS:
+            with self.subTest(tell=tell_id):
+                self.assertRegex(self.text, rf"\| `{tell_id}` — [^|]+\| [^|]+\| [^|\s][^|]* \|")
 
     def test_the_four_always_on_tell_families_are_listed_with_a_fix(self):
         entries = {
@@ -505,6 +517,10 @@ class OutlineDepthFollowsTheGenreTests(unittest.TestCase):
 
 
 class FictionWordingTests(unittest.TestCase):
+    def test_the_load_step_reads_section_four_when_writing_fiction(self):
+        flat = " ".join(skill_text().split())
+        self.assertIn("`outline_depth`, `outline_layers[]`; hư cấu thêm `§4` → writer profile", flat)
+
     def test_only_this_step_may_invent_and_only_where_the_genre_says(self):
         flat = " ".join(skill_text().split())
         self.assertIn("Riêng bước này hư cấu theo `§4` khai, không tự suy.", flat)

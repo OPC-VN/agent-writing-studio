@@ -133,25 +133,31 @@ def public_files():
 # Mỗi tài liệu phương pháp giữ đúng một dòng ghi nguồn, ngay dưới tiêu đề. Việc rút gọn nào chạm tài
 # liệu nào thì thêm vào đây.
 SOURCE_LINE = "Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo)."
-METHOD_FILES = (
-    "skills/01-context-architect/references/01-brief-interview.md",
-    "skills/01-context-architect/references/02-reader-testing.md",
-    "skills/01-context-architect/references/04-voice-calibration.md",
-)
+# Giá trị là câu riêng đứng ngay trước dòng nguồn, nếu tài liệu có.
+METHOD_FILES = {
+    "skills/01-context-architect/references/01-brief-interview.md": (),
+    "skills/01-context-architect/references/02-reader-testing.md": (),
+    "skills/01-context-architect/references/04-voice-calibration.md": (),
+    "skills/02-cowriter/references/01-three-layer-outline.md": (),
+    "skills/02-cowriter/references/02-revise-evaluate-keep-loop.md": (
+        "Sơ đồ ba bước là kiến thức chung của ngành, viết lại bằng lời của repo.",
+    ),
+}
 
 # Skill đã rút gọn thì không còn lời kể lịch sử của xưởng.
-NARRATIVE_FREE_DIRS = ("skills/01-context-architect",)
+NARRATIVE_FREE_DIRS = ("skills/01-context-architect", "skills/02-cowriter")
 HISTORY_NARRATIVE = re.compile(r"Phase \d|lượt vá|cổng cũ|\b[Cc]a 20\d\d-", re.IGNORECASE)
 
 
 class TrimmedSkillTests(unittest.TestCase):
     def test_every_method_file_keeps_its_source_line(self):
-        for relative in METHOD_FILES:
+        for relative, before in METHOD_FILES.items():
             with self.subTest(path=relative):
                 text = (ROOT / relative).read_text(encoding="utf-8")
                 self.assertIn("bộ luật của studio", text)
                 self.assertIn("sổ xưởng", text)
-                self.assertEqual(text.splitlines()[1:3], ["", SOURCE_LINE])
+                expected = ["", *before, SOURCE_LINE]
+                self.assertEqual(text.splitlines()[1:1 + len(expected)], expected)
                 self.assertEqual(text.count("bộ luật của studio"), 1, "chỉ một dòng nguồn mỗi file")
                 self.assertEqual(text.count("sổ xưởng"), 1, "chỉ một dòng nguồn mỗi file")
 
@@ -168,8 +174,24 @@ class TrimmedSkillTests(unittest.TestCase):
                 "**Trích dẫn này có tên người, số tiền, số điện thoại, địa chỉ, mã số nào không?** Có thì cắt.",
             ),
         }
+        kept = {f"skills/01-context-architect/references/{name}": value for name, value in kept.items()}
+        cowriter = "skills/02-cowriter/references/"
+        kept.update({
+            cowriter + "02-revise-evaluate-keep-loop.md": (
+                "**Đây là luật đang chạy**: `shared/genres/novel.md` khai `three_chapter_selfcheck` trong "
+                "`lenses[]` ở `§3`, nên với truyện dài trục 2 phải chạy mục này."
+            ),
+            cowriter + "03-provenance-self-declaration.md": (
+                "Bản tự khai là dữ liệu gốc duy nhất để đo trục 5, và cho người dùng biết mình đang nộp cái gì."
+            ),
+            cowriter + "04-anti-llm-patterns.md": (
+                "và chưa mục nào được xác nhận — dùng để **nhận ra khuôn khi mình sắp viết nó**, không dùng để "
+                "buộc tội văn bản của ai.",
+                "không được tự suy ra danh sách khuôn cho bốn thể loại này.",
+            ),
+        })
         for name, sentences in kept.items():
-            path = ROOT / "skills/01-context-architect/references" / name
+            path = ROOT / name
             flat = " ".join(path.read_text(encoding="utf-8").split())
             for sentence in (sentences,) if isinstance(sentences, str) else sentences:
                 with self.subTest(path=name, sentence=sentence[:40]):

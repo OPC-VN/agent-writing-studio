@@ -8,21 +8,8 @@ và trong đó `machine_written_spans[]` là trường **bắt buộc có mặt*
 
 ## 1. Vì sao — luật `§2.5` của `ARCHITECTURE.md`
 
-Repo này có một trục đi giám định xem văn bản của người khác có phải do máy viết không (trục 5), và
-một trục đi sửa văn cho mượt hơn (trục 4). Hai việc ấy chỉ đứng vững nếu chính studio trả lời được
-câu hỏi mà nó đặt cho người khác: **bài do studio viết thì phần nào là máy viết?**
-
-Luật `§2.5` mục 3 nói thẳng: *cổng Y5 của chính studio mà không có bản tự khai thì mất tư cách nói
-về liêm chính*. Đây không phải một dòng thủ tục. Ba hệ quả cụ thể:
-
-1. **Không có bản tự khai thì không đo được trục 5.** Bản tự khai là **ground truth** duy nhất repo
-   này tự tạo ra được. Trục 5 chấm mù `polished.md`, rồi đối chiếu finding với
-   `machine_written_spans[]`: chỗ nào bắt đúng, chỗ nào trượt, chỗ nào báo oan. Không có nó, mọi con
-   số của `SCORING.md` chỉ là ý kiến.
-2. **Người dùng phải biết mình đang nộp cái gì.** Một bản thảo có 40 câu máy viết và một bản có 3
-   câu máy viết là hai thứ khác nhau về mặt trách nhiệm học thuật, dù đọc giống nhau.
-3. **Tự khai chặn đúng cái cám dỗ mà repo này tồn tại để chống.** Studio vừa viết hộ vừa xoá dấu vết
-   là dịch vụ né máy chấm. Ranh giới ấy được giữ bằng một file, không bằng một lời hứa.
+Luật `§2.5` mục 3: *cổng Y5 của chính studio mà không có bản tự khai thì mất tư cách nói về liêm chính*.
+Bản tự khai là dữ liệu gốc duy nhất để đo trục 5, và cho người dùng biết mình đang nộp cái gì.
 
 **Trường bắt buộc, được phép rỗng.** Mảng rỗng nghĩa là *"không câu nào do máy viết"* — một khẳng
 định, không phải một chỗ trống. Bỏ hẳn trường đi thì file không hợp lệ theo schema, và đó là chủ ý.
