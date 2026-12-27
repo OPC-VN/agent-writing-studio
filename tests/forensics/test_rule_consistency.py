@@ -93,5 +93,30 @@ class RegistrationAndScoreTableTests(unittest.TestCase):
                 self.assertNotRegex(text, r"hạ (nhãn|kết luận) một bậc")
 
 
+class CalibrationProfileTextTests(unittest.TestCase):
+    def test_label_table_says_when_there_is_no_score(self):
+        self.assertIn(
+            "chưa có profile (hồ sơ hiệu chỉnh) cho ngôn ngữ × thể loại → không điểm, không mức hành động, chỉ giao "
+            "nhận xét định tính; bài tiếng Việt đã có profile mà corpus chưa đủ thì vẫn cho điểm với ±25/±10; "
+            "ngôn ngữ khác phải qua `05d` trước |",
+            flat("docs/SCORING.md"),
+        )
+
+    def test_scoring_skill_does_not_score_without_a_profile(self):
+        self.assertIn(
+            "trả `insufficient_calibration`, `S=null`, `C=null`, `confidence=low`, không action band, "
+            "không gọi `score_evidence`",
+            flat("skills/05-forensics/05b-scoring/SKILL.md"),
+        )
+
+    def test_reference_defines_what_counts_as_a_profile(self):
+        self.assertIn(
+            "Bài tiếng Việt: hồ sơ thể loại trong `shared/genres/`. Ngôn ngữ khác: profile đã qua "
+            "`05d-calibration`, có biên độ do bước đó cấp và ghi `calibrated: true`; corpus còn ít thì giữ biên rộng "
+            "(tới ±25/±10) và nói rõ ở `limitations[]`.",
+            flat("skills/05-forensics/references/09-agent-first-scoring.md"),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
