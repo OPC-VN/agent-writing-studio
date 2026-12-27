@@ -64,5 +64,89 @@ class WorkflowAssetTests(unittest.TestCase):
             self.assertIn(expected, names)
 
 
+class TrimmedForensicsTests(unittest.TestCase):
+    """Đoạn đã rút của trục 5 còn chở luật: ghim nguyên câu, ở đúng tài liệu."""
+
+    FOLDER = "skills/05-forensics/"
+
+    def flat(self, relative):
+        return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+
+    def assert_kept(self, relative, *sentences):
+        text = self.flat(relative)
+        for sentence in sentences:
+            with self.subTest(path=relative, sentence=sentence[:40]):
+                self.assertIn(sentence, text)
+
+    def test_the_router_says_when_to_open_the_signal_file_and_citation_documents(self):
+        self.assert_kept(
+            self.FOLDER + "SKILL.md",
+            "Ngoài `extract.py`, script `counters.py` và `report.py` là tùy chọn **sau** bản đọc mù.",
+            "Có thì mở: [số đếm](references/02-vietnamese-signals.md), [metadata](references/04-forensics-file.md), "
+            "[nguồn cần tra](references/05-citation-verification.md).",
+            "Số mâu thuẫn nhận định: đọc lại ngữ cảnh, hạ/rút finding; không lấy số đè nghĩa.",
+        )
+
+    def test_the_group_caps_are_written_in_one_reference_only(self):
+        folder = ROOT / self.FOLDER / "references"
+        found = [path.name for path in sorted(folder.glob("*.md"))
+                 if re.search(r"(?m)^(\| \*\*G\d ·.*\| \d+ \||### G\d ·.*tối đa \d+)",
+                              path.read_text(encoding="utf-8"))]
+        self.assertEqual(found, ["09-agent-first-scoring.md"])
+        self.assert_kept(
+            self.FOLDER + "references/02-vietnamese-signals.md",
+            "Trần và cách giảm điểm nằm ở [bảng điểm](09-agent-first-scoring.md).",
+            "**G5 · Lắp ráp** *không tính điểm* — chỉ để hỏi; **G6 · File** *không tính điểm* — ghi nhận.",
+        )
+
+    def test_the_signal_document_keeps_the_source_ratio_warning_and_the_command(self):
+        self.assert_kept(
+            self.FOLDER + "references/02-vietnamese-signals.md",
+            'python "<gốc_plugin>/skills/05-forensics/scripts/counters.py" <file>',
+            "⚠️ `sourced_ratio` là thước dễ báo oan nhất",
+            "Script cho một con số thừa nguồn từ tối đa 2 câu trước (`SOURCE_CARRY=2`, chọn tay từ **một** ca, "
+            "cần fixture để hiệu chuẩn)",
+            "câu bình luận số đã dẫn ở xa hơn vẫn bị tính là thiếu nguồn.",
+            "Mỗi lần siết một quy tắc để chống một lỗi phải chạy lại trên **văn bản tốt** xem có báo oan chiều "
+            "ngược không.",
+            "Với thể loại học thuật, **agent đọc trước, script kiểm sau** — không phải ngược lại.",
+            "**Chuẩn hoá Unicode NFC/NFD: ĐÃ BỊ BÁC BỎ.**",
+        )
+
+    def test_the_tone_counting_rule_lives_beside_the_counter(self):
+        source = (ROOT / self.FOLDER / "scripts/counters.py").read_text(encoding="utf-8")
+        note = source.split("def tone_marks(")[0].rsplit("# KIỂU BỎ DẤU", 1)[1].lower()
+        self.assertIn("âm tiết mở", note)
+        self.assertIn("`qu`", note)
+
+    def test_the_citation_document_keeps_the_licence_ban_and_tools_move_to_docs(self):
+        self.assert_kept(
+            self.FOLDER + "references/05-citation-verification.md",
+            "Hallucinator dùng giấy phép AGPL-3.0 — **không nhúng vào dịch vụ cho trường**.",
+        )
+        self.assert_kept(
+            "docs/CITATION-TOOLS.md",
+            "Số liệu chép từ bản tháng 8/2026, chưa kiểm lại; đọc tài liệu hiện hành trước khi dùng.",
+            "| Hallucinator | 🔴 AGPL-3.0 |",
+            "**không nhúng vào dịch vụ cho trường**",
+            "**Bắt buộc API key từ 13.02.2026**",
+        )
+        for index in ("docs/index.md", "docs/index.vi.md"):
+            self.assert_kept(index, "(CITATION-TOOLS.md)")
+
+    def test_the_file_forensics_passages_and_the_audit_command_keep_their_limits(self):
+        self.assert_kept(
+            self.FOLDER + "references/04-forensics-file.md",
+            "### `docProps/app.xml` — `extract.py` đã đọc sẵn vào `meta.json`",
+            "`Company` (email và dãy số dài đã che một phần), `Template`.",
+            "Còn dùng được: **homoglyph Cyrillic** (`а е о р с х` trông y hệt Latin) — hiếm, có thì hỏi tác giả.",
+        )
+        self.assert_kept(
+            "commands/05-audit.md",
+            "Báo cáo phải nói rõ: trên văn của studio, `low_signal` mù là **kết quả kỳ vọng, không phải bằng "
+            "chứng**.",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

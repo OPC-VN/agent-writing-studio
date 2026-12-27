@@ -19,9 +19,10 @@ Nhưng nó **không bao giờ đủ để kết luận một mình**.
 
 Chỉ để hỏi, không nói ai viết.
 
-### `docProps/app.xml` — **`python-docx` KHÔNG expose**, phải mở ZIP bằng `zipfile` + `lxml`
+### `docProps/app.xml` — `extract.py` đã đọc sẵn vào `meta.json`
 
-Chứa `TotalTime` (Total Editing Time), `Words`, `Pages`, `Application`, `AppVersion`, `Company`, `Template`.
+Có `TotalTime` (Total Editing Time), `Words`, `Pages`, `Application`, `AppVersion`,
+`Company` (email và dãy số dài đã che một phần), `Template`.
 
 ---
 
@@ -91,12 +92,7 @@ Khung này bảo vệ cả hai phía — hãy trình bày theo hướng đó, kh
 
 ---
 
-## Ký tự lạ — phần lớn đã bị bác bỏ cho tiếng Việt
+## Ký tự lạ
 
-Quét vẫn rẻ nên cứ quét, nhưng **kỳ vọng thấp**: trong ca thật, NBSP · ZWSP · narrow-NBSP · em-dash ·
-curly quotes · soft hyphen đều **bằng 0** ở cả bài AI lẫn bài người. Đây là tín hiệu tiếng Anh,
-không chuyển sang tiếng Việt qua `.docx`.
-
-**Chuẩn hoá NFC/NFD: đã bị bác bỏ hoàn toàn** — Word tự chuẩn hoá NFC khi lưu, nên mọi `.docx` đều thuần NFC.
-
-Còn dùng được: **homoglyph Cyrillic** (`а е о р с х` trông y hệt Latin) — hiếm nhưng khi có thì rất đáng ngờ.
+Phần lớn đã bị bác bỏ cho tiếng Việt, xem `03-false-positive-guard.md` mục 6. Còn dùng được: **homoglyph
+Cyrillic** (`а е о р с х` trông y hệt Latin) — hiếm, có thì hỏi tác giả.

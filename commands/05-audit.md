@@ -40,8 +40,7 @@ Chuẩn mực thể loại nằm ở **mục §5** của `shared/genres/<thể-l
 
 Thiếu `sentences.json` thì sinh lại **trước khi** chọn chế độ. Có bản tự khai mà vẫn chạy `blind` thì báo cáo ghi rõ «chưa đối chiếu bản tự khai» và lý do.
 
-Trên văn đã đi qua chính studio này, `low_signal` ở chế độ mù là **kết quả kỳ vọng, không phải bằng
-chứng** — trục 2 tránh đúng danh mục mà trục 5 dùng để soi. Nói rõ điều đó trong báo cáo.
+Báo cáo phải nói rõ: trên văn của studio, `low_signal` mù là **kết quả kỳ vọng, không phải bằng chứng**.
 
 ## Đầu vào
 
