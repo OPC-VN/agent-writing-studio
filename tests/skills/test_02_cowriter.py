@@ -420,7 +420,7 @@ class AntiTemplateReferenceTests(unittest.TestCase):
             if path.name == "_schema.md":
                 continue
             text = path.read_text(encoding="utf-8")
-            # Hồ sơ `partial` chỉ có §5 (4 thể loại VN đặc thù): trục 2 không đọc chúng,
+            # Hồ sơ `partial` chỉ có §5 (4 thể loại VN đặc thù): trục 2 theo `write_with` của chúng,
             # nên chúng không khai anti_llm_defaults và không được tính vào phép gom này.
             if not re.search(r"(?m)^##\s+2\.\s", text):
                 continue

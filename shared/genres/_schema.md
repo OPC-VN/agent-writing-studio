@@ -26,9 +26,15 @@ Luật cứng:
 | Trạng thái | Nhận biết | Dùng được cho |
 |---|---|---|
 | `full` | có cả `## 1.` … `## 5.` | cả năm trục |
-| `partial` | **chỉ có** `## 5.` | riêng trục 5 (giám định) — dùng khi thể loại đã phải giám định thật nhưng chưa tới lượt soạn phần viết |
+| `partial` | **chỉ có** `## 5.` | trục 5 (giám định); trục 1–4 theo khoá `write_with` của nó — dùng khi thể loại đã phải giám định thật nhưng chưa tới lượt soạn phần viết |
 
 Không có tổ hợp nào khác hợp lệ. File có `## 3.` mà thiếu `## 1.` là lỗi, không phải "một phần".
+
+Hồ sơ một phần phải khai `write_with`: slug của một hồ sơ đầy đủ. Trục 1–4 chỉ đọc khoá đó, rồi dùng
+§1–§4 của hồ sơ được chỉ; dấu hiệu bình thường vẫn lấy ở §5 (`genre_baseline`) của chính thể loại.
+Trục nào dùng thay thì ghi lại: trục 1 ở `constraints[]` của `context.json`; trục 2 ở `self_checks[]`
+của `draft.meta.json` (`{"name": "write_with", "passed": true, "detail": "dùng §2 của <slug>"}`);
+trục 3 ở `limitations[]`; trục 4 ở `warnings[]`.
 
 ---
 
@@ -116,6 +122,7 @@ Trục 5 **tiền đăng ký** `must_have[]` trước khi đọc bài, và dùng
 |---|---|---|
 | `must_have` | list[{`level`, `statement`, `verify`}] | `level ∈ {core, minor}`; `verify` = cách kiểm cụ thể |
 | `genre_baseline` | {`normal_signals`: list[str]} | Tín hiệu là **bình thường** ở thể loại này → hạ, không phạt |
+| `write_with` | str | Chỉ hồ sơ một phần: slug hồ sơ đầy đủ mà trục 1–4 dùng thay |
 
 `genre_baseline` là hàng rào chống báo oan quan trọng nhất trong repo. Văn hành chính Việt Nam vốn
 công thức: mục "kết quả – tồn tại – phương hướng" và bộ ba song hành là văn phong **được dạy trong
@@ -182,4 +189,4 @@ nguồn không lệch nhau, và ghi tên tell trong `normal_signals` để ngư�
 là hồ sơ **viết** (đủ §1–§5, có `structures[].id = de_cuong` cho trục 2);
 `thesis-proposal.md` là hồ sơ **giám định** (`partial`, chỉ §5) và khai riêng thứ đề cương nghiên
 cứu sinh Việt Nam bắt buộc phải có — khoảng trống nghiên cứu nêu đích danh tác giả đi trước. Trục 5
-đọc hồ sơ `partial` khi bài được khai đúng thể loại đó; trục 1–4 không đọc file `partial` nào.
+đọc hồ sơ `partial` khi bài được khai đúng thể loại đó; trục 1–4 theo `write_with` của nó.

@@ -64,9 +64,9 @@ Ngoài 5 cột gốc, `shared/genres/` chứa thêm **thể loại Việt Nam đ
 là phôi của §5 các file này — v2 tách nó ra khỏi skill Y5 để cả Y2 (viết cho đủ) và Y3 (chấm cho đúng)
 cùng dùng.
 
-Bốn file đó ở trạng thái **`partial`**: chỉ có `## 5.`, dùng riêng cho trục 5. Đây là trạng thái hợp
-lệ do `_schema.md` khai, không phải file viết dở — trục 1–4 không đọc file `partial` nào. Cách soạn
-một hồ sơ mới: `docs/GENRES.md`.
+Bốn file đó ở trạng thái **`partial`**: chỉ có `## 5.`; trục 1–4 theo khoá `write_with` của nó. Đây là
+trạng thái hợp lệ do `_schema.md` khai, không phải file viết dở. Cách soạn một hồ sơ mới:
+`docs/GENRES.md`.
 
 ### Trạng thái 25 giao điểm
 

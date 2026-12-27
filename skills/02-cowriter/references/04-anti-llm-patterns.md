@@ -101,9 +101,10 @@ họ tell luôn bật. Ba hồ sơ mới của Phase 1b cho thấy rõ vì sao d
 tiểu thuyết thì thành lệnh cấm hư cấu.
 
 **Bốn thể loại VN đặc thù không có mặt ở đây.** `commentary`, `thesis-proposal`,
-`internship-report`, `teaching-initiative` là hồ sơ `partial` — chỉ có §5, dựng cho trục 5. Trục 2
-không đọc chúng và không được tự suy ra danh sách khuôn cho chúng; muốn viết bốn thể loại đó thì
-dùng hồ sơ đầy đủ gần nhất (`essay.md` hoặc `research.md`) và ghi rõ trong phạm vi.
+`internship-report`, `teaching-initiative` là hồ sơ `partial` — chỉ có §5; trục 2 theo `write_with` của
+chúng: dùng `§2` của hồ sơ đầy đủ đó và không được tự suy ra danh sách khuôn cho bốn thể loại này. Ghi vào
+`self_checks[]` của `draft.meta.json`:
+`{"name": "write_with", "passed": true, "detail": "dùng §2 của <slug>"}`.
 
 ## 4. Áp ở tầng nào
 

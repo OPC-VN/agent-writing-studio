@@ -64,7 +64,7 @@ The five stages are the **Y axis**, run in order. An exam essay and a novel chap
 same way, so the genre-specific part lives on the **X axis**: each genre is **one data file** in
 `shared/genres/`, not a separate skill. Nine genre profiles ship today (`essay`, `research`, `blog`,
 `journalism`, `novel` are `full`; `commentary`, `thesis-proposal`, `internship-report`,
-`teaching-initiative` are `partial` — audit section only). See [`docs/GENRES.md`](docs/GENRES.md).
+`teaching-initiative` are `partial` — only §5; axes 1–4 follow their `write_with` key). See [`docs/GENRES.md`](docs/GENRES.md).
 
 Axis 5 routes to four sub-skills inside `skills/05-forensics/`: `05a-reading` (blind sentence
 labelling), `05b-scoring` (S and C after the reading is locked), `05c-reporting` (Vietnamese report),

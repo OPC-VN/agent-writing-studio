@@ -22,7 +22,8 @@ Nên luật của repo là một câu:
 > **Thể loại là dữ liệu, skill là logic.**
 
 Một thể loại = **một file** `shared/genres/<slug>.md`, có đúng năm mục đánh số. Mục §1 dành cho trục
-1, §2 cho trục 2, và cứ thế. Trục *i* chỉ đọc mục §*i*. Thêm thể loại mới = thêm một file, không sửa
+1, §2 cho trục 2, và cứ thế. Trục *i* chỉ đọc mục §*i*. Hồ sơ một phần (`commentary`, `internship-report`,
+`teaching-initiative`, `thesis-proposal`) chỉ có §5; trục 1–4 theo khoá `write_with` của nó. Thêm thể loại mới = thêm một file, không sửa
 dòng code nào; và không skill nào được phép viết `if genre == "novel"`.
 
 Hợp đồng đầy đủ về hình dạng file nằm ở `shared/genres/_schema.md` — file đó là **luật**, tài liệu bạn
@@ -44,13 +45,14 @@ Mỗi mục §1…§5 gồm hai phần, và **cả hai đều bắt buộc**:
 | Trạng thái | Nhận biết | Dùng được cho |
 |---|---|---|
 | `full` | có đủ `## 1.` … `## 5.` | cả năm trục |
-| `partial` | **chỉ có `## 5.`** | riêng trục 5 (giám định) |
+| `partial` | **chỉ có `## 5.`** | trục 5 (giám định); trục 1–4 theo `write_with` |
 
 `partial` tồn tại vì một lý do thực tế: có những thể loại **đã phải giám định thật** trước khi ai kịp
 soạn phần viết cho chúng. Bốn thể loại Việt Nam đặc thù trong repo — `commentary`,
-`thesis-proposal`, `internship-report`, `teaching-initiative` — đang ở trạng thái này. Trục 1
-đến trục 4 **không đọc** file `partial` nào; chúng chỉ tồn tại để trục 5 có căn cứ hạ tín hiệu thay vì
-báo oan văn phong hành chính chuẩn.
+`thesis-proposal`, `internship-report`, `teaching-initiative` — đang ở trạng thái này. Chúng có để trục 5
+có căn cứ hạ tín hiệu thay vì báo oan văn phong hành chính chuẩn. Mỗi hồ sơ một phần khai
+`write_with` (slug một hồ sơ đầy đủ): trục 1–4 dùng §1–§4 của hồ sơ đó, dấu hiệu bình thường vẫn lấy ở §5
+của chính thể loại, và trục nào dùng thay thì ghi lại.
 
 Mọi tổ hợp khác đều là **lỗi**, không phải "một phần": một file có `## 3.` mà thiếu `## 1.` sẽ làm test
 đỏ. Lý do là hợp đồng phải đọc được bằng mắt — nhìn file là biết ngay trục nào dùng được.

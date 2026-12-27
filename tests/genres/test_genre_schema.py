@@ -322,5 +322,57 @@ class GenreSchemaTests(unittest.TestCase):
             )
 
 
+class PartialGenreWriteWithTests(unittest.TestCase):
+    """Hồ sơ một phần khai `write_with`: trục 1–4 dùng §1–§4 của hồ sơ đầy đủ đó."""
+
+    WRITE_WITH = {
+        "commentary": "essay",
+        "internship-report": "research",
+        "teaching-initiative": "research",
+        "thesis-proposal": "research",
+    }
+    # Câu cũ: nói các trục viết không đọc, hay chỉ trục 5 dùng hồ sơ một phần.
+    STALE = re.compile(
+        r"[Tt]rục (1[–-][34]|2|1 đến trục 4) không đọc"
+        r"|riêng (cho )?(trục 5|giám định|giai đoạn giám định)"
+        r"|chỉ dùng cho trục 5"
+        r"|audit section only"
+    )
+
+    def yaml_of(self, slug):
+        sections = split_sections((GENRES_DIR / f"{slug}.md").read_text(encoding="utf-8"))
+        return yaml.safe_load(YAML_BLOCK.findall(sections[5][1])[0])
+
+    def test_each_partial_profile_points_at_a_full_one(self):
+        self.assertEqual(set(self.WRITE_WITH), PARTIAL_GENRES)
+        for slug, target in self.WRITE_WITH.items():
+            with self.subTest(genre=slug):
+                self.assertEqual(self.yaml_of(slug).get("write_with"), target)
+                self.assertIn(target, FULL_GENRES)
+                self.assertTrue((GENRES_DIR / f"{target}.md").is_file())
+
+    def test_full_profiles_do_not_declare_it(self):
+        for slug in sorted(FULL_GENRES):
+            with self.subTest(genre=slug):
+                self.assertNotIn("write_with", self.yaml_of(slug))
+
+    def test_schema_doc_explains_the_key_and_where_the_choice_is_recorded(self):
+        doc = SCHEMA_DOC.read_text(encoding="utf-8")
+        for token in ("`write_with`", "`constraints[]`", "`self_checks[]`",
+                      "`limitations[]`", "`warnings[]`"):
+            with self.subTest(token=token):
+                self.assertIn(token, doc)
+
+    def test_no_document_still_says_the_writing_axes_skip_partial_profiles(self):
+        paths = [ROOT / "README.md", ROOT / "README.vi.md"]
+        for folder in ("shared", "docs", "skills"):
+            paths += sorted((ROOT / folder).rglob("*.md"))
+        for path in paths:
+            text = " ".join(path.read_text(encoding="utf-8").replace("*", "").split())
+            with self.subTest(path=path.relative_to(ROOT).as_posix()):
+                found = self.STALE.search(text)
+                self.assertIsNone(found, found and found.group(0))
+
+
 if __name__ == "__main__":
     unittest.main()

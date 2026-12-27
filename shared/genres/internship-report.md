@@ -4,8 +4,9 @@
 
 **Hồ sơ một phần (`partial`): chỉ có §5.** Thể loại này đã phải giám định thật trước khi tới lượt
 soạn phần viết, nên hồ sơ chỉ khai thứ trục 5 cần: yêu cầu bắt buộc của thể loại và các tín hiệu là
-văn phong chuẩn. Trục 1–3 không đọc file này; trục 4 chỉ đọc `§5 genre_baseline` dưới đây qua
-`polish_check.py`, để không báo oan các cột counter ở thể loại này.
+văn phong chuẩn. Trục 1–4 theo khoá `write_with` ở cuối mục 5: dùng
+§1–§4 của `research.md`. Dấu hiệu bình thường vẫn lấy ở `§5 genre_baseline` dưới đây (trục 4 đọc nó qua
+`polish_check.py`, để không báo oan các cột counter ở thể loại này).
 
 Phạm vi: báo cáo thực tập, báo cáo kiến tập, nhật ký thực tập có phần tổng kết. Nguồn của mục dưới
 đây là bảng "thể loại bắt buộc có gì" ở `skills/05-forensics/references/01-rubric-5-axes.md` trục 4.
@@ -83,4 +84,5 @@ genre_baseline:
     - "Lời cảm ơn và câu kết bày tỏ quyết tâm (T25): quy ước của thể loại, giữ mục và chỉ thay nội dung rỗng"
     - "Đoạn giới thiệu lịch sử hình thành đơn vị chép gần nguyên văn từ hồ sơ hoặc trang tin của đơn vị: mẫu báo cáo yêu cầu phần này và sinh viên được phép chép có dẫn nguồn"
     - "Các mục lặp lại giống nhau giữa mọi báo cáo cùng trường: mẫu do khoa phát"
+write_with: research
 ```

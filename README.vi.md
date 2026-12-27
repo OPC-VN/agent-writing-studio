@@ -93,7 +93,7 @@ Nếu tách thành 25 skill thì:
 - thêm một thể loại mới nghĩa là viết thêm 5 skill.
 
 Vậy nên: **thể loại là dữ liệu, skill là logic.** Mỗi thể loại là **một file Markdown** trong
-`shared/genres/` có đúng năm mục đánh số — mục §1 cho giai đoạn 1, §2 cho giai đoạn 2, và cứ thế.
+`shared/genres/`; hồ sơ đầy đủ có đúng năm mục đánh số — mục §1 cho giai đoạn 1, §2 cho giai đoạn 2, và cứ thế.
 Giao điểm (giai đoạn *i*, thể loại *j*) = skill *i* đọc mục §*i* của file thể loại *j*. Thêm thể loại
 mới = thêm **một file**, không sửa dòng code nào. Không skill nào được phép viết `if genre == "novel"`.
 
@@ -121,8 +121,8 @@ Chín skill, **không có** router tổng — router chỉ nên xây khi năm tr
 
 ### Chín hồ sơ thể loại
 
-`full` = có đủ năm mục, dùng được cho cả năm trục. `partial` = **chỉ có §5**, dùng riêng cho giai
-đoạn giám định — đây là những thể loại đã phải giám định thật trước khi kịp soạn phần viết.
+`full` = có đủ năm mục, dùng được cho cả năm trục. `partial` = **chỉ có §5**; trục 1–4 theo khoá
+`write_with` của nó — đây là những thể loại đã phải giám định thật trước khi kịp soạn phần viết.
 
 | Hồ sơ | Trạng thái | Ghi chú |
 |---|---|---|
@@ -498,7 +498,7 @@ Cả repo này được thiết kế xung quanh hai con số đó.
 |---|---|
 | **trục** (Y1…Y5) | một trong năm giai đoạn quy trình; mỗi trục là một skill |
 | **hồ sơ thể loại** | file `shared/genres/<slug>.md` có 5 mục — dữ liệu về một loại hình viết |
-| **`full` / `partial`** | hồ sơ có đủ 5 mục / chỉ có §5 (dùng riêng cho giám định) |
+| **`full` / `partial`** | hồ sơ có đủ 5 mục / chỉ có §5 (trục 1–4 theo `write_with`) |
 | **S** | *điểm dấu hiệu*, thang 0–100: dấu hiệu trong bài **mạnh** đến đâu. **Không phải xác suất bài do AI viết** — không có mô hình xác suất nào phía sau |
 | **C** | *độ phủ*, tính bằng phần trăm: dấu hiệu **phủ bao nhiêu phần** nội dung. S cao C thấp = dấu hiệu dồn một chỗ; S thấp C cao = nhiều khả năng đang đo văn phong thể loại |
 | **`low_signal` / `worth_reviewing` / `priority_check`** | ba nhãn hành động theo S: không làm gì / giảng viên xem lại trong ngữ cảnh / mời trao đổi và xin bản nháp |

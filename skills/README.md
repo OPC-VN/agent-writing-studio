@@ -25,8 +25,8 @@ Vậy là **chín skill trong năm thư mục**.
 ## Điều quan trọng nhất về cách chúng hoạt động
 
 Không skill nào biết trước bạn đang viết thể loại gì. Kiến thức thể loại nằm ở **dữ liệu**, tại
-`shared/genres/<thể-loại>.md` — mỗi hồ sơ có đúng năm mục đánh số, và **trục *N* đọc mục §*N*** của
-hồ sơ đó. Trục 3 chấm bài luận thì đọc §3 của `essay.md`; chấm chương tiểu thuyết thì đọc §3 của
+`shared/genres/<thể-loại>.md` — mỗi hồ sơ đầy đủ có đúng năm mục đánh số, và **trục *N* đọc mục §*N*** của
+hồ sơ đó. Hồ sơ một phần (`commentary`, `internship-report`, `teaching-initiative`, `thesis-proposal`) chỉ có §5; trục 1–4 theo khoá `write_with` của nó. Trục 3 chấm bài luận thì đọc §3 của `essay.md`; chấm chương tiểu thuyết thì đọc §3 của
 `novel.md`. Cùng một quy trình, khác bộ tiêu chí.
 
 Nên: thêm một thể loại mới = thêm **một file** trong `shared/genres/`, không sửa skill nào cả.
