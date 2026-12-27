@@ -145,15 +145,15 @@ Toàn bộ câu hỏi dưới đây là tự soạn cho tiếng Việt.
 - **Đầu ra:** `findings[]` cho đoạn rỗng, `suggested_fix` là gộp hoặc xoá.
 - **Cạm bẫy — vùng không được chạm:** (1) mọi phần mà `structures[]` ở §2 của hồ sơ thể loại đặt tên
   là tóm tắt, kết luận, chốt hay kiến nghị — lặp là **chức năng** của các phần đó; (2) câu chốt cuối
-  đoạn (Link trong PEEL, xem `vi-ai-tells.json` T31/T34); (3) lặp mà `genre_baseline` ở §5 khai là
+  đoạn (Link trong PEEL, xem `vi-ai-tells.json` T31); (3) lặp mà `genre_baseline` ở §5 khai là
   bình thường — ví dụ tóm tắt bài nghiên cứu lặp gần nguyên văn thân bài; (4) đoạn nhắc lại **có chủ
   ý** để nhấn. Lăng kính này chỉ được đề nghị xoá **đoạn thân**, không bao giờ đề nghị xoá phần kết cấu
   của thể loại. Đối chiếu `05-forensics/references/03-false-positive-guard.md` §2, §6.
 
 ## 12. `retention` — người đọc bỏ đọc ở đâu
 
-- **Đầu vào:** chân dung độc giả từ `context.json` nếu có; nếu không, giả định độc giả mặc định của
-  thể loại.
+- **Đầu vào:** chân dung độc giả đọc được ở lượt này (`context.json` chỉ đọc khi hồ sơ khai
+  `blind_referee: false`); không có thì giả định độc giả mặc định của thể loại.
 - **Câu hỏi:** Nếu độc giả này bỏ đọc, họ bỏ ở câu nào và vì sao?
 - **Bằng chứng cần:** vị trí cụ thể + lý do thuộc một trong bốn nhóm: chưa thấy lý do đọc tiếp · gặp
   thuật ngữ chưa được giải thích · đã đoán được phần còn lại · mất niềm tin vào tác giả.

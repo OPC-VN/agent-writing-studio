@@ -349,5 +349,42 @@ class SourceCheckScopeTests(unittest.TestCase):
                 self.assertRegex(near, "khi có bản tự khai|when there is a self-declaration")
 
 
+class SourceCheckBeforeTheEnvelopeTests(unittest.TestCase):
+    def reference(self, name):
+        return " ".join((REFERENCES / name).read_text(encoding="utf-8").split())
+
+    def test_skill_checks_sources_before_opening_the_envelope(self):
+        text = " ".join(skill_text().split())
+        self.assertLess(text.index("chạy lăng kính và rà dẫn nguồn"), text.index("phong bì rồi viết `must_fix`"))
+        self.assertIn("**Rà dẫn nguồn — bắt buộc, không phụ thuộc `lenses[]`**, trước khi mở phong bì.", text)
+        self.assertIn("bật `fallacy_scan` thì đọc [ngụy biện](references/02-fallacies-13-vi.md)", text)
+        step = self.reference("03-blind-referee.md")
+        step = step[step.index("### Bước 3"):step.index("### Bước 4")]
+        self.assertIn("Rà dẫn nguồn", step)
+        self.assertIn("trước khi mở phong bì", step)
+
+    def test_context_file_is_on_the_do_not_look_list_until_the_envelope(self):
+        text = self.reference("03-blind-referee.md")
+        banned = text[text.index("Cấm xem:"):text.index("### Bước 2")]
+        for needle in ("`context.json`", "`draft.meta.json`", "**không** mở phong bì sớm", "`limitations[]`"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, banned)
+
+    def test_nothing_else_reads_the_context_file_before_the_envelope(self):
+        lens = self.reference("01-lenses.md")
+        lens = lens[lens.index("## 12. `retention`"):]
+        self.assertIn("`context.json` chỉ đọc khi hồ sơ khai `blind_referee: false`", lens)
+        command = " ".join((ROOT / "commands/03-critique.md").read_text(encoding="utf-8").split())
+        self.assertIn("**chỉ mở ở bước 4**", command)
+        self.assertNotIn("barem và kỳ vọng độc giả nằm trong đó", command)
+
+    def test_small_text_defects_of_step_three_are_gone(self):
+        self.assertNotIn("T31/T34", self.reference("01-lenses.md"))
+        rubric = self.reference("04-rubric-samples.md")
+        self.assertNotIn("Phase 1b", rubric)
+        self.assertIn("Bốn mức band dưới đây lấy từ bản đăng lại, chưa đối chiếu với trang chính chủ; "
+                      "có barem của nhiệm vụ thì dùng barem đó.", rubric)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -27,8 +27,11 @@ Ba cơ chế, cơ chế nào cũng đủ để làm hỏng một lượt chấm:
 - chỗ nào phải đọc lại lần hai mới hiểu;
 - câu hỏi đầu tiên muốn hỏi tác giả.
 
-Được xem: bản thảo, đề bài hoặc barem thật (`rubric_source`), §3 của hồ sơ thể loại.
-Cấm xem: `draft.meta.json`, lịch sử hội thoại của trục 2, mọi lời dặn kiểu "chú ý đoạn X".
+Được xem: bản thảo, đề bài hoặc barem thật (`rubric_source`), §3 của hồ sơ thể loại, và tư liệu nguồn mà
+người dùng đưa thẳng cho lượt chấm.
+Cấm xem: `context.json`, `draft.meta.json`, lịch sử hội thoại của trục 2, mọi lời dặn kiểu "chú ý đoạn X".
+Thiếu chân dung độc giả hoặc tư liệu thì **không** mở phong bì sớm: `retention` dùng độc giả mặc định của thể
+loại, rà dẫn nguồn không suy đoán; cả hai ghi vào `limitations[]`.
 
 ### Bước 2 — Chấm từng tiêu chí
 
@@ -43,7 +46,8 @@ chuyện văn trơn tru đang gánh cho lập luận yếu, đúng thứ repo n�
 
 Chạy đúng các `lenses[]` mà §3 bật, không hơn không kém, theo
 [`01-lenses.md`](01-lenses.md). Mỗi finding phải có vị trí, câu trích, bằng chứng, **phản
-chứng** và câu hỏi xác minh.
+chứng** và câu hỏi xác minh. Rà dẫn nguồn ([`06-source-check.md`](06-source-check.md)) bắt buộc, không phụ
+thuộc `lenses[]`, chạy xong ở bước này, trước khi mở phong bì.
 
 Vị trí neo bằng `sentence_id` của `sentences.json` **do studio sinh** (`extract.py`), **không tự đếm
 câu**. Không có `sentences.json` thì xin sinh trước khi chấm; sinh

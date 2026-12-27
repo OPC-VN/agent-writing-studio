@@ -15,13 +15,13 @@ Chấm theo `§3`. Đọc [kiểm chứng và phiên bản](references/07-review
    **barem của nhiệm vụ thắng hồ sơ**; ghi vào `rubric_source`.
    Xem [barem mẫu](references/04-rubric-samples.md). Không có hồ sơ đầy đủ thì theo `write_with`,
    không khớp thể loại nào thì lấy hồ sơ gần nhất; ghi `limitations[]`.
-2. **Chấm mù, bốn bước, đúng thứ tự:** đọc trôi → chấm từng tiêu chí → chạy lăng kính → mở phong bì
-   rồi viết `must_fix`. Không xem `draft.meta.json` và không nhận câu hỏi mớm trước khi chấm xong.
+2. **Chấm mù, bốn bước, đúng thứ tự:** đọc trôi → chấm từng tiêu chí → chạy lăng kính và rà dẫn nguồn → mở
+   phong bì rồi viết `must_fix`. Không xem `draft.meta.json` và không nhận câu hỏi mớm trước khi chấm xong.
    Xem [chấm mù](references/03-blind-referee.md).
-3. **Chạy lăng kính.** Đúng những lăng kính `lenses[]` bật, không hơn không kém; chạy thừa hay thiếu
-   đều ghi vào `limitations[]`. Xem [lăng kính](references/01-lenses.md) và
+3. **Trong bước lăng kính:** đúng những lăng kính `lenses[]` bật, không hơn không kém; chạy thừa hay thiếu
+   đều ghi vào `limitations[]`. Xem [lăng kính](references/01-lenses.md); bật `fallacy_scan` thì đọc
    [ngụy biện](references/02-fallacies-13-vi.md).
-4. **Rà dẫn nguồn — bắt buộc, không phụ thuộc `lenses[]`.** Xem
+4. **Rà dẫn nguồn — bắt buộc, không phụ thuộc `lenses[]`**, trước khi mở phong bì. Xem
    [rà dẫn nguồn](references/06-source-check.md).
 5. **Xuất file.** `critique.json` theo `shared/schemas/critique.schema.json`.
 
@@ -29,8 +29,7 @@ Chấm theo `§3`. Đọc [kiểm chứng và phiên bản](references/07-review
 
 - **Văn trơn tru không phải lập luận tốt.** Câu đẹp mà không thêm thông tin vẫn là câu yếu; điểm
   ngôn ngữ cao không được kéo điểm logic hay bằng chứng lên. Đây là luật số một của trục này.
-- **Chấm riêng từng tiêu chí; không có điểm tổng.** Cộng gộp che mất chỗ ngôn ngữ đang gánh cho lập
-  luận yếu.
+- **Chấm riêng từng tiêu chí; không có điểm tổng.**
 - **Trưng `evidence` và trả lời `question` trước khi cho điểm**, không phải sau.
 - **Không có bằng chứng thì không có finding.** Bằng chứng là thứ trích được, đếm được hoặc đối chiếu
   được; cảm giác "đoạn này yếu" thì chưa.

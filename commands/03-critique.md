@@ -1,5 +1,5 @@
 ---
-description: Axis 3 — score a draft per criterion against the genre rubric, with quotable evidence and no total score
+description: "Use when a draft needs scoring or critique before editing: axis 3 scores each criterion against the genre rubric with quotable evidence and no total score"
 argument-hint: [slug ca, hoặc đường dẫn file cần chấm]
 ---
 
@@ -20,7 +20,8 @@ vào đường trả về. Chế độ mặc định của xưởng dùng `./wor
 
 - `draft.md` (hoặc file người dùng đưa thẳng) — **bắt buộc**;
 - `sentences.json` — **bắt buộc** để neo mọi nhận xét vào `sentence_id`;
-- `context.json` — nên có: barem và kỳ vọng độc giả nằm trong đó.
+- `context.json` — nên có, nhưng **chỉ mở ở bước 4**, sau khi chấm xong (trừ hồ sơ khai `blind_referee: false`);
+  barem thật của nhiệm vụ thì nhận riêng (`rubric_source`).
 
 Thiếu `draft.md` thì dừng, kèm lệnh sinh ra nó (`/agent-writing-studio:02-draft <slug>`). Thiếu `sentences.json`,
 hoặc văn bản cần đọc khác bản đã sinh ra nó, thì sinh lại bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <ca>` và **nói rõ đã sinh**; không tự đếm câu.

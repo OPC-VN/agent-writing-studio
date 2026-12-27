@@ -25,7 +25,8 @@ Hệ quả thứ hai: **không được thêm tiêu chí sau khi đã thấy l�
 ## Nguồn 1 — IELTS Writing Task 2, tiêu chí Task Response, band 5–8
 
 **Nguồn:** *IELTS Writing Band Descriptors: Task 2 (public version)*, UCLES. Bản public version là
-tài liệu công khai cho thí sinh; bản đầy đủ dùng cho giám khảo không được phát hành.
+tài liệu công khai cho thí sinh; bản đầy đủ dùng cho giám khảo không được phát hành. Bốn mức band dưới đây lấy từ
+bản đăng lại, chưa đối chiếu với trang chính chủ; có barem của nhiệm vụ thì dùng barem đó.
 
 Bốn tiêu chí của Task 2 là Task response · Coherence and cohesion · Lexical resource · Grammatical
 range and accuracy. Ở đây chỉ lấy **Task response**, vì đó là tiêu chí trả lời đúng câu hỏi mà trục 3
@@ -86,7 +87,7 @@ gia cũng đã tách "viết đúng khuôn" khỏi "có gì của mình" — và
 là chỗ trục 3 và trục 5 gặp nhau mà không cần nói gì về nguồn gốc văn bản: một bài không có gì của
 người viết bị mất điểm ở tiêu chí đã có sẵn trong barem, không cần ai đi chứng minh nó do máy viết.
 
-**Map vào `criteria[]`** cho hồ sơ nghị luận xã hội (sẽ soạn ở Phase 1b):
+**Map vào `criteria[]`** khi chấm nghị luận xã hội theo barem này:
 
 ```yaml
 - id: xac_dinh_van_de
