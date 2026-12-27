@@ -11,7 +11,7 @@ Trục này không viết bài. Ghi `writing_mode` (author-only giữ bản gố
 
 ## Quy trình
 
-1. **Chọn hồ sơ thể loại.** Người dùng khai, hoặc hỏi. Đọc `§1`: `required_inputs`,
+1. **Chọn hồ sơ thể loại.** Người dùng khai, hoặc hỏi. Đọc `§1` (thiếu: theo `write_with`): `required_inputs`,
    `intent_questions[]`, `audience_fields[]`, `stop_if_missing[]`.
 2. **Phỏng vấn bốn lượt** — nguyên văn đề bài → từng câu trong `intent_questions[]` → lõi một câu
    → ràng buộc. Xem [phỏng vấn bối cảnh](references/01-brief-interview.md).

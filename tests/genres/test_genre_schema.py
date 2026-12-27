@@ -337,6 +337,7 @@ class PartialGenreWriteWithTests(unittest.TestCase):
         r"|riêng (cho )?(trục 5|giám định|giai đoạn giám định)"
         r"|chỉ dùng cho trục 5"
         r"|audit section only"
+        r"|\(axis 5 only\)|\(chỉ trục 5\)"
     )
 
     def yaml_of(self, slug):
@@ -364,7 +365,7 @@ class PartialGenreWriteWithTests(unittest.TestCase):
                 self.assertIn(token, doc)
 
     def test_no_document_still_says_the_writing_axes_skip_partial_profiles(self):
-        paths = [ROOT / "README.md", ROOT / "README.vi.md"]
+        paths = [ROOT / name for name in ("README.md", "README.vi.md", "GUIDE.md", "GUIDE.vi.md")]
         for folder in ("shared", "docs", "skills"):
             paths += sorted((ROOT / folder).rglob("*.md"))
         for path in paths:
@@ -372,6 +373,28 @@ class PartialGenreWriteWithTests(unittest.TestCase):
             with self.subTest(path=path.relative_to(ROOT).as_posix()):
                 found = self.STALE.search(text)
                 self.assertIsNone(found, found and found.group(0))
+
+
+class WriteWithReachesEveryWritingStepTests(unittest.TestCase):
+    """Hồ sơ một phần chỉ dùng được khi từng bước viết biết theo `write_with`."""
+
+    def test_every_writing_step_names_the_key(self):
+        for relative in ("skills/01-context-architect/SKILL.md", "skills/02-cowriter/SKILL.md",
+                         "skills/03-critique/SKILL.md",
+                         "skills/04-humanizer/references/02-protected-zones.md"):
+            with self.subTest(file=relative):
+                self.assertIn("`write_with`", (ROOT / relative).read_text(encoding="utf-8"))
+
+    def test_the_editing_step_points_at_the_section_that_names_it(self):
+        skill = (ROOT / "skills/04-humanizer/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("thiếu `§4`: `references/02` mục 2", skill)
+        zones = (ROOT / "skills/04-humanizer/references/02-protected-zones.md").read_text(encoding="utf-8")
+        second = zones[zones.index("## 2. "):zones.index("## 3. ")]
+        self.assertIn("`write_with`", second)
+
+    def test_the_new_genre_checklist_asks_for_the_key(self):
+        self.assertIn("- [ ] Hồ sơ `partial` khai `write_with` trỏ một hồ sơ `full`.",
+                      (ROOT / "docs/GENRES.md").read_text(encoding="utf-8"))
 
 
 class BorrowedProfileRuleTests(unittest.TestCase):

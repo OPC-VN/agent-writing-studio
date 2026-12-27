@@ -278,6 +278,7 @@ nghiên cứu sinh Việt Nam bắt buộc phải có.
 - [ ] Văn xuôi giải thích còn nguyên, không bị lược vì "máy không đọc".
 - [ ] Không có code, không có nhánh điều kiện, không mô tả quy trình trong hồ sơ thể loại.
 - [ ] `default_structure` là một `id` có thật trong `structures`.
+- [ ] Hồ sơ `partial` khai `write_with` trỏ một hồ sơ `full`.
 - [ ] `lenses[]` là tập con của danh mục 13 lăng kính ở `_schema.md` mục 3.
 - [ ] `tell_families[]` chỉ chứa mã có thật trong `shared/rules/vi-ai-tells.json`.
 - [ ] Mọi `verify` của `must_have` là **thao tác kiểm được**, không phải cảm nhận.

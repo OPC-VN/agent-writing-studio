@@ -54,4 +54,4 @@ Chấm theo `§3`. Đọc [kiểm chứng và phiên bản](references/07-review
 
 ## Bàn giao
 
-`critique.json` là đầu vào của trục 4 khi người viết muốn sửa.
+`critique.json` là đầu vào của trục 4 khi người viết muốn sửa, kèm nguyên `limitations[]`.

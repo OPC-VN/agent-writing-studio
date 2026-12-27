@@ -14,7 +14,7 @@ Thiếu `context.json` hợp lệ hoặc còn `intent.unresolved[]` thì từ ch
 
 1. **Nạp, đúng thứ tự:** `context.json` — luận đề, độc giả, `constraints[]`, `brain_pointers[]`
    (con trỏ — đọc tài liệu gốc, tính từ `WRITING_STUDIO_KNOWLEDGE`) → `§2` của
-   `shared/genres/<genre>.md`: `structures[]`, `default_structure`, `anti_llm_defaults[]`,
+   `shared/genres/<genre>.md` (thiếu: theo `write_with`): `structures[]`, `default_structure`, `anti_llm_defaults[]`,
    `outline_depth`, `outline_layers[]` → writer profile ở `writer_profile_ref` nếu có. Hồ sơ
    `status: draft` (dưới ba bài) vẫn dùng được nhưng chỉ như gợi ý: không ép câu theo
    `fingerprint` của nó, và `profile_used` khai đúng như vậy.

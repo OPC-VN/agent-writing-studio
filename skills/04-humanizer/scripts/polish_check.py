@@ -174,7 +174,7 @@ def genre_normal_signals(genre, genres_dir=GENRES_DIR):
         if not block:
             return None
         signals = re.search(
-            r"(?ms)^genre_baseline:\s*\n\s+normal_signals:\s*\n((?:\s+-\s.*\n?)+)", block.group(1)
+            r"(?m)^genre_baseline:[^\S\n]*\n[^\S\n]+normal_signals:[^\S\n]*\n((?:[^\S\n]+-\s.*\n?)+)", block.group(1)
         )
         if not signals:
             return []

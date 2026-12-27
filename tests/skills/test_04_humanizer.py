@@ -20,6 +20,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILL = ROOT / "skills/04-humanizer/SKILL.md"
@@ -581,6 +583,22 @@ class PolishCheckTests(unittest.TestCase):
             "Nếu danh mục tell đã phủ cả TEMPLATES thì test này phải được viết lại, "
             "không phải xoá: điểm cần khoá là §5 vẫn được đọc",
         )
+
+    def test_section_five_signals_are_exactly_the_yaml_list(self):
+        genres = ROOT / "shared/genres"
+        slugs = sorted(path.stem for path in genres.glob("*.md") if path.stem != "_schema")
+        self.assertEqual(len(slugs), 9)
+        for slug in slugs:
+            text = (genres / f"{slug}.md").read_text(encoding="utf-8")
+            section = text[re.search(r"(?m)^## 5\.", text).end():]
+            block = re.search(r"(?ms)^```yaml\n(.*?)^```", section).group(1)
+            expected = len(yaml.safe_load(block)["genre_baseline"]["normal_signals"])
+            with self.subTest(genre=slug, newline="LF"):
+                self.assertEqual(len(self.module.genre_normal_signals(slug)), expected)
+            with tempfile.TemporaryDirectory() as folder:
+                (Path(folder) / f"{slug}.md").write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
+                with self.subTest(genre=slug, newline="CRLF"):
+                    self.assertEqual(len(self.module.genre_normal_signals(slug, Path(folder))), expected)
 
     def test_missing_genre_profile_is_reported_as_unknown_not_as_no_baseline(self):
         self.assertIsNone(self.module.genre_normal_signals("khong-co-the-loai-nay"))
