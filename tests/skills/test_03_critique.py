@@ -293,6 +293,16 @@ class BlindRefereeTests(unittest.TestCase):
 
 
 class RubricReferenceTests(unittest.TestCase):
+    def test_skill_says_when_the_two_large_references_are_opened(self):
+        flat = " ".join(skill_text().split())
+        for sentence in (
+            "Có barem thật, đề IELTS/THPT, luận văn/khoá luận/đồ án mới mở "
+            "[barem mẫu](references/04-rubric-samples.md).",
+            "bật `fallacy_scan` thì đọc [ngụy biện](references/02-fallacies-13-vi.md).",
+        ):
+            with self.subTest(sentence=sentence[:30]):
+                self.assertIn(sentence, flat)
+
     def test_rubric_reference_names_its_three_real_sources(self):
         text = (REFERENCES / "04-rubric-samples.md").read_text(encoding="utf-8")
         for source in ("IELTS", "nghị luận xã hội", "23/2021/TT-BGDĐT"):

@@ -142,11 +142,18 @@ METHOD_FILES = {
     "skills/02-cowriter/references/02-revise-evaluate-keep-loop.md": (
         "Sơ đồ ba bước là kiến thức chung của ngành, viết lại bằng lời của repo.",
     ),
+    "skills/03-critique/references/01-lenses.md": (),
+    "skills/03-critique/references/02-fallacies-13-vi.md": (
+        "Chỉ tên 13 loại là thuật ngữ chung của logic học; định nghĩa, ví dụ và phản chứng tự biên bằng tiếng Việt.",
+    ),
+    "skills/03-critique/references/03-blind-referee.md": (),
 }
 
 # Skill đã rút gọn thì không còn lời kể lịch sử của xưởng.
-NARRATIVE_FREE_DIRS = ("skills/01-context-architect", "skills/02-cowriter")
-HISTORY_NARRATIVE = re.compile(r"Phase \d|lượt vá|cổng cũ|\b[Cc]a 20\d\d-", re.IGNORECASE)
+NARRATIVE_FREE_DIRS = ("skills/01-context-architect", "skills/02-cowriter", "skills/03-critique")
+HISTORY_NARRATIVE = re.compile(
+    r"Phase \d|lượt vá|cổng cũ|\b[Cc]a 20\d\d-|plan\.md|lượt tìm trên|\(rà \d\d/\d\d/\d{4}\)", re.IGNORECASE
+)
 
 
 class TrimmedSkillTests(unittest.TestCase):
@@ -188,6 +195,26 @@ class TrimmedSkillTests(unittest.TestCase):
                 "và chưa mục nào được xác nhận — dùng để **nhận ra khuôn khi mình sắp viết nó**, không dùng để "
                 "buộc tội văn bản của ai.",
                 "không được tự suy ra danh sách khuôn cho bốn thể loại này.",
+            ),
+        })
+        critique = "skills/03-critique/references/"
+        kept.update({
+            critique + "01-lenses.md": "Dành riêng cho truyện dài kỳ.",
+            critique + "03-blind-referee.md": (
+                "Luật gốc: **người chấm không được nhận câu hỏi mớm, và không được biết phần nào do máy viết, "
+                "trước khi chấm xong.** Đây là luật quan trọng nhất của trục 3; hồ sơ thể loại bật nó bằng "
+                "`blind_referee: true` ở §3."
+            ),
+            critique + "04-rubric-samples.md": (
+                "Bốn mức band dưới đây lấy từ bản đăng lại, chưa đối chiếu với trang chính chủ; có barem của "
+                "nhiệm vụ thì dùng barem đó.",
+                "- **IELTS:** đọc từ bản đăng lại, chưa đối chiếu trên tên miền chính chủ.",
+                "- **Nghị luận xã hội THPT:** chưa có số điểm từng tiêu chí; đọc đáp án chính thức của năm đang "
+                "dùng trước khi ghi số.",
+                "- **Luận văn:** các con số của Thông tư 23/2021/TT-BGDĐT đọc qua bản tổng hợp, chưa đọc nguyên "
+                "văn điều khoản.",
+                "Chưa đối chiếu nguồn gốc thì không xoá các dòng này và không tự ghi số điểm.",
+                "với luận văn, khoá luận và đồ án, **hỏi phiếu chấm trước**.",
             ),
         })
         for name, sentences in kept.items():

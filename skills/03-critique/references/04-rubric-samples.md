@@ -1,9 +1,5 @@
 # Barem mẫu — ba nguồn thật và cách nạp vào `criteria[]`
 
-File này **tự soạn**, không chưng cất từ repo nào. Lý do: năm lượt tìm trên GitHub không ra bộ barem
-tiếng Việt nào dùng được (xem `plan.md` §0 Q3). Ô này trống trên GitHub, nên nguồn phải lấy từ **barem
-thật đang được dùng để chấm người thật**.
-
 ## Luật nền: barem của nhiệm vụ thắng hồ sơ thể loại
 
 Ghi ở dòng đầu `shared/genres/essay.md` và áp cho mọi thể loại: nếu đề bài, hướng dẫn chấm hoặc quy
@@ -71,7 +67,7 @@ nghiệp THPT. Từ chương trình 2018, phần Viết gồm một câu viết 
 
 Điều lấy được là **bộ tiêu chí thành phần**, ổn định qua nhiều năm và qua cả hai chương trình.
 **Cố ý không ghi điểm của từng tiêu chí**: số điểm chưa đọc được nguyên văn trong phiên soạn (xem
-bảng *Mức xác minh* cuối file). Ai cần số thì mở đáp án chính thức của đúng năm đang chấm rồi ghi
+mục *Chưa xác minh* cuối file). Ai cần số thì mở đáp án chính thức của đúng năm đang chấm rồi ghi
 vào `rubric_source`; đừng lấy số từ trí nhớ hay từ bài giải mẫu trên mạng.
 
 | Tiêu chí trong hướng dẫn chấm | Nó thật sự kiểm cái gì |
@@ -113,7 +109,7 @@ người viết bị mất điểm ở tiêu chí đã có sẵn trong barem, kh
 Điều quan trọng nhất rút ra **không phải** một bộ tiêu chí, mà là chỗ thẩm quyền nằm ở đâu: quy chế
 đặt khung — hội đồng đánh giá có ít nhất 5 thành viên trong đó 2 uỷ viên phản biện, điểm luận văn là
 trung bình cộng của các thành viên có mặt theo thang 10, đạt khi ≥ 5,5 (các con số này đọc qua bản
-tổng hợp, **chưa đối chiếu nguyên văn điều khoản** — xem bảng cuối file) — còn **tiêu chí và quy trình
+tổng hợp, **chưa đối chiếu nguyên văn điều khoản** — xem mục cuối file) — còn **tiêu chí và quy trình
 đánh giá chi tiết do quy chế của từng cơ sở đào tạo quy định**.
 
 **Điều đáng học nhất:** đây là bằng chứng cấp quy phạm cho luật "barem của nhiệm vụ thắng hồ sơ". Ở
@@ -143,16 +139,13 @@ với luận văn, khoá luận và đồ án, **hỏi phiếu chấm trước**
 
 ---
 
-## Mức xác minh của ba nguồn *(rà 30/08/2026)*
+## Chưa xác minh
 
-| Nguồn | Đã xác minh trong phiên này | Chưa xác minh |
-|---|---|---|
-| IELTS Task 2, Task Response band 5–8 | Đọc được nguyên văn bốn mức từ bản PDF *public version* của UCLES | Bản PDF đọc được là bản đăng lại trên một trang bên thứ ba; trang `ielts.org` truy cập trong phiên không hiển thị phần mô tả band. Nội dung khớp với bản public version, nhưng **chưa đối chiếu được trực tiếp trên tên miền chính chủ** |
-| Nghị luận xã hội THPT | Cấu trúc phần Viết và **tên** các tiêu chí thành phần | **Số điểm cụ thể của từng tiêu chí thành phần chưa đọc được nguyên văn**; vì vậy file này cố ý không ghi con số điểm nào. Cần đọc lại đáp án chính thức của năm đang dùng trước khi ghi số |
-| Tiêu chí luận văn | Khung của Thông tư 23/2021/TT-BGDĐT: hội đồng ≥ 5 thành viên, 2 phản biện, thang 10, đạt ≥ 5,5, tiêu chí chi tiết do cơ sở đào tạo quy định | Đọc qua bản tổng hợp của trang luật, **chưa đọc nguyên văn điều khoản**. Nội dung phiếu chấm của từng trường không thuộc phạm vi kiểm được ở đây |
+- **IELTS:** đọc từ bản đăng lại, chưa đối chiếu trên tên miền chính chủ.
+- **Nghị luận xã hội THPT:** chưa có số điểm từng tiêu chí; đọc đáp án chính thức của năm đang dùng trước khi ghi số.
+- **Luận văn:** các con số của Thông tư 23/2021/TT-BGDĐT đọc qua bản tổng hợp, chưa đọc nguyên văn điều khoản.
 
-Ai cập nhật file này: giữ nguyên cột "chưa xác minh". Một barem ghi sai số điểm còn nguy hiểm hơn
-không có barem, vì nó trông như đã kiểm.
+Chưa đối chiếu nguồn gốc thì không xoá các dòng này và không tự ghi số điểm.
 
 ## Bài không khớp thể loại nào
 
