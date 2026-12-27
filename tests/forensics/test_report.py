@@ -449,6 +449,15 @@ class FabricationNeedsAHumanCheckTests(unittest.TestCase):
                 evidence["verdict"]["limitations"] = ["Chưa tra nguồn Z."]
                 self.assertIn("Chưa tra nguồn Z.", self.module.render(evidence))
 
+    def test_both_scores_say_when_they_are_not_calibrated(self):
+        for name, calibrated, suffix in (("chưa", False, ", chưa hiệu chỉnh"), ("đã", True, "")):
+            with self.subTest(case=name):
+                evidence = self.evidence("worth_reviewing")
+                evidence["verdict"]["review_priority_range"]["calibrated"] = calibrated
+                lines = self.module.render(evidence).split("\n")
+                self.assertIn(f"- **C — độ phủ dấu hiệu:** **8%** (khoảng 0–18%{suffix})", lines)
+                self.assertIn(f"- **Khoảng S:** 0–100, {'đã' if calibrated else 'chưa'} hiệu chỉnh", lines)
+
     def test_other_labels_are_not_affected(self):
         self.assertIn("worth\\_reviewing", self.module.render(self.evidence("worth_reviewing")))
 

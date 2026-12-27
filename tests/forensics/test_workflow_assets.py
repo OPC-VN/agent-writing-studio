@@ -83,7 +83,7 @@ class TrimmedForensicsTests(unittest.TestCase):
             self.FOLDER + "SKILL.md",
             "Ngoài `extract.py`, script là tùy chọn **sau** bản đọc mù: đếm lặp (`counters.py`), tính lại điểm "
             "(`05b`), dựng báo cáo (`report.py`).",
-            "Có số đếm, metadata hay nguồn cần tra, kể cả khi không chạy script, thì mở: "
+            "Có số đếm, metadata hay nguồn cần tra, kể cả khi không chạy script, sau khi khoá bản đọc, thì mở: "
             "[số đếm](references/02-vietnamese-signals.md), [metadata](references/04-forensics-file.md), "
             "[nguồn cần tra](references/05-citation-verification.md).",
             "Số mâu thuẫn nhận định: đọc lại ngữ cảnh, hạ/rút finding; không lấy số đè nghĩa.",

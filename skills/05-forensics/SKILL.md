@@ -7,16 +7,16 @@ description: Use when a document must be reviewed for possible AI-written or AI-
 
 Đọc trước, đếm sau. [Khóa bản đọc](references/06-final-reading.md) thành `reading.json` cho đúng bản giao. Không dùng kết quả để kết tội.
 
-## Định tuyến bắt buộc
+## Định tuyến
 
 Một lượt review đầy đủ **bắt buộc gọi ba sub-skill** đúng thứ tự, mở theo đường dẫn, không chờ harness tự dò:
 
-1. `05a-reading` — đọc ([SKILL.md](05a-reading/SKILL.md)).
+1. `05a-reading` — đọc mù ([SKILL.md](05a-reading/SKILL.md)).
 2. `05b-scoring` — chấm ([SKILL.md](05b-scoring/SKILL.md)).
-3. `05c-reporting` — viết ([SKILL.md](05c-reporting/SKILL.md)).
+3. `05c-reporting` — viết báo cáo ([SKILL.md](05c-reporting/SKILL.md)).
 
 Khi xây corpus, hiệu chỉnh ngưỡng, thêm ngôn ngữ hoặc đánh giá độ chính xác, dùng
-`05d-calibration` ([SKILL.md](05d-calibration/SKILL.md)) — không gọi trong lượt review thường.
+`05d-calibration` ([SKILL.md](05d-calibration/SKILL.md)); không gọi trong lượt review thường.
 
 ## Hai chế độ: có cả `draft.meta.json` và `sentences.json` thì `audit`, còn lại `blind`
 
@@ -43,10 +43,8 @@ phán xét — dùng `audit`.
   đã dùng AI.
 - Ngôn ngữ chưa hiệu chỉnh: vẫn phân tích định tính, không áp ngưỡng tiếng Việt.
 
-## Chế độ script
-
 Ngoài `extract.py`, script là tùy chọn **sau** bản đọc mù: đếm lặp (`counters.py`), tính lại điểm (`05b`), dựng báo cáo (`report.py`).
-Có số đếm, metadata hay nguồn cần tra, kể cả khi không chạy script, thì mở:
+Có số đếm, metadata hay nguồn cần tra, kể cả khi không chạy script, sau khi khoá bản đọc, thì mở:
 [số đếm](references/02-vietnamese-signals.md), [metadata](references/04-forensics-file.md),
 [nguồn cần tra](references/05-citation-verification.md). Số mâu thuẫn nhận định: đọc lại ngữ cảnh, hạ/rút
 finding; không lấy số đè nghĩa.

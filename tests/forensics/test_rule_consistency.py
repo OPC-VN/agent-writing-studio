@@ -391,6 +391,52 @@ class RegistrationAndScoreTableTests(unittest.TestCase):
                 self.assertNotRegex(text, r"hạ (nhãn|kết luận) một bậc")
 
 
+class KeptAntiFalseAccusationTests(unittest.TestCase):
+    """Luật chống kết tội oan phải còn nguyên câu ở đúng tệp đang chở nó."""
+
+    KEPT = {
+        "SKILL.md": ("Đọc trước, đếm sau.",),
+        "references/02-vietnamese-signals.md": (
+            "⚠️ **Không phân biệt được.** Giữ để tham khảo, không tính điểm |",
+            "Chưa đủ để nói mức nào là của máy.",
+        ),
+        "references/03-false-positive-guard.md": (
+            "Một bài mốc **không phải** phân bố. Không được nói \"phân vị\" khi chỉ có một bài.",
+            "danh mục đó chưa hiệu chuẩn. Không suy ra \"bài do người viết\".",
+            "Bản giao thiếu sidecar provenance là một **khiếm khuyết quy trình** đáng nêu trong báo cáo — nhưng vẫn "
+            "**không** phải bằng chứng về nguồn gốc.",
+        ),
+        "references/04-forensics-file.md": (
+            "Nhưng nó **không bao giờ đủ để kết luận một mình**.",
+            "Và nó **không phải** dấu hiệu AI.",
+        ),
+        "references/05-citation-verification.md": ("**`not_found` KHÔNG đồng nghĩa `bịa`.**",),
+        "references/10-report-template-and-fixes.md": (
+            "| S — Điểm nghi vấn | 58/100 | 33–83, chưa hiệu chỉnh |",
+            "| 17,5% | 7,5–27,5%, chưa hiệu chỉnh |",
+        ),
+    }
+    ROUTER_WORDS = (
+        "`05a-reading` — đọc mù (",
+        "`05b-scoring` — chấm (",
+        "`05c-reporting` — viết báo cáo (",
+        "kể cả khi không chạy script, sau khi khoá bản đọc, thì mở:",
+    )
+
+    def test_each_rule_is_still_stated(self):
+        for name, sentences in self.KEPT.items():
+            text = flat("skills/05-forensics/" + name)
+            for sentence in sentences:
+                with self.subTest(path=name, sentence=sentence[:40]):
+                    self.assertIn(sentence, text)
+
+    def test_router_says_blind_reading_comes_first(self):
+        text = flat("skills/05-forensics/SKILL.md")
+        for sentence in self.ROUTER_WORDS:
+            with self.subTest(sentence=sentence):
+                self.assertIn(sentence, text)
+
+
 class CalibrationProfileTextTests(unittest.TestCase):
     def test_label_table_says_when_there_is_no_score(self):
         self.assertIn(

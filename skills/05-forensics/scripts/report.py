@@ -287,10 +287,13 @@ def render(evidence: dict[str, Any]) -> str:
 
     coverage = verdict.get("ai_signal_coverage") or {}
     if coverage and not (unscored or no_score):
+        calibrated = (verdict.get("review_priority_range") or {}).get("calibrated")
         add(
             f"- **C — độ phủ dấu hiệu:** **{_inline(coverage.get('percent', '?'))}%** "
             f"(khoảng {_inline(coverage.get('low', '?'))}–"
-            f"{_inline(coverage.get('high', '?'))}%)"
+            f"{_inline(coverage.get('high', '?'))}%"
+            + ("" if calibrated is True else ", chưa hiệu chỉnh")
+            + ")"
         )
         add(
             f"- **Phép đếm C:** {_inline(coverage.get('flag_count', '?'))} FLAG + "

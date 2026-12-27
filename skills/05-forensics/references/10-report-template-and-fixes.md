@@ -26,8 +26,8 @@ Số câu «chưa đối chiếu được»: ... (liệt kê từng câu; sổ s
 
 | Chỉ số | Kết quả | Khoảng vận hành | Cách đọc |
 |---|---:|---:|---|
-| S — Điểm nghi vấn | 58/100 | 33–83 | Mức ưu tiên xem lại, không phải xác suất AI |
-| C — Tỷ lệ nội dung mang dấu hiệu AI | 17,5% | 7,5–27,5% | Độ phủ có trọng số của NOTE/FLAG |
+| S — Điểm nghi vấn | 58/100 | 33–83, chưa hiệu chỉnh | Mức ưu tiên xem lại, không phải xác suất AI |
+| C — Tỷ lệ nội dung mang dấu hiệu AI | 17,5% | 7,5–27,5%, chưa hiệu chỉnh | Độ phủ có trọng số của NOTE/FLAG |
 
 **Nhãn:** `worth_reviewing` · **Khuyến nghị:** đọc lại các đoạn F02, F04 trong ngữ cảnh; chưa thông báo tác giả.
 ```
