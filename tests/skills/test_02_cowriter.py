@@ -512,7 +512,7 @@ class FictionWordingTests(unittest.TestCase):
 
 
 THREE_LAYERS = re.compile(
-    r"(?i)(dàn ý|outline)(\s+đủ)?\W{0,4}(ba|3)[ -](tầng|lớp)|(ba|3)[ -](tầng|lớp)\W{0,4}(dàn ý|outline|→|->)"
+    r"(?i)(dàn ý|outline)(\s+(đủ|gồm|có|theo|với))?\W{0,4}(ba|3)[ -](tầng|lớp)|(ba|3)[ -](tầng|lớp)\W{0,4}(dàn ý|outline|→|->)"
     r"|(?<!\d\d-)(three|3)[- ](layer|tier|level)s?\W{0,3}outline|outline in (three|3) (layers|tiers|levels)")
 
 
@@ -528,14 +528,20 @@ class OutlineWordingAndGateTests(unittest.TestCase):
             paths += ROOT.glob(pattern)
         for path in paths:
             relative = path.relative_to(ROOT).as_posix()
-            if relative.endswith("01-corpus-log.md"):
-                continue  # sổ ghi việc đã làm, giữ nguyên chữ cũ
+            text = self.flat(relative)
+            if relative.endswith("05d-calibration/references/01-corpus-log.md"):
+                # sổ ghi việc đã làm: chỉ miễn đúng chuỗi cũ này, chữ khác trong tệp vẫn quét
+                text = text.replace("`context.json` → outline 3 tầng → Y2", "")
             with self.subTest(file=relative):
-                self.assertNotRegex(self.flat(relative), THREE_LAYERS)
+                self.assertNotRegex(text, THREE_LAYERS)
 
     def test_the_skills_index_line_names_the_genre_depth(self):
         self.assertIn("| `02-cowriter/` | Y2 | Dàn ý theo số tầng của thể loại → chờ bạn duyệt → viết văn xuôi, "
                       "kèm bản tự khai câu nào máy viết. |", self.flat("skills/README.md"))
+
+    def test_the_site_step_keeps_the_depth_and_the_approval(self):
+        self.assertIn("<p>Dàn ý theo số tầng của thể loại, duyệt xong mới viết văn xuôi.</p>",
+                      self.flat("docs/index.html"))
 
     def test_the_outline_reference_waits_for_the_last_layer(self):
         text = self.flat("skills/02-cowriter/references/01-three-layer-outline.md")
@@ -592,7 +598,7 @@ class OutlinePinsTests(unittest.TestCase):
 
     def test_the_banned_wording_also_covers_its_variants(self):
         for text in ("Dựng dàn ý đủ ba tầng", "dàn ý ba lớp", "Dàn ý 3 tầng → chờ duyệt", "3 tầng dàn ý",
-                     "a 3-layer outline"):
+                     "a 3-layer outline", "Dàn ý gồm 3 tầng"):
             with self.subTest(text=text):
                 self.assertRegex(text, THREE_LAYERS)
 
