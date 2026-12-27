@@ -4,8 +4,8 @@ Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc t
 
 - **Hiệu chỉnh giọng từ ít nhất 3 bài cũ của chính tác giả** trước khi viết. Dưới ba bài thì không
   tách được thói quen của NGƯỜI ra khỏi đặc thù của BÀI. Không trộn nhiều giai đoạn, nhiều thể loại.
-- **Đọc một bài mẫu theo bốn chiều** — **độ dài câu, cách mở đoạn, dấu câu, cụm lặp** — và luật
-  *bài mẫu của người viết thắng mọi luật văn phong*. Mọi ví dụ trong file này là tiếng Việt tự soạn.
+- **Đọc một bài mẫu theo bốn chiều** — **độ dài câu, cách mở đoạn, dấu câu, cụm lặp** — và luật:
+  *hồ sơ giọng `ready` (dựng từ ≥3 bài chính chủ) thắng mọi quy tắc style; 1–2 bài mẫu chỉ gợi ý*. Mọi ví dụ trong file này là tiếng Việt tự soạn.
 
 Bốn chiều ấy ánh xạ thẳng vào bốn trường của hồ sơ:
 

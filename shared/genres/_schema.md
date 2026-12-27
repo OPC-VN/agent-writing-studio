@@ -114,8 +114,8 @@ soi các họ tell liệt kê ở `tell_families`.
 | `tell_families` | list[str] | `id` trong `shared/rules/vi-ai-tells.json` áp cho thể loại này |
 | `voice_priority` | list[str] | Thứ tự thắng khi mâu thuẫn; `writer_profile` luôn đứng trước `genre_default` |
 
-`voice_priority: [writer_profile, genre_default]` là luật "bài mẫu của người viết thắng mọi rule
-style". Nếu writer profile ghi tác giả hay mở đoạn bằng câu hỏi, trục 4 không được xoá thói quen đó.
+`voice_priority: [writer_profile, genre_default]` là luật: hồ sơ giọng `ready` (dựng từ ≥3 bài chính chủ) thắng mọi
+quy tắc style; 1–2 bài mẫu chỉ gợi ý. Nếu writer profile ghi tác giả hay mở đoạn bằng câu hỏi, trục 4 không được xoá thói quen đó.
 
 ### §5 · Must-have cho forensics — trục 5 (`05-forensics`) đọc; trục 2 và 3 dùng lại
 

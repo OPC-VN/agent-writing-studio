@@ -1030,5 +1030,20 @@ class ScenarioTests(unittest.TestCase):
         self.assertIn("stylometric_polish", text)
 
 
+class ReadyProfileWinsTests(unittest.TestCase):
+    """Hồ sơ `ready` mới thắng; vài bài mẫu chỉ là gợi ý. Cùng một nghĩa ở ba nơi."""
+
+    RULE = "hồ sơ giọng `ready` (dựng từ ≥3 bài chính chủ) thắng mọi quy tắc style; 1–2 bài mẫu chỉ gợi ý"
+
+    def test_the_three_documents_state_the_same_condition(self):
+        root = Path(__file__).resolve().parents[2]
+        for relative in ("docs/GENRES.md", "shared/genres/_schema.md",
+                         "skills/01-context-architect/references/04-voice-calibration.md"):
+            text = " ".join((root / relative).read_text(encoding="utf-8").split())
+            with self.subTest(file=relative):
+                self.assertIn(self.RULE, text)
+                self.assertNotRegex(text, r"bài mẫu của người viết thắng mọi")
+
+
 if __name__ == "__main__":
     unittest.main()

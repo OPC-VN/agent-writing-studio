@@ -185,8 +185,8 @@ các họ dấu hiệu liệt kê ở `tell_families`.
 | `tell_families` | mã dấu hiệu (`T01`, `T09`…) trong `shared/rules/vi-ai-tells.json` áp cho thể loại này |
 | `voice_priority` | thứ tự thắng khi mâu thuẫn |
 
-`voice_priority: [writer_profile, genre_default]` là luật **"bài mẫu của người viết thắng mọi quy tắc
-văn phong"**. Nếu hồ sơ giọng của tác giả ghi rằng họ hay mở đoạn bằng câu hỏi, trục 4 không được xoá
+`voice_priority: [writer_profile, genre_default]` là luật: **hồ sơ giọng `ready` (dựng từ ≥3 bài chính chủ) thắng mọi
+quy tắc style; 1–2 bài mẫu chỉ gợi ý**. Nếu hồ sơ giọng của tác giả ghi rằng họ hay mở đoạn bằng câu hỏi, trục 4 không được xoá
 thói quen đó — kể cả khi có một dấu hiệu nói rằng câu hỏi mở đoạn là khuôn máy.
 
 `moves_forbidden` của `essay.md` có một dòng đáng chép sang mọi thể loại mới: *"Đổi mức mạnh của khẳng
