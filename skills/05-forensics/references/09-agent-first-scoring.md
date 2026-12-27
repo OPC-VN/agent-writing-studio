@@ -64,8 +64,7 @@ có cấu trúc cân đối hợp lý.
 > ⚠️ **Số "lượt" phải là số ĐẾM, không phải số ƯỚC.** Trước khi tra bậc, liệt kê **từng lượt kèm
 > `sentence_id`**. Không liệt kê được thì không được tính. Ước lượng kiểu "~20 lượt" **cấm** đưa vào bảng.
 >
-> *Ca 2026-08-30:* agent ước ~20, gắn 3 FLAG; đếm thật = 13 (khuôn hẹp 4). Sai ~50%, kéo sai cả
-> G1 → S → C. Nếu có `counters.json`, số của script **thắng** số ước của agent ở trục này — nhưng
+> Nếu có `counters.json`, số của script **thắng** số ước của agent ở trục này — nhưng
 > agent phải kiểm regex của script có bắt đúng họ khuôn mình đang nói không (script chỉ đếm mẫu nó biết).
 
 ### G2 · Từ vựng và độ rỗng ngữ nghĩa — tối đa 20

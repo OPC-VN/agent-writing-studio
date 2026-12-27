@@ -161,6 +161,13 @@ class TrimmedForensicsTests(unittest.TestCase):
             "**không** làm tăng độ > tin cậy như hai bằng chứng độc lập.",
         )
 
+    def test_the_counted_number_still_beats_the_estimate(self):
+        self.assert_kept(
+            self.FOLDER + "references/09-agent-first-scoring.md",
+            "> Nếu có `counters.json`, số của script **thắng** số ước của agent ở trục này — nhưng > agent phải "
+            "kiểm regex của script có bắt đúng họ khuôn mình đang nói không (script chỉ đếm mẫu nó biết).",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
