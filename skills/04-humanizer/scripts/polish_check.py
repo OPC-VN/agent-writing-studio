@@ -285,6 +285,8 @@ def _normalise_part(part):
     if not marks:
         return part
     whole, _, fraction = part.rpartition(marks[-1])
+    if len(marks) == 1 and len(fraction) == 3 and len(whole) > 3:
+        return part  # `1500,000`, `1500.000`: phần lẻ hay một nhóm nghìn? Đọc được hai cách, giữ nguyên.
     if len(marks) > 1:
         # Chỉ là số khi phần trước là nhóm nghìn hợp lệ và dấu cuối khác loại: `1.234,5`, `1,234.5`.
         head = _GROUPED_RX.fullmatch(whole)

@@ -899,11 +899,19 @@ class NewTokenTests(unittest.TestCase):
         ], warns=True)
 
     def test_three_digits_after_the_last_of_two_separator_kinds_stay_ambiguous(self):
-        """`1.500,000` đọc được hai cách (một nghìn năm trăm, hoặc một tỷ rưỡi kiểu gõ lẫn): thà báo thừa."""
+        """`1.500,000` đọc được hai cách (một nghìn năm trăm, hoặc một triệu rưỡi kiểu gõ lẫn): thà báo thừa."""
         self.assert_number_pairs([
             ("1.500,000", "1.500"), ("1,500.000", "1.500"), ("1.500.000,000", "1.500.000"),
             ("1.234,567", "1234567"), ("1234.567", "1234567"),
         ], warns=True)
+
+    def test_three_digits_after_a_single_mark_behind_a_long_head_stay_ambiguous(self):
+        """`1500,000`: phần lẻ ba chữ số hay một nhóm nghìn gõ thiếu dấu? Đọc được hai cách."""
+        self.assert_number_pairs([("1500,000", "1500")], warns=True)
+        self.assert_number_pairs([("1500,50", "1500,5")], warns=False)
+        for kept in ("1500,000", "1500.000", "12500,500"):
+            with self.subTest(kept=kept):
+                self.assertEqual(self.module._normalise_number(kept), kept)
 
     def test_only_the_spelling_of_a_number_changed(self):
         self.assert_number_pairs([
