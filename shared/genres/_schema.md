@@ -162,7 +162,7 @@ Thiếu một `must_have` là dấu hiệu về **năng lực thể loại**, kh
 
 ## 4. Soạn một thể loại mới
 
-1. Bắt đầu từ **§5**: liệt kê 2–4 `must_have` và `genre_baseline`. Đây là mục ít mang định kiến nhất.
+1. Bắt đầu từ **§5**: liệt kê mọi `must_have` và `genre_baseline`. Đây là mục ít mang định kiến nhất.
 2. Rồi **§3**: chấm cái gì, bằng chứng nào, lăng kính nào.
 3. Rồi **§2** → **§1** → **§4**. §4 viết cuối vì nó phụ thuộc vùng `preserve` do §3 và §5 quyết định.
 4. Mỗi mục mở đầu bằng một câu "Trục N đọc mục này để …".

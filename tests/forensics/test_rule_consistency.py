@@ -54,11 +54,43 @@ class ModeRuleTests(unittest.TestCase):
 
 
 class RegistrationAndScoreTableTests(unittest.TestCase):
+    SCORING = "docs/SCORING.md"
+    REFERENCE = "skills/05-forensics/references/09-agent-first-scoring.md"
+
+    def test_both_documents_give_eight_points_to_any_number_of_minor_gaps(self):
+        for relative in (self.SCORING, self.REFERENCE):
+            with self.subTest(file=relative):
+                text = flat(relative)
+                self.assertRegex(text, r"\| Thiếu ≥1 mục `minor`, đủ mọi mục `core` \| \*{0,2}8\*{0,2} \|")
+                self.assertIn("Bảng điểm 3.1: làm rõ ca thiếu từ hai mục phụ = 8", text)
+        rules = flat("shared/rules/forensics-scoring-v3.json")
+        self.assertIn('"schema_version": "3.1"', rules)
+
+    def test_no_text_limits_the_registered_requirements_to_two_to_four(self):
+        paths = [path for pattern in ("skills/**/*.md", "docs/**/*.md", "docs/**/*.html", "shared/genres/*.md")
+                 for path in ROOT.glob(pattern)]
+        for path in paths:
+            relative = path.relative_to(ROOT).as_posix()
+            with self.subTest(file=relative):
+                self.assertNotRegex(flat(relative), r"2[–-]4 (mục|yêu cầu)")
+
     def test_reading_registers_every_requirement_before_the_first_read(self):
         text = flat("skills/05-forensics/05a-reading/SKILL.md")
         register = text.index("**Tiền đăng ký thể loại trước khi đọc bài.** Chép mọi mục `must_have`")
         self.assertLess(register, text.index("**Đọc trôi toàn bài.**"))
         self.assertIn("không thêm mục sau khi đã đọc", text)
+
+    def test_costly_actions_follow_the_lower_bound(self):
+        text = flat(self.REFERENCE)
+        self.assertIn("theo **cận dưới của khoảng**", text)
+        self.assertIn("**không được lưu hồ sơ**", text)
+
+    def test_weak_distributed_flags_keep_the_low_label(self):
+        for relative in (self.SCORING, self.REFERENCE):
+            with self.subTest(file=relative):
+                text = flat(relative)
+                self.assertIn("nhãn giữ `low_signal`", text)
+                self.assertNotRegex(text, r"hạ (nhãn|kết luận) một bậc")
 
 
 if __name__ == "__main__":

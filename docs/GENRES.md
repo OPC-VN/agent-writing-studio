@@ -64,7 +64,7 @@ Mọi tổ hợp khác đều là **lỗi**, không phải "một phần": một
 Đây không phải thứ tự tuỳ hứng. Mỗi bước dựa trên bước trước:
 
 1. **§5 trước tiên.** Đây là mục **ít mang định kiến nhất**: "bài loại này bắt buộc phải có gì" là
-   câu hỏi trả lời được mà chưa cần biết ai viết, viết hay hay dở. Liệt kê 2–4 mục bắt buộc, và liệt
+   câu hỏi trả lời được mà chưa cần biết ai viết, viết hay hay dở. Liệt kê mọi mục bắt buộc, và liệt
    kê những tín hiệu **bình thường** của thể loại.
 2. **§3 — chấm cái gì.** Từ danh sách "phải có" ở §5, suy ra "chấm cái gì và bằng chứng nào".
 3. **§2 — viết theo khung nào**, và cấm khuôn máy nào ngay từ bản nháp đầu.

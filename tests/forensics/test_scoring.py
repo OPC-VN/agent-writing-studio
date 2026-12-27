@@ -137,6 +137,26 @@ class ScoringTests(unittest.TestCase):
         self.assertNotIn("ai_probability", result)
 
 
+class ScoreTableVersionTests(unittest.TestCase):
+    def test_version_3_1_keeps_every_number_of_3_0(self):
+        rules = json.loads(
+            (ROOT / "shared/rules/forensics-scoring-v3.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(rules["schema_version"], "3.1")
+        self.assertEqual(rules["group_caps"], {"G1": 30, "G2": 20, "G3": 25, "G4": 25})
+        self.assertEqual(rules["form_vocabulary_only_multiplier"], 0.6)
+        self.assertEqual(rules["sentence_weights"], {"PLAIN": 0.0, "NOTE": 0.4, "FLAG": 1.0})
+        self.assertEqual(rules["uncalibrated_margin"], {"review_priority": 25, "coverage_percent": 10})
+        self.assertEqual(
+            [(band["minimum"], band["maximum"], band["label"]) for band in rules["label_bands"]],
+            [(0, 29, "low_signal"), (30, 59, "worth_reviewing"), (60, 100, "priority_check")],
+        )
+        self.assertEqual(rules["conflict_thresholds"], {
+            "marked_sentence_ratio": 0.25, "document_level_score": 60, "document_level_coverage": 10,
+            "weak_distributed_score": 30, "weak_distributed_coverage": 30,
+        })
+
+
 class ClusterRequirementTests(unittest.TestCase):
     """Luật cụm: tín hiệu đứng CỤM mới được cộng điểm G1/G2.
 

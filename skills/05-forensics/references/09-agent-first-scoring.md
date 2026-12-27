@@ -95,14 +95,16 @@ tra tay; trong lượt agent chỉ ghi `cần kiểm chứng`.
 
 ### G4 · Chuẩn mực thể loại — tối đa 25
 
-Tiền đăng ký 2–4 mục `core`/`minor` trước khi chấm.
+Tiền đăng ký mọi mục `core`/`minor` của `must_have` (§5 hồ sơ thể loại) trước khi đọc bài.
 
 | Tình trạng | Điểm |
 |---|---:|
 | Đủ mọi mục | 0 |
-| Thiếu 1 mục `minor` | 8 |
+| Thiếu ≥1 mục `minor`, đủ mọi mục `core` | 8 |
 | Thiếu 1 mục `core` | 18 |
 | Thiếu ≥2 mục, trong đó có `core` | 25 |
+
+Bảng điểm 3.1: làm rõ ca thiếu từ hai mục phụ = 8.
 
 G4 đo mức am hiểu thể loại, không trực tiếp đo nguồn gốc. Finding G4 phải kèm câu hỏi chuyên môn.
 
@@ -122,6 +124,9 @@ Ngược lại:
 | 0–29 | `low_signal` | Không lưu hồ sơ nghi vấn |
 | 30–59 | `worth_reviewing` | Đọc lại trong ngữ cảnh, chưa thông báo tác giả |
 | 60–100 | `priority_check` | Vấn đáp, xin nguồn và bản nháp |
+
+Việc đắt hoặc không đảo ngược được (lưu hồ sơ nghi vấn, báo hội đồng, ghi vào học bạ) theo **cận dưới của khoảng**, không
+theo S danh nghĩa: khoảng 39–89 thì **không được lưu hồ sơ** (`docs/SCORING.md` §4).
 
 ## 4. Công thức C
 
@@ -152,7 +157,7 @@ Nếu văn bản OCR, nhiều bảng, nhiều trích dẫn dài hoặc agent kh�
 
 - Hơn 25% câu là `NOTE`/`FLAG`: hiệu chỉnh lại thể loại; rubric có thể đang quá nhạy.
 - S ≥60 nhưng C <10%: nghi vấn nằm ở cấu trúc/nguồn/chuẩn thể loại, không ở từng câu.
-- C ≥30% nhưng S <30: cờ dàn trải nhưng yếu; hạ kết luận một bậc.
+- C ≥30% nhưng S <30: ghi rõ cờ dàn trải nhưng yếu; nhãn giữ `low_signal`.
 - Chỉ G1/G2 kích hoạt: không được kết luận nặng; đây là hai nhóm dễ báo oan nhất.
 - **G1 hoặc G2 có điểm mà không liệt kê được cụm** (≥2 họ trong một đoạn, hoặc một họ ≥3 lượt kèm
   `sentence_id`): trả điểm nhóm đó về 0 và tính lại. Đây là lỗi quy trình, không phải chuyện thẩm mỹ.

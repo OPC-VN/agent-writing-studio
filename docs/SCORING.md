@@ -93,14 +93,16 @@ gloss. Nếu khuôn lặp trùng `pet_templates` của chính chủ, hạ một 
 
 Điểm G4 chấm theo **danh mục must-have tiền đăng ký** trong `shared/genres/<genre>.md` §5 —
 viết ra TRƯỚC khi đọc bài, không được thêm mục sau khi đã thấy bài (chống chọn tiêu chí theo kết quả).
-Mỗi genre khai 2–4 mục, mỗi mục gắn nhãn `core` hoặc `minor` và một phép đo kiểm được.
+Mỗi thể loại khai mọi mục ở §5, mỗi mục gắn nhãn `core` hoặc `minor` và một phép đo kiểm được.
 
 | Tình trạng | Điểm |
 |---|---|
 | Đủ mọi mục | **0** |
-| Thiếu 1 mục `minor` | **8** |
+| Thiếu ≥1 mục `minor`, đủ mọi mục `core` | **8** |
 | Thiếu 1 mục `core` | **18** |
 | Thiếu ≥2 mục trong đó có `core` | **25** |
+
+Bảng điểm 3.1: làm rõ ca thiếu từ hai mục phụ = 8.
 
 Ví dụ đã có thực đo — `commentary.md` §5:
 - `core` · Trích kinh điển (Mác–Lênin–HCM–Văn kiện) **trong thân bài**: đo `counters.G4.canonical_citations`
@@ -187,7 +189,7 @@ với lăng kính này; văn người thật công thức cũng có thể bị g
 - C >25% số câu bị NOTE/FLAG bởi agent → kích hoạt luật số 6 của SKILL.md (đang chấm sai, đọc lại `03`).
 - S ≥60 nhưng C <10% → bằng chứng chủ yếu ở **mức tài liệu** (G4, G3) chứ không ở mức câu — báo cáo
   phải nói rõ "dấu hiệu tập trung ở cấu trúc/chuẩn mực, không phải văn phong từng câu".
-- C ≥30% nhưng S <30 → cờ dàn trải nhưng yếu — nhiều khả năng đo nhầm văn phong thể loại; hạ nhãn một bậc.
+- C ≥30% nhưng S <30 → cờ dàn trải nhưng yếu — nhiều khả năng đo nhầm văn phong thể loại; nhãn giữ `low_signal`.
 
 ---
 
