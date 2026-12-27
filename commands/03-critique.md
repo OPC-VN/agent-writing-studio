@@ -22,8 +22,8 @@ vào đường trả về. Chế độ mặc định của xưởng dùng `./wor
 - `sentences.json` — **bắt buộc** để neo mọi nhận xét vào `sentence_id`;
 - `context.json` — nên có: barem và kỳ vọng độc giả nằm trong đó.
 
-Thiếu `draft.md` thì dừng, kèm lệnh sinh ra nó (`/agent-writing-studio:02-draft <slug>`). Thiếu `sentences.json`
-thì sinh bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <ca>` và **nói rõ đã sinh**; không tự đếm câu.
+Thiếu `draft.md` thì dừng, kèm lệnh sinh ra nó (`/agent-writing-studio:02-draft <slug>`). Thiếu `sentences.json`,
+hoặc văn bản cần đọc khác bản đã sinh ra nó, thì sinh lại bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <ca>` và **nói rõ đã sinh**; không tự đếm câu.
 
 Thiếu `context.json` thì vẫn chấm được, nhưng phải ghi vào phần giới hạn của báo cáo rằng barem đang
 lấy mặc định của thể loại chứ không lấy barem người chấm thật.

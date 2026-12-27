@@ -23,9 +23,14 @@ Chuẩn mực thể loại nằm ở **mục §5** của `shared/genres/<thể-l
   `draft.meta.json` **sau** khi bản đọc mù đã khoá, đối chiếu với bản tự khai và **báo câu máy chưa khai**.
   Phần đối chiếu ID chạy bằng `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md --sentences <ca>/sentences.json`, 0 gọi mô hình.
   Bản tự khai thuộc `draft.md`. Văn bản đọc là `polished.md` (index đã sinh lại từ nó) thì sau khi khoá bản đọc mù chạy
-  `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md`, **không** kèm `--sentences`; nối câu của `polished.md`
-  với bản tự khai theo `quote` và `polish.diff.json`, không theo mã câu; câu không nối được ghi
-  «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết. Kết quả là
+  `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md --out <ca>/doi-chieu.json`, **không** kèm `--sentences`.
+  Nối câu của `polished.md` về **câu của `draft.md`**: trùng nguyên văn, hoặc qua `after` → `before`
+  trong `polish.diff.json`; không theo mã câu. Rồi tra câu đó trong kết quả `check_spans.py`: nằm trong danh sách
+  chưa khai thì ghi «chưa khai»; câu gộp có một phần chưa khai cũng ghi «chưa khai». Chỉ câu không nối được về
+  `draft.md` mới ghi «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết, và ghi kèm
+  «sổ sửa có thể thiếu». Báo cáo nêu số câu và liệt kê từng câu của cả hai loại; còn câu chưa đối chiếu thì
+  không kết luận «khớp». Mã 0 không có nghĩa là không có câu chưa khai, phải đọc danh sách (`undeclared` trong
+  `doi-chieu.json`). Kết quả là
   **báo cáo liêm chính, không phải điểm**.
 - **`blind`** — chỉ khi người dùng gõ `--blind`, hoặc tài liệu đến từ ngoài và không có bản tự khai.
   Dùng cho hiệu chuẩn và đối chứng độc lập.

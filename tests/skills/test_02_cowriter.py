@@ -368,9 +368,22 @@ class SentenceIndexLifecycleTests(unittest.TestCase):
         for relative in ("commands/05-audit.md", "skills/05-forensics/references/03-false-positive-guard.md"):
             with self.subTest(file=relative):
                 text = self.read(relative)
-                self.assertIn('--meta <ca>/draft.meta.json --text <ca>/draft.md`, **không** kèm `--sentences`', text)
-                self.assertIn("«chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết", text)
-                self.assertIn("không theo mã câu", text)
+                self.assertIn('--meta <ca>/draft.meta.json --text <ca>/draft.md --out <ca>/doi-chieu.json`, **không** kèm `--sentences`', text)
+                flat = " ".join(text.split())
+                for needle in (
+                        "Nối câu của `polished.md` về **câu của `draft.md`**: trùng nguyên văn, hoặc qua `after` → `before` trong `polish.diff.json`; không theo mã câu.",
+                        "nằm trong danh sách chưa khai thì ghi «chưa khai»; câu gộp có một phần chưa khai cũng ghi «chưa khai»",
+                        "Chỉ câu không nối được về `draft.md` mới ghi «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết, và ghi kèm «sổ sửa có thể thiếu»",
+                        "Báo cáo nêu số câu và liệt kê từng câu của cả hai loại; còn câu chưa đối chiếu thì không kết luận «khớp».",
+                        "Mã 0 không có nghĩa là không có câu chưa khai, phải đọc danh sách"):
+                    with self.subTest(needle=needle):
+                        self.assertIn(needle, flat)
+                self.assertNotIn("theo `quote`", flat)
+
+    def test_every_reader_regenerates_an_index_of_another_text(self):
+        for relative in ("commands/03-critique.md", "commands/04-humanize.md", "commands/05-audit.md"):
+            with self.subTest(file=relative):
+                self.assertIn("hoặc văn bản cần đọc khác bản đã sinh ra nó", " ".join(self.read(relative).split()))
 
     def test_every_statement_of_the_no_script_rule_names_the_extract_exception(self):
         protocol = self.read("skills/05-forensics/references/08-sentence-reading-protocol.md")

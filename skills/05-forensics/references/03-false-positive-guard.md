@@ -107,9 +107,14 @@ Trục 5 vì thế chạy ở một trong hai chế độ, và phải nói rõ m
 | `audit` | thêm `draft.meta.json`, đọc **sau** khi bản đọc mù đã khoá; đối chiếu ID bằng `shared/scripts/check_spans.py` (0 gọi mô hình) | văn từ chính studio — trả **báo cáo liêm chính**, không trả điểm |
 
 Bản tự khai thuộc `draft.md`. Ở `audit`, khi văn bản đọc là `polished.md` (index đã sinh lại từ nó), sau khi
-khoá bản đọc mù chạy `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md`, **không** kèm `--sentences`.
-Nối câu của `polished.md` với bản tự khai theo `quote` và `polish.diff.json`, không theo mã câu. Câu không nối
-được ghi «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết.
+khoá bản đọc mù chạy `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md --out <ca>/doi-chieu.json`, **không** kèm `--sentences`.
+Nối câu của `polished.md` về **câu của `draft.md`**: trùng nguyên văn, hoặc qua `after` → `before`
+trong `polish.diff.json`; không theo mã câu. Rồi tra câu đó trong kết quả `check_spans.py`: nằm trong danh sách
+chưa khai thì ghi «chưa khai»; câu gộp có một phần chưa khai cũng ghi «chưa khai». Chỉ câu không nối được về
+`draft.md` mới ghi «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết, và ghi kèm
+«sổ sửa có thể thiếu». Báo cáo nêu số câu và liệt kê từng câu của cả hai loại; còn câu chưa đối chiếu thì
+không kết luận «khớp». Mã 0 không có nghĩa là không có câu chưa khai, phải đọc danh sách (`undeclared` trong
+`doi-chieu.json`).
 
 **Luật đọc, không thương lượng:**
 
