@@ -570,7 +570,8 @@ BY_LEVEL_SENTENCES = {
         "hồ sơ nghi vấn hoặc đưa ra quyết định bất lợi chỉ từ S/C.",
     ],
     "skills/05-forensics/references/10-report-template-and-fixes.md": [
-        "Không chạy được thì viết theo mẫu dưới. Ở `audit`, chèn mục đối chiếu lên đầu và ghi ngay cạnh S/C: điểm "
+        "Không chạy được thì viết theo mẫu dưới. `report.py` từ chối thì sửa `evidence.json` theo lời từ chối, "
+        "không viết tay bảng S/C để thay. Ở `audit`, chèn mục đối chiếu lên đầu và ghi ngay cạnh S/C: điểm "
         "mù, không dùng để phán xét.",
     ],
     "skills/05-forensics/05c-reporting/SKILL.md": [

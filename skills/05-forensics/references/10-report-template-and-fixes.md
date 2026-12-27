@@ -1,7 +1,8 @@
 # Mẫu báo cáo và cách sửa
 
 Đã có `evidence.json`: chạy `python "<gốc_plugin>/skills/05-forensics/scripts/report.py" <ca>/evidence.json --out <ca>/report.md`
-(cần `jsonschema`), rồi bổ sung phần còn thiếu ở mục 5. Không chạy được thì viết theo mẫu dưới. Ở `audit`, chèn mục
+(cần `jsonschema`), rồi bổ sung phần còn thiếu ở mục 5. Không chạy được thì viết theo mẫu dưới. `report.py` từ chối thì
+sửa `evidence.json` theo lời từ chối, không viết tay bảng S/C để thay. Ở `audit`, chèn mục
 đối chiếu lên đầu và ghi ngay cạnh S/C: điểm mù, không dùng để phán xét.
 
 ## 1. Khối kết quả đầu báo cáo
