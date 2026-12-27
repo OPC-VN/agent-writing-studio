@@ -13,7 +13,7 @@ Chạy trên cả bài thì lúc thước đo kêu, không ai biết chỗ nào 
 1. **Sửa** — viết đoạn, hoặc viết lại đoạn vừa có theo một hướng khác. "Hướng khác" nghĩa là đổi
    thứ tự lập luận, đổi chỗ đặt bằng chứng, đổi độ dài câu chủ đề — không phải đổi vài từ.
 2. **Đánh giá** — chạy đúng hai thước, không hơn:
-   - `python skills/05-forensics/scripts/counters.py` trên đoạn vừa viết, để có số;
+   - `python "<gốc_plugin>/skills/05-forensics/scripts/counters.py" <file>` trên đoạn vừa viết, để có số;
    - **một hoặc hai lăng kính** của trục 3, chọn từ `lenses[]` mà `§3` hồ sơ thể loại đã bật.
      Một hai, không phải tất cả: chạy đủ bộ là làm việc của trục 3, và trục 2 chấm bài của chính
      mình đủ bộ thì cái phiếu ấy không dùng được cho ai.

@@ -38,9 +38,8 @@ của người và câu của máy nằm cạnh nhau.
 ```
 
 - **`sentence_id` phải khớp `sentences.json`.** File đó do
-  `python skills/05-forensics/scripts/extract.py` sinh ra từ chính `draft.md`, dùng bộ tách câu
-  `vi_segment.py` (biết `et al.`, `TS.`, `v.v.` không kết câu). Đánh số tay là cách chắc chắn để bản
-  tự khai lệch khỏi văn bản: **chạy extract trên bản cuối cùng**, sau lần sửa cuối.
+  `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <thư mục ca>/draft.md --out <thư mục ca>`
+  sinh ra. Không đánh số tay: **chạy extract trên bản cuối cùng**, sau lần sửa cuối.
 - **Ba giá trị `origin`, chọn theo ai chạm sau cùng:**
 
   | `origin` | Nghĩa | Ca điển hình |
