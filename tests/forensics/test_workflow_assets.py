@@ -168,6 +168,23 @@ class TrimmedForensicsTests(unittest.TestCase):
             "kiểm regex của script có bắt đúng họ khuôn mình đang nói không (script chỉ đếm mẫu nó biết).",
         )
 
+    def test_the_report_points_at_one_full_finding_sample(self):
+        template = self.FOLDER + "references/10-report-template-and-fixes.md"
+        self.assert_kept(
+            self.FOLDER + "05c-reporting/SKILL.md",
+            "Mỗi finding theo mẫu ở mục 4 của mẫu báo cáo, đủ phản chứng, cách sửa và câu hỏi.",
+            "Không làm phẳng cả bài; không chèn câu chung chung cho đủ mục, chỉ bổ sung bằng chứng có thật.",
+        )
+        self.assert_kept(
+            template,
+            "Dùng mẫu ở mục 4. Mỗi finding phải đứng độc lập: người đọc nhìn vào phải biết lỗi nằm ở đâu, vì sao "
+            "và sửa thế nào.",
+            "## 3. Bản đồ lỗi → cách khắc phục",
+            "## 4. Mẫu finding chi tiết",
+            "- **Phản chứng:**",
+            "- **Câu hỏi xác minh:**",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

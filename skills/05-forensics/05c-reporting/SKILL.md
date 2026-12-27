@@ -33,14 +33,7 @@ Dùng [mẫu báo cáo](../references/10-report-template-and-fixes.md).
 
 ## Một finding hoàn chỉnh
 
-```text
-F03 · §2.1 đoạn 4 · G2 · vừa
-Trích: “Trong bối cảnh chuyển đổi số…”
-Dấu hiệu: thiếu chủ thể; bỏ phần đệm thì còn rất ít thông tin.
-Phản chứng: có thể là câu mở đoạn theo văn nghị luận.
-Cách sửa: nêu đơn vị, hành động và kết quả cụ thể.
-Câu hỏi: “Đơn vị nào đã làm việc gì và đo kết quả ra sao?”
-```
+Mỗi finding theo mẫu ở mục 4 của mẫu báo cáo, đủ phản chứng, cách sửa và câu hỏi.
 
 ## Cách sửa
 

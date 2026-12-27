@@ -38,13 +38,9 @@ Luôn ghi công thức đếm C ngay dưới bảng, ví dụ: `6 FLAG + 9 NOTE 
 
 `insufficient_evidence`: không điểm, không nhận xét, 0 câu hỏi.
 
-## 2. Bảng finding bắt buộc
+## 2. Finding bắt buộc
 
-| ID | Vị trí + trích dẫn | Nhóm | Mức | Vì sao đáng nghi | Phản chứng | Cách sửa |
-|---|---|---|---|---|---|---|
-| F01 | §2, đoạn 3 — “…” | G1 | Vừa | Cùng khuôn đã lặp 5 lần | Có thể là thói quen phép đối | Giữ 1 lần mạnh nhất; 4 lần còn lại viết thẳng quan hệ nhân–quả |
-
-Mỗi finding phải đứng độc lập: người đọc nhìn hàng đó phải biết lỗi nằm ở đâu, vì sao và sửa thế nào.
+Dùng mẫu ở mục 4. Mỗi finding phải đứng độc lập: người đọc nhìn vào phải biết lỗi nằm ở đâu, vì sao và sửa thế nào.
 
 ## 3. Bản đồ lỗi → cách khắc phục
 
