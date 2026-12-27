@@ -46,7 +46,7 @@ phán xét — dùng `audit`.
 
 ## Chế độ script
 
-Script là tùy chọn **sau** bản đọc mù: trích xuất, đếm lặp, tính lại điểm cho tái lập. Số mâu thuẫn
+Ngoài `extract.py`, script là tùy chọn **sau** bản đọc mù: đếm lặp, tính lại điểm cho tái lập. Số mâu thuẫn
 với nhận định thì đọc lại ngữ cảnh rồi hạ/rút finding — không lấy số đè lên nghĩa.
 
 ## Kết quả tối thiểu

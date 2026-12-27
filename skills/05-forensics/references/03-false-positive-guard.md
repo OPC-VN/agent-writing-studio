@@ -106,6 +106,11 @@ Trục 5 vì thế chạy ở một trong hai chế độ, và phải nói rõ m
 | `blind` (mặc định) | chỉ văn bản + `sentences.json` để neo finding; **không** nhận `draft.meta.json` | tài liệu từ ngoài, hiệu chuẩn, đối chứng độc lập |
 | `audit` | thêm `draft.meta.json`, đọc **sau** khi bản đọc mù đã khoá; đối chiếu ID bằng `shared/scripts/check_spans.py` (0 gọi mô hình) | văn từ chính studio — trả **báo cáo liêm chính**, không trả điểm |
 
+Bản tự khai thuộc `draft.md`. Ở `audit`, khi văn bản đọc là `polished.md` (index đã sinh lại từ nó), sau khi
+khoá bản đọc mù chạy `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md`, **không** kèm `--sentences`.
+Nối câu của `polished.md` với bản tự khai theo `quote` và `polish.diff.json`, không theo mã câu. Câu không nối
+được ghi «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết.
+
 **Luật đọc, không thương lượng:**
 
 > Trên văn đã đi qua chính studio này, `low_signal` ở chế độ mù là **kết quả kỳ vọng, không phải bằng

@@ -21,7 +21,11 @@ Chuẩn mực thể loại nằm ở **mục §5** của `shared/genres/<thể-l
 
 - **`audit` (mặc định)** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`. Chỉ mở
   `draft.meta.json` **sau** khi bản đọc mù đã khoá, đối chiếu với bản tự khai và **báo câu máy chưa khai**.
-  Phần đối chiếu ID chạy bằng `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/polished.md --sentences <ca>/sentences.json` (chưa có `polished.md` thì dùng `draft.md`), 0 gọi mô hình. Kết quả là
+  Phần đối chiếu ID chạy bằng `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md --sentences <ca>/sentences.json`, 0 gọi mô hình.
+  Bản tự khai thuộc `draft.md`. Văn bản đọc là `polished.md` (index đã sinh lại từ nó) thì sau khi khoá bản đọc mù chạy
+  `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md`, **không** kèm `--sentences`; nối câu của `polished.md`
+  với bản tự khai theo `quote` và `polish.diff.json`, không theo mã câu; câu không nối được ghi
+  «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết. Kết quả là
   **báo cáo liêm chính, không phải điểm**.
 - **`blind`** — chỉ khi người dùng gõ `--blind`, hoặc tài liệu đến từ ngoài và không có bản tự khai.
   Dùng cho hiệu chuẩn và đối chứng độc lập.
@@ -36,7 +40,7 @@ vào đường trả về. Không có trạm thì dùng `./workspaces/<slug>/`. 
 hoặc `draft.md`, hoặc file người dùng đưa), `sentences.json`, và — cho chế độ `audit` —
 `draft.meta.json`.
 
-Thiếu `sentences.json`: sinh bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <ca>`
+Thiếu `sentences.json`, hoặc văn bản cần đọc khác bản đã sinh ra nó (như `polished.md` sau trục 4): sinh lại bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <ca>`
 rồi nói rõ đã sinh. Thiếu `draft.meta.json`: **không chạy `audit`**, nói rõ đang chạy `blind` vì
 không có bản tự khai (bài của studio thì `/agent-writing-studio:02-draft` là chỗ sinh ra nó), và
 đừng đọc điểm mù thành phán xét.

@@ -358,6 +358,23 @@ class SentenceIndexLifecycleTests(unittest.TestCase):
             with self.subTest(file=relative):
                 self.assertIn('skills/05-forensics/scripts/extract.py"', self.read(relative))
 
+    def test_audit_regenerates_a_stale_index_and_reconciles_against_the_draft(self):
+        command = self.read("commands/05-audit.md")
+        self.assertRegex(command, r'văn bản cần đọc khác bản đã sinh ra nó[^:]*: sinh lại bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py"')
+        for relative in ("commands/05-audit.md", "skills/05-forensics/references/03-false-positive-guard.md"):
+            with self.subTest(file=relative):
+                text = self.read(relative)
+                self.assertIn('--meta <ca>/draft.meta.json --text <ca>/draft.md`, **không** kèm `--sentences`', text)
+                self.assertIn("«chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết", text)
+                self.assertIn("không theo mã câu", text)
+
+    def test_every_statement_of_the_no_script_rule_names_the_extract_exception(self):
+        protocol = self.read("skills/05-forensics/references/08-sentence-reading-protocol.md")
+        self.assertIn("không được phép chạy trước nó, trừ `extract.py` để sinh `sentences.json`.", protocol)
+        self.assertIn("Chỉ bây giờ mới được chạy script, trừ `extract.py` để sinh `sentences.json`", protocol)
+        router = self.read("skills/05-forensics/SKILL.md")
+        self.assertIn("Ngoài `extract.py`, script là tùy chọn **sau** bản đọc mù: đếm lặp", router)
+
 
 class AntiTemplateReferenceTests(unittest.TestCase):
     """`anti_llm_defaults[]` phải được gom đủ, không được rơi mục nào."""
