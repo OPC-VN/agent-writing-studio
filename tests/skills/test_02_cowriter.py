@@ -344,7 +344,7 @@ class SentenceIndexLifecycleTests(unittest.TestCase):
 
     def test_declaration_rechecks_ids_and_has_no_way_around_the_review(self):
         text = self.read("skills/02-cowriter/references/03-provenance-self-declaration.md")
-        self.assertIn('check_spans.py" --meta draft.meta.json --text draft.md', text)
+        self.assertIn('check_spans.py" --meta <thư mục ca>/draft.meta.json --text <thư mục ca>/draft.md', text)
         self.assertIn("Đừng bê mảng cũ sang", text)
         self.assertNotIn("không đủ thời gian soát", text)
 

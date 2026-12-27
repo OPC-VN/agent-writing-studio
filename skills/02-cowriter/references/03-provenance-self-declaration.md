@@ -60,7 +60,7 @@ của người và câu của máy nằm cạnh nhau.
 1. **Sửa sau khi đã ghi meta.** Người dùng đọc bản thảo, xin đổi hai đoạn, trục 2 viết lại — và
    `sentence_id` từ chỗ sửa trở đi **dịch hết**. Bản tự khai vẫn hợp lệ theo schema, vẫn trỏ đúng
    định dạng, và trỏ sai câu. Luật: **mỗi lần `draft.md` đổi, chạy lại extract và soát lại mảng**,
-   rồi chạy `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta draft.meta.json --text draft.md`.
+   rồi chạy `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <thư mục ca>/draft.meta.json --text <thư mục ca>/draft.md`.
    Đừng bê mảng cũ sang.
 2. **Câu máy viết rồi người sửa nhẹ.** Người dùng đổi hai từ, và câu đó rất dễ bị bỏ khỏi mảng vì
    "người có sửa mà". Sai: giá trị đúng là `machine_edited_by_human`, và nó vẫn nằm trong mảng.
