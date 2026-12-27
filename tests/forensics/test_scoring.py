@@ -319,6 +319,9 @@ class OneHeavyFlagRuleTests(unittest.TestCase):
             ("docs/ARCHITECTURE.md",
              "2 NOTE (4,4% số câu). Số 4,4 % đo khi bộ tách câu còn bỏ câu < 15 ký tự (nay `vi_segment.py` giữ mọi "
              "câu): đo lại trước khi trích."),
+            ("README.vi.md",
+             "thay vì làm tròn cho đẹp. Số 4,4 % đo khi bộ tách câu còn bỏ câu < 15 ký tự (nay `vi_segment.py` "
+             "giữ mọi câu): đo lại trước khi trích.)*"),
         ):
             with self.subTest(path=relative):
                 self.assertIn(sentence, flat_text(relative))

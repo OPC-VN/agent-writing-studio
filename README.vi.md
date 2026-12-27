@@ -440,7 +440,8 @@ Kết quả:
 
 *(Con số 4,4% tính trên 45 câu — cách đếm câu tại thời điểm đo. Sau đó một lỗi nuốt câu ngắn đã được
 sửa và bài có 47 câu; tính lại là 2/47 = 4,3%. Chúng tôi giữ con số gốc kèm ghi chú thay vì làm tròn
-cho đẹp.)*
+cho đẹp. Số 4,4 % đo khi bộ tách câu còn bỏ câu < 15 ký tự (nay `vi_segment.py` giữ mọi câu):
+đo lại trước khi trích.)*
 
 ### Đọc con số này cho đúng
 
