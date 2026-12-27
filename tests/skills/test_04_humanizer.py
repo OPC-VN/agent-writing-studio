@@ -210,6 +210,19 @@ class ExampleAndPointerTests(unittest.TestCase):
             with self.subTest(after=after[:40]):
                 self.assertEqual(set(quantity.findall(after)) - set(quantity.findall(before)), set())
 
+    def test_shipped_files_point_at_no_missing_results_folder(self):
+        """`docs/results/` không nằm trong repo; chỉ `vi-ai-tells.json` được ghi nó làm mã nguồn gốc."""
+        scanned = [
+            path
+            for folder in ("skills", "shared")
+            for path in sorted((ROOT / folder).rglob("*"))
+            if path.suffix in {".md", ".py", ".json"} and path.name != "vi-ai-tells.json"
+        ]
+        self.assertIn(SCRIPT, scanned)
+        for path in scanned:
+            with self.subTest(path=path.relative_to(ROOT).as_posix()):
+                self.assertNotIn("docs/results", path.read_text(encoding="utf-8"))
+
     def test_self_check_question_is_about_the_reader_not_the_tell_list(self):
         text = skill_text()
         self.assertIn("*còn câu nào làm người đọc khựng hay lệch giọng tác giả?*", text)
