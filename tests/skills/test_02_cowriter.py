@@ -480,5 +480,29 @@ class AuthorOnlyModelNameTests(unittest.TestCase):
         )
 
 
+class OutlineDepthFollowsTheGenreTests(unittest.TestCase):
+    def test_skill_command_and_presentation_do_not_demand_three_layers(self):
+        command = (ROOT / "commands/02-draft.md").read_text(encoding="utf-8")
+        reference = reference_text("01-three-layer-outline.md")
+        presentation = reference[reference.index("## 3. Cổng duyệt"):reference.index("## 4.")]
+        for name, text in (("skill", skill_text()), ("command", command), ("presentation", presentation)):
+            flat_text = " ".join(text.split())
+            with self.subTest(where=name):
+                self.assertNotRegex(flat_text, r"(?i)ba tầng(?!\]\()|three layers|three-layer outline")
+                self.assertIn("outline_depth", flat_text)
+        self.assertIn("outline to the depth the genre asks for", skill_text())
+        self.assertIn("build an outline to the depth the genre asks for", command)
+        self.assertEqual(command.count("dàn ý theo số tầng của thể loại (`outline_depth`)")
+                         + command.count("Dàn ý theo số tầng của thể loại (`outline_depth`)"), 2)
+
+    def test_pointers_may_start_at_the_project_root(self):
+        self.assertIn("`WRITING_STUDIO_KNOWLEDGE` hoặc gốc dự án", " ".join(skill_text().split()))
+
+    def test_review_budget_names_the_manifest_field(self):
+        text = " ".join(reference_text("06-continuity.md").split())
+        self.assertNotIn("ngân sách phản biện", text)
+        self.assertIn("(`review_limit` của `review-manifest.json`)", text)
+
+
 if __name__ == "__main__":
     unittest.main()

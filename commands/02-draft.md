@@ -1,5 +1,5 @@
 ---
-description: Axis 2 — build a three-layer outline, wait for approval, then draft prose with a machine-written self-declaration
+description: Axis 2 — build an outline to the depth the genre asks for, wait for approval, then draft prose with a machine-written self-declaration
 argument-hint: [slug ca, hoặc đường dẫn thư mục ca]
 ---
 
@@ -26,7 +26,7 @@ tự bịa bối cảnh để viết cho xong — một bản nháp dựng trên
 
 ## Cổng cứng giữa lệnh
 
-Dàn ý ba tầng phải được **người dùng duyệt** rồi mới viết văn xuôi. Đây là cổng của chính trục 2,
+Dàn ý theo số tầng của thể loại (`outline_depth`) phải được **người dùng duyệt** rồi mới viết văn xuôi. Đây là cổng của chính trục 2,
 không phải nghi thức: trình dàn ý, chờ trả lời, rồi mới viết.
 
 ## Đầu ra
@@ -45,6 +45,6 @@ Xong bản nháp thì dừng. Không tự chấm, không tự biên tập — đ
 ## Tóm tắt cho `/agent-writing-studio:list`
 
 - **Trục:** Y2 · Đồng viết
-- **Làm gì:** dàn ý ba tầng → chờ duyệt → viết văn xuôi + tự khai phần máy viết
+- **Làm gì:** dàn ý theo số tầng của thể loại (`outline_depth`) → chờ duyệt → viết văn xuôi + tự khai phần máy viết
 - **Cần đầu vào:** `context.json` (từ `/01-context`)
 - **Ra file:** `draft.md` · `draft.meta.json` · `sentences.json`

@@ -1,6 +1,6 @@
 ---
 name: 02-cowriter
-description: Use when a draft is to be written from an approved context file — outline in three layers, wait for sign-off, write in the author's voice, and declare which sentences the machine wrote.
+description: Use when a draft is to be written from an approved context file — outline to the depth the genre asks for, wait for sign-off, write in the author's voice, and declare which sentences the machine wrote.
 ---
 
 # Cowriter
@@ -13,14 +13,14 @@ Thiếu `context.json` hợp lệ hoặc còn `intent.unresolved[]` thì từ ch
 ## Quy trình
 
 1. **Nạp, đúng thứ tự:** `context.json` — luận đề, độc giả, `constraints[]`, `brain_pointers[]`
-   (con trỏ — đọc tài liệu gốc, tính từ `WRITING_STUDIO_KNOWLEDGE`) → `§2` của
+   (con trỏ — đọc tài liệu gốc, tính từ `WRITING_STUDIO_KNOWLEDGE` hoặc gốc dự án) → `§2` của
    `shared/genres/<genre>.md` (thiếu: theo `write_with`): `structures[]`, `default_structure`, `anti_llm_defaults[]`,
    `outline_depth`, `outline_layers[]` → writer profile ở `writer_profile_ref` nếu có. Hồ sơ
    `status: draft` (dưới ba bài) vẫn dùng được nhưng chỉ như gợi ý: không ép câu theo
    `fingerprint` của nó, và `profile_used` khai đúng như vậy.
 2. **Dựng outline đủ `outline_depth` tầng.** Skill ép **số** tầng; **nghĩa** từng tầng đọc ở
    `outline_layers[]` của `§2`; chỗ trống ở tầng cuối là chỗ trống thật
-   ([outline ba tầng](references/01-three-layer-outline.md)).
+   ([outline](references/01-three-layer-outline.md)).
 3. **Dừng, trình outline, chờ duyệt.** Cổng cứng, không phải lời mời góp ý.
 4. **Viết prose** theo dàn ý đã duyệt, tránh khuôn ngay khi sinh, không đợi trục 4 gỡ. Xem
    [chống khuôn LLM](references/04-anti-llm-patterns.md).
