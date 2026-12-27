@@ -83,7 +83,7 @@ cho đường tương đối → (3) gốc repo. Chuỗi **không chứa `/`** l
 Hồ sơ giọng là **con trỏ, không phải bản sao**: trục 1 chỉ ghi đường, không copy số đo hay
 `voice_notes` vào `context.json`.
 
-**Bài mẫu trong kho tri thức thường có frontmatter YAML.** `profile_build.py --samples-dir <thư mục
+**Bài mẫu trong kho tri thức thường có frontmatter YAML.** `python "<gốc_plugin>/shared/scripts/profile_build.py" --writer <slug> --samples-dir <thư mục
 bài mẫu> --out <đường profile>` tự bỏ khối frontmatter ở **đầu** file `.md`/`.txt` trước khi đo, nên
 mã băm và số đo không phụ thuộc metadata của kho. Vạch `---` giữa thân bài là câu chữ của tác giả,
 không bị đụng. Sửa thân bài mẫu thì mã băm trong hồ sơ lệch — đó là tín hiệu, không phải lỗi.

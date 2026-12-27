@@ -33,8 +33,8 @@ Hồ sơ `status: draft` (dưới 3 bài) **chỉ dùng để tham khảo, khôn
 ## Dựng bằng `profile_build.py`
 
 ```
-python shared/scripts/profile_build.py --writer <slug> --genre <genre>
-python shared/scripts/profile_build.py --writer <slug> --genre <genre> --samples-dir <thư mục bài mẫu> --out <đường profile>
+python "<gốc_plugin>/shared/scripts/profile_build.py" --writer <slug> --genre <genre>
+python "<gốc_plugin>/shared/scripts/profile_build.py" --writer <slug> --genre <genre> --samples-dir <thư mục bài mẫu> --out <đường profile>
 ```
 
 Đọc `.txt` / `.md` / `.docx` trong thư mục `--samples-dir` (mặc định `<writers>/<slug>/samples/`);
