@@ -10,7 +10,7 @@ Toàn bộ bước A–D chạy thành ba lượt tách biệt:
 
 1. **Lượt đọc mù:** đọc trôi và xác định nội dung/giọng, chưa xem bộ đếm hay metadata.
 2. **Lượt findings:** đi từng câu rồi từng đoạn, gắn `PLAIN/NOTE/FLAG/SKIP`, ghi vị trí và câu hỏi.
-3. **Lượt chống báo oan:** chỉ lúc này mới nạp chuẩn thể loại và writer baseline; chúng chỉ được hạ/bỏ
+3. **Lượt chống báo oan:** chỉ lúc này mới nạp `genre_baseline` và writer baseline; chúng chỉ được hạ/bỏ
    G1–G2, không được tạo nghi vấn mới. Chủ động tìm bằng chứng ngược lại và bỏ finding không còn đứng
    vững. Chỉ sau khi khóa lượt này mới chuyển sang scoring/script tùy chọn.
 
@@ -124,8 +124,9 @@ Với thể loại khác, hãy tự xây kỳ vọng trước khi chấm, và gh
 Script **không phải nhánh chấm điểm song song**. Nó có đúng hai việc:
 
 1. **Kiểm chứng lời bạn vừa nói.** Bạn viết *"khuôn `không còn X mà là Y` lặp nhiều lần"* —
-   script đếm ra con số chính xác. Bạn nói *"gloss tiếng Anh dày"* — script đo mật độ.
-   Nếu script **không xác nhận** được nhận định nào, **rút nhận định đó**.
+   script đếm ra con số chính xác.
+   Số không khớp thì đọc lại ngữ cảnh rồi hạ hoặc rút nhận định. Script chỉ biết
+   vài khuôn có sẵn: nó không đo được thì chưa nói lên bạn sai.
 2. **Chỉ ra chỗ bạn bỏ sót** — thứ nằm ngoài văn bản: metadata file, `TotalTime` chuẩn hoá,
    dấu vết đánh số, con số không nguồn ở những đoạn bạn đọc lướt.
 

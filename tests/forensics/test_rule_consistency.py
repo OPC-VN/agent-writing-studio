@@ -53,5 +53,13 @@ class ModeRuleTests(unittest.TestCase):
                 self.assertIn(needle, flat(relative))
 
 
+class RegistrationAndScoreTableTests(unittest.TestCase):
+    def test_reading_registers_every_requirement_before_the_first_read(self):
+        text = flat("skills/05-forensics/05a-reading/SKILL.md")
+        register = text.index("**Tiền đăng ký thể loại trước khi đọc bài.** Chép mọi mục `must_have`")
+        self.assertLess(register, text.index("**Đọc trôi toàn bài.**"))
+        self.assertIn("không thêm mục sau khi đã đọc", text)
+
+
 if __name__ == "__main__":
     unittest.main()

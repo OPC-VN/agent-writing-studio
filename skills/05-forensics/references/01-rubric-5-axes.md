@@ -1,5 +1,8 @@
 # Rubric 5 trục giám định — dùng ở BƯỚC 1 (đọc mù)
 
+Mở sau lượt đọc trôi. Trục ở đây ứng với nhóm điểm: trục 1, 3 và phần đối xứng của trục 4 → G1; trục 2 → G2; trục 5 → G3;
+chuẩn mực thể loại của trục 4 → G4; dấu vết lắp ráp không tính điểm.
+
 Với mỗi trục: nhận định · **trích dẫn nguyên văn** · nghiêng người/máy · độ mạnh (yếu/vừa/mạnh) ·
 phản chứng · cách sửa. Không cho điểm số trong lượt đọc mù; chỉ tính S/C sau khi đã niêm phong findings.
 
