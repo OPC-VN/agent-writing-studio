@@ -101,6 +101,17 @@ def genre_lenses():
 
 
 class SkillStructureTests(unittest.TestCase):
+    def test_handover_keeps_the_limitations(self):
+        handover = " ".join(skill_text().split("## Bàn giao", 1)[1].split())
+        self.assertIn("kèm nguyên `limitations[]`", handover)
+
+    def test_delivery_rows_say_when_a_sidecar_exists(self):
+        root = SKILL.parents[2]
+        for relative, row in (("README.vi.md", "`<tên>.docx` + sidecar khi có bản tự khai |"),
+                              ("docs/index.html", "<code>&lt;tên&gt;.docx</code> + sidecar khi có bản tự khai</td>")):
+            with self.subTest(file=relative):
+                self.assertIn(row, (root / relative).read_text(encoding="utf-8"))
+
     def test_skill_file_exists_with_frontmatter_contract(self):
         self.assertTrue(SKILL.is_file(), "Thiếu skills/03-critique/SKILL.md")
         text = skill_text()
