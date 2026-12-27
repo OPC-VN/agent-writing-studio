@@ -96,7 +96,8 @@ RESULT_VALIDATOR = Draft202012Validator(RESULT_SCHEMA)
 
 
 def _calibration(evidence: dict[str, Any]) -> tuple[bool, bool, bool]:
-    """(tiếng Việt, có hồ sơ thể loại, đã hiệu chỉnh): vi theo shared/genres/, ngôn ngữ khác theo khoảng điểm."""
+    """(tiếng Việt, có hồ sơ thể loại, đã hiệu chỉnh). Ngôn ngữ nào cũng cần hồ sơ trong shared/genres/;
+    ngôn ngữ khác tiếng Việt cần thêm khoảng điểm đã hiệu chỉnh."""
     document = evidence["document"]
     language = document["language"].strip().lower()
     if not re.fullmatch(r"[a-z]{2,3}([-_][a-z0-9]+)*", language):
@@ -108,7 +109,7 @@ def _calibration(evidence: dict[str, Any]) -> tuple[bool, bool, bool]:
     if vietnamese:
         return vietnamese, has_profile, has_profile
     value_range = evidence["verdict"].get("review_priority_range") or {}
-    return vietnamese, has_profile, value_range.get("calibrated") is True
+    return vietnamese, has_profile, has_profile and value_range.get("calibrated") is True
 
 
 def _check_calibration_profile(evidence: dict[str, Any]) -> None:
@@ -232,6 +233,8 @@ def render(evidence: dict[str, Any]) -> str:
     )
     if unscored:
         add("- **S và C:** chưa tính, vì chưa có hồ sơ hiệu chỉnh cho ngôn ngữ và thể loại này")
+    elif label == "verified_fabrication" and no_score:
+        add("- **S và C:** không in, vì chưa có hồ sơ hiệu chỉnh cho ngôn ngữ và thể loại này")
     elif not no_score:
         add(f"- **S — điểm dấu hiệu:** **{_inline(score)}/100** — {_inline(band(score))}")
         add(f"- **Khoảng S:** {_range_text(verdict.get('review_priority_range'))}")

@@ -248,6 +248,20 @@ class CalibrationProfileGateTests(unittest.TestCase):
                 if label == "verified_fabrication":
                     self.assertIn(evidence["findings"][0]["id"], rendered)
 
+    def test_a_calibrated_range_does_not_replace_the_genre_profile(self):
+        for language in ("ja", "en", "vi"):
+            for label, score in self.LABELS:
+                with self.subTest(language=language, label=label):
+                    with self.assertRaisesRegex(SystemExit, "chưa có hồ sơ hiệu chỉnh"):
+                        self.module.render(
+                            self.scored(label, score, language=language, genre="chinh_luan", calibrated=True)
+                        )
+
+    def test_fabrication_without_a_profile_says_why_there_is_no_score(self):
+        line = "- **S và C:** không in, vì chưa có hồ sơ hiệu chỉnh cho ngôn ngữ và thể loại này"
+        self.assertIn(line, self.module.render(self.scored("verified_fabrication", 80, language="ja")))
+        self.assertNotIn(line, self.module.render(self.scored("verified_fabrication", 80)))
+
     def test_verified_fabrication_with_a_profile_keeps_its_score(self):
         rendered = self.module.render(self.scored("verified_fabrication", 80))
         self.assertIn("80/100", rendered)

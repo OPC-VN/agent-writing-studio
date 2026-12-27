@@ -129,6 +129,18 @@ class ScoringTests(unittest.TestCase):
         )
         self.assertIn("document_level_signal", result["conflict_checks"])
 
+    def test_a_missing_group_score_is_refused_instead_of_counting_as_zero(self):
+        full = {"G1": 10, "G2": 5, "G3": 11, "G4": 8}
+        for group in full:
+            with self.subTest(missing=group):
+                partial = {key: value for key, value in full.items() if key != group}
+                with self.assertRaisesRegex(ValueError, f"Thiếu điểm nhóm: {group}"):
+                    self.score_evidence(self.reading(["PLAIN"], partial), genre="essay", rules=self.rules)
+        reading = self.reading(["PLAIN"])
+        del reading["group_scores"]
+        with self.assertRaisesRegex(ValueError, "Thiếu điểm nhóm: G1, G2, G3, G4"):
+            self.score_evidence(reading, genre="essay", rules=self.rules)
+
     def test_no_eligible_sentence_returns_insufficient_evidence(self):
         result = self.score_evidence(
             self.reading(["SKIP", "SKIP"]), genre="essay", rules=self.rules
