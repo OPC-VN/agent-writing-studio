@@ -12,13 +12,20 @@ sau bằng chứng có vị trí, không đứng một mình.
 
 ## Thứ tự báo cáo
 
+Chế độ `audit`: mở đầu bằng mục “Đối chiếu bản tự khai”: số câu, số câu đã khai, ID không có hoặc trùng,
+trích không khớp; số câu «chưa khai» và số câu «chưa đối chiếu được» (kèm «sổ sửa có thể thiếu»), liệt kê từng câu
+của cả hai loại; còn câu chưa đối chiếu thì không kết luận «khớp». Câu chưa khai nghĩa là bản tự khai coi câu đó do
+người viết, không phải lỗi hay dấu hiệu máy viết. `writing_mode` là `co-writing`, `author-only` hoặc không ghi thì liệt
+kê trung tính. Là `ai-drafting` thì ghi «có thể khai thiếu, cần tác giả xác nhận». S/C mù ghi sau, kèm lời nói rõ
+không dùng để phán xét.
+
 1. Phạm vi: tài liệu, ngôn ngữ, thể loại, phần không đọc được, trạng thái hiệu chỉnh.
 2. Bảng S/C: điểm, khoảng vận hành, nhãn và cách đọc trung thực; với `insufficient_calibration`, ghi
    `S=null`, `C=null`, lý do và không tạo action band.
 3. Findings theo mức độ rồi theo vị trí.
 4. Dấu hiệu ngược lại cho thấy có người thật tham gia.
 5. Số liệu/nguồn cần trưng ra.
-6. Tối đa 3–5 câu hỏi vấn đáp lấy từ findings mạnh nhất; 0 câu hỏi nếu không có finding đứng vững.
+6. Câu hỏi vấn đáp lấy từ findings mạnh nhất: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững.
 7. Giới hạn và hành động rẻ, đảo ngược được.
 
 Dùng [mẫu báo cáo](../references/10-report-template-and-fixes.md).

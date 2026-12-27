@@ -55,5 +55,5 @@ với nhận định thì đọc lại ngữ cảnh rồi hạ/rút finding — 
   `insufficient_calibration` và không tạo action band;
 - findings có vị trí và phản chứng;
 - dấu hiệu cho thấy người thật có tham gia;
-- 3–5 câu hỏi xác minh từ findings đứng vững; tài liệu sạch được phép có 0 câu hỏi;
+- câu hỏi xác minh: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững;
 - cách sửa tối thiểu, không làm phẳng giọng tác giả.

@@ -167,5 +167,38 @@ class WeakSignalTests(unittest.TestCase):
                 self.assertIn(needle, guard)
 
 
+class ReportingRuleTests(unittest.TestCase):
+    ROUTER = "skills/05-forensics/SKILL.md"
+    REPORTING = "skills/05-forensics/05c-reporting/SKILL.md"
+    PROTOCOL = "skills/05-forensics/references/08-sentence-reading-protocol.md"
+    TEMPLATE = "skills/05-forensics/references/10-report-template-and-fixes.md"
+
+    def test_the_question_count_is_stated_the_same_way_everywhere(self):
+        for relative, text in published_texts().items():
+            with self.subTest(file=relative):
+                self.assertNotRegex(text, r"3\s?[–-]\s?5 câu")
+        for relative in (self.ROUTER, self.REPORTING, self.PROTOCOL, self.TEMPLATE):
+            with self.subTest(file=relative):
+                self.assertIn("tối đa 5 câu, 0 câu khi không có nhận xét đứng vững", flat(relative))
+
+    def test_the_middle_band_sample_does_not_tell_the_reader_to_question_the_author(self):
+        text = (ROOT / self.TEMPLATE).read_text(encoding="utf-8")
+        line = next(row for row in text.splitlines() if row.startswith("**Nhãn:** `worth_reviewing`"))
+        self.assertNotIn("hỏi tác giả", line)
+        self.assertIn("chưa thông báo tác giả", line)
+
+    def test_the_audit_report_opens_with_the_reconciliation_before_any_score(self):
+        for relative, score in ((self.REPORTING, "Bảng S/C"), (self.TEMPLATE, "| Chỉ số |")):
+            with self.subTest(file=relative):
+                text = flat(relative)
+                self.assertLess(text.index("Đối chiếu bản tự khai"), text.index(score))
+                for needle in ("«chưa khai»", "«chưa đối chiếu được»", "liệt kê từng câu",
+                               "còn câu chưa đối chiếu thì không kết luận «khớp»", "sổ sửa có thể thiếu",
+                               "Câu chưa khai nghĩa là bản tự khai coi câu đó do người viết, không phải lỗi hay "
+                               "dấu hiệu máy viết.", "«có thể khai thiếu, cần tác giả xác nhận»",
+                               "không dùng để phán xét"):
+                    self.assertIn(needle, text)
+
+
 if __name__ == "__main__":
     unittest.main()

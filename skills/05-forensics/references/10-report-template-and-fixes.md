@@ -10,13 +10,24 @@
 
 **Tài liệu:** ... · **Thể loại:** ... · **Chế độ đo:** agent_read | agent_plus_optional_counts
 
+## Đối chiếu bản tự khai (chỉ chế độ `audit`; S/C mù ghi sau, không dùng để phán xét)
+
+Số câu: ... · đã khai: ... · ID không có hoặc trùng: ... · trích không khớp: ...
+Số câu «chưa khai»: ... (liệt kê từng câu)
+Số câu «chưa đối chiếu được»: ... (liệt kê từng câu; sổ sửa có thể thiếu)
+
 | Chỉ số | Kết quả | Khoảng vận hành | Cách đọc |
 |---|---:|---:|---|
 | S — Điểm nghi vấn | 58/100 | 33–83 | Mức ưu tiên xem lại, không phải xác suất AI |
 | C — Tỷ lệ nội dung mang dấu hiệu AI | 17,5% | 7,5–27,5% | Độ phủ có trọng số của NOTE/FLAG |
 
-**Nhãn:** `worth_reviewing` · **Khuyến nghị:** đọc lại các đoạn F02, F04 và hỏi tác giả 3 câu cuối báo cáo.
+**Nhãn:** `worth_reviewing` · **Khuyến nghị:** đọc lại các đoạn F02, F04 trong ngữ cảnh; chưa thông báo tác giả.
 ```
+
+Chế độ `audit` giữ mục đối chiếu ở đầu, kể cả khi báo cáo do `report.py` dựng: còn câu chưa đối chiếu thì không
+kết luận «khớp». Câu chưa khai nghĩa là bản tự khai coi câu đó do người viết, không phải lỗi hay dấu hiệu máy viết.
+`writing_mode` là `co-writing`, `author-only` hoặc không ghi thì liệt kê trung tính. Là `ai-drafting` thì ghi «có thể
+khai thiếu, cần tác giả xác nhận».
 
 Luôn ghi công thức đếm C ngay dưới bảng, ví dụ: `6 FLAG + 9 NOTE / 55 câu hợp lệ`.
 
@@ -62,7 +73,7 @@ Mỗi finding phải đứng độc lập: người đọc nhìn hàng đó ph�
 
 Luôn có:
 
-1. 3–5 câu hỏi vấn đáp lấy từ findings mạnh nhất.
+1. Câu hỏi vấn đáp lấy từ findings mạnh nhất: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững.
 2. Danh sách số liệu/nguồn cần trưng ra.
 3. Dấu hiệu ngược lại cho thấy có người thật tham gia.
 4. Giới hạn: thể loại, OCR, thiếu writer profile, chưa có fixtures, xung đột model nếu có.
