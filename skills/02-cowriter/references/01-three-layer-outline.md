@@ -71,6 +71,9 @@ Tầng này là chỗ dàn ý thường chết, nên nó là tầng cuối cùng
 Trục 2 **dừng lại và chờ người dùng** sau khi trình đủ ba tầng. Không có ngoại lệ "viết thử một
 đoạn cho dễ hình dung": một đoạn prose đủ hay sẽ khoá luôn dàn ý trong đầu người duyệt.
 
+Trước khi trình, chạy [đọc thử bằng mắt độc giả](../../01-context-architect/references/02-reader-testing.md)
+và kèm ba câu hỏi họ sẽ hỏi.
+
 Trình dàn ý theo đúng ba tầng, kèm ba thứ để người duyệt quyết được:
 
 1. chỗ nào ở tầng ba đang trống, và trống thì đoạn nào sẽ phải hạ mức khẳng định;

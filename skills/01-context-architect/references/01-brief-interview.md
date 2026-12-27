@@ -10,7 +10,8 @@ file trong `shared/genres/`, không sửa skill.
 ## Luật số một: không viết gì trước khi đủ
 
 `stop_if_missing[]` ở `§1` là **điều kiện dừng, không phải lời khuyên**. Còn một mục chưa gỡ được thì
-trục 1 dừng, ghi mục đó vào `intent.unresolved[]` của `context.json`, và trục 2 từ chối viết.
+trục 1 dừng, ghi mục đó vào `intent.unresolved[]` của `context.json`, và trục 2 từ chối viết. Thiếu
+chính lõi một câu thì để `thesis_one_sentence` rỗng và ghi lý do vào `unresolved[]`.
 
 Ba cách lách hay gặp, cả ba đều cấm:
 
@@ -53,9 +54,11 @@ dấu `hard: true` cho thứ mà vi phạm là hỏng bài chứ không phải t
 
 ## Chân dung độc giả
 
-`audience_fields[]` ở `§1` quy định khoá bắt buộc; hình dạng và ý nghĩa từng khoá ở
-`shared/writers/audience.schema.json`. Hỏi tối thiểu: trình độ, đã biết gì, chưa biết gì, nỗi đau,
-kỳ vọng, thứ khiến họ bỏ đọc, kênh đọc.
+Khoá bắt buộc gồm hai nhóm: `audience_fields[]` ở `§1` của thể loại, và các khoá `required` trong
+`shared/writers/audience.schema.json` trừ `id` (`expertise_level`, `already_knows`, `does_not_know`,
+`pains`, `expectations`, `drop_off_triggers`, `reading_channel`) mà reader testing đọc theo đúng tên.
+Hình dạng và ý nghĩa từng khoá ở chính file đó. Hỏi tối thiểu: trình độ, đã biết gì, chưa biết gì,
+nỗi đau, kỳ vọng, thứ khiến họ bỏ đọc, kênh đọc.
 
 Hai nhầm lẫn phải tránh:
 

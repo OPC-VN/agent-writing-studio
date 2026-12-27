@@ -19,7 +19,14 @@
     "vai_tro": "Nhân viên văn phòng mới được giao làm báo cáo số liệu",
     "tieu_chi_cham": "Đọc xong biết buổi học đầu tiên nên làm gì",
     "muc_do_quen_chu_de": "Đã xem biểu đồ hằng ngày, chưa từng học đọc biểu đồ",
-    "dinh_kien_co_the_co": "Nghĩ rằng thành thạo phần mềm là đủ"
+    "dinh_kien_co_the_co": "Nghĩ rằng thành thạo phần mềm là đủ",
+    "expertise_level": "newcomer",
+    "already_knows": ["Mở bảng tính và đọc số trong từng ô"],
+    "does_not_know": ["Cách chọn loại biểu đồ cho một câu hỏi"],
+    "pains": ["Phải nộp báo cáo số liệu mà không biết biểu đồ của mình có gây hiểu sai không"],
+    "expectations": ["Biết việc đầu tiên nên tập và vì sao"],
+    "drop_off_triggers": ["Đoạn mở toàn thuật ngữ phần mềm"],
+    "reading_channel": "Bản tin nội bộ, đọc trên điện thoại lúc nghỉ giữa giờ"
   },
   "brain_pointers": [],
   "constraints": [

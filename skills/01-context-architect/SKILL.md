@@ -22,9 +22,10 @@ Trục này không viết bài. Ghi `writing_mode` (author-only giữ bản gố
    `shared/writers/audience.schema.json`.
 5. **Trỏ tài liệu nền.** Đọc kho tri thức và thư mục dự án, ghi `brain_pointers[]`. Xem
    [cầu nối](references/03-knowledge-bridge.md).
-6. **Thử bằng mắt độc giả** khi đã có dàn ý: [reader testing](references/02-reader-testing.md) trả
-   ba câu hỏi họ sẽ hỏi.
-7. **[Xuất `context.json`](references/05-case-folder.md)** theo `shared/schemas/context.schema.json`.
+6. **[Xuất `context.json`](references/05-case-folder.md)** theo `shared/schemas/context.schema.json`.
+
+Khi trục 2 đã có dàn ý, trước khi viết prose: chạy [reader testing](references/02-reader-testing.md),
+trả ba câu hỏi độc giả sẽ hỏi.
 
 ## Hai chế độ đầu vào
 

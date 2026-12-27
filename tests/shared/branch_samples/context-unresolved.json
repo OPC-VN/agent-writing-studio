@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "genre": "essay",
+  "intent": {
+    "task": "Viết bài luận ngắn về thứ tự học phân tích số liệu.",
+    "thesis_one_sentence": "",
+    "answers": [
+      {"question": "Điều gì sẽ bác bỏ luận đề?", "answer": "Người dùng chưa chọn được luận đề để trả lời.", "source": "user"}
+    ],
+    "unresolved": ["Không viết lại được luận đề thành một câu có thể bị phản bác"]
+  },
+  "audience": {"vai_tro": "Nhân viên văn phòng mới được giao làm báo cáo số liệu"},
+  "brain_pointers": [],
+  "constraints": []
+}
