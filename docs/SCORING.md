@@ -201,6 +201,7 @@ Dải band khớp với `report.py` hiện hành (0/30/60) và thang hành độ
 | 30–59 | 🟡 `worth_reviewing` | 10–25% | Chỉ giảng viên xem trong ngữ cảnh; không thông báo học viên |
 | 60–100 | 🔴 `priority_check` | thường >20% hoặc S dồn vào G3+G4 | Mời trao đổi/vấn đáp; yêu cầu nguồn cho con số và bản nháp |
 | bất kỳ | `insufficient_evidence` | — | <300 âm tiết · sai thể loại · OCR → dừng, không điểm |
+| bất kỳ | `insufficient_calibration` | — | chưa có profile (hồ sơ hiệu chỉnh) cho ngôn ngữ × thể loại → không điểm, không mức hành động, chỉ giao nhận xét định tính; đã có profile mà corpus chưa đủ thì vẫn cho điểm với ±25/±10 |
 | bất kỳ | `verified_fabrication` | — | Chỉ sau khi NGƯỜI tra tay nguồn bịa → quy trình liêm chính đầy đủ |
 
 **Luật hành động bất đối xứng** (mấu chốt, ăn theo triết lý "thà bỏ lọt còn hơn bắt oan"):

@@ -168,6 +168,7 @@ def render(evidence: dict[str, Any]) -> str:
     lines: list[str] = []
     add = lines.append
     score = verdict["review_priority"]
+    unscored = verdict.get("label") == "insufficient_calibration"
 
     add("# Báo cáo rà soát dấu hiệu AI trong văn bản\n")
     add(
@@ -180,11 +181,14 @@ def render(evidence: dict[str, Any]) -> str:
         f"ngôn ngữ `{_inline(document.get('language', '?'))}`"
         + (" · ⚠️ OCR" if document.get("ocr") else "")
     )
-    add(f"- **S — điểm dấu hiệu:** **{_inline(score)}/100** — {_inline(band(score))}")
-    add(f"- **Khoảng S:** {_range_text(verdict.get('review_priority_range'))}")
+    if unscored:
+        add("- **S và C:** chưa tính, vì chưa có hồ sơ hiệu chỉnh cho ngôn ngữ và thể loại này")
+    else:
+        add(f"- **S — điểm dấu hiệu:** **{_inline(score)}/100** — {_inline(band(score))}")
+        add(f"- **Khoảng S:** {_range_text(verdict.get('review_priority_range'))}")
 
     coverage = verdict.get("ai_signal_coverage") or {}
-    if coverage:
+    if coverage and not unscored:
         add(
             f"- **C — độ phủ dấu hiệu:** **{_inline(coverage.get('percent', '?'))}%** "
             f"(khoảng {_inline(coverage.get('low', '?'))}–"

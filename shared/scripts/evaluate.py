@@ -49,6 +49,7 @@ ALLOWED_LABELS = {
     "priority_check",
     "insufficient_evidence",
     "verified_fabrication",
+    "insufficient_calibration",
 }
 
 
@@ -205,8 +206,9 @@ def evaluate(records: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
         for row in rows
         if row["truth"] == "mixed" and "expected_spans" in row
     ]
+    abstention_labels = {"insufficient_evidence", "insufficient_calibration"}
     abstentions = sum(
-        bool(row.get("abstained")) or row.get("label") == "insufficient_evidence"
+        bool(row.get("abstained")) or row.get("label") in abstention_labels
         for row in rows
     )
 

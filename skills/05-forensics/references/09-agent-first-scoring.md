@@ -134,7 +134,8 @@ tỷ lệ thật sự do AI sinh. Báo cả số đếm: `8 FLAG + 12 NOTE / 96 
 
 ## 5. Khoảng bất định khi chưa có fixtures
 
-Điều kiện tiên quyết: đã có profile cho đúng tổ hợp ngôn ngữ × thể loại. Nếu chưa có, trả
+Điều kiện tiên quyết: có profile cho đúng tổ hợp ngôn ngữ × thể loại. Bài tiếng Việt: hồ sơ thể loại trong `shared/genres/`.
+Ngôn ngữ khác: profile đã qua `05d-calibration`. Nếu chưa có, trả
 `insufficient_calibration`, `S=null`, `C=null` và không tạo action band.
 
 Nếu chưa có corpus mốc cùng thể loại:

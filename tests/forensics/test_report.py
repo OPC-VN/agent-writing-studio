@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import unittest
 from pathlib import Path
 
@@ -132,6 +133,26 @@ class ReportTests(unittest.TestCase):
         evidence["verdict"]["ai_signal_coverage"]["percent"] = "12\n# injected"
         with self.assertRaisesRegex(SystemExit, "percent"):
             self.module.render(evidence)
+
+
+class InsufficientCalibrationReportTests(unittest.TestCase):
+    def test_renders_findings_without_any_score(self):
+        evidence = json.loads(
+            (ROOT / "tests/shared/branch_samples/evidence-insufficient-calibration.json")
+            .read_text(encoding="utf-8")
+        )
+        rendered = load_report_module().render(evidence)
+        self.assertIn(
+            "**S và C:** chưa tính, vì chưa có hồ sơ hiệu chỉnh cho ngôn ngữ và thể loại này",
+            rendered,
+        )
+        for absent in ("/100", "None", "%", "Khoảng S", "Điểm theo nhóm", "ÍT DẤU HIỆU"):
+            with self.subTest(absent=absent):
+                self.assertNotIn(absent, rendered)
+        for present in ("insufficient\\_calibration", "Phản chứng", "Câu hỏi xác minh",
+                        "Giới hạn của báo cáo", "Chưa có hồ sơ hiệu chỉnh"):
+            with self.subTest(present=present):
+                self.assertIn(present, rendered)
 
 
 if __name__ == "__main__":
