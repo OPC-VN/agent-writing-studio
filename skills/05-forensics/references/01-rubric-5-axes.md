@@ -25,7 +25,7 @@ phản chứng · cách sửa. Không cho điểm số trong lượt đọc mù;
 - **Gloss tiếng Anh trong ngoặc cho gần như MỌI khái niệm** — `(Platform Economy)`, `(Algorithmic Bias)`, `(Black Box)`, `(Gig Economy)`. Người viết học thuật Việt có chú tiếng Anh, nhưng chú **chọn lọc**. Gloss *mọi* khái niệm là chỗ cần đọc lại.
 - Vắng bóng: thành ngữ thuần Việt, từ địa phương, tiếng lóng đúng ngữ cảnh, giọng cá nhân.
 
-**Dữ kiện có lợi cho tác giả:** có ít nhất vài chỗ dùng từ "không chuẩn" nhưng đúng ý — dữ kiện có lợi cho tác giả, không tự chứng minh ai viết.
+**Dữ kiện có lợi cho tác giả:** có ít nhất vài chỗ dùng từ "không chuẩn" nhưng đúng ý — không tự chứng minh ai viết.
 
 **Mốc thực đo, chỉ hai bài:** bài nghi vấn, chưa rõ ai viết, ≈ **5,8 gloss/1000 âm tiết**; một bài chính luận chuyên nghiệp do người viết ≈ **0,26/1000**. Chưa đủ để nói mức nào là của máy.
 

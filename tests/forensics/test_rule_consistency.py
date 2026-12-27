@@ -45,7 +45,7 @@ WEAK_SENTENCES = {
     "skills/05-forensics/references/01-rubric-5-axes.md": [
         "**7–8 lần trong 18.000 ký tự**: đo trên một bài chưa rõ ai viết, chưa hiệu chuẩn.",
         "Gloss *mọi* khái niệm là chỗ cần đọc lại.",
-        "đúng ý — dữ kiện có lợi cho tác giả, không tự chứng minh ai viết.",
+        "đúng ý — không tự chứng minh ai viết.",
         '## Trục 3 — Khuôn tu từ lặp (thay "danh sách cliché")',
         "xuyên suốt bài**. Đó là chỗ cần đọc lại.",
         "Khuôn cần tìm:", "**Dấu hiệu cần đọc lại:**", "**Dữ kiện có lợi cho tác giả:**",
@@ -226,6 +226,10 @@ class ModeRuleTests(unittest.TestCase):
         for relative in ("skills/05-forensics/SKILL.md", "skills/05-forensics/05a-reading/SKILL.md"):
             with self.subTest(file=relative):
                 self.assertNotIn("context.json", flat(relative))
+        # lệnh chỉ được nhắc file ấy trong câu xét «câu chưa khai», tức sau khi bản đọc đã khoá
+        self.assertNotIn("context.json", flat("commands/05-audit.md").replace(UNDECLARED, ""))
+        self.assertIn("là thiếu một yêu cầu; không nói ai viết",
+                      " ".join(flat("skills/05-forensics/scripts/counters.py").split('"')))
 
     def test_the_genre_command_prints_nothing_but_the_genre(self):
         protocol = flat("skills/05-forensics/references/08-sentence-reading-protocol.md")
