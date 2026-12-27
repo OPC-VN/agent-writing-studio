@@ -528,7 +528,7 @@ class FictionWordingTests(unittest.TestCase):
 
 
 THREE_LAYERS = re.compile(
-    r"(?i)(dàn ý|outline)(\s+(đủ|gồm|có|theo|với))?\W{0,4}(ba|3)[ -](tầng|lớp)|(ba|3)[ -](tầng|lớp)\W{0,4}(dàn ý|outline|→|->)"
+    r"(?i)(dàn ý|outline)(\s+(phải|đủ|gồm|có|theo|với))*\W{0,4}(ba|3)[ -](tầng|lớp)|(ba|3)[ -](tầng|lớp)\W{0,4}(dàn ý|outline|→|->)"
     r"|(?<!\d\d-)(three|3)[- ](layer|tier|level)s?\W{0,3}outline|outline in (three|3) (layers|tiers|levels)")
 
 
@@ -608,13 +608,36 @@ class OutlineWordingAndGateTests(unittest.TestCase):
                 self.assertIn(sentence, self.flat(relative))
 
 
+class BanSentencePinTests(unittest.TestCase):
+    """Câu cấm và câu chở luật của bước 2 mà schema không giữ hộ: so nguyên câu."""
+
+    def test_the_skill_still_forces_the_outline_depth(self):
+        self.assertIn("2. **Dựng outline đủ `outline_depth` tầng.**", normalise(skill_text()))
+
+    def test_anti_pattern_list_loads_first_and_the_writers_sample_wins(self):
+        text = normalise(reference_text("04-anti-llm-patterns.md"))
+        for sentence in (
+            "Nên trục 2 nhận danh sách này **trước khi gõ câu đầu tiên**, ở bước nạp hồ sơ.",
+            "3. **Bài mẫu của người viết thắng cả hai.**",
+        ):
+            with self.subTest(sentence=sentence[:30]):
+                self.assertIn(sentence, text)
+
+    def test_the_machine_spans_field_is_required_even_when_empty(self):
+        self.assertIn(
+            "**Trường bắt buộc, được phép rỗng.** Mảng rỗng nghĩa là *\"không câu nào do máy viết\"* — một khẳng "
+            "định, không phải một chỗ trống. Bỏ hẳn trường đi thì file không hợp lệ theo schema, và đó là chủ ý.",
+            normalise(reference_text("03-provenance-self-declaration.md")),
+        )
+
+
 class OutlinePinsTests(unittest.TestCase):
     def flat(self, relative):
         return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
 
     def test_the_banned_wording_also_covers_its_variants(self):
         for text in ("Dựng dàn ý đủ ba tầng", "dàn ý ba lớp", "Dàn ý 3 tầng → chờ duyệt", "3 tầng dàn ý",
-                     "a 3-layer outline", "Dàn ý gồm 3 tầng"):
+                     "a 3-layer outline", "Dàn ý gồm 3 tầng", "Dàn ý gồm đủ ba tầng", "Dàn ý phải có 3 tầng"):
             with self.subTest(text=text):
                 self.assertRegex(text, THREE_LAYERS)
 

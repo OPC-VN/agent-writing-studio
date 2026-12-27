@@ -648,5 +648,39 @@ class NoRepeatQuestionTests(unittest.TestCase):
         self.assertNotRegex(text, r"3\s?[–-]\s?6 bài|Trên sáu bài")
 
 
+class BanAndThresholdPinTests(unittest.TestCase):
+    """Khuôn không chặn những ngưỡng và điều cấm này, chỉ còn chữ giữ: so nguyên câu."""
+
+    def flat(self, name):
+        return " ".join(reference_text(name).split())
+
+    def assert_all(self, name, sentences):
+        text = self.flat(name)
+        for sentence in sentences:
+            with self.subTest(sentence=sentence[:40]):
+                self.assertIn(sentence, text)
+
+    def test_the_five_thresholds_the_schema_does_not_enforce(self):
+        self.assert_all("03-knowledge-bridge.md", (
+            "viết bằng lời của trục 1, **≤ 200 ký tự**. Có một câu trích trong `why` là đã rò.",
+            "Một tài liệu → **tối đa 2 con trỏ** (hai đoạn khác nhau của cùng file); cả `context.json` → **tối đa 6 "
+            "con trỏ** và **tổng `excerpt` ≤ 900 ký tự**.",
+            "`answers[].answer` ghi *kết luận của người trả lời*, **≤ 600 ký tự**, và không chứa đoạn chép từ kho "
+            "tri thức",
+        ))
+
+    def test_stylometry_neither_generates_nor_judges_authorship(self):
+        self.assert_all("04-voice-calibration.md", (
+            "Không được dùng để **sinh** văn theo giọng, không được dùng để kết luận **có phải AI viết không**",
+        ))
+
+    def test_reader_testing_bans_and_timing(self):
+        self.assert_all("02-reader-testing.md", (
+            "Chạy **trước** khi viết prose:",
+            "**Không** đọc `intent.thesis_one_sentence` trước khi ra câu hỏi.",
+            "- **Không bịa độc giả.** Chân dung `source: inferred` phải được người dùng xác nhận trước",
+        ))
+
+
 if __name__ == "__main__":
     unittest.main()
