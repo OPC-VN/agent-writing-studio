@@ -3,6 +3,25 @@
 Chỉ ghi thứ **người dùng repo nhìn thấy**: tên lệnh, tên file, hợp đồng dữ liệu, hành vi mặc định.
 Chi tiết thiết kế và lý do nằm ở tài liệu tương ứng, không chép lại ở đây.
 
+## [0.9.0] — 2026-12-27
+
+- Giám định có thêm nhãn `insufficient_calibration` khi chưa có căn cứ hiệu chỉnh cho cặp ngôn ngữ và thể loại. Báo cáo vẫn nêu nhận xét định tính. Điểm dấu hiệu, độ phủ dấu hiệu và các khoảng tương ứng có thể là `null`, nghĩa là chưa tính được. Điểm ở từng câu cũng có thể để `null`.
+- Nếu chưa xác định được thể loại, bộ công cụ vẫn giám định, chọn thể loại tạm theo tên tệp và tiêu đề rồi ghi rõ trong phần giới hạn. Trong lúc chưa xác nhận, báo cáo không cộng điểm nghi vấn do thiếu mục bắt buộc của thể loại hoặc do thiếu trải nghiệm riêng.
+- Bảng điểm giám định 3.1 làm rõ cách chấm khi thiếu các mục của thể loại. Nếu đủ mọi mục chính, thiếu một hay nhiều mục phụ đều tính 8 điểm.
+- Bộ đếm kiểu đặt dấu thanh dùng chung cho giám định và hồ sơ giọng. Phép đếm chuẩn hóa Unicode và chỉ xét âm tiết mở có vần `oa`, `oe`, `uy`, bỏ qua trường hợp sau `q`. Số đếm có thể khác bản trước dù văn bản giữ nguyên.
+- Bản tự khai hỗ trợ `writing_mode` để ghi tác giả tự viết (`author-only`), cùng viết (`co-writing`) hoặc để AI soạn (`ai-drafting`). Ở chế độ tác giả tự viết, cần hỏi nếu chưa có xác nhận và chỉ lập bản khai sau khi tác giả xác nhận mọi câu đều do người viết và sửa. Bản khai này để trống danh sách câu máy và bỏ hai ô về dàn ý.
+- Thể loại mới có hướng dẫn giám định có thể dùng `write_with` để mượn hướng dẫn chuẩn bị, viết, phản biện và biên tập của một thể loại đã có đủ hướng dẫn. Báo cáo vẫn ghi thể loại gốc và người dùng được báo khi dùng hướng dẫn thay thế.
+- Khi biên tập, bộ kiểm tra đối chiếu giá trị số trước và sau khi chuẩn hóa dấu phân cách. Nếu phát hiện giá trị mới, công cụ cảnh báo. Trường hợp cách viết có hai cách đọc cần người dùng xác nhận.
+- Ví dụ giả định phải được ghi rõ là giả định, gọi người theo vai trò và ghi nhãn ngay cạnh số liệu giả định.
+- Đã bỏ ba tệp của bộ công cụ gồm hướng dẫn tích hợp phản hồi dự án, kho thành ngữ dùng khi biên tập và tài liệu ca mẫu giám định.
+
+### Phải làm gì khi nâng từ 0.8.1
+
+- Nếu có hồ sơ thể loại riêng chỉ gồm phần giám định, thêm `write_with` trỏ đến hồ sơ có đủ hướng dẫn. Các thể loại đi kèm bản mới đã có mục này.
+- Nếu dùng lại chân dung độc giả cũ để chạy bước đọc thử, bổ sung các thông tin còn thiếu về mức am hiểu, điều đã biết và chưa biết, khó khăn, kỳ vọng, lý do bỏ đọc và kênh đọc. Mẫu bài luận đi kèm bản mới đã bổ sung các mục này.
+- Nếu phần mềm của bạn đọc kết quả giám định, cập nhật để nhận nhãn `insufficient_calibration` và chấp nhận `null` ở các ô điểm tương ứng. Nếu báo cáo cũ có điểm cho một thể loại chưa có hồ sơ hoặc một ngôn ngữ khác tiếng Việt chưa được hiệu chỉnh, chạy lại giám định trước khi dựng báo cáo.
+- Bản tự khai theo khuôn cũ vẫn hợp lệ khi thiếu `writing_mode` và có đủ hai ô về dàn ý.
+
 ## [0.8.1] — 2026-12-21
 
 - Đồng bộ khuôn `scripts/station_resolve.py` từ create-repo (OpcOS SPR-232): `--help` không vỡ khi console không UTF-8; `studio.local.json#station` nhận đường tương đối (giải theo gốc repo) và `~`; API trong tiến trình có `ignore_station_env`.
