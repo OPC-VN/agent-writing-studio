@@ -18,7 +18,9 @@ Lý do: số trung bình toàn bài che mất chỗ đổi giọng. Đọc từn
 
 ---
 
-**Trước bước A, đăng ký:** Thể loại lấy từ người dùng hoặc `context.json`, không mở `draft.meta.json`; chưa rõ thì hỏi.
+Trước bước A, chép mọi mục `must_have` của thể loại. Thể loại lấy từ người dùng, hoặc nhờ lệnh chỉ in ô `genre`
+của `context.json`; không xem `writing_mode` và không mở `draft.meta.json` trước khi khoá bản đọc; chưa rõ thì hỏi.
+Lệnh: `python -X utf8 -c "import json,sys; print(json.load(open(sys.argv[1], encoding='utf-8'))['genre'])" <ca>/context.json`
 
 ## Bước A — Đọc trôi toàn bài, KHÔNG chấm
 

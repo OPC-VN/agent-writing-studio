@@ -1,6 +1,9 @@
 """Một luật giám định: skill, lệnh, tài liệu kèm và tài liệu công khai phải nói như nhau."""
 
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -126,8 +129,32 @@ class ModeRuleTests(unittest.TestCase):
                       flat("skills/05-forensics/SKILL.md"))
 
     def test_registration_takes_the_genre_without_opening_the_declaration(self):
-        self.assertIn("Thể loại lấy từ người dùng hoặc `context.json`, không mở `draft.meta.json`; chưa rõ thì hỏi.",
-                      flat("skills/05-forensics/references/08-sentence-reading-protocol.md"))
+        protocol = flat("skills/05-forensics/references/08-sentence-reading-protocol.md")
+        for sentence in ("Trước bước A, chép mọi mục `must_have` của thể loại.",
+                         "Thể loại lấy từ người dùng, hoặc nhờ lệnh chỉ in ô `genre` của `context.json`; không xem "
+                         "`writing_mode` và không mở `draft.meta.json` trước khi khoá bản đọc; chưa rõ thì hỏi."):
+            with self.subTest(sentence=sentence):
+                self.assertIn(sentence, protocol)
+        for relative in ("skills/05-forensics/SKILL.md", "skills/05-forensics/05a-reading/SKILL.md"):
+            with self.subTest(file=relative):
+                self.assertNotIn("context.json", flat(relative))
+
+    def test_the_genre_command_prints_nothing_but_the_genre(self):
+        protocol = flat("skills/05-forensics/references/08-sentence-reading-protocol.md")
+        code = re.search(r'`python -X utf8 -c "([^"]+)" <ca>/context\.json`', protocol).group(1)
+        with tempfile.TemporaryDirectory() as folder:
+            context = Path(folder) / "context.json"
+            context.write_text('{"genre": "essay", "writing_mode": "ai-drafting"}', encoding="utf-8")
+            run = subprocess.run([sys.executable, "-X", "utf8", "-c", code, str(context)],
+                                 capture_output=True, encoding="utf-8", check=True)
+        self.assertEqual("essay", run.stdout.strip())
+
+    def test_the_mode_table_keeps_who_runs_blind_and_who_runs_audit(self):
+        guard = flat("skills/05-forensics/references/03-false-positive-guard.md")
+        for row in ("| `blind` (thiếu bản tự khai, hoặc người dùng gõ `--blind`) |",
+                    "| `audit` | thêm `draft.meta.json`, đọc **sau** khi bản đọc mù đã khoá;"):
+            with self.subTest(row=row):
+                self.assertIn(row, guard)
 
     def test_forced_blind_is_stated_where_the_mode_is_chosen(self):
         for relative in ("skills/05-forensics/SKILL.md", "commands/05-audit.md",
