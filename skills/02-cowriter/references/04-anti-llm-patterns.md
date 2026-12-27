@@ -104,7 +104,8 @@ tiểu thuyết thì thành lệnh cấm hư cấu.
 `internship-report`, `teaching-initiative` là hồ sơ `partial` — chỉ có §5; trục 2 theo `write_with` của
 chúng: dùng `§2` của hồ sơ đầy đủ đó và không được tự suy ra danh sách khuôn cho bốn thể loại này. Ghi vào
 `self_checks[]` của `draft.meta.json`:
-`{"name": "write_with", "passed": true, "detail": "dùng §2 của <slug>"}`.
+`{"name": "write_with", "passed": true, "detail": "dùng §2 của <slug>"}`. Đồng thời nói với người dùng một câu:
+thể loại này chưa có hồ sơ viết riêng, đang dùng hồ sơ <slug>.
 
 ## 4. Áp ở tầng nào
 

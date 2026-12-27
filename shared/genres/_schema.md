@@ -34,7 +34,11 @@ Hồ sơ một phần phải khai `write_with`: slug của một hồ sơ đầy
 §1–§4 của hồ sơ được chỉ; dấu hiệu bình thường vẫn lấy ở §5 (`genre_baseline`) của chính thể loại.
 Trục nào dùng thay thì ghi lại: trục 1 ở `constraints[]` của `context.json`; trục 2 ở `self_checks[]`
 của `draft.meta.json` (`{"name": "write_with", "passed": true, "detail": "dùng §2 của <slug>"}`);
-trục 3 ở `limitations[]`; trục 4 ở `warnings[]`.
+trục 3 ở `limitations[]`; trục 4 ở `warnings[]`. Đồng thời nói với người dùng một câu: thể loại này chưa
+có hồ sơ viết riêng, đang dùng hồ sơ <slug>.
+
+`genre` ở mọi file vẫn là slug của chính thể loại; không thay bằng slug của `write_with`. Trục 3 không coi
+tín hiệu trong `genre_baseline` đó là lỗi.
 
 ---
 
