@@ -348,7 +348,7 @@ kiện và cấm đổi mức mạnh của khẳng định. Ba chế độ đầ
 > *"Giao bản docx của ca `bai-luan-ai` vào thư mục D:/bai-nop."*
 
 Bản giao mặc định là `.docx` theo quy cách văn bản Việt (Times New Roman 13, giãn dòng 1,5, lề 2/2/3/2
-cm), ghi **đúng vào thư mục bạn chỉ**, kèm file provenance đặt cạnh. Cần `python-docx`; thiếu thì agent
+cm), ghi **đúng vào thư mục bạn chỉ**, kèm file provenance đặt cạnh khi có bản tự khai. Cần `python-docx`; thiếu thì agent
 báo đúng câu lệnh cài. Bảng Markdown chưa dựng thành bảng Word — bài có bảng thì dựng trong Word sau.
 
 ## 6. Giám định — `05-audit` (trục Y5)
