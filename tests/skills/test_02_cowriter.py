@@ -375,6 +375,10 @@ class SentenceIndexLifecycleTests(unittest.TestCase):
         router = self.read("skills/05-forensics/SKILL.md")
         self.assertIn("Ngoài `extract.py`, script là tùy chọn **sau** bản đọc mù: đếm lặp", router)
 
+    def test_scoring_names_the_two_required_arguments(self):
+        text = self.read("skills/05-forensics/05b-scoring/SKILL.md")
+        self.assertIn("kèm hai tham số `genre=<slug>` và `rules=` nội dung `shared/rules/forensics-scoring-v3.json`", text)
+
 
 class AntiTemplateReferenceTests(unittest.TestCase):
     """`anti_llm_defaults[]` phải được gom đủ, không được rơi mục nào."""
