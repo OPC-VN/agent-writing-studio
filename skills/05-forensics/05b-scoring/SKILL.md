@@ -52,11 +52,7 @@ C = 100 × (FLAG + 0,4 × NOTE) / số câu hợp lệ
 
 ## Kiểm tra xung đột
 
-- Hơn 25% câu bị gắn cờ: đọc lại thể loại.
-- S ≥60 nhưng C <10%: nói rõ nghi vấn nằm ở cấu trúc/nguồn, không ở từng câu.
-- C ≥30% nhưng S <30: hạ nhãn; cờ dàn trải nhưng yếu.
-- Chỉ G1/G2: không được lên kết luận nặng.
-- G1/G2 có điểm mà không liệt kê được cụm: trả nhóm đó về 0, tính lại.
+Chạy đủ năm kiểm tra ở mục 6 của [bảng điểm](../references/09-agent-first-scoring.md). Chỉ G1/G2 kích hoạt: không được lên kết luận nặng.
 
 ## Khoảng và nhãn
 
@@ -65,5 +61,5 @@ hẹp khi `05d-calibration` xác nhận đủ corpus. Không đổi tên C thàn
 
 ## Script hỗ trợ
 
-Agent có thể tự tính từ bảng. Script chỉ giúp tái lập phép cộng trên hồ sơ dài; không được tự tạo
-finding hay sửa nhãn câu. Bàn giao kết quả sang `05c-reporting`.
+Agent có thể tự tính từ bảng. Hồ sơ dài thì gọi hàm `score_evidence` trong `shared/scripts/scoring.py` (không có dòng
+lệnh) với `reading.json` đã thêm `group_scores`. Script không được tự tạo finding hay sửa nhãn câu. Bàn giao kết quả sang `05c-reporting`.
