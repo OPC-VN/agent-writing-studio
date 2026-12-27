@@ -219,7 +219,8 @@ class ModeRuleTests(unittest.TestCase):
         protocol = flat("skills/05-forensics/references/08-sentence-reading-protocol.md")
         for sentence in ("Trước bước A, chép mọi mục `must_have` của thể loại.",
                          "Thể loại lấy từ người dùng, hoặc nhờ lệnh chỉ in ô `genre` của `context.json`; không xem "
-                         "`writing_mode` và không mở `draft.meta.json` trước khi khoá bản đọc; chưa rõ thì hỏi."):
+                         "`writing_mode` và không mở `draft.meta.json` trước khi khoá bản đọc; chưa rõ thì hỏi.",
+                         "Lệnh lỗi hoặc thiếu ô `genre` cũng hỏi người dùng, không mở file."):
             with self.subTest(sentence=sentence):
                 self.assertIn(sentence, protocol)
         for relative in ("skills/05-forensics/SKILL.md", "skills/05-forensics/05a-reading/SKILL.md"):
