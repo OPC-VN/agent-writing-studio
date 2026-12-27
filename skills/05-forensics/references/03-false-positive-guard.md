@@ -139,6 +139,7 @@ Hệ quả cho người viết báo cáo:
   vẫn **không** phải bằng chứng về nguồn gốc. Hai chuyện khác nhau, đừng gộp.
   Chỉ tính là khiếm khuyết khi chế độ giao đòi hồ sơ đi kèm (`full`). Với `document-only` và `author-original`, giao riêng
   Word và lưu hồ sơ trong ca là đúng quy trình. Ở mọi chế độ, thiếu hồ sơ đều không phải bằng chứng về nguồn gốc.
+  Chưa rõ chế độ giao thì hỏi, không ghi là khiếm khuyết.
 
 ---
 

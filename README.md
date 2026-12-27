@@ -175,7 +175,7 @@ Y4 that added or dropped a fact → return the original.
 The studio both **writes** (axes 2 and 4) and **audits provenance** (axis 5) with **the same catalogue
 of tells**, so text that went through the studio scores `low_signal` under a blind audit *by
 construction* — that is an identity, not evidence of human authorship. Integrity therefore depends on
-**documented provenance** (`draft.meta.json`, `polished.provenance.json`). Every reviewed delivery keeps a receipt in the case.
+**documented provenance** (`draft.meta.json`, `polished.provenance.json`), not on a detector score. Every reviewed delivery keeps a receipt in the case.
 A missing sidecar is a process error only in `full` mode, which requires a copy beside the Word document.
 Both `document-only` and `author-original` deliver just the Word document by design.
 A missing sidecar is never evidence of authorship. No output is enough to discipline a person; every finding carries a

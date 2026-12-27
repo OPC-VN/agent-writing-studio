@@ -480,7 +480,7 @@ có khớp với bản văn không*, chứ không phải *máy có đoán ra đ�
 | **Không đầu ra nào đủ để kỷ luật một người** | Mọi kết quả là đầu vào cho một cuộc trao đổi, không phải một phán quyết |
 | **Mọi nhận định phải kèm phản chứng** | Không nghĩ ra được một lời giải thích vô tội cho câu đó thì bỏ nhận định đi |
 | **Văn hành chính Việt Nam vốn công thức** | "Trong bối cảnh…", "đóng vai trò quan trọng", bố cục "kết quả – tồn tại – phương hướng" là **văn phong được dạy trong trường**, có trước khi có mô hình ngôn ngữ. Mật độ sáo ngữ đo *thể loại*, không đo *nguồn gốc* |
-| **Trục 4 không phải dịch vụ né máy chấm** | Nó chỉ chạy trên bản thảo đã biết nguồn gốc, và mọi bản giao đều mang theo ghi chú "đã qua biên tập máy" |
+| **Trục 4 không phải dịch vụ né máy chấm** | Nó chỉ chạy trên bản thảo đã biết nguồn gốc. Bản tự khai ghi rõ bài đã qua biên tập máy; khi giao có kiểm, hồ sơ được lưu trong ca và chỉ đi kèm Word ở chế độ `full` |
 
 Hai con số nên nhớ trước khi tin bất kỳ máy dò AI nào:
 
