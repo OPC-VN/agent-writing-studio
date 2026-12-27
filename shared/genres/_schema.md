@@ -96,7 +96,7 @@ xuất `critique.json` theo `shared/schemas/critique.schema.json`.
 |---|---|---|
 | `criteria` | list[{`id`, `name`, `evidence`, `question`}] | `evidence` = bằng chứng cần trưng ra; `question` = câu hỏi người chấm phải trả lời |
 | `lenses` | list[str] | Tập con của danh mục lăng kính (mục 3 dưới) |
-| `blind_referee` | bool | `true` = người chấm không được xem `draft.meta.json` hay câu hỏi mớm trước khi chấm xong |
+| `blind_referee` | bool | `true` = người chấm không được xem `draft.meta.json`, `context.json` hay câu hỏi mớm trước khi chấm xong |
 
 Hai thể loại khác nhau xuất **cùng** một schema `critique.json`; chỉ nội dung `criteria_scores` và
 `lenses_run` khác nhau. Đó chính là ranh giới dữ liệu/logic.

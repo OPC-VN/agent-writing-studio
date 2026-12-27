@@ -14,7 +14,7 @@ thật. Bài của người thật không bao giờ vào đây — chúng ở `w
 
 Mở thư mục repo trong ứng dụng AI rồi nói:
 
-> *"Chấm `docs/samples/bai-mau.md` theo hồ sơ `essay`, dùng bối cảnh `docs/samples/context.json`. Ghi `critique.json`
+> *"Chấm `docs/samples/bai-mau.md` theo hồ sơ `essay`, bối cảnh ở `docs/samples/context.json`, chỉ mở `context.json` sau khi chấm xong. Ghi `critique.json`
 > vào `workspaces/mau/`. Đừng mở `docs/samples/critique.expected.json` trước khi chấm xong."*
 
 Rồi so kết quả với `critique.expected.json`. Điểm từng tiêu chí được phép lệch — người chấm khác nhau cho

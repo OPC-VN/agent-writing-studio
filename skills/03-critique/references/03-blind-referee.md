@@ -71,7 +71,7 @@ không đổi vì biết ai viết ra nó.
 ## Niêm phong
 
 Chỉ ghi `blind_referee: true` vào `critique.json` khi cả bốn bước đã chạy đúng thứ tự. Nếu người dùng
-đã kịp mớm câu hỏi, hoặc `draft.meta.json` đã nằm sẵn trong ngữ cảnh trước bước 1, thì:
+đã kịp mớm câu hỏi, hoặc `draft.meta.json` hay `context.json` đã nằm sẵn trong ngữ cảnh trước bước 1, thì:
 
 - vẫn chấm bình thường;
 - ghi `blind_referee: false`;

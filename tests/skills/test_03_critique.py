@@ -387,7 +387,7 @@ class SourceCheckBeforeTheEnvelopeTests(unittest.TestCase):
         lens = lens[lens.index("## 12. `retention`"):]
         self.assertIn("`context.json` chỉ đọc khi hồ sơ khai `blind_referee: false`", lens)
         command = " ".join((ROOT / "commands/03-critique.md").read_text(encoding="utf-8").split())
-        self.assertIn("**chỉ mở ở bước 4**", command)
+        self.assertIn("**chỉ mở ở bước «mở phong bì»**", command)
         self.assertNotIn("barem và kỳ vọng độc giả nằm trong đó", command)
 
     def test_small_text_defects_of_step_three_are_gone(self):
@@ -396,6 +396,91 @@ class SourceCheckBeforeTheEnvelopeTests(unittest.TestCase):
         self.assertNotIn("Phase 1b", rubric)
         self.assertIn("Bốn mức band dưới đây lấy từ bản đăng lại, chưa đối chiếu với trang chính chủ; "
                       "có barem của nhiệm vụ thì dùng barem đó.", rubric)
+
+
+class BlindHandoverTests(unittest.TestCase):
+    """Đầu vào lấy từ lời người dùng; `context.json` chỉ mở khi mở phong bì. So nguyên văn."""
+
+    COMMAND = "commands/03-critique.md"
+    REFEREE = "skills/03-critique/references/03-blind-referee.md"
+
+    def flat(self, relative):
+        return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+
+    def test_the_may_read_and_must_not_read_passage_is_kept_word_for_word(self):
+        self.assertIn(
+            "Được xem: bản thảo, đề bài hoặc barem thật (`rubric_source`), §3 của hồ sơ thể loại, và tư liệu nguồn mà "
+            "người dùng đưa thẳng cho lượt chấm. Cấm xem: `context.json`, `draft.meta.json`, lịch sử hội thoại của "
+            "trục 2, mọi lời dặn kiểu \"chú ý đoạn X\". Thiếu chân dung độc giả hoặc tư liệu thì **không** mở phong "
+            "bì sớm: `retention` dùng độc giả mặc định của thể loại, rà dẫn nguồn không suy đoán; cả hai ghi vào "
+            "`limitations[]`.", self.flat(self.REFEREE))
+
+    def test_nothing_changes_the_scores_after_the_envelope(self):
+        self.assertIn(
+            "**Không** được dùng để: đổi điểm ở bước 2, thêm finding mới, hoặc rút finding đã có. Bằng chứng không "
+            "đổi vì biết ai viết ra nó.", self.flat(self.REFEREE))
+        self.assertIn(
+            "Không nhận được barem thật thì vẫn chấm theo §3 và ghi vào `limitations[]`. Mở phong bì mới thấy barem "
+            "thì không đổi điểm; ghi hạn chế và báo người dùng chấm lại với barem đó.", self.flat(self.COMMAND))
+
+    def test_the_command_takes_its_inputs_from_the_user(self):
+        command = self.flat(self.COMMAND)
+        ask = ("Trước khi đọc bài, lấy thể loại, đề bài, barem và tư liệu nguồn từ lời người dùng; thiếu thì hỏi "
+               "một lượt, nói rõ là không tự lấy từ `context.json`. Người dùng nói không có barem thì dùng §3.")
+        self.assertIn(ask, command)
+        self.assertIn(
+            "- `context.json` — nên có, nhưng **chỉ mở ở bước «mở phong bì»**, sau khi chấm xong (trừ hồ sơ khai "
+            "`blind_referee: false`); barem thật của nhiệm vụ thì nhận riêng (`rubric_source`).", command)
+        self.assertNotIn("Thiếu `context.json` thì vẫn chấm được", command)
+
+    def test_the_drafting_command_hands_over_to_a_fresh_session(self):
+        self.assertIn(
+            "Khi báo xong, nhắc người dùng đưa thể loại, đề bài, barem và tư liệu nguồn lúc gọi bước 3, và gọi bước "
+            "3 ở phiên mới vì phiên đã viết bài thì không chấm mù được.", self.flat("commands/02-draft.md"))
+
+    def test_the_skill_asks_for_the_genre_and_bans_the_context_file(self):
+        text = " ".join(skill_text().split())
+        for sentence in (
+                "Đọc `shared/genres/<genre>.md` (chưa rõ thể loại thì hỏi), mục `§3`.",
+                "Không xem `draft.meta.json`, `context.json` và không nhận câu hỏi mớm trước khi chấm xong.",
+                "- **Chấm riêng từng tiêu chí; không có điểm tổng.**",
+                "**barem của nhiệm vụ thắng hồ sơ**; ghi vào `rubric_source`."):
+            with self.subTest(sentence=sentence):
+                self.assertIn(sentence, text)
+        self.assertIn("**Không có điểm tổng** — điểm tổng che mất chỗ yếu.", self.flat(self.COMMAND))
+
+    def test_the_command_description_says_what_it_is_not_for(self):
+        head = (ROOT / self.COMMAND).read_text(encoding="utf-8").split("---")[1]
+        description = yaml.safe_load(head)["description"]
+        self.assertIn("with quotable evidence and no total score.", description)
+        self.assertTrue(description.endswith(
+            " Not for grading learner projects, reviewing a research paper, or detecting AI writing."))
+        self.assertLessEqual(len(description), 350)
+
+    def test_every_definition_of_blind_names_the_context_file(self):
+        schema = json.loads((ROOT / "shared/schemas/critique.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            "true = người chấm chưa xem draft.meta.json hay context.json và chưa nhận câu hỏi mớm trước khi chấm "
+            "xong.", schema["properties"]["blind_referee"]["description"])
+        for relative, sentence in (
+                (self.REFEREE,
+                 "Nếu người dùng đã kịp mớm câu hỏi, hoặc `draft.meta.json` hay `context.json` đã nằm sẵn trong ngữ "
+                 "cảnh trước bước 1, thì:"),
+                ("shared/genres/_schema.md",
+                 "| `true` = người chấm không được xem `draft.meta.json`, `context.json` hay câu hỏi mớm trước khi "
+                 "chấm xong |"),
+                ("docs/GENRES.md",
+                 "| `true` = người chấm không được xem bản tự khai `draft.meta.json` và `context.json` trước khi chấm "
+                 "xong |")):
+            with self.subTest(file=relative):
+                self.assertIn(sentence, self.flat(relative))
+
+    def test_sample_prompts_open_the_context_file_only_after_scoring(self):
+        for relative in ("docs/samples/README.md", "GUIDE.md", "GUIDE.vi.md"):
+            with self.subTest(file=relative):
+                text = self.flat(relative).replace("> ", "")
+                self.assertIn("chỉ mở `context.json` sau khi chấm xong", text)
+                self.assertNotIn("dùng bối cảnh `docs/samples/context.json`", text)
 
 
 if __name__ == "__main__":

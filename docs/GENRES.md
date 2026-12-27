@@ -150,7 +150,7 @@ Trục 3 chấm **riêng từng** tiêu chí (không cộng gộp thành một �
 |---|---|
 | `criteria` | mỗi tiêu chí có `id`, `name`, `evidence` (bằng chứng bắt buộc trưng ra) và `question` (câu hỏi người chấm phải trả lời) |
 | `lenses` | tập con của **danh mục 13 lăng kính** ở `_schema.md` mục 3 — hồ sơ chỉ **bật/tắt**, không định nghĩa lăng kính mới |
-| `blind_referee` | `true` = người chấm không được xem bản tự khai `draft.meta.json` trước khi chấm xong |
+| `blind_referee` | `true` = người chấm không được xem bản tự khai `draft.meta.json` và `context.json` trước khi chấm xong |
 
 | | `essay.md` | `novel.md` |
 |---|---|---|

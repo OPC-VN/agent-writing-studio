@@ -41,6 +41,8 @@ không phải nghi thức: trình dàn ý, chờ trả lời, rồi mới viết
 ## Chỉ làm đúng bước này
 
 Xong bản nháp thì dừng. Không tự chấm, không tự biên tập — đó là `03-critique` và `04-humanize`.
+Khi báo xong, nhắc người dùng đưa thể loại, đề bài, barem và tư liệu nguồn lúc gọi bước 3, và gọi bước 3 ở phiên mới
+vì phiên đã viết bài thì không chấm mù được.
 
 ## Tóm tắt cho `/agent-writing-studio:list`
 

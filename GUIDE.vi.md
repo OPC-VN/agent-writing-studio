@@ -234,8 +234,8 @@ mục repo**.
 
 [`docs/samples/bai-mau.md`](docs/samples/bai-mau.md) là một bài luận tự soạn, có **một** chỗ yếu cố ý. Nói với agent:
 
-> *"Chấm `docs/samples/bai-mau.md` theo hồ sơ `essay`, dùng bối cảnh `docs/samples/context.json`. Ghi
-> `critique.json` vào `workspaces/mau/`. Đừng mở `docs/samples/critique.expected.json` trước khi chấm xong."*
+> *"Chấm `docs/samples/bai-mau.md` theo hồ sơ `essay`, bối cảnh ở `docs/samples/context.json`, chỉ mở
+> `context.json` sau khi chấm xong. Ghi `critique.json` vào `workspaces/mau/`. Đừng mở `docs/samples/critique.expected.json` trước khi chấm xong."*
 
 Chấm xong, mở [`docs/samples/critique.expected.json`](docs/samples/critique.expected.json) mà so. Điểm từng tiêu chí
 được phép lệch. Không được lệch: bắt được câu *"Hầu hết người đi làm…"* thiếu bằng chứng, không có điểm

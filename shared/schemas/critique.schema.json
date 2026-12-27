@@ -98,7 +98,7 @@
     },
     "blind_referee": {
       "type": "boolean",
-      "description": "true = người chấm chưa xem draft.meta.json và chưa nhận câu hỏi mớm trước khi chấm xong."
+      "description": "true = người chấm chưa xem draft.meta.json hay context.json và chưa nhận câu hỏi mớm trước khi chấm xong."
     },
     "criteria_scores": {
       "type": "array",

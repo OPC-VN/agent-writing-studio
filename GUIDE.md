@@ -216,9 +216,9 @@ clone → open **the repository folder itself**.
 [`docs/samples/bai-mau.md`](docs/samples/bai-mau.md) is a self-written essay with **one** deliberate weak spot. Tell
 the agent (in Vietnamese — the studio works on Vietnamese text):
 
-> *"Chấm `docs/samples/bai-mau.md` theo hồ sơ `essay`, dùng bối cảnh `docs/samples/context.json`. Ghi
-> `critique.json` vào `workspaces/mau/`. Đừng mở `docs/samples/critique.expected.json` trước khi chấm xong."*
-> (Score `docs/samples/bai-mau.md` with the `essay` profile using the context in `docs/samples/context.json`. Write
+> *"Chấm `docs/samples/bai-mau.md` theo hồ sơ `essay`, bối cảnh ở `docs/samples/context.json`, chỉ mở
+> `context.json` sau khi chấm xong. Ghi `critique.json` vào `workspaces/mau/`. Đừng mở `docs/samples/critique.expected.json` trước khi chấm xong."*
+> (Score `docs/samples/bai-mau.md` with the `essay` profile the context is in `docs/samples/context.json`, open `context.json` only after scoring. Write
 > `critique.json` to `workspaces/mau/`. Don't open the expected file until you are done.)
 
 Then compare with [`docs/samples/critique.expected.json`](docs/samples/critique.expected.json). Per-criterion scores
