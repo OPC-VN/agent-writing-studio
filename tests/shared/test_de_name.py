@@ -153,11 +153,13 @@ METHOD_FILES = {
 
 # Skill đã rút gọn thì không còn lời kể lịch sử của xưởng.
 NARRATIVE_FREE_DIRS = ("skills/01-context-architect", "skills/02-cowriter", "skills/03-critique",
-                       "skills/04-humanizer")
+                       "skills/04-humanizer", "skills/05-forensics")
 HISTORY_NARRATIVE = re.compile(
     r"Phase \d|lượt vá|cổng cũ|\b[Cc]a 20\d\d-|plan\.md|lượt tìm trên|\(rà \d\d/\d\d/\d{4}\)"
     r"|ca-mau-|đợt xây|ca thật ngày|nhật ký cổng|phiên soạn", re.IGNORECASE
 )
+# Sổ số đo giữ mã ca vì đó là khoá của datum; mọi dạng lời kể khác vẫn bị bắt trong sổ.
+CASE_ID_LEDGER = "skills/05-forensics/05d-calibration/references/01-corpus-log.md"
 
 
 class TrimmedSkillTests(unittest.TestCase):
@@ -269,6 +271,8 @@ class TrimmedSkillTests(unittest.TestCase):
             for path in paths:
                 with self.subTest(path=path.relative_to(ROOT).as_posix()):
                     found = HISTORY_NARRATIVE.findall(path.read_text(encoding="utf-8"))
+                    if path.relative_to(ROOT).as_posix() == CASE_ID_LEDGER:
+                        found = [hit for hit in found if hit.lower() != "ca-mau-"]
                     self.assertEqual(found, [])
 
 

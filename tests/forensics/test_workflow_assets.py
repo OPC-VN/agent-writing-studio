@@ -185,6 +185,23 @@ class TrimmedForensicsTests(unittest.TestCase):
             "- **Câu hỏi xác minh:**",
         )
 
+    def test_calibration_keeps_the_limit_of_the_old_number_and_the_language_gate(self):
+        folder = self.FOLDER + "05d-calibration/"
+        self.assert_kept(
+            folder + "references/01-corpus-log.md",
+            "Datum này đo khi bộ tách câu còn bỏ câu < 15 ký tự (nay `vi_segment.py` giữ mọi câu)",
+            "`sentences.json` có 45 câu, văn bản có 47, ID ở §1.1 map tay.",
+            'Đo lại trước khi trích số "4,4 %" ra README/ARCHITECTURE.',
+            "Nay là `T36`, `T37`, `T38` (đều `candidate`) trong `shared/rules/vi-ai-tells.json`.",
+        )
+        self.assert_kept(
+            folder + "SKILL.md",
+            "Không dịch blacklist rồi coi là language pack. Profile mới phải có corpus người/AI/mixed riêng, thể "
+            "loại riêng và test báo oan trước khi mở S/C.",
+            "Khi thêm ngôn ngữ, bắt buộc đọc [hướng dẫn hiệu chỉnh ngôn ngữ]"
+            "(../references/11-language-calibration.md).",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

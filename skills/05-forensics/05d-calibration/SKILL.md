@@ -43,9 +43,8 @@ Ghi hoặc đối chiếu số đo: [sổ corpus](references/01-corpus-log.md), 
 
 ## Thêm ngôn ngữ
 
-Chưng cất phương pháp từ nguồn ngoại ngữ thành tài liệu tiếng Việt; giữ nguyên tên kỹ thuật, câu
-trích và khóa tra cứu có chức năng. Không dịch blacklist rồi coi là language pack. Profile mới phải
-có corpus người/AI/mixed riêng, thể loại riêng và test báo oan trước khi mở S/C.
+Không dịch blacklist rồi coi là language pack. Profile mới phải có corpus người/AI/mixed riêng, thể loại
+riêng và test báo oan trước khi mở S/C.
 
 ## Ranh giới
 
