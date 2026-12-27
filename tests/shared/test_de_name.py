@@ -5,10 +5,7 @@ Luật một câu: repo này chưng cất PHƯƠNG PHÁP rồi tự viết lại
 rào chống tên bò ngược vào qua một lần "cải tiến" sau này — thay cho bộ test provenance
 cũ vốn đọc `upstream.json` và `vendor-notes/` đã dời đi.
 
-Ngoại lệ DUY NHẤT: `skills/04-humanizer/assets/idioms.json` là nguồn duy nhất ta MANG
-DỮ LIỆU. License MIT bắt buộc giữ copyright notice + permission notice khi phân phối, nên
-tên nguồn ở file đó là NGHĨA VỤ PHÁP LÝ, không phải lựa chọn — và test dưới đây bắt nó
-phải còn.
+Không có ngoại lệ: repo không mang theo dữ liệu bên thứ ba nào, nên không file nào được giữ tên nguồn.
 """
 
 import json
@@ -30,9 +27,6 @@ PUBLIC_FILES = ("README.md", "README.vi.md", "GUIDE.md", "GUIDE.vi.md", "NOTICE"
                 "studio.py", "CHANGELOG.md", "CITATION.cff")
 EXCLUDED_PREFIXES = ("docs/plans/", "docs/results/")
 SCANNED_SUFFIXES = {".md", ".json", ".py", ".txt", ".yaml", ".yml"}
-
-# Ngoại lệ pháp lý: file mang DỮ LIỆU cấp phép MIT, notice bắt buộc phải ở lại.
-MIT_DATA_FILE = "skills/04-humanizer/assets/idioms.json"
 
 # Needle được ĐẢO CHUỖI (s[::-1]) rồi giải lúc chạy — để chính file test này không bày
 # tên nguồn ra cây public. Muốn đọc: python -c "print('<needle>'[::-1])".
@@ -283,7 +277,9 @@ class DeNameFenceTests(unittest.TestCase):
         self.assertGreater(len(files), 50, "Cây public quét được quá ít file, hàng rào vô nghĩa")
         names = {p.relative_to(ROOT).as_posix() for p in files}
         self.assertIn("README.md", names)
-        self.assertIn(MIT_DATA_FILE, names)
+        # Hai mốc: loại `assets/` hay `references/` khỏi vùng quét thì đỏ.
+        self.assertIn("skills/05-forensics/assets/result.schema.json", names)
+        self.assertIn("skills/04-humanizer/references/02-protected-zones.md", names)
         self.assertIn("shared/rules/vi-ai-tells.json", names)
 
     def test_no_source_repo_name_in_the_public_tree(self):
@@ -294,9 +290,6 @@ class DeNameFenceTests(unittest.TestCase):
             lowered = content.lower()
             for needle in BANNED:
                 if needle.lower() not in lowered:
-                    continue
-                # Ngoại lệ MIT: notice bắt buộc của kho thành ngữ.
-                if relative == MIT_DATA_FILE and needle in (_d("DIVIV"), _d("LMeR")):
                     continue
                 line = next(
                     (
@@ -316,18 +309,6 @@ class DeNameFenceTests(unittest.TestCase):
                     (ROOT / relative).exists(),
                     f"{relative} phải dời về sổ xưởng, không ở trong repo public",
                 )
-
-    def test_mit_data_file_keeps_its_notice(self):
-        """Không giữ notice là VI PHẠM LICENSE, không phải một lựa chọn sạch hơn."""
-        data = json.loads((ROOT / MIT_DATA_FILE).read_text(encoding="utf-8"))
-        self.assertIn("attribution", data, "idioms.json thiếu khối attribution")
-        attribution = data["attribution"]
-        for key in ("source_repo", "license", "copyright_notice", "license_notice"):
-            self.assertIn(key, attribution, f"attribution thiếu {key} — MIT bắt buộc giữ")
-            self.assertTrue(str(attribution[key]).strip(), f"attribution: {key} rỗng")
-        self.assertEqual(attribution["license"], "MIT")
-        self.assertIn("Copyright", attribution["copyright_notice"])
-        self.assertIn("Permission is hereby granted", attribution["license_notice"])
 
     def test_tells_registry_uses_internal_catalog_codes(self):
         data = json.loads((ROOT / "shared/rules/vi-ai-tells.json").read_text(encoding="utf-8"))

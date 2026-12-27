@@ -57,5 +57,4 @@ Không né máy chấm. Với `author-only` chỉ góp ý riêng.
 
 Trả `polished.md` + `polish.diff.json` + `polished.provenance.json`. Thiếu `draft.meta.json`: nói rõ,
 ghi `warnings[]`, không xuất bản tự khai, không bịa mã băm. Trục 5 đọc mù trước, đối chiếu bản tự khai sau.
-`assets/idioms.json` chỉ dùng khi thành ngữ thay được cả câu giải thích;
-[chính tả](references/05-spelling.md) là phụ thuộc tuỳ chọn, tự cài.
+[Chính tả](references/05-spelling.md): tuỳ chọn, tự cài.

@@ -27,7 +27,6 @@ ROOT = Path(__file__).resolve().parents[2]
 SKILL = ROOT / "skills/04-humanizer/SKILL.md"
 REFERENCES = ROOT / "skills/04-humanizer/references"
 SCRIPT = ROOT / "skills/04-humanizer/scripts/polish_check.py"
-THANH_NGU = ROOT / "skills/04-humanizer/assets/idioms.json"
 TELLS = ROOT / "shared/rules/vi-ai-tells.json"
 SCENARIO = ROOT / "tests/skills/scenarios/04-human-formal-prose.md"
 
@@ -412,65 +411,6 @@ class SpellingReferenceTests(unittest.TestCase):
     def test_spelling_reference_refuses_typos_as_an_authorship_signal(self):
         text = reference_text("05-spelling.md")
         self.assertIn("nói về **người gõ**", text)
-
-
-class IdiomAssetTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.data = json.loads(THANH_NGU.read_text(encoding="utf-8"))
-
-    def test_attribution_names_repo_license_and_pinned_sha(self):
-        attribution = self.data["attribution"]
-        self.assertIn("ReML-AI/VIVID", attribution["source_repo"])
-        self.assertEqual(attribution["license"], "MIT")
-        self.assertRegex(attribution["repo_commit"], r"^[0-9a-f]{40}$")
-        self.assertRegex(attribution["source_file_blob_sha"], r"^[0-9a-f]{40}$")
-
-    def test_attribution_carries_the_mit_notice_it_is_required_to_carry(self):
-        """MIT đặt đúng MỘT điều kiện: giữ notice khi phân phối lại. Không giữ là vi phạm."""
-        attribution = self.data["attribution"]
-        self.assertRegex(attribution["copyright_notice"], r"(?i)^copyright \(c\) \d{4} ")
-        notice = attribution["license_notice"]
-        self.assertIn("Permission is hereby granted", notice)
-        self.assertIn(
-            "The above copyright notice and this permission notice shall be included",
-            notice,
-            "Thiếu đúng câu ràng buộc của MIT thì notice chỉ là trang trí",
-        )
-        self.assertIn("WITHOUT WARRANTY OF ANY KIND", notice)
-
-    def test_subset_is_selective_not_the_whole_corpus(self):
-        selection = self.data["selection"]
-        self.assertEqual(selection["selected"], len(self.data["entries"]))
-        self.assertLess(
-            selection["selected"],
-            selection["source_total"] // 10,
-            "Tập con phải là tập con thật, không phải bê cả kho vào",
-        )
-        self.assertTrue(selection["criteria_keep"])
-        self.assertTrue(selection["criteria_drop"])
-
-    def test_every_entry_has_the_four_required_fields(self):
-        seen = set()
-        for entry in self.data["entries"]:
-            with self.subTest(entry=entry.get("id")):
-                for field in ("id", "thanh_ngu", "nghia", "ngu_canh", "the_loai"):
-                    self.assertTrue(entry.get(field), f"Thiếu trường {field}")
-                self.assertNotIn(entry["id"], seen, "id trùng")
-                seen.add(entry["id"])
-
-    def test_every_declared_genre_is_allowed_and_research_is_excluded(self):
-        allowed = set(self.data["the_loai_hop_le"])
-        self.assertNotIn("research", allowed, "§4 của research.md cấm thêm sắc thái đánh giá")
-        for entry in self.data["entries"]:
-            with self.subTest(entry=entry["id"]):
-                self.assertFalse(set(entry["the_loai"]) - allowed)
-
-    def test_usage_rules_forbid_sprinkling_idioms(self):
-        rules = " ".join(self.data["usage_rules"])
-        self.assertIn("THAY THẾ", rules)
-        self.assertIn("research", rules)
-        self.assertIn("Writer profile thắng", rules)
 
 
 class ExcludedPatternTests(unittest.TestCase):

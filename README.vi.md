@@ -530,11 +530,9 @@ Repo này **không vendor, không chép code** từ nguồn nào. Nó *đọc đ
 viết lại bằng tiếng Việt với ví dụ tiếng Việt — có tham khảo ý tưởng từ cộng đồng mã nguồn mở, và sổ
 nguồn chi tiết (lấy gì, không lấy gì, SHA đã ghim) giữ ở xưởng, không nằm trong repo này.
 
-Một ngoại lệ có nghĩa vụ pháp lý: kho thành ngữ `skills/04-humanizer/assets/idioms.json` **dùng dữ
-liệu cấp phép MIT**, nên copyright notice và permission notice của nguồn nằm ngay trong file đó và
-**không được gỡ**.
+Repo này không mang theo dữ liệu bên thứ ba.
 
-Danh sách đầy đủ — dữ liệu đi kèm, thư viện tuỳ chọn và giấy phép của từng thứ — ở
+Danh sách đầy đủ — thư viện tuỳ chọn và giấy phép của từng thứ — ở
 [`NOTICE`](NOTICE) và [`provenance.json`](provenance.json) (test `tests/shared/test_provenance.py` canh).
 
 ### License & trích dẫn
@@ -543,7 +541,7 @@ Repo này phát hành theo **giấy phép MIT** — nguyên văn ở file [`LICE
 Nguyễn Quang Đức*. Nói bằng tiếng Việt thường: bạn được **dùng, sửa, phân phối lại và bán** phần mềm
 này cho mục đích gì cũng được, kể cả thương mại, không phải xin phép và không phải trả tiền. Ràng
 buộc **duy nhất**: mọi bản sao hay bản phái sinh phải **giữ nguyên copyright notice và permission
-notice** — đừng gỡ chúng khỏi file `LICENSE` cũng như khỏi `idioms.json`.
+notice** — đừng gỡ chúng khỏi file `LICENSE`.
 
 Ngoài nghĩa vụ đó, tác giả **đề nghị nhưng không ràng buộc**: nếu công trình của bạn dựa trên repo
 này, xin dẫn về nó — trang dự án: <https://github.com/OPC-VN/agent-writing-studio>. Định dạng trích dẫn có sẵn ở [`CITATION.cff`](CITATION.cff) — trên GitHub bạn bấm

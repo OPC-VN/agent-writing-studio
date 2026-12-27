@@ -226,10 +226,8 @@ Role and handoffs: [`ECOSYSTEM.md`](ECOSYSTEM.md). Explore OpcOS: <https://opc-v
 
 ## 7. License and credits
 
-MIT — see [`LICENSE`](LICENSE). Third-party data and optional libraries: [`NOTICE`](NOTICE) and
-[`provenance.json`](provenance.json). The idiom list in `skills/04-humanizer/assets/idioms.json` is
-MIT-licensed data whose copyright and permission notices must stay in that file. How to cite:
-[`CITATION.cff`](CITATION.cff).
+MIT — see [`LICENSE`](LICENSE). The repo ships no third-party data; optional libraries are listed in
+[`NOTICE`](NOTICE) and [`provenance.json`](provenance.json). How to cite: [`CITATION.cff`](CITATION.cff).
 
 Project home: <https://github.com/OPC-VN/agent-writing-studio>. Non-binding request (not a license condition): if you build on or adapt this
 project, please link back to it so readers can find the original.
