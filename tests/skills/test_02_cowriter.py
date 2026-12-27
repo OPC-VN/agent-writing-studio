@@ -348,6 +348,11 @@ class SentenceIndexLifecycleTests(unittest.TestCase):
         self.assertIn("Đừng bê mảng cũ sang", text)
         self.assertNotIn("không đủ thời gian soát", text)
 
+    def test_referee_compares_ids_only_after_the_score_is_sealed(self):
+        text = self.read("skills/03-critique/references/03-blind-referee.md")
+        self.assertIn('**sau khi khoá phần chấm** mới chạy `python "<gốc_plugin>/shared/scripts/check_spans.py"', text)
+        self.assertNotIn("Phase 5", text)
+
 class AntiTemplateReferenceTests(unittest.TestCase):
     """`anti_llm_defaults[]` phải được gom đủ, không được rơi mục nào."""
 

@@ -46,10 +46,10 @@ Chạy đúng các `lenses[]` mà §3 bật, không hơn không kém, theo
 chứng** và câu hỏi xác minh.
 
 Vị trí neo bằng `sentence_id` của `sentences.json` **do studio sinh** (`extract.py`), **không tự đếm
-câu**. Ca cổng Phase 5 có ba hệ đánh số cho cùng một bài — bản thảo 43, `sentences.json` 45, người
-chấm tự đếm 46 — nên `critique.json`, `draft.meta.json` và báo cáo của trục 5 không map được vào
-nhau bằng ID, phải map bằng trích dẫn. Không có `sentences.json` thì xin sinh trước khi chấm; sinh
-rồi mà văn bản còn sửa thì sinh lại, và chạy `shared/scripts/check_spans.py` để biết id nào đã dịch. Lăng kính chạy thừa hoặc không chạy được đều ghi vào `limitations[]`.
+câu**. Không có `sentences.json` thì xin sinh trước khi chấm; sinh
+rồi mà văn bản còn sửa thì sinh lại; **sau khi khoá phần chấm** mới chạy
+`python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md`
+để biết id nào đã dịch. Lăng kính chạy thừa hoặc không chạy được đều ghi vào `limitations[]`.
 
 Điểm ở bước 2 được phép hạ nếu lăng kính tìm ra thứ chưa thấy — nhưng phải ghi rõ finding nào làm
 đổi điểm nào.
