@@ -23,7 +23,7 @@ Bốn trạng thái bắt buộc, không được gộp:
 | **A** | Có DOI / arXiv ID / PMID / ISBN | Tra tự động (Crossref, OpenAlex, Semantic Scholar, Open Library) |
 | **B** | Tạp chí VN có website | VJOL `vjol.info.vn`, VCGate `vcgate.vnu.edu.vn`. ⚠️ **Độ phủ rất hạn chế** — chỉ ~83/600 tạp chí VN đủ chuẩn được index. **"Không thấy trên VCGate" gần như không có giá trị chứng minh gì.** |
 | **C** | **Văn bản pháp quy VN** | Verify bằng **số hiệu + ngày ban hành + cơ quan ban hành**. LLM bịa số hiệu rất giỏi và **rất dễ bắt** — đây là chỗ bắt hallucination sạch nhất cho bài tiếng Việt |
-| **D** | Giáo trình nội bộ, kỷ yếu không xuất bản, luận văn thư viện | **Chuyển gánh nặng, không suy đoán.** Yêu cầu tác giả nộp ảnh trang bìa + trang trích dẫn. Ai trích thật làm được trong 5 phút |
+| **D** | Giáo trình nội bộ, kỷ yếu không xuất bản, luận văn thư viện | **Chuyển gánh nặng, không suy đoán.** Yêu cầu tác giả nộp ảnh trang bìa + trang trích dẫn. Cho thời gian hợp lý; chưa nộp được thì ghi «chưa kiểm chứng», không suy ra bịa. |
 
 ---
 

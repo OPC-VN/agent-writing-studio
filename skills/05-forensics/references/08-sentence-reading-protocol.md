@@ -144,7 +144,7 @@ Script **không phải nhánh chấm điểm song song**. Nó có đúng hai vi�
 Ba thứ, theo thứ tự quan trọng:
 
 1. **Danh sách câu hỏi vấn đáp** (tối đa 5 câu, 0 câu khi không có nhận xét đứng vững) rút từ các đoạn `FLAG`. **Đây là sản phẩm chính.**
-   Câu hỏi tốt là câu mà người thật sự viết bài trả lời được trong 30 giây, còn người không viết thì không.
+   Câu hỏi tốt hỏi về nguồn, việc làm hoặc lựa chọn cụ thể trong bài; trả lời được hay không đều không tự chứng minh ai viết.
    Nếu không có `FLAG` đứng vững, xuất 0 câu hỏi; không bịa nghi vấn để đủ số lượng.
 2. **Danh sách con số / nguồn cần trưng ra.** Bằng chứng cứng nếu nguồn không tồn tại.
 3. **S — điểm nghi vấn** và **C — tỷ lệ nội dung mang dấu hiệu AI**, tính theo

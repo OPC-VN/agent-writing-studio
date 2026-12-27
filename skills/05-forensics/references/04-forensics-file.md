@@ -41,7 +41,7 @@ phút_trên_100_từ = TotalTime / (Words / 100)
 Chưa có mốc nào được kiểm trên nhiều bài. Chỉ dùng tỷ lệ này để đặt câu hỏi về cách soạn, không dùng để nói bài
 được sáng tác hay lắp ráp.
 
-**Chiều ngược lại:** `TotalTime` **cao** cũng không chứng minh ai viết; chỉ để hỏi.
+**Chiều ngược lại:** `TotalTime` **cao** là dữ kiện có lợi cho tác giả, nên nêu; không tự chứng minh ai viết.
 
 ---
 

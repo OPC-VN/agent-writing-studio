@@ -45,6 +45,13 @@ WEAK_SENTENCES = {
     "skills/05-forensics/references/01-rubric-5-axes.md": [
         "**7–8 lần trong 18.000 ký tự**: đo trên một bài chưa rõ ai viết, chưa hiệu chuẩn.",
         "Gloss *mọi* khái niệm là chỗ cần đọc lại.",
+        "đúng ý — dữ kiện có lợi cho tác giả, không tự chứng minh ai viết.",
+        '## Trục 3 — Khuôn tu từ lặp (thay "danh sách cliché")',
+        "xuyên suốt bài**. Đó là chỗ cần đọc lại.",
+        "Khuôn cần tìm:", "**Dấu hiệu cần đọc lại:**", "**Dữ kiện có lợi cho tác giả:**",
+        "Mở sau lượt đọc trôi. Trục ở đây ứng với nhóm điểm: trục 1, 3 và phần đối xứng của trục 4 → G1; trục 2 → G2; "
+        "trục 5 → G3; chuẩn mực thể loại của trục 4 → G4; dấu vết lắp ráp không tính điểm.",
+        "Không suy ra phần nào do AI viết",
         "UNESCO); phần còn lại thì mơ hồ.",
         "Chưa đủ để nói mức nào là của máy."],
     "docs/SCORING.md": [
@@ -59,8 +66,25 @@ WEAK_SENTENCES = {
         "Phép so đó không dùng được. Bài nghi vấn chưa rõ ai viết; ca này không cho biết cách đo nào đúng.",
         "Chỉ trao đổi với tác giả, kiểm nguồn và xem bản nháp; không kết luận kỷ luật.",
         "dựa nhiều hơn vào chuẩn mực thể loại + dẫn chứng."],
-    "skills/05-forensics/references/04-forensics-file.md": ["Chỉ để hỏi, không nói ai viết."],
-    "skills/05-forensics/references/08-sentence-reading-protocol.md": ['thấy "đổi giọng" giữa chừng?'],
+    "skills/05-forensics/references/04-forensics-file.md": [
+        "Chỉ để hỏi, không nói ai viết.",
+        "`TotalTime` **cao** là dữ kiện có lợi cho tác giả, nên nêu; không tự chứng minh ai viết."],
+    "skills/05-forensics/scripts/counters.py": [
+        "cao là dữ kiện có lợi cho tác giả, nên nêu; không tự chứng minh ai viết."],
+    "skills/05-forensics/references/05-citation-verification.md": [
+        "Cho thời gian hợp lý; chưa nộp được thì ghi «chưa kiểm chứng», không suy ra bịa."],
+    "skills/05-forensics/SKILL.md": ["- dấu hiệu ngược lại, có lợi cho tác giả;"],
+    "skills/05-forensics/05c-reporting/SKILL.md": ["4. Dấu hiệu ngược lại, có lợi cho tác giả."],
+    "skills/05-forensics/references/10-report-template-and-fixes.md": ["3. Dấu hiệu ngược lại, có lợi cho tác giả."],
+    "skills/05-forensics/05a-reading/SKILL.md": [
+        "description: Use when an agent must read a document closely, locate possible AI-writing signals, mark where "
+        "the voice changes, or prepare evidence before any score is calculated."],
+    "skills/05-forensics/references/08-sentence-reading-protocol.md": [
+        'thấy "đổi giọng" giữa chừng?',
+        "chỉ lúc này mới nạp `genre_baseline` và writer baseline; chúng chỉ được hạ/bỏ G1–G2, không được tạo nghi vấn "
+        "mới.",
+        "Câu hỏi tốt hỏi về nguồn, việc làm hoặc lựa chọn cụ thể trong bài; trả lời được hay không đều không tự chứng "
+        "minh ai viết."],
 }
 REMOVED_INFERENCES = (
     "là thói quen sinh văn của LLM", "vì LLM thuộc lòng", "bất thường mạnh", "con số thực đo từ ca đã giám định",
@@ -70,6 +94,9 @@ REMOVED_INFERENCES = (
     "Chưa biết chắc ai viết thì", "+ forensics file", '"đổi người viết"', "bài do LLM viết",
     "là bằng chứng có hai người viết", "nghiêng người/máy", "dấu hiệu của người thật đang vật lộn",
     "dấu tay người", "**bênh vực** tác giả", "bằng chứng có người ngồi", "chứng minh có người ngồi viết",
+    "chứng minh người viết thật", "LLM thì không", "mixed authorship", "BÊNH VỰC", "tín hiệu mạnh nhất",
+    "nhịp tim", "trong văn AI tiếng Việt", "**Máy:**", "**Người:**", "Ai trích thật làm được",
+    "người thật sự viết bài trả lời được", "cho thấy người thật có tham gia", "cho thấy có người thật tham gia",
     )
 
 # Mọi bậc điểm và hành động: đổi một số hay một chữ là phải sửa ca này có chủ ý.
@@ -391,6 +418,8 @@ class WeakSignalTests(unittest.TestCase):
         texts = published_texts()
         texts.update({path.relative_to(ROOT).as_posix(): flat(path.relative_to(ROOT))
                       for path in ROOT.glob("shared/**/*") if path.suffix in (".md", ".json")})
+        texts.update({path.relative_to(ROOT).as_posix(): flat(path.relative_to(ROOT))
+                      for path in ROOT.glob("skills/05-forensics/scripts/*.py")})
         for relative, text in texts.items():
             for phrase in REMOVED_INFERENCES:
                 with self.subTest(file=relative, phrase=phrase):

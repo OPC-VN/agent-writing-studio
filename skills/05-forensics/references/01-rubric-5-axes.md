@@ -10,9 +10,9 @@ phản chứng · cách sửa. Không cho điểm số trong lượt đọc mù;
 
 ## Trục 1 — Nhịp điệu câu
 
-**Máy:** câu dài đều đặn kỳ lạ (thường 25–40 từ), mỗi đoạn đi theo cùng một khuôn — câu luận đề ngắn → câu giải thích cơ chế dài → câu ví dụ → câu hệ quả. Câu hỏi tu từ đặt đúng "chỗ đẹp".
+**Dấu hiệu cần đọc lại:** câu dài đều đặn kỳ lạ (thường 25–40 từ), mỗi đoạn đi theo cùng một khuôn — câu luận đề ngắn → câu giải thích cơ chế dài → câu ví dụ → câu hệ quả. Câu hỏi tu từ đặt đúng "chỗ đẹp".
 
-**Người:** lồi lõm. Chỗ dài lê thê, chỗ hụt hơi, câu cụt, đảo ngữ, cảm thán.
+**Dữ kiện có lợi cho tác giả:** lồi lõm. Chỗ dài lê thê, chỗ hụt hơi, câu cụt, đảo ngữ, cảm thán.
 
 ⚠️ **Không đủ một mình.** Văn đã biên tập kỹ, biểu mẫu, báo cáo kỹ thuật cũng rất đều. Và LLM có thể được yêu cầu biến thiên độ dài câu.
 
@@ -20,22 +20,22 @@ phản chứng · cách sửa. Không cho điểm số trong lượt đọc mù;
 
 ## Trục 2 — Từ vựng, danh từ hoá, và gloss ngoại ngữ
 
-**Máy:**
+**Dấu hiệu cần đọc lại:**
 - Danh từ hoá dày: *"sự biến thể của…"*, *"việc trích xuất…"*, *"quá trình tối ưu hoá…"*, *"khả năng tiếp cận…"*
 - **Gloss tiếng Anh trong ngoặc cho gần như MỌI khái niệm** — `(Platform Economy)`, `(Algorithmic Bias)`, `(Black Box)`, `(Gig Economy)`. Người viết học thuật Việt có chú tiếng Anh, nhưng chú **chọn lọc**. Gloss *mọi* khái niệm là chỗ cần đọc lại.
 - Vắng bóng: thành ngữ thuần Việt, từ địa phương, tiếng lóng đúng ngữ cảnh, giọng cá nhân.
 
-**Người:** có ít nhất vài chỗ dùng từ "không chuẩn" nhưng đúng ý — đáng hỏi tác giả, không nói ai viết.
+**Dữ kiện có lợi cho tác giả:** có ít nhất vài chỗ dùng từ "không chuẩn" nhưng đúng ý — dữ kiện có lợi cho tác giả, không tự chứng minh ai viết.
 
 **Mốc thực đo, chỉ hai bài:** bài nghi vấn, chưa rõ ai viết, ≈ **5,8 gloss/1000 âm tiết**; một bài chính luận chuyên nghiệp do người viết ≈ **0,26/1000**. Chưa đủ để nói mức nào là của máy.
 
 ---
 
-## Trục 3 — Khuôn tu từ lặp *(tín hiệu mạnh nhất, thay thế "danh sách cliché")*
+## Trục 3 — Khuôn tu từ lặp (thay "danh sách cliché")
 
-Đừng đếm cliché rời rạc — **hãy tìm MỘT khuôn tu từ lặp đi lặp lại xuyên suốt bài**. Đó mới là "nhịp tim" của máy.
+Đừng đếm cliché rời rạc — **hãy tìm MỘT khuôn tu từ lặp đi lặp lại xuyên suốt bài**. Đó là chỗ cần đọc lại.
 
-Khuôn hay gặp nhất trong văn AI tiếng Việt:
+Khuôn cần tìm:
 
 | Khuôn | Ví dụ |
 |---|---|
@@ -67,14 +67,14 @@ Dùng đúng các mục `must_have` đã đăng ký ở §5 hồ sơ thể loạ
 
 ## Trục 5 — Dẫn chứng thực chứng
 
-**Máy:**
+**Dấu hiệu cần đọc lại:**
 - **Số liệu tròn trịa rắc đều mỗi đoạn một con số, không nguồn**: *"hơn 40% doanh nghiệp"*, *"tăng 35% so với 2020"*, *"150 tỷ USD"*. Đôi khi con số **không ăn nhập logic câu** — dấu hiệu gắn số theo phản xạ.
 - Mỏ neo nổi tiếng thì đúng (Nghị định 13/2023/NĐ-CP, Luật An ninh mạng 2018, UNESCO); phần còn lại thì mơ hồ.
 - Đơn vị đo **mơ hồ** (*"tỷ lệ tự động hoá"* của cái gì?)
 - Văn bản được nêu **tên nhưng không số hiệu, không cơ quan ban hành** → kiểu "biết mang máng rồi tự tin hoá".
 - Không có **một** trải nghiệm hay quan sát cá nhân nào.
 
-**Người:** có chỗ nói "tôi thấy", "khi làm việc tại…", "hỏi anh X ở phòng Y"; nguồn có thể lộn xộn nhưng **cụ thể**.
+**Dữ kiện có lợi cho tác giả:** có chỗ nói "tôi thấy", "khi làm việc tại…", "hỏi anh X ở phòng Y"; nguồn có thể lộn xộn nhưng **cụ thể**.
 
 **Đây là cầu nối sang bằng chứng CỨNG** — mọi con số không nguồn phải được liệt kê ra để yêu cầu tác giả trưng nguồn (`references/05`).
 

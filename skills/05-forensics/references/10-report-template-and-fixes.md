@@ -76,6 +76,6 @@ Luôn có:
 
 1. Câu hỏi vấn đáp lấy từ findings mạnh nhất: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững.
 2. Danh sách số liệu/nguồn cần trưng ra.
-3. Dấu hiệu ngược lại cho thấy có người thật tham gia.
+3. Dấu hiệu ngược lại, có lợi cho tác giả.
 4. Giới hạn: thể loại, OCR, thiếu writer profile, chưa có fixtures, xung đột model nếu có.
 5. Khuyến nghị theo hành động rẻ và đảo ngược được trước: hỏi, kiểm nguồn, xem bản nháp; không kết tội.

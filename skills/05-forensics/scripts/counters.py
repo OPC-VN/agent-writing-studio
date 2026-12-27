@@ -371,7 +371,7 @@ def analyse(text, meta=None, sents=None):
         "G4_chuan_muc_the_loai": {
             "canonical_citations": {"count": len(canon), "per_1000_syllables": per_k(len(canon))},
             "note": "Ý nghĩa phụ thuộc THỂ LOẠI. Bài chính luận bảo vệ nền tảng tư tưởng mà "
-                    "thân bài gần như không trích kinh điển là bất thường mạnh. "
+                    "thân bài gần như không trích kinh điển là thiếu một yêu cầu; không nói ai viết. "
                     "Xem references/01 trục 4.",
         },
         "G5_lap_rap": assembly_marks(text),
@@ -397,7 +397,8 @@ def analyse(text, meta=None, sents=None):
             "created": meta.get("created"), "modified": meta.get("modified"),
             "ocr": meta.get("ocr", False),
             "note": "TotalTime PHẢI đọc theo tỷ lệ độ dài. Thấp KHÔNG phải bằng chứng gian lận "
-                    "(Google Docs/WPS/Word Online đều cho ~0). Cao là bằng chứng BÊNH VỰC.",
+                    "(Google Docs/WPS/Word Online đều cho ~0). TotalTime "
+                    "cao là dữ kiện có lợi cho tác giả, nên nêu; không tự chứng minh ai viết.",
         }
         if meta.get("ocr"):
             out["unicode"] = {

@@ -55,6 +55,6 @@ với nhận định thì đọc lại ngữ cảnh rồi hạ/rút finding — 
 - S và C kèm giới hạn; nếu chưa có profile ngôn ngữ × thể loại thì trả `S=null`, `C=null`,
   `insufficient_calibration` và không tạo action band;
 - findings có vị trí và phản chứng;
-- dấu hiệu cho thấy người thật có tham gia;
+- dấu hiệu ngược lại, có lợi cho tác giả;
 - câu hỏi xác minh: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững;
 - cách sửa tối thiểu, không làm phẳng giọng tác giả.
