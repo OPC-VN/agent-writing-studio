@@ -129,9 +129,10 @@ def _check_calibration_profile(evidence: dict[str, Any]) -> None:
 
 
 NO_HUMAN_CHECK_YET = (
-    "Chưa có người thật tra nguồn thì KHÔNG tự ghi `checked_by_human: true`: ghi `status: not_found` và hạ "
-    "nhãn theo S (chưa có hồ sơ hiệu chỉnh thì `insufficient_calibration`). Chỉ ghi `true` khi người dùng "
-    "nói rõ ai đã tra nguồn nào. `report.md` cũ, nếu có, là của lần trước, đừng giao."
+    "Chưa có người thật tra nguồn thì KHÔNG tự ghi `checked_by_human: true`: ghi `status` đúng kết quả đã tra "
+    "(`not_found`, `ambiguous`, `service_unavailable`); chưa tra thì bỏ mục đó khỏi `citations[]` và ghi vào "
+    "giới hạn. Hạ nhãn theo S (chưa có hồ sơ hiệu chỉnh thì `insufficient_calibration`). Chỉ ghi `true` khi "
+    "người dùng nói rõ ai đã tra nguồn nào. `report.md` cũ, nếu có, là của lần trước, đừng giao."
 )
 
 
@@ -176,7 +177,11 @@ def _validate_render_contract(evidence: dict[str, Any]) -> None:
     if schema_errors:
         error = schema_errors[0]
         path = ".".join(str(part) for part in error.absolute_path) or "$"
-        raise SystemExit(f"TỪ CHỐI RENDER: schema lỗi tại {path}: {error.message}")
+        refusal = f"TỪ CHỐI RENDER: schema lỗi tại {path}: {error.message}"
+        # Lời khuôn «thiếu checked_by_human» đọc như bảo điền vào: phải kèm luật không tự điền.
+        if path.startswith("citations") and "checked_by_human" in f"{path} {error.message}":
+            refusal += f". {NO_HUMAN_CHECK_YET}"
+        raise SystemExit(refusal)
     _check_calibration_profile(evidence)
     missing_verdict = sorted(REQUIRED_VERDICT_FIELDS - verdict.keys())
     if missing_verdict:

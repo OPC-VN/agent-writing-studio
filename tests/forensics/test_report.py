@@ -316,9 +316,10 @@ class FabricationNeedsAHumanCheckTests(unittest.TestCase):
     """Nhãn «bịa nguồn đã xác minh» chỉ in được khi có một mục nguồn đã người tra tay."""
 
     WHAT_NOW = (
-        "Chưa có người thật tra nguồn thì KHÔNG tự ghi `checked_by_human: true`: ghi `status: not_found` và hạ "
-        "nhãn theo S (chưa có hồ sơ hiệu chỉnh thì `insufficient_calibration`). Chỉ ghi `true` khi người dùng "
-        "nói rõ ai đã tra nguồn nào. `report.md` cũ, nếu có, là của lần trước, đừng giao.")
+        "Chưa có người thật tra nguồn thì KHÔNG tự ghi `checked_by_human: true`: ghi `status` đúng kết quả đã tra "
+        "(`not_found`, `ambiguous`, `service_unavailable`); chưa tra thì bỏ mục đó khỏi `citations[]` và ghi vào "
+        "giới hạn. Hạ nhãn theo S (chưa có hồ sơ hiệu chỉnh thì `insufficient_calibration`). Chỉ ghi `true` khi "
+        "người dùng nói rõ ai đã tra nguồn nào. `report.md` cũ, nếu có, là của lần trước, đừng giao.")
     REFUSAL = "^" + re.escape(
         "TỪ CHỐI RENDER: nhãn verified_fabrication cần ít nhất một mục `citations[]` có "
         "`status: verified_fabrication` và `checked_by_human: true`. " + WHAT_NOW) + "$"
@@ -404,10 +405,12 @@ class FabricationNeedsAHumanCheckTests(unittest.TestCase):
              "`status: verified_fabrication` kèm `checked_by_human: true`. Agent không tự điền "
              "`checked_by_human: true`: chỉ ghi khi người dùng nói rõ ai đã tra nguồn nào."),
             ("skills/05-forensics/references/10-report-template-and-fixes.md",
-             "mù, không dùng để phán xét. Ngoại lệ: chưa có người thật tra nguồn thì KHÔNG tự ghi "
-             "`checked_by_human: true`: ghi `status: not_found` và hạ nhãn theo S (chưa có hồ sơ hiệu chỉnh thì "
-             "`insufficient_calibration`). Chỉ ghi `true` khi người dùng nói rõ ai đã tra nguồn nào. Viết tay cũng "
-             "không dùng `verified_fabrication` khi chưa có mục nguồn đã người kiểm."),
+             "bổ sung phần còn thiếu ở mục 5. Ngoại lệ: chưa có người thật tra nguồn thì KHÔNG tự ghi "
+             "`checked_by_human: true`: ghi `status` đúng kết quả đã tra (`not_found`, `ambiguous`, "
+             "`service_unavailable`); chưa tra thì bỏ mục đó khỏi `citations[]` và ghi vào giới hạn. Hạ nhãn theo S "
+             "(chưa có hồ sơ hiệu chỉnh thì `insufficient_calibration`). Chỉ ghi `true` khi người dùng nói rõ ai đã "
+             "tra nguồn nào. Viết tay cũng không dùng `verified_fabrication` khi chưa có mục nguồn đã người kiểm. "
+             "Không chạy được thì viết theo mẫu dưới."),
         ):
             with self.subTest(path=relative):
                 self.assertIn(text, " ".join((ROOT / relative).read_text(encoding="utf-8").split()))
@@ -416,6 +419,35 @@ class FabricationNeedsAHumanCheckTests(unittest.TestCase):
         unchecked = {"raw": "Nguồn Y", "status": "verified_fabrication"}
         with self.assertRaisesRegex(SystemExit, "schema lỗi tại citations"):
             self.module.render(self.evidence(citations=[dict(HUMAN_CHECKED), unchecked]))
+
+    def test_a_blocked_checker_field_never_invites_filling_it_in(self):
+        missing = {"raw": "Nguồn Y", "status": "verified_fabrication"}
+        for kind, entry in (("thiếu", missing), ("sai", dict(missing, checked_by_human=False))):
+            for name, label, citations in (
+                ("nhãn khác", "worth_reviewing", [entry]),
+                ("cạnh mục đã kiểm", "verified_fabrication", [dict(HUMAN_CHECKED), entry]),
+            ):
+                with self.subTest(kind=kind, case=name):
+                    with self.assertRaisesRegex(
+                        SystemExit,
+                        "^TỪ CHỐI RENDER: schema lỗi tại citations.*\\. " + re.escape(self.WHAT_NOW) + "$",
+                    ):
+                        self.module.render(self.evidence(label, citations=citations))
+
+    def test_other_schema_errors_do_not_carry_the_checker_advice(self):
+        with self.assertRaises(SystemExit) as refused:
+            self.module.render(self.evidence("worth_reviewing", citations=[{"raw": "Nguồn Y"}]))
+        self.assertIn("schema lỗi tại citations", str(refused.exception))
+        self.assertNotIn("checked_by_human", str(refused.exception))
+
+    def test_evidence_written_as_the_refusal_says_renders(self):
+        looked_up = [{"raw": f"Nguồn {status}", "status": status}
+                     for status in ("not_found", "ambiguous", "service_unavailable")]
+        for name, citations in (("đã tra", looked_up), ("chưa tra, bỏ mục", [])):
+            with self.subTest(case=name):
+                evidence = self.evidence("worth_reviewing", citations=citations)
+                evidence["verdict"]["limitations"] = ["Chưa tra nguồn Z."]
+                self.assertIn("Chưa tra nguồn Z.", self.module.render(evidence))
 
     def test_other_labels_are_not_affected(self):
         self.assertIn("worth\\_reviewing", self.module.render(self.evidence("worth_reviewing")))
