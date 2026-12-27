@@ -368,7 +368,7 @@ báo đúng câu lệnh cài. Bảng Markdown chưa dựng thành bảng Word �
   nháp của mình: bắt đầu từ trục 3.
 - **Thiếu file của bước trước** thì lệnh nói rõ thiếu gì và lệnh nào sinh ra nó — nó không tự chạy lại
   cả chuỗi.
-- **Thể loại** có sẵn: `essay`, `research`, `blog`, `journalism`, `novel` (đủ năm trục); `commentary`,
+- **Thể loại** có sẵn: `essay`, `research`, `blog`, `journalism`, `novel`, `administrative` (đủ năm trục); `commentary`,
   `thesis-proposal`, `internship-report`, `teaching-initiative` (chỉ có §5; trục 1–4 theo `write_with`). Thêm thể loại: [`docs/GENRES.md`](docs/GENRES.md).
 - **Có trục trặc:** `python studio.py doctor` (macOS: `python3.12`), rồi [`docs/troubleshooting.md`](docs/troubleshooting.md).
 - Xem mọi lệnh bất cứ lúc nào: `/agent-writing-studio:list`.

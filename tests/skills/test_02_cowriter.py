@@ -430,7 +430,7 @@ class AntiTemplateReferenceTests(unittest.TestCase):
                 with self.subTest(genre=path.stem, default=item[:40]):
                     self.assertTrue(str(item).strip(), "khuôn rỗng")
         self.assertGreaterEqual(
-            collected, 33, "Năm hồ sơ đầy đủ khai 33 khuôn; thiếu là lỗi"
+            collected, 36, "Sáu hồ sơ đầy đủ khai 36 khuôn; thiếu là lỗi"
         )
 
     def test_reference_sends_the_writer_to_the_profile_list_before_writing(self):

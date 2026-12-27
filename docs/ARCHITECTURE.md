@@ -4,7 +4,7 @@
 > skill cụ thể, chỉ rõ cái đã có / còn thiếu / thứ tự xây, và phần dùng chung.
 >
 > **Cập nhật 30/08/2026:** hiện trạng không còn là "một hàng" nữa — **cả năm hàng đã có `SKILL.md`**,
-> và trục X có **9 hồ sơ thể loại** (5 `full` + 4 `partial`). Bảng skill và bảng 25 ô dưới đây đã được
+> và trục X có **10 hồ sơ thể loại** (6 `full` + 4 `partial`). Bảng skill và bảng 25 ô dưới đây đã được
 > viết lại theo thực tế; các mục 2.x ghi thêm những thứ sinh ra trong lúc xây (`check_spans.py`,
 > sidecar provenance, hai chế độ của Y5). Bản đọc cho người không kỹ thuật là `README.md`.
 >
@@ -64,7 +64,9 @@ Ngoài 5 cột gốc, `shared/genres/` chứa thêm **thể loại Việt Nam đ
 là phôi của §5 các file này — v2 tách nó ra khỏi skill Y5 để cả Y2 (viết cho đủ) và Y3 (chấm cho đúng)
 cùng dùng.
 
-Bốn file đó ở trạng thái **`partial`**: chỉ có `## 5.`; trục 1–4 theo khoá `write_with` của nó. Đây là
+Cột thứ sáu có đủ năm mục là `administrative.md`: công văn, tờ trình, quyết định cá biệt, biên bản.
+
+Bốn file Việt Nam đặc thù nêu trên ở trạng thái **`partial`**: chỉ có `## 5.`; trục 1–4 theo khoá `write_with` của nó. Đây là
 trạng thái hợp lệ do `_schema.md` khai, không phải file viết dở. Cách soạn một hồ sơ mới:
 `docs/GENRES.md`.
 
@@ -73,8 +75,8 @@ trạng thái hợp lệ do `_schema.md` khai, không phải file viết dở. C
 - **Hàng Y5**: ✅ router + bốn skill con, thêm hai chế độ `blind` / `audit` (§2.5).
 - **Hàng Y1–Y4**: ✅ đã có `SKILL.md` + `references/`, mỗi trục có ≥1 kịch bản nghiệm thu trong
   `tests/skills/scenarios/`, và cả bốn đã chạy trên ca thật.
-- **Trục X**: 5 cột gốc `full` (đủ §1–§5) + 4 thể loại Việt Nam `partial` (chỉ §5) = **9 hồ sơ**.
-  Ma trận thực tế vì thế là **5 × 9**, trong đó 5 × 5 = 25 ô có dữ liệu cho cả năm trục và 4 cột
+- **Trục X**: 5 cột gốc và `administrative` ở mức `full` (đủ §1–§5) + 4 thể loại Việt Nam `partial` (chỉ §5) = **10 hồ sơ**.
+  Ma trận thực tế vì thế là **5 × 10**, trong đó 5 × 6 = 30 ô có dữ liệu cho cả năm trục và 4 cột
   `partial` chỉ có ô hàng Y5.
 - **Còn thiếu**: router `writing-studio`, và — quan trọng hơn nhiều — **corpus hiệu chuẩn**. 33 tell
   trong `vi-ai-tells.json` đang là 32 `candidate` + 1 `needs_corpus`, **0 `calibrated`**.
@@ -299,8 +301,9 @@ agent-writing-studio/
 │  │  ├─ critique.schema.json         # ✅ (`must_fix[].owner` enum: 02-cowriter / 04-humanizer / author)
 │  │  ├─ polish.schema.json           # ✅ (`warnings[]` nhận object có `route_to`)
 │  │  └─ provenance.schema.json       # ✅ sidecar đi theo bản giao đủ hồ sơ
-│  ├─ genres/                         # ✅ 9 hồ sơ + _schema.md
+│  ├─ genres/                         # ✅ 10 hồ sơ + _schema.md
 │  │  ├─ blog.md · essay.md · research.md · journalism.md · novel.md          (full)
+│  │  ├─ administrative.md                                                  (full)
 │  │  └─ commentary.md · thesis-proposal.md · internship-report.md
 │  │     · teaching-initiative.md                                           (partial, chỉ §5)
 │  ├─ rules/                          # ✅ vi-ai-tells.json · forensics-scoring-v3.json

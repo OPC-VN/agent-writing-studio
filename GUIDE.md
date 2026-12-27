@@ -357,7 +357,7 @@ converted to Word tables.
   your own draft: start at axis 3.
 - **Missing input file:** the command says which file is missing and which command produces it; it does
   not re-run the chain on its own.
-- **Genres:** `essay`, `research`, `blog`, `journalism`, `novel` (all five axes); `commentary`,
+- **Genres:** `essay`, `research`, `blog`, `journalism`, `novel`, `administrative` (all five axes); `commentary`,
   `thesis-proposal`, `internship-report`, `teaching-initiative` (only §5; axes 1–4 follow `write_with`). New genre: [`docs/GENRES.md`](docs/GENRES.md).
 - **Trouble:** `python studio.py doctor` (macOS: `python3.12`), then [`docs/troubleshooting.md`](docs/troubleshooting.md).
 - List every command any time: `/agent-writing-studio:list`.

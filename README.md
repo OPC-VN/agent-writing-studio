@@ -62,8 +62,8 @@ Writing a decent piece takes five jobs, and four of them are **not typing**:
 
 The five stages are the **Y axis**, run in order. An exam essay and a novel chapter are not graded the
 same way, so the genre-specific part lives on the **X axis**: each genre is **one data file** in
-`shared/genres/`, not a separate skill. Nine genre profiles ship today (`essay`, `research`, `blog`,
-`journalism`, `novel` are `full`; `commentary`, `thesis-proposal`, `internship-report`,
+`shared/genres/`, not a separate skill. Ten genre profiles ship today (`essay`, `research`, `blog`,
+`journalism`, `novel`, `administrative` are `full`; `commentary`, `thesis-proposal`, `internship-report`,
 `teaching-initiative` are `partial` — only §5; axes 1–4 follow their `write_with` key). See [`docs/GENRES.md`](docs/GENRES.md).
 
 Axis 5 routes to four sub-skills inside `skills/05-forensics/`: `05a-reading` (blind sentence

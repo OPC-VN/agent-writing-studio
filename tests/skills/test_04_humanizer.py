@@ -672,7 +672,7 @@ class PolishCheckTests(unittest.TestCase):
     def test_section_five_signals_are_exactly_the_yaml_list(self):
         genres = ROOT / "shared/genres"
         slugs = sorted(path.stem for path in genres.glob("*.md") if path.stem != "_schema")
-        self.assertEqual(len(slugs), 9)
+        self.assertEqual(len(slugs), 10)
         for slug in slugs:
             text = (genres / f"{slug}.md").read_text(encoding="utf-8")
             section = text[re.search(r"(?m)^## 5\.", text).end():]

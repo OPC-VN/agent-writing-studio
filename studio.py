@@ -81,7 +81,7 @@ Bản giao cho một dự án đi thẳng vào thư mục dự án (`--out`), k�
 AXES = ("01-context-architect", "02-cowriter", "03-critique", "04-humanizer", "05-forensics")
 SUB_SKILLS = ("05a-reading", "05b-scoring", "05c-reporting", "05d-calibration")
 COMMANDS = ("01-context", "02-draft", "03-critique", "04-humanize", "05-audit", "deliver-docx", "list")
-GENRE_COUNT = 9
+GENRE_COUNT = 10
 
 VERSION_FILES = (".claude-plugin/plugin.json", ".codex-plugin/plugin.json")
 MARKETPLACE = ".claude-plugin/marketplace.json"

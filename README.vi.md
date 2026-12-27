@@ -77,7 +77,7 @@ thích vì sao đó là ranh giới cứng chứ không phải lời khuyên.
 
 ---
 
-## 2. Ma trận 5 trục × 9 hồ sơ thể loại — và trạng thái thật
+## 2. Ma trận 5 trục × 10 hồ sơ thể loại — và trạng thái thật
 
 Tài liệu tầm nhìn gốc của chủ repo ([`docs/VISION.md`](docs/VISION.md)) mô tả một ma trận **5 giai đoạn ×
 5 loại hình = 25 giao điểm**. Bản triển khai giữ nguyên ma trận đó nhưng **không đẻ ra 25 skill**.
@@ -119,7 +119,7 @@ bằng đường tương đối, không phụ thuộc việc agent có tự dò 
 
 Chín skill, **không có** router tổng — router chỉ nên xây khi năm trục đã ổn định, và hiện chưa tới lúc.
 
-### Chín hồ sơ thể loại
+### Mười hồ sơ thể loại
 
 `full` = có đủ năm mục, dùng được cho cả năm trục. `partial` = **chỉ có §5**; trục 1–4 theo khoá
 `write_with` của nó — đây là những thể loại đã phải giám định thật trước khi kịp soạn phần viết.
@@ -131,6 +131,7 @@ Chín skill, **không có** router tổng — router chỉ nên xây khi năm tr
 | `blog.md` — blog chia sẻ, thought leadership, bài mạng xã hội dạng dài | `full` | gộp blog kỹ thuật, blog kiến thức và blog chia sẻ vào một hồ sơ |
 | `journalism.md` — báo chí, phân tích chuyên luận | `full` | |
 | `novel.md` — tiểu thuyết, truyện dài kỳ | `full` | |
+| `administrative.md` — công văn, tờ trình, quyết định cá biệt, biên bản | `full` | theo Nghị định 30/2020; phần khung tách khỏi thân bài |
 | `commentary.md` — chính luận | `partial` | thể loại Việt Nam đặc thù |
 | `thesis-proposal.md` — đề cương nghiên cứu sinh | `partial` | |
 | `internship-report.md` — báo cáo thực tập | `partial` | |
@@ -191,7 +192,7 @@ Cách thường dùng: nói bằng tiếng Việt, agent tự chọn skill. Mu�
 | Biên tập | *"Biên tập bản nháp này, giữ nguyên số liệu và trích dẫn."* | Y4 |
 | Giám định | *"Bài nộp này có dấu hiệu AI viết không? Đọc và báo cáo."* | Y5 |
 
-Nói rõ **thể loại** thì tốt (`essay`, `research`, `blog`, `journalism`, `novel`, `commentary`,
+Nói rõ **thể loại** thì tốt (`essay`, `research`, `blog`, `journalism`, `novel`, `administrative`, `commentary`,
 `thesis-proposal`, `internship-report`, `teaching-initiative`); không nói thì agent sẽ hỏi.
 
 ### Chạy lẻ từng bước bằng lệnh
@@ -378,7 +379,7 @@ agent-writing-studio/
 │                              số đầu tên lệnh = số trục; deliver-docx và list ngoài trục
 │
 ├─ shared/                      DỮ LIỆU DÙNG CHUNG — nhiều skill cùng đọc một nguồn
-│  ├─ genres/                     9 hồ sơ thể loại + _schema.md (hợp đồng hình dạng file)
+│  ├─ genres/                     10 hồ sơ thể loại + _schema.md (hợp đồng hình dạng file)
 │  ├─ schemas/                    context · draft · critique · polish · provenance · review-manifest
 │  ├─ rules/                      quy tắc máy đọc được: 33 dấu hiệu tiếng Việt, bảng chấm điểm, quy cách chữ
 │  ├─ references/                 hướng dẫn chọn chuẩn chữ cho bài tiếng Việt

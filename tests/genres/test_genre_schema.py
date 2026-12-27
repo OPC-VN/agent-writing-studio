@@ -57,7 +57,7 @@ LENS_CATALOGUE_FALLBACK = {
 
 # Hồ sơ đầy đủ (đủ §1–§5) và hồ sơ một phần (chỉ §5). Danh sách này là hợp đồng của Phase 1b:
 # thêm thể loại mới thì thêm vào đây, nhưng không được HẠ một hồ sơ full xuống partial mà không ai biết.
-FULL_GENRES = {"essay", "research", "novel", "journalism", "blog"}
+FULL_GENRES = {"administrative", "essay", "research", "novel", "journalism", "blog"}
 PARTIAL_GENRES = {
     "commentary",
     "thesis-proposal",
@@ -248,7 +248,7 @@ class GenreSchemaTests(unittest.TestCase):
             self.assertIn("normal_signals", baseline)
             self.assertIsInstance(baseline["normal_signals"], list)
 
-    def test_the_nine_expected_profiles_exist_with_the_expected_shape(self):
+    def test_the_ten_expected_profiles_exist_with_the_expected_shape(self):
         """5 hồ sơ đầy đủ + 4 hồ sơ một phần. Đây là sản phẩm của Phase 1b."""
         present = {path.stem for path in genre_files()}
         missing = (FULL_GENRES | PARTIAL_GENRES) - present

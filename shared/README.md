@@ -6,7 +6,7 @@ chỗ thì chúng sẽ trôi xa nhau, mỗi nơi một kiểu.
 
 | Thư mục | Là gì |
 |---|---|
-| `genres/` | **Hồ sơ thể loại** — 9 file, mỗi thể loại một file, mỗi hồ sơ đầy đủ đúng năm mục đánh số. Trục *N* đọc mục §*N*. Hồ sơ một phần (`commentary`, `internship-report`, `teaching-initiative`, `thesis-proposal`) chỉ có §5; trục 1–4 theo khoá `write_with` của nó. Đây là nơi bạn sửa khi muốn đổi cách chấm hay cách viết một thể loại. |
+| `genres/` | **Hồ sơ thể loại** — 10 file, mỗi thể loại một file, mỗi hồ sơ đầy đủ đúng năm mục đánh số. Trục *N* đọc mục §*N*. Hồ sơ một phần (`commentary`, `internship-report`, `teaching-initiative`, `thesis-proposal`) chỉ có §5; trục 1–4 theo khoá `write_with` của nó. Đây là nơi bạn sửa khi muốn đổi cách chấm hay cách viết một thể loại. |
 | `rules/` | **Danh mục tín hiệu** dạng máy đọc được: 33 dấu hiệu tiếng Việt (mỗi dấu hiệu kèm ví dụ **và** một câu người hoàn toàn hợp lệ chứa đúng dấu hiệu đó), cùng bảng chấm điểm. |
 | `references/` | **Hướng dẫn dùng chung** — hiện có [cách chọn chuẩn chữ](references/vi-text-format.md): loại bài nào theo chuẩn nào, ai bắt buộc, viết hoa, số và ngày. |
 | `schemas/` | **Hợp đồng hình dạng file** — 5 schema JSON cho `context` · `draft` · `critique` · `polish` · `provenance`. Chúng bảo đảm bước sau đọc được đúng thứ bước trước ghi ra. |

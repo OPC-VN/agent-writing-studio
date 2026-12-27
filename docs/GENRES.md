@@ -23,8 +23,8 @@ Nên luật của repo là một câu:
 
 Một thể loại = **một file** `shared/genres/<slug>.md`, có đúng năm mục đánh số. Mục §1 dành cho trục
 1, §2 cho trục 2, và cứ thế. Trục *i* chỉ đọc mục §*i*. Hồ sơ một phần (`commentary`, `internship-report`,
-`teaching-initiative`, `thesis-proposal`) chỉ có §5; trục 1–4 theo khoá `write_with` của nó. Thêm thể loại mới = thêm một file, không sửa
-dòng code nào; và không skill nào được phép viết `if genre == "novel"`.
+`teaching-initiative`, `thesis-proposal`) chỉ có §5; trục 1–4 theo khoá `write_with` của nó. Thêm thể loại mới = thêm một file và tăng số đếm hồ sơ (mục 6), không sửa
+logic nào; và không skill nào được phép viết `if genre == "novel"`.
 
 Hợp đồng đầy đủ về hình dạng file nằm ở `shared/genres/_schema.md` — file đó là **luật**, tài liệu bạn
 đang đọc là **hướng dẫn dùng luật**. Chỗ nào hai bên lệch nhau thì `_schema.md` thắng.
@@ -283,6 +283,7 @@ nghiên cứu sinh Việt Nam bắt buộc phải có.
 - [ ] `tell_families[]` chỉ chứa mã có thật trong `shared/rules/vi-ai-tells.json`.
 - [ ] Mọi `verify` của `must_have` là **thao tác kiểm được**, không phải cảm nhận.
 - [ ] Slug khớp hai chiều với `genre_baseline` trong `vi-ai-tells.json`.
+- [ ] Đã khai slug ở `tests/genres/test_genre_schema.py`, tăng số đếm ở `studio.py` và ở các trang giới thiệu.
 - [ ] `python -m pytest tests/genres -q` xanh.
 
 ---
