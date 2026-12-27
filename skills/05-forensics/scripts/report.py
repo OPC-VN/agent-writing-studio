@@ -95,11 +95,9 @@ RESULT_SCHEMA = json.loads(RESULT_SCHEMA_PATH.read_text(encoding="utf-8"))
 RESULT_VALIDATOR = Draft202012Validator(RESULT_SCHEMA)
 
 
-def _check_calibration_profile(evidence: dict[str, Any]) -> None:
-    """Tiếng Việt: có hồ sơ trong shared/genres/. Ngôn ngữ khác: khoảng điểm đã hiệu chỉnh."""
-    verdict = evidence["verdict"]
+def _calibration(evidence: dict[str, Any]) -> tuple[bool, bool, bool]:
+    """(tiếng Việt, có hồ sơ thể loại, đã hiệu chỉnh): vi theo shared/genres/, ngôn ngữ khác theo khoảng điểm."""
     document = evidence["document"]
-    label = verdict.get("label")
     language = document["language"].strip().lower()
     if not re.fullmatch(r"[a-z]{2,3}([-_][a-z0-9]+)*", language):
         raise SystemExit("TỪ CHỐI RENDER: language phải là mã như vi, en, ja.")
@@ -107,19 +105,25 @@ def _check_calibration_profile(evidence: dict[str, Any]) -> None:
     # So với tên file có sẵn, không ghép `genre` vào đường dẫn.
     slugs = {path.stem for path in GENRES_DIR.glob("*.md")} - {"_schema"}
     has_profile = document["genre"].strip().lower() in slugs
+    if vietnamese:
+        return vietnamese, has_profile, has_profile
+    value_range = evidence["verdict"].get("review_priority_range") or {}
+    return vietnamese, has_profile, value_range.get("calibrated") is True
+
+
+def _check_calibration_profile(evidence: dict[str, Any]) -> None:
+    label = evidence["verdict"].get("label")
+    vietnamese, has_profile, calibrated = _calibration(evidence)
     if label == "insufficient_calibration" and vietnamese and has_profile:
         raise SystemExit(
             "TỪ CHỐI RENDER: thể loại này đã có hồ sơ, phải chấm hoặc trả insufficient_evidence."
         )
     if label not in SCORED_LABELS:
         return
-    if vietnamese:
-        calibrated = has_profile
-    else:
-        calibrated = verdict["review_priority_range"].get("calibrated") is True
     if not calibrated:
         raise SystemExit(
-            "TỪ CHỐI RENDER: chưa có hồ sơ hiệu chỉnh, dùng insufficient_calibration."
+            "TỪ CHỐI RENDER: chưa có hồ sơ hiệu chỉnh, hoặc `genre` chưa phải tên file trong "
+            "`shared/genres/` (ví dụ `commentary`); dùng insufficient_calibration."
         )
 
 
@@ -203,7 +207,12 @@ def render(evidence: dict[str, Any]) -> str:
     lines: list[str] = []
     add = lines.append
     score = verdict["review_priority"]
-    unscored = verdict.get("label") == "insufficient_calibration"
+    label = verdict.get("label")
+    unscored = label == "insufficient_calibration"
+    # Không có điểm để in: chưa đủ bằng chứng, hoặc nguồn bịa trên bài chưa có hồ sơ hiệu chỉnh.
+    no_score = label == "insufficient_evidence" or (
+        label == "verified_fabrication" and not _calibration(evidence)[2]
+    )
 
     add("# Báo cáo rà soát dấu hiệu AI trong văn bản\n")
     add(
@@ -223,12 +232,12 @@ def render(evidence: dict[str, Any]) -> str:
     )
     if unscored:
         add("- **S và C:** chưa tính, vì chưa có hồ sơ hiệu chỉnh cho ngôn ngữ và thể loại này")
-    else:
+    elif not no_score:
         add(f"- **S — điểm dấu hiệu:** **{_inline(score)}/100** — {_inline(band(score))}")
         add(f"- **Khoảng S:** {_range_text(verdict.get('review_priority_range'))}")
 
     coverage = verdict.get("ai_signal_coverage") or {}
-    if coverage and not unscored:
+    if coverage and not (unscored or no_score):
         add(
             f"- **C — độ phủ dấu hiệu:** **{_inline(coverage.get('percent', '?'))}%** "
             f"(khoảng {_inline(coverage.get('low', '?'))}–"
@@ -253,7 +262,7 @@ def render(evidence: dict[str, Any]) -> str:
         return "\n".join(lines)
 
     group_scores = verdict.get("group_scores") or {}
-    if group_scores:
+    if group_scores and not no_score:
         add("## Điểm theo nhóm\n")
         add("| Nhóm | Điểm sau trần |")
         add("|---|---:|")

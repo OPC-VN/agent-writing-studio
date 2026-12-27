@@ -233,7 +233,7 @@ class RegistrationAndScoreTableTests(unittest.TestCase):
 class CalibrationProfileTextTests(unittest.TestCase):
     def test_label_table_says_when_there_is_no_score(self):
         self.assertIn(
-            "chưa có profile (hồ sơ hiệu chỉnh) cho ngôn ngữ × thể loại → không điểm, không mức hành động, chỉ giao "
+            "| bất kỳ | `insufficient_calibration` | — | chưa có profile (hồ sơ hiệu chỉnh) cho ngôn ngữ × thể loại → không điểm, không mức hành động, chỉ giao "
             "nhận xét định tính; bài tiếng Việt đã có profile mà corpus chưa đủ thì vẫn cho điểm với ±25/±10; "
             "ngôn ngữ khác phải qua `05d` trước |",
             flat("docs/SCORING.md"),

@@ -235,6 +235,29 @@ class CalibrationProfileGateTests(unittest.TestCase):
                     self.module.render(self.unscored("vi", genre))
                 self.assertIn("9/100", self.module.render(self.scored("low_signal", 9, genre=genre)))
 
+    def test_labels_without_a_score_print_no_score_and_no_priority(self):
+        for label in ("insufficient_evidence", "verified_fabrication"):
+            with self.subTest(label=label):
+                evidence = self.scored(label, 80, language="ja", calibrated=False)
+                if label == "insufficient_evidence":
+                    evidence["findings"] = []
+                rendered = self.module.render(evidence)
+                for phrase in ("/100", "ƯU TIÊN KIỂM TRA", "C — độ phủ", "Phép đếm C", "Khoảng S", "Điểm theo nhóm"):
+                    self.assertNotIn(phrase, rendered)
+                self.assertIn(label.replace("_", "\\_"), rendered)
+                if label == "verified_fabrication":
+                    self.assertIn(evidence["findings"][0]["id"], rendered)
+
+    def test_verified_fabrication_with_a_profile_keeps_its_score(self):
+        rendered = self.module.render(self.scored("verified_fabrication", 80))
+        self.assertIn("80/100", rendered)
+        self.assertIn("ƯU TIÊN KIỂM TRA", rendered)
+
+    def test_the_refusal_names_an_unknown_genre_as_a_possible_cause(self):
+        with self.assertRaisesRegex(SystemExit, r"hoặc `genre` chưa phải tên file trong `shared/genres/` "
+                                                r"\(ví dụ `commentary`\)"):
+            self.module.render(self.scored("low_signal", 9, genre="chinh_luan"))
+
     def test_unscored_report_only_suggests_rereading(self):
         evidence = self.unscored()
         evidence["unsourced_numbers"] = [{"value": "42%", "sentence_id": "s0001", "context": "x"}]
