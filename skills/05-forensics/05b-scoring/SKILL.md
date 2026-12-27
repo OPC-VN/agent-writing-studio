@@ -62,4 +62,4 @@ hẹp khi `05d-calibration` xác nhận đủ corpus. Không đổi tên C thàn
 ## Script hỗ trợ
 
 Agent có thể tự tính từ bảng. Hồ sơ dài thì gọi hàm `score_evidence` trong `shared/scripts/scoring.py` (không có dòng
-lệnh) với `reading.json` đã thêm `group_scores`. Script không được tự tạo finding hay sửa nhãn câu. Bàn giao kết quả sang `05c-reporting`.
+lệnh) với `reading.json` đã thêm `group_scores`, `genre=<slug>` và `rules` đọc từ `shared/rules/forensics-scoring-v3.json`. Script không được tự tạo finding hay sửa nhãn câu. Bàn giao kết quả sang `05c-reporting`.
