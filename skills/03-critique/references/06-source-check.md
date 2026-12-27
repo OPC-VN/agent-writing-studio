@@ -23,13 +23,13 @@ với luật *không gán nhận định cho nguồn* của trục 2
 
    Ở thể loại hư cấu, nguồn do truyện dựng ra không phải finding; chỉ rà nguồn có thật. Chưa rõ thì hỏi
    trong `limitations[]`.
-4. Không được cấp tư liệu để đối chiếu thì **không suy đoán** — ghi vào `limitations[]`.
+4. Không được cấp tư liệu để đối chiếu thì **không suy đoán** — ghi vào `limitations[]`. Ghi «chưa đủ tư liệu để đối chiếu» và nêu rõ nguồn, câu hoặc phần chưa rà.
 
 ## Kết quả phải nói ra
 
-Kết quả rà dẫn nguồn **được nói ra** trong `critique.json`: hoặc một `finding` cho mỗi câu gán sai,
-hoặc một câu trong `limitations[]` khẳng định đã rà hết và không thấy câu nào lệch tư liệu — **im lặng không tính là đã
-rà**.
+Ghi một `finding` cho mỗi câu đã đối chiếu và xác định là gán sai. Nếu đủ tư liệu và không có câu gán sai, ghi
+một câu trong `limitations[]` khẳng định đã rà hết và không thấy câu nào lệch tư liệu. Nếu vừa có lỗi đã xác định
+vừa có phần chưa rà, ghi cả finding và giới hạn. **Im lặng không tính là đã rà.**
 
 ## Ví dụ
 

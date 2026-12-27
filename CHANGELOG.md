@@ -5,13 +5,15 @@ Chi tiết thiết kế và lý do nằm ở tài liệu tương ứng, không c
 
 ## [0.9.0] — 2026-12-27
 
-- Giám định có thêm nhãn `insufficient_calibration` khi chưa có căn cứ hiệu chỉnh cho cặp ngôn ngữ và thể loại. Báo cáo vẫn nêu nhận xét định tính. Điểm dấu hiệu, độ phủ dấu hiệu và các khoảng tương ứng có thể là `null`, nghĩa là chưa tính được. Điểm ở từng câu cũng có thể để `null`.
-- Nếu chưa xác định được thể loại, bộ công cụ vẫn giám định, chọn thể loại tạm theo tên tệp và tiêu đề rồi ghi rõ trong phần giới hạn. Trong lúc chưa xác nhận, báo cáo không cộng điểm nghi vấn do thiếu mục bắt buộc của thể loại hoặc do thiếu trải nghiệm riêng.
+- Giám định có thêm nhãn `insufficient_calibration` khi chưa có căn cứ hiệu chỉnh cho cặp ngôn ngữ và thể loại. Báo cáo vẫn nêu nhận xét định tính. Với nhãn này, khuôn bắt buộc điểm dấu hiệu, độ phủ, các khoảng tương ứng và điểm từng câu là `null`, nghĩa là chưa tính. Công cụ dựng báo cáo từ chối điểm cho bài ngoài tiếng Việt vì chưa có hồ sơ hiệu chỉnh dạng máy đọc. Các khoảng được in phải có đủ hai cận, đúng thứ tự và chứa điểm tương ứng.
+- Công cụ dựng báo cáo chỉ in nhãn bịa nguồn đã xác minh khi có ít nhất một nguồn cụ thể được ghi là đã có người kiểm. Hướng dẫn giám định chỉ yêu cầu tác giả trưng nguồn ở mức cần kiểm tra ưu tiên hoặc khi đã có nguồn bịa được xác minh. Hàm tính điểm từ chối kết quả đọc thiếu điểm nhóm.
+- Hướng dẫn giám định yêu cầu tiếp tục đọc khi chưa xác định được thể loại, chọn thể loại tạm theo tên tệp và tiêu đề rồi ghi rõ trong phần giới hạn. Trong lúc chưa xác nhận, báo cáo không cộng điểm nghi vấn do thiếu mục bắt buộc của thể loại hoặc do thiếu trải nghiệm riêng.
 - Bảng điểm giám định 3.1 làm rõ cách chấm khi thiếu các mục của thể loại. Nếu đủ mọi mục chính, thiếu một hay nhiều mục phụ đều tính 8 điểm.
 - Bộ đếm kiểu đặt dấu thanh dùng chung cho giám định và hồ sơ giọng. Phép đếm chuẩn hóa Unicode và chỉ xét âm tiết mở có vần `oa`, `oe`, `uy`, bỏ qua trường hợp sau `q`. Số đếm có thể khác bản trước dù văn bản giữ nguyên.
 - Bản tự khai hỗ trợ `writing_mode` để ghi tác giả tự viết (`author-only`), cùng viết (`co-writing`) hoặc để AI soạn (`ai-drafting`). Ở chế độ tác giả tự viết, cần hỏi nếu chưa có xác nhận và chỉ lập bản khai sau khi tác giả xác nhận mọi câu đều do người viết và sửa. Bản khai này để trống danh sách câu máy và bỏ hai ô về dàn ý.
 - Thể loại mới có hướng dẫn giám định có thể dùng `write_with` để mượn hướng dẫn chuẩn bị, viết, phản biện và biên tập của một thể loại đã có đủ hướng dẫn. Báo cáo vẫn ghi thể loại gốc và người dùng được báo khi dùng hướng dẫn thay thế.
-- Khi biên tập, bộ kiểm tra đối chiếu giá trị số trước và sau khi chuẩn hóa dấu phân cách. Nếu phát hiện giá trị mới, công cụ cảnh báo. Trường hợp cách viết có hai cách đọc cần người dùng xác nhận.
+- Khi biên tập, bộ kiểm tra so giá trị số sau khi chuẩn hóa dấu phân cách và giữ riêng cách viết mơ hồ. Cảnh báo số khiến lệnh trả mã 1 nếu không có lỗi chặn, để người dùng kiểm tra lại. Lỗi làm bản sửa không thể nhận trả mã 2.
+- Sau biên tập, hướng dẫn yêu cầu chấm lại ở phiên mới và đọc độc lập đúng bản cuối trước khi giám định rồi giao Word. Công cụ giao có kiểm tra đối chiếu mã nội dung của hai phiếu với bản giao. Khi biên tập bài ngoài chưa có bản tự khai, lệnh giao Word chỉ hướng dẫn xuất bản xem trước và nêu rõ phần chưa kiểm.
 - Ví dụ giả định phải được ghi rõ là giả định, gọi người theo vai trò và ghi nhãn ngay cạnh số liệu giả định.
 - Đã bỏ ba tệp của bộ công cụ gồm hướng dẫn tích hợp phản hồi dự án, kho thành ngữ dùng khi biên tập và tài liệu ca mẫu giám định.
 

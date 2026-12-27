@@ -8,7 +8,7 @@ Người dùng muốn **giao bản docx**: **$ARGUMENTS**
 ## Trước khi giao
 
 Đọc [hướng dẫn hồ sơ phiên bản](../GUIDE.vi.md#kiểm-tra-bản-giao). Bản hoàn chỉnh bắt buộc dùng
-`--review` với `--provenance`. Thiếu phiếu, khác phiên bản hoặc hết lượt mà còn việc cần sửa thì
+`--review` với `--provenance`. Sau biên tập, chấm lại và đọc độc lập bản cuối, rồi giám định trước khi giao. Thiếu phiếu, khác phiên bản hoặc hết lượt mà còn việc cần sửa thì
 chỉ xuất bản xem trước theo yêu cầu và ghi rõ giới hạn. Không tự làm phiếu phản biện thay người đọc.
 Giữ bản gốc và chọn tên mới nếu đã có tệp. Chỉ dùng `document-only` theo yêu cầu khi được phép.
 Chế độ `author-original` phải có `--original`, giữ nguyên cả ký hiệu văn bản. Không xóa công bố bắt buộc.

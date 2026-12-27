@@ -140,6 +140,39 @@ class ReportTests(unittest.TestCase):
             self.module.render(evidence)
 
 
+class ReleaseReviewReportTests(unittest.TestCase):
+    evidence = ReportTests.evidence
+
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_report_module()
+
+    def test_second_review_invalid_ranges_name_the_affected_field(self):
+        for field, score in (("review_priority_range", 64), ("ai_signal_coverage", 13)):
+            for case, bounds, message in (
+                ("thiếu dưới", {"high": 90}, "low"),
+                ("thiếu trên", {"low": 0}, "high"),
+                ("đảo", {"low": 99, "high": 10}, "cận dưới"),
+                ("ngoài", {"low": score + 1, "high": 99}, "ngoài khoảng"),
+            ):
+                with self.subTest(field=field, case=case):
+                    evidence = self.evidence()
+                    interval = evidence["verdict"][field]
+                    interval.pop("low")
+                    interval.pop("high")
+                    interval.update(bounds)
+                    with self.assertRaisesRegex(SystemExit, f"{field}.*{message}"):
+                        self.module.render(evidence)
+
+    def test_second_review_verdict_must_be_an_object(self):
+        for value in ("priority_check", [1], [], None):
+            with self.subTest(value=value):
+                evidence = self.evidence()
+                evidence["verdict"] = value
+                with self.assertRaisesRegex(SystemExit, "verdict.*object"):
+                    self.module.render(evidence)
+
+
 class InsufficientCalibrationReportTests(unittest.TestCase):
     def test_renders_findings_without_any_score(self):
         evidence = json.loads(
@@ -208,10 +241,15 @@ class CalibrationProfileGateTests(unittest.TestCase):
             with self.subTest(label=label):
                 with self.assertRaisesRegex(SystemExit, "chưa có hồ sơ hiệu chỉnh"):
                     self.module.render(self.scored(label, score, language="ja"))
-                rendered = self.module.render(
-                    self.scored(label, score, language="ja", calibrated=True)
-                )
-                self.assertIn(f"{score}/100", rendered)
+                with self.assertRaisesRegex(SystemExit, "hồ sơ hiệu chỉnh.*máy đọc"):
+                    self.module.render(self.scored(label, score, language="ja", calibrated=True))
+
+    def test_second_review_self_declared_calibration_cannot_open_foreign_scores(self):
+        for language in ("ja", "en-US"):
+            with self.subTest(language=language):
+                evidence = self.scored("priority_check", 70, language=language, calibrated=True)
+                with self.assertRaisesRegex(SystemExit, "hồ sơ hiệu chỉnh.*máy đọc"):
+                    self.module.render(evidence)
 
     def test_vietnamese_genre_with_a_profile_is_scored_and_missing_one_is_not(self):
         self.assertIn("9/100", self.module.render(self.scored("low_signal", 9)))

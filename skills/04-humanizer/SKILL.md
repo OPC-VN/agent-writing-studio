@@ -12,8 +12,8 @@ Không né máy chấm. Với `author-only` chỉ góp ý riêng.
 - **Chỉ chạy khi biết nguồn gốc bài:** `draft.meta.json` của trục 2, hoặc người dùng tự khai;
   thiếu thì dừng và hỏi.
 - **Không xem điểm trục 5 của bài đang sửa** — sửa cho điểm đẹp lên là tối ưu theo thước đo; ghi
-  `metadata.forensics_score_seen: false`.
-- Khai `metadata.stylometric_polish: true` trong [hồ sơ](../../shared/schemas/provenance.schema.json).
+  `metadata.forensics_score_seen: false` trong `polish.diff.json`.
+- Ghi `metadata.stylometric_polish: true` trong `polish.diff.json`; có bản tự khai thì ghi `stylometric_polish: true` ở gốc `polished.provenance.json`.
 
 `reason` mỗi nhát nói bản sau tốt hơn **cho người đọc** ở chỗ nào; "để bớt giống AI" không hợp lệ.
 

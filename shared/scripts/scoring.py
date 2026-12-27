@@ -43,6 +43,8 @@ def score_evidence(
 
     caps = rules["group_caps"]
     supplied_scores = reading.get("group_scores", {})
+    if not isinstance(supplied_scores, Mapping):
+        raise ValueError("Lỗi khuôn: group_scores phải là object JSON.")
     group_scores: dict[str, float] = {}
     groups = ("G1", "G2", "G3", "G4")
     missing = [group for group in groups if group not in supplied_scores]

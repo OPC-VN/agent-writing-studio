@@ -124,7 +124,7 @@ SCORE_TABLES = {
             '| Tình trạng | Điểm |',
             '| Đủ mọi mục | **0** |',
             '| Thiếu ≥1 mục `minor`, đủ mọi mục `core` | **8** |',
-            '| Thiếu 1 mục `core` | **18** |',
+            '| Chỉ thiếu 1 mục, là mục `core` | **18** |',
             '| Thiếu ≥2 mục trong đó có `core` | **25** |',
             '| S (danh nghĩa) | Nhãn | C tham chiếu | Hành động |',
             '| 0–29 | ⚪ `low_signal` | thường <10% | **Không làm gì, không lưu hồ sơ nghi vấn** |',
@@ -153,7 +153,7 @@ SCORE_TABLES = {
             '| Tình trạng | Điểm |',
             '| Đủ mọi mục | 0 |',
             '| Thiếu ≥1 mục `minor`, đủ mọi mục `core` | 8 |',
-            '| Thiếu 1 mục `core` | 18 |',
+            '| Chỉ thiếu 1 mục, là mục `core` | 18 |',
             '| Thiếu ≥2 mục, trong đó có `core` | 25 |',
             '| S | Nhãn | Hành động |',
             '| 0–29 | `low_signal` | Không lưu hồ sơ nghi vấn |',
@@ -331,7 +331,7 @@ class RegistrationAndScoreTableTests(unittest.TestCase):
         expected = ["| Tình trạng | Điểm |",
                     "| Đủ mọi mục | 0 |",
                     "| Thiếu ≥1 mục `minor`, đủ mọi mục `core` | 8 |",
-                    "| Thiếu 1 mục `core` | 18 |",
+                    "| Chỉ thiếu 1 mục, là mục `core` | 18 |",
                     "| Thiếu ≥2 mục, trong đó có `core` | 25 |"]
         for relative in (self.SCORING, self.REFERENCE):
             text = (ROOT / relative).read_text(encoding="utf-8")

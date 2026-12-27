@@ -95,9 +95,8 @@ RESULT_SCHEMA = json.loads(RESULT_SCHEMA_PATH.read_text(encoding="utf-8"))
 RESULT_VALIDATOR = Draft202012Validator(RESULT_SCHEMA)
 
 
-def _calibration(evidence: dict[str, Any]) -> tuple[bool, bool, bool]:
-    """(tiếng Việt, có hồ sơ thể loại, đã hiệu chỉnh). Ngôn ngữ nào cũng cần hồ sơ trong shared/genres/;
-    ngôn ngữ khác tiếng Việt cần thêm khoảng điểm đã hiệu chỉnh."""
+def _calibration(evidence: dict[str, Any]) -> tuple[bool, bool]:
+    """(Tiếng Việt, có hồ sơ thể loại). Chưa có hồ sơ hiệu chỉnh máy đọc cho ngôn ngữ khác."""
     document = evidence["document"]
     language = document["language"].strip().lower()
     if not re.fullmatch(r"[a-z]{2,3}([-_][a-z0-9]+)*", language):
@@ -106,22 +105,24 @@ def _calibration(evidence: dict[str, Any]) -> tuple[bool, bool, bool]:
     # So với tên file có sẵn, không ghép `genre` vào đường dẫn.
     slugs = {path.stem for path in GENRES_DIR.glob("*.md")} - {"_schema"}
     has_profile = document["genre"].strip().lower() in slugs
-    if vietnamese:
-        return vietnamese, has_profile, has_profile
-    value_range = evidence["verdict"].get("review_priority_range") or {}
-    return vietnamese, has_profile, has_profile and value_range.get("calibrated") is True
+    return vietnamese, has_profile
 
 
 def _check_calibration_profile(evidence: dict[str, Any]) -> None:
     label = evidence["verdict"].get("label")
-    vietnamese, has_profile, calibrated = _calibration(evidence)
+    vietnamese, has_profile = _calibration(evidence)
     if label == "insufficient_calibration" and vietnamese and has_profile:
         raise SystemExit(
             "TỪ CHỐI RENDER: thể loại này đã có hồ sơ, phải chấm hoặc trả insufficient_evidence."
         )
     if label not in SCORED_LABELS:
         return
-    if not calibrated:
+    if not vietnamese:
+        raise SystemExit(
+            "TỪ CHỐI RENDER: chưa có hồ sơ hiệu chỉnh dạng máy đọc được cho cặp ngôn ngữ và "
+            "thể loại này; dùng insufficient_calibration."
+        )
+    if not has_profile:
         raise SystemExit(
             "TỪ CHỐI RENDER: chưa có hồ sơ hiệu chỉnh, hoặc `genre` chưa phải tên file trong "
             "`shared/genres/` (ví dụ `commentary`); dùng insufficient_calibration."
@@ -165,8 +166,32 @@ def _check_fabrication_evidence(evidence: dict[str, Any]) -> None:
         )
 
 
+def _check_ranges(verdict: dict[str, Any]) -> None:
+    for field, score in (
+        ("review_priority_range", verdict["review_priority"]),
+        ("ai_signal_coverage", verdict["ai_signal_coverage"]["percent"]),
+    ):
+        interval = verdict[field]
+        for bound in ("low", "high"):
+            if bound not in interval:
+                raise SystemExit(f"TỪ CHỐI RENDER: {field} thiếu cận {bound}.")
+        if interval["low"] > interval["high"]:
+            raise SystemExit(f"TỪ CHỐI RENDER: {field} có cận dưới lớn hơn cận trên.")
+        if not interval["low"] <= score <= interval["high"]:
+            raise SystemExit(f"TỪ CHỐI RENDER: {field} có điểm nằm ngoài khoảng.")
+
+
+def _shows_scores(evidence: dict[str, Any]) -> bool:
+    label = evidence["verdict"]["label"]
+    if label == "verified_fabrication":
+        return all(_calibration(evidence))
+    return label in SCORED_LABELS
+
+
 def _validate_render_contract(evidence: dict[str, Any]) -> None:
-    verdict = evidence.get("verdict") or {}
+    verdict = evidence.get("verdict")
+    if not isinstance(verdict, dict):
+        raise SystemExit("TỪ CHỐI RENDER: schema lỗi tại verdict: phải là object JSON.")
     if verdict.get("label") == "insufficient_evidence" and evidence.get("findings"):
         raise SystemExit("TỪ CHỐI RENDER: insufficient_evidence không được đi kèm findings.")
     _check_fabrication_evidence(evidence)
@@ -183,6 +208,8 @@ def _validate_render_contract(evidence: dict[str, Any]) -> None:
             refusal += f". {NO_HUMAN_CHECK_YET}"
         raise SystemExit(refusal)
     _check_calibration_profile(evidence)
+    if _shows_scores(evidence):
+        _check_ranges(verdict)
     missing_verdict = sorted(REQUIRED_VERDICT_FIELDS - verdict.keys())
     if missing_verdict:
         raise SystemExit(
@@ -252,10 +279,7 @@ def render(evidence: dict[str, Any]) -> str:
     score = verdict["review_priority"]
     label = verdict.get("label")
     unscored = label == "insufficient_calibration"
-    # Không có điểm để in: chưa đủ bằng chứng, hoặc nguồn bịa trên bài chưa có hồ sơ hiệu chỉnh.
-    no_score = label == "insufficient_evidence" or (
-        label == "verified_fabrication" and not _calibration(evidence)[2]
-    )
+    no_score = not _shows_scores(evidence)
     # Chỉ hai nhãn này được khuyên trao đổi với tác giả.
     asks_author = label in {"priority_check", "verified_fabrication"}
 
@@ -290,8 +314,8 @@ def render(evidence: dict[str, Any]) -> str:
         calibrated = (verdict.get("review_priority_range") or {}).get("calibrated")
         add(
             f"- **C — độ phủ dấu hiệu:** **{_inline(coverage.get('percent', '?'))}%** "
-            f"(khoảng {_inline(coverage.get('low', '?'))}–"
-            f"{_inline(coverage.get('high', '?'))}%"
+            f"(khoảng {_inline(coverage['low'])}–"
+            f"{_inline(coverage['high'])}%"
             + ("" if calibrated is True else ", chưa hiệu chỉnh")
             + ")"
         )

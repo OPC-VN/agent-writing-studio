@@ -26,7 +26,8 @@ Chuẩn mực thể loại nằm ở **mục §5** của `shared/genres/<thể-l
   Bản tự khai thuộc `draft.md`. Văn bản đọc là `polished.md` (index đã sinh lại từ nó) thì sau khi khoá bản đọc mù chạy
   `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md --out <ca>/doi-chieu.json`, **không** kèm `--sentences`.
   Nối câu của `polished.md` về **câu của `draft.md`**: trùng nguyên văn, hoặc qua `after` → `before`
-  trong `polish.diff.json`; không theo mã câu. Rồi tra câu đó trong kết quả `check_spans.py`: nằm trong danh sách
+  trong `polish.diff.json`; không theo mã câu. Câu tách nối về cùng câu gốc, câu gộp nối về mọi câu góp phần.
+  Rồi tra câu đó trong kết quả `check_spans.py`: nằm trong danh sách
   chưa khai thì ghi «chưa khai»; câu gộp có một phần chưa khai cũng ghi «chưa khai». Chỉ câu không nối được về
   `draft.md` mới ghi «chưa đối chiếu được», **không** gọi là câu chưa khai hay câu máy viết, và ghi kèm
   «sổ sửa có thể thiếu». Báo cáo nêu số câu và liệt kê từng câu của cả hai loại; còn câu chưa đối chiếu thì
@@ -57,7 +58,7 @@ không có bản tự khai (bài của studio thì `/agent-writing-studio:02-dra
 
 ## Đầu ra
 
-Với bản chuẩn bị giao, khóa thêm `reading.json` theo `references/06-final-reading.md` của trục 5.
+Với bản chuẩn bị giao, chấm lại ở phiên mới và khóa phiếu đọc độc lập theo [hướng dẫn đọc bản cuối](../skills/05-forensics/references/06-final-reading.md) trước bước 05. `critique.json` và `reading.json` ghi mã nội dung của đúng bản cuối.
 
 `<thư-mục-ca>/evidence.json` (theo `skills/05-forensics/assets/result.schema.json`) và `report.md`.
 Mọi finding phải có vị trí, trích dẫn, **phản chứng** và cách kiểm tra. Không đầu ra nào đủ để kỷ

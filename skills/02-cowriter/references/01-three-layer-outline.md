@@ -20,7 +20,7 @@ Prose trôi chảy che được một dàn ý rỗng, và sửa dàn ý rẻ hơ
 ### Tầng 1 — luận đề và các ý chính
 
 - **Luận đề** lấy nguyên văn `intent.thesis_one_sentence` trong `context.json`. Trục 2 **không tự
-  đặt lại luận đề**; thấy luận đề không phản bác được thì trả về trục 1, không tự sửa.
+  đặt lại lõi bài**. Dùng phép thử ở §1 như trục 1: bài lập luận cần câu phản bác được, truyện cần mong muốn, trở lực và điều có thể mất. Không đạt thì trả về trục 1.
 - **Ý chính**: mỗi ý là một **mệnh đề có thể sai**, không phải một chủ đề. `"Vai trò của dữ liệu"`
   là chủ đề. `"Học viên dùng AI làm bài về nhà vẫn học được, nếu bài kiểm tra chuyển sang khẩu vấn"`
   là mệnh đề — cãi lại được.

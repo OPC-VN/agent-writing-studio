@@ -6,9 +6,9 @@ Cài `python-docx` và `jsonschema>=4.23` cho chế độ này. Tên tệp dư�
 
 1. **Chốt cách viết.** Ghi `writing_mode` ở bước 01. Chọn `author-only` khi tác giả tự viết toàn bộ, `co-writing` khi cùng biên soạn, `ai-drafting` khi máy soạn theo định hướng. Phân biệt vai trò cung cấp tư liệu, xác định luận đề, soạn câu chữ và duyệt bài. Không coi tỷ lệ câu là tỷ lệ đóng góp ý tưởng.
 2. **Ghi điều đã kiểm.** Lưu dàn ý đã duyệt, nhận định có căn cứ, thay đổi và lý do giữ từng cụm lặp. Chạy `polish_check.py` nếu có biên tập. Thay đổi nghĩa phải chuyển về bước viết. Giữ phiên bản trước để đối chiếu.
-3. **Phản biện đúng bản cuối.** Mỗi lượt chấm lại mở một phiên mới. Người chấm lưu `critique.json` đầy đủ theo schema. Người đọc độc lập khóa `reading.json` gồm `blind` bằng true, `reader_decision`, `summary`, `open_issues` và `source_sha256`. Cả hai phiếu phải ghi mã chính bản đã đọc và tóm tắt riêng. Không tạo phiếu thay người đọc. Đừng vượt số lượt đã duyệt.
+3. **Sau bước 04, chấm lại và đọc độc lập bản cuối.** Mỗi lượt chấm lại mở một phiên mới. Người chấm lưu `critique.json` đầy đủ theo schema. Người đọc độc lập khóa `reading.json` gồm `blind` bằng true, `reader_decision`, `summary`, `open_issues` và `source_sha256`. Cả hai phiếu phải ghi `source_sha256` của đúng bản cuối và có tóm tắt riêng. Phiếu của nháp có mã khác thì phải chấm hoặc đọc lại. Không tạo phiếu thay người đọc. Đừng vượt số lượt đã duyệt.
 4. **Sau khi khóa**, chạy `python shared/scripts/editorial.py <bản.md> --address "Mai"`. Kiểm vị trí đoạn lặp với người đọc. Mã nội dung tính trên UTF-8, chuẩn hóa xuống dòng LF, giữ cả chú thích và nguồn. Các mã tệp khác tính trên byte gốc bằng SHA-256. Có thể dùng `Get-FileHash` và chuyển kết quả sang chữ thường.
-5. **Khớp câu.** Đối chiếu `sentences.json` và `draft.meta.json` của đúng bản cuối qua `shared/scripts/check_spans.py`. Tạo `polished.provenance.json` theo schema, ghi mã tệp khai câu, mã nội dung, vai trò và mức biên tập. Không tái dùng hồ sơ đã gắn tệp Word. Bản tác giả tự viết có `writing_mode` bằng `author-only`, `stylometric_polish` bằng false, không có câu máy và ghi rõ phạm vi chỉ đối chiếu với văn bản nhận được.
+5. **Chạy 05 trên bản cuối.** Tạo chỉ mục câu mới khi bản đã đổi. Sau khi khóa đọc mù, chạy `shared/scripts/check_spans.py` với bản tự khai và **bản nháp** mà nó mô tả. Nối câu cuối về câu nháp theo nguyên văn hoặc qua `after` → `before` trong nhật ký sửa, kể cả câu tách hay gộp. Ghi riêng câu chưa đối chiếu được. Tạo `polished.provenance.json` theo schema, ghi mã tệp khai câu, mã nội dung, vai trò và mức biên tập. Không tái dùng hồ sơ đã gắn tệp Word. Bản tác giả tự viết có `writing_mode` bằng `author-only`, `stylometric_polish` bằng false, không có câu máy và ghi rõ phạm vi chỉ đối chiếu với văn bản nhận được.
 6. **Lập [review-manifest.json](shared/schemas/review-manifest.schema.json)** ở thư mục chứa phiếu và bản khai câu. Điền đúng dữ liệu đã quan sát, không tự đặt số lượt, hash hay trạng thái. Khi còn lỗi hoặc hết lượt mà bản mới chưa được đọc, chỉ xuất xem trước và ghi rõ phần chưa kiểm.
 
 | Trường | Nội dung cần ghi |
@@ -283,7 +283,7 @@ cũ, nằm ở [`docs/troubleshooting.md`](docs/troubleshooting.md).
 ---
 
 Phần dưới đi cùng bạn qua **một bài viết từ đầu đến cuối**: dựng bối cảnh → viết nháp → phản biện →
-biên tập → giao bản Word → giám định.
+biên tập → chấm lại và đọc độc lập bản cuối → giám định → giao bản Word.
 
 Bạn **nói tiếng Việt bình thường** với agent; agent tự chọn trục. Mỗi bước dưới đây ghi cả câu nói mẫu
 lẫn lệnh chạy lẻ tương đương (`/agent-writing-studio:<lệnh>` trong Claude Code; host khác thì bảo agent
@@ -343,25 +343,23 @@ kiện và cấm đổi mức mạnh của khẳng định. Ba chế độ đầ
 
 **Ra:** `polished.md`, `polish.diff.json` (từng nhát sửa), `polished.provenance.json` (chỉ khi có `draft.meta.json`; đi kèm bản giao).
 
-## 5. Giao bản Word — `deliver-docx`
+## 5. Kiểm bản cuối và giám định — `05-audit` (trục Y5)
+
+> *"Giám định ca `bai-luan-ai`."*
+
+Ca có cả `draft.meta.json` và `sentences.json` thì chạy **`audit`**: đọc mù trước, khoá kết quả, rồi mới
+đối chiếu bản tự khai `draft.meta.json` với bản nháp; còn lại, hoặc khi gõ `--blind`, thì chạy **`blind`**. Với bản đã biên tập, lập lại chỉ mục và nối câu qua nhật ký sửa theo hướng dẫn ở đầu trang. Sau bước 04, mở phiên chấm lại và khóa phiếu đọc độc lập cho đúng bản cuối trước khi giám định.
+
+**Ra:** `evidence.json`, `report.md` — mỗi nhận định kèm phản chứng và câu hỏi xác minh. **Không đầu ra
+nào đủ để kết tội ai**; lý do ở [README mục 5](README.vi.md#5-ranh-giới-đạo-đức--phần-quan-trọng-nhất-của-repo-này).
+
+## 6. Giao bản Word — `deliver-docx`
 
 > *"Giao bản docx của ca `bai-luan-ai` vào thư mục D:/bai-nop."*
 
 Bản giao mặc định là `.docx` theo quy cách văn bản Việt (Times New Roman 13, giãn dòng 1,5, lề 2/2/3/2
 cm), ghi **đúng vào thư mục bạn chỉ**, kèm file provenance đặt cạnh khi có bản tự khai. Cần `python-docx`; thiếu thì agent
 báo đúng câu lệnh cài. Bảng Markdown chưa dựng thành bảng Word — bài có bảng thì dựng trong Word sau.
-
-## 6. Giám định — `05-audit` (trục Y5)
-
-> *"Giám định ca `bai-luan-ai`."*
-
-Ca có cả `draft.meta.json` và `sentences.json` thì chạy **`audit`**: đọc mù trước, khoá kết quả, rồi mới
-đối chiếu bản tự khai `draft.meta.json` với văn bản — câu hỏi đúng là *bản tự khai có khớp không*, không
-phải *máy có đoán ra không*; còn lại, hoặc khi gõ `--blind`, thì chạy **`blind`**. Chế độ `blind` dành cho
-tài liệu từ ngoài không có bản tự khai, hoặc để hiệu chuẩn.
-
-**Ra:** `evidence.json`, `report.md` — mỗi nhận định kèm phản chứng và câu hỏi xác minh. **Không đầu ra
-nào đủ để kết tội ai**; lý do ở [README mục 5](README.vi.md#5-ranh-giới-đạo-đức--phần-quan-trọng-nhất-của-repo-này).
 
 ## Mẹo và giới hạn
 

@@ -22,6 +22,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,9 +31,12 @@ NO_THIRD_PARTY = "Repo này không mang theo dữ liệu bên thứ ba."
 THIRD_PARTY_MARKS = (
     re.compile(r'"(attribution|license_notice|copyright_notice|source_repo|thanh_ngu)"\s*:'),
     re.compile(r"Permission is hereby granted"),
-    re.compile(r"(?i)(?:copyright\s*(?:\(c\)|©)?\s*\d{4}(?:\s*[-–]\s*\d{4})?|©\s*\d{4}(?:\s*[-–]\s*\d{4})?"
-               r"|©(?!\s*\d{4}))\s*,?\s*(?!Nguyễn Quang Đức)\S"),
 )
+COPYRIGHT_PREFIX = re.compile(
+    r"(?i)(?:copyright\s*(?:\(c\)|©)?\s*\d{4}(?:\s*[-–]\s*\d{4})?|©\s*\d{4}(?:\s*[-–]\s*\d{4})?"
+    r"|©(?!\s*\d{4}))\s*,?\s*(?P<holder>\S[^\r\n]*)"
+)
+COPYRIGHT_SUFFIX = re.compile(r"(?:\.(?=\s|$)|[`*]|</|\s+[–—]\s+)")
 # Ô giấy phép khác MIT trong file dữ liệu: JSON ở bất kỳ đâu, hoặc dòng `license:` của YAML/CFF.
 OTHER_LICENSE = (
     re.compile(r'"license"\s*:\s*(?!"MIT")\S'),
@@ -76,12 +80,23 @@ def tracked_files(root: Path):
     return sorted(name for name in set(listed.split("\0")) if name and (root / name).is_file())
 
 
-def has_mark(path: Path) -> bool:
+def copyright_holders(text: str):
+    for match in COPYRIGHT_PREFIX.finditer(text):
+        yield " ".join(match["holder"].split())
+
+
+def has_mark(path: Path, owners: set[str]) -> bool:
     try:
-        text = " ".join(path.read_text(encoding="utf-8").split())
+        text = path.read_text(encoding="utf-8")
     except UnicodeDecodeError:
         return False
-    return any(mark.search(text) for mark in THIRD_PARTY_MARKS)
+    flattened = " ".join(text.split())
+    return any(mark.search(flattened) for mark in THIRD_PARTY_MARKS) or any(
+        not any(holder == owner or (
+            holder.startswith(owner) and COPYRIGHT_SUFFIX.match(holder[len(owner):])
+        ) for owner in owners)
+        for holder in copyright_holders(text)
+    )
 
 
 def other_license(root: Path, name) -> bool:
@@ -130,6 +145,9 @@ def data_errors(root: Path):
         errors.append("NOTICE và bundled nói khác nhau")
     errors += [f"vừa khai của nhà vừa khai bên thứ ba: {name}" for name in sorted(third & set(own))]
     errors += [f"khai hai lần: {name}" for name in sorted({name for name in own if own.count(name) > 1})]
+    license_path = root / "LICENSE"
+    license_text = license_path.read_text(encoding="utf-8") if license_path.is_file() else ""
+    owners = {re.sub(r" \(https?://[^)]+\)$", "", holder) for holder in copyright_holders(license_text)}
     files = tracked_files(root)
     errors += [f"khai mà không có file: {name}" for name in sorted(set(own) - set(files))]
     for name in files:
@@ -139,7 +157,7 @@ def data_errors(root: Path):
             errors.append(f"file dữ liệu chưa khai: {name}")
         if name in own and Path(name).suffix not in (".md", ".py") and other_license(root, name):
             errors.append(f"giấy phép khác MIT mà khai là của nhà: {name}")
-        if name not in MARK_EXEMPT and has_mark(root / name):
+        if name not in MARK_EXEMPT and has_mark(root / name, owners):
             errors.append(f"có dấu của bên thứ ba mà chưa khai: {name}")
     return errors
 
@@ -264,6 +282,27 @@ class DeclaredEntryTests(unittest.TestCase):
                     self.assertIn(f"giấy phép ngoài danh sách: {name}", errors)
 
 
+class CopyrightHolderTests(unittest.TestCase):
+    def test_second_review_copyright_holder_comes_from_the_repository_license(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            names = ("LICENSE", "NOTICE", "provenance.json", "a.md", "b.md", "c.md", "d.md")
+            write(root, "LICENSE", "MIT License\n\nCopyright (c) 2026 Đơn vị mẫu (https://example.org)\n")
+            write(root, "NOTICE", NO_THIRD_PARTY)
+            write(root, "provenance.json", {"bundled": [], "first_party_data": list(names[:3])})
+            write(root, "a.md", "Copyright (c) 2026 Đơn vị mẫu — giấy phép MIT")
+            write(root, "b.md", "Copyright (c) 2026 Đơn vị mẫu khác")
+            write(root, "c.md", "© 2026 Một bên khác")
+            write(root, "d.md", "Copyright (c) 2026\nMột bên khác")
+            with patch(f"{__name__}.tracked_files", return_value=names):
+                errors = data_errors(root)
+            self.assertEqual(set(errors), {
+                "có dấu của bên thứ ba mà chưa khai: b.md",
+                "có dấu của bên thứ ba mà chưa khai: c.md",
+                "có dấu của bên thứ ba mà chưa khai: d.md",
+            })
+
+
 class UndeclaredDataTests(unittest.TestCase):
     """Quên khai thì đỏ, thử trên một kho git tạm."""
 
@@ -273,7 +312,7 @@ class UndeclaredDataTests(unittest.TestCase):
         self.root = Path(folder.name)
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)
         write(self.root, "NOTICE", NO_THIRD_PARTY)
-        write(self.root, "LICENSE", "Copyright (c) 2026 Nguyễn Quang Đức")
+        write(self.root, "LICENSE", "Copyright (c) 2026 Đơn vị mẫu")
         self.declare()
 
     def declare(self, bundled=(), own=("NOTICE", "LICENSE", "provenance.json")):

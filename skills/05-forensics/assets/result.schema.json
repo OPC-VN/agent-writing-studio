@@ -257,7 +257,7 @@
     },
     "unsourced_numbers": {
       "type": "array",
-      "description": "Bảng con số không nguồn -> đưa cho tác giả yêu cầu trưng nguồn.",
+      "description": "Bảng số chưa có nguồn. Chỉ yêu cầu tác giả trưng nguồn ở priority_check hoặc verified_fabrication.",
       "items": {
         "type": "object",
         "properties": {
@@ -349,6 +349,7 @@
               "review_priority": { "type": "null" },
               "review_priority_range": { "type": "null" },
               "ai_signal_coverage": {
+                "required": ["low", "high"],
                 "properties": {
                   "percent": { "type": "null" },
                   "low": { "type": "null" },

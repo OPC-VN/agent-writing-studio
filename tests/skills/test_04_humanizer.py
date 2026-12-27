@@ -941,6 +941,13 @@ class NewTokenTests(unittest.TestCase):
             with self.subTest(kept=not_a_number):
                 self.assertEqual(normal(not_a_number), not_a_number)
 
+    def test_second_review_ambiguous_spelling_and_normalised_value_have_distinct_keys(self):
+        self.assert_number_pairs([
+            ("1234.567", "1234,5670"), ("1234,5670", "1234.567"),
+            ("1500.125", "1.500,1250"), ("1.500,1250", "1500.125"),
+        ], warns=True)
+        self.assert_number_pairs([("1234.567", "1234.567"), ("1500.125", "1500.125")], warns=False)
+
     def test_an_ambiguous_number_warning_asks_for_a_human(self):
         warnings = self.module.check_new_tokens("Có 1,000 đơn vị.", "Có 1.000 đơn vị.")
         self.assertEqual(len(warnings), 1)

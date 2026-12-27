@@ -44,7 +44,8 @@ Ghi hoặc đối chiếu số đo: [sổ corpus](references/01-corpus-log.md), 
 ## Thêm ngôn ngữ
 
 Không dịch blacklist rồi coi là language pack. Profile mới phải có corpus người/AI/mixed riêng, thể loại
-riêng và test báo oan trước khi mở S/C.
+riêng và test báo oan trước khi mở S/C. Sổ corpus chỉ lưu số đo. Chưa có hồ sơ máy đọc cho ngôn ngữ ngoài
+tiếng Việt, nên `report.py` không in S/C cho các bài đó.
 
 ## Ranh giới
 

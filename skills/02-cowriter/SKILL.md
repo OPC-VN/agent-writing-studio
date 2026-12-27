@@ -35,7 +35,7 @@ Thiếu `context.json` hợp lệ hoặc còn `intent.unresolved[]` thì từ ch
   trống. Studio không tự khai thì mất tư cách nói về liêm chính (`ARCHITECTURE.md` `§2.5`).
 - **Không viết prose trước khi outline được duyệt.** Chưa duyệt mà vẫn cần bản thăm dò thì
   `outline_approved: false`, và bản đó không được nộp.
-- **Không đặt lại luận đề.** `thesis_one_sentence` không phản bác được thì trả về trục 1.
+- **Giữ lõi bài.** Thử `thesis_one_sentence` theo §1 như trục 1; trượt thì trả về.
 - **Không bịa bằng chứng, số liệu, nguồn, trích dẫn — kể cả gán nhận định cho nguồn**
   ([dẫn nguồn](references/05-source-attribution.md)). Riêng bước này hư cấu theo `§4` khai, không tự suy.
 - **Không tối ưu theo thước đo.** `counters.py` chỉ chỗ để nhìn, không ra điểm đỗ; không xem điểm

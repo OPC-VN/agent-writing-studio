@@ -15,7 +15,8 @@ lập luận và chuẩn thể loại; vì vậy **không chép ngưỡng** từ
 
 Nếu chưa có profile ngôn ngữ/thể loại, trả `insufficient_calibration`, `S=null`, `C=null` và không tạo
 action band. Vẫn được nêu finding định tính có trích dẫn và phản chứng, nhưng không xuất khoảng điểm
-hoặc tuyên bố độ chính xác.
+hoặc tuyên bố độ chính xác. Sổ corpus lưu kết quả đo, chưa có khuôn hồ sơ hiệu chỉnh máy đọc cho
+ngôn ngữ ngoài tiếng Việt. Vì vậy không dùng cờ `calibrated` trong kết quả để mở điểm khi dựng báo cáo.
 
 ## 2. Cách chuyển hóa phương pháp từ nguồn ngoại ngữ
 

@@ -194,7 +194,9 @@ class LensCatalogueTests(unittest.TestCase):
         source = (REFERENCES / "06-source-check.md").read_text(encoding="utf-8")
         flat = " ".join(source.split())
         for needle in ("`source_check`", "`lenses_run[]`", "`severity: high`",
-                       "một câu trong `limitations[]` khẳng định đã rà hết"):
+                       "một câu trong `limitations[]` khẳng định đã rà hết",
+                       "chưa đủ tư liệu để đối chiếu", "nguồn, câu hoặc phần chưa rà",
+                       "Nếu đủ tư liệu và không có câu gán sai"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, flat)
         self.assertIn("cộng `source_check`", " ".join(skill_text().split()))

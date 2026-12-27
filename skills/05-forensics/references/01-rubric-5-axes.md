@@ -76,7 +76,7 @@ Dùng đúng các mục `must_have` đã đăng ký ở §5 hồ sơ thể loạ
 
 **Dữ kiện có lợi cho tác giả:** có chỗ nói "tôi thấy", "khi làm việc tại…", "hỏi anh X ở phòng Y"; nguồn có thể lộn xộn nhưng **cụ thể**.
 
-**Đây là cầu nối sang bằng chứng CỨNG** — mọi con số không nguồn phải được liệt kê ra để yêu cầu tác giả trưng nguồn (`references/05`).
+**Đây là cầu nối sang bằng chứng CỨNG** — liệt kê số chưa có nguồn để tự kiểm. Chỉ yêu cầu tác giả trưng nguồn ở `priority_check` hoặc `verified_fabrication` (`references/05`).
 
 ---
 

@@ -98,10 +98,12 @@ Mỗi thể loại khai mọi mục ở §5, mỗi mục gắn nhãn `core` ho�
 |---|---|
 | Đủ mọi mục | **0** |
 | Thiếu ≥1 mục `minor`, đủ mọi mục `core` | **8** |
-| Thiếu 1 mục `core` | **18** |
+| Chỉ thiếu 1 mục, là mục `core` | **18** |
 | Thiếu ≥2 mục trong đó có `core` | **25** |
 
 Bảng điểm 3.1: làm rõ ca thiếu từ hai mục phụ = 8.
+
+Thể loại còn tạm: cho G4 và khoản thiếu trải nghiệm riêng của G3 bằng 0. Ghi «chưa chấm chuẩn thể loại» trong giới hạn.
 
 Ví dụ đã có thực đo — `commentary.md` §5:
 - `core` · Trích kinh điển (Mác–Lênin–HCM–Văn kiện) **trong thân bài**: đo `counters.G4.canonical_citations`

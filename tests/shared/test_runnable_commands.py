@@ -40,14 +40,14 @@ SCRIPT_REF = re.compile(
 
 
 def chunks(text):
-    """Từng dòng lệnh trong khối mã, từng đoạn mã trong câu, rồi phần chữ thường còn lại."""
+    """Trả đoạn văn cùng cờ cho biết đoạn đó nằm trong Markdown mã."""
     for block in FENCE.findall(text):
         for line in re.sub(r"\\\n[ \t]*", " ", block).splitlines():
-            yield re.sub(r"\s#\s.*$", "", line)
+            yield re.sub(r"\s#\s.*$", "", line), True
     for paragraph in re.split(r"\n[ \t]*\n", FENCE.sub("\n", text)):
         for span in SPAN.findall(paragraph):
-            yield " ".join(span.split())
-        yield " ".join(SPAN.sub(" ` ", paragraph).split())
+            yield " ".join(span.split()), True
+        yield " ".join(SPAN.sub(" ` ", paragraph).split()), False
 
 
 def constant(node):
@@ -112,9 +112,14 @@ def unknown_value(value, choices):
     return [f"giá trị lạ {value}"]
 
 
+def argument_tokens(rest):
+    arguments = re.sub(r"<[^<>]*>", "<>", rest.split("`")[0])
+    return re.findall(r'''(?:[^\s"']|"[^"]*"|'[^']*')+''', arguments)
+
+
 def argument_problems(script, rest):
     subcommands, arguments = interface(script)
-    tokens = re.sub(r"<[^<>]*>", "<>", rest.split("`")[0]).split()
+    tokens = argument_tokens(rest)
     command = None
     if subcommands:
         if not tokens or tokens[0] not in subcommands:
@@ -154,21 +159,42 @@ def argument_problems(script, rest):
     return problems
 
 
-def calls_in(chunk):
+def calls_in(chunk, in_code):
     """(khớp đường script, phần tham số) của từng chỗ gọi trong một đoạn."""
     found = list(SCRIPT_REF.finditer(chunk))
     for index, match in enumerate(found):
         end = found[index + 1].start() if index + 1 < len(found) else len(chunk)
         rest = chunk[match.end():end]
-        first = rest.split()[:1]
-        subcommand = match["path"].endswith("station_resolve.py") and first and first[0] in ("root", "slot", "init")
-        if match["python"] or subcommand or (first and first[0].startswith("--")):
+        starts_code = in_code and not chunk[:match.start()].strip()
+        if match["python"] or has_argument_start(match["path"], rest, starts_code):
             yield match, rest
 
 
+def has_argument_start(path, rest, starts_code):
+    tokens = argument_tokens(rest)
+    if not tokens:
+        return False
+    first = tokens[0].strip("\"'")
+    if first.startswith("--"):
+        return True
+    script = SCRIPTS.get(Path(path).name)
+    if script is None:
+        return False
+    subcommands, arguments = interface(script)
+    if subcommands:
+        return first in subcommands
+    if not any(not item["name"].startswith("-") for item in arguments):
+        return False
+    if starts_code and rest[:1].isspace():
+        return True
+    return first == "<>" or bool(re.fullmatch(r"[^ ]+\.(?:md|docx|txt|json|jsonl|yaml|yml)", first)) or any(
+        token.startswith("--") for token in tokens[1:]
+    )
+
+
 def calls(text):
-    for chunk in chunks(text):
-        yield from calls_in(chunk)
+    for chunk, in_code in chunks(text):
+        yield from calls_in(chunk, in_code)
 
 
 def opens_wrong(chunk):
@@ -183,9 +209,9 @@ def opens_wrong(chunk):
 
 def problems_in(text, name="mẫu.md"):
     found = []
-    for chunk in chunks(text):
+    for chunk, in_code in chunks(text):
         reported = len(found)
-        for match, rest in calls_in(chunk):
+        for match, rest in calls_in(chunk, in_code):
             path = match["path"]
             mention = f"{path} {' '.join(rest.split()[:1])}".strip()
             reasons = []
@@ -258,6 +284,16 @@ class ScannerProofTests(unittest.TestCase):
             for text in (f"Chạy `{command}`.", f"```bash\n{command}\n```\n"):
                 with self.subTest(text=text):
                     self.assertIn(reason, "; ".join(problems_in(text)))
+
+    def test_second_review_calls_beginning_with_positional_arguments(self):
+        for call in ("extract.py bai.md --out ca", "extract.py <bai> --weird ca",
+                     "evaluate.py <bản ghi>", "evaluate.py ca", "extract.py bai.md"):
+            with self.subTest(call=call):
+                self.assertIn("thiếu python", " ".join(problems_in(f"`{call}`")))
+        self.assertIn("tham số lạ --weird", " ".join(problems_in("`extract.py <bai> --weird ca`")))
+        self.assertEqual(problems_in("Xem `extract.py` để tách câu."), [])
+        call = 'python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" "bai co khoang trang.md" --out ca'
+        self.assertEqual(problems_in(f"`{call}`"), [])
 
     def test_good_commands_and_plain_mentions_pass(self):
         good = (

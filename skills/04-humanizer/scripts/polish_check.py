@@ -274,34 +274,34 @@ _GROUPED_RX = re.compile(r"[1-9]\d{0,2}(?:([.,])\d{3})(?:\1\d{3})*")
 
 
 def _normalise_part(part):
-    """Dạng chuẩn của một số (đã bỏ `%`, đã tách `/`). Xét từ trên xuống, dạng nào khớp trước thì dùng."""
+    """Trả cách viết và cờ giữ nguyên cho từng phần số, trước khi ghép ngày và phần trăm."""
     grouped = _GROUPED_RX.fullmatch(part)
     if grouped:
         # `1,000`: một nghìn hay một phẩy không? Một dấu phẩy thì giữ nguyên chuỗi, chỉ khớp chính nó.
         if grouped.group(1) == "," and part.count(",") == 1:
-            return part
-        return re.sub(r"[.,]", "", part)
+            return part, True
+        return re.sub(r"[.,]", "", part), False
     marks = re.findall(r"[.,]", part)
     if not marks:
-        return part
+        return part, False
     whole, _, fraction = part.rpartition(marks[-1])
     if len(marks) == 1 and len(fraction) == 3 and len(whole) > 3:
-        return part  # `1500,000`, `1500.000`: phần lẻ hay một nhóm nghìn? Đọc được hai cách, giữ nguyên.
+        return part, True  # `1500,000`, `1500.000`: phần lẻ hay một nhóm nghìn? Đọc được hai cách, giữ nguyên.
     if len(marks) > 1:
         # Chỉ là số khi phần trước là nhóm nghìn hợp lệ và dấu cuối khác loại: `1.234,5`, `1,234.5`.
         head = _GROUPED_RX.fullmatch(whole)
         if not head or head.group(1) == marks[-1]:
-            return part  # `20.11.2017`, `1.2.3`: không phải một số
+            return part, True  # `20.11.2017`, `1.2.3`: không phải một số
         if len(fraction) == 3:
-            return part  # `1.500,000`: phần lẻ hay thêm một nhóm nghìn? Đọc được hai cách, giữ nguyên.
+            return part, True  # `1.500,000`: phần lẻ hay thêm một nhóm nghìn? Đọc được hai cách, giữ nguyên.
         whole = re.sub(r"[.,]", "", whole)
     if marks[-1] == "," or len(marks) > 1:
         # Một dấu chấm đơn thì giữ số 0 cuối: `1.10` có thể là ngày, phiên bản hay số mục, khác `1.1`.
         fraction = fraction.rstrip("0")
-    return f"{whole}.{fraction}" if fraction else whole
+    return (f"{whole}.{fraction}" if fraction else whole), False
 
 
-def _normalise_number(token):
+def _normalise_number(token, *, comparison_key=False):
     """Hai cách viết của cùng một giá trị về cùng một dạng; giữ `%`, tách `/` thành từng phần.
 
     Đổi cách viết dấu phân cách là việc biên tập hợp lệ, không phải thêm số liệu; đổi giá trị thì
@@ -320,16 +320,18 @@ def _normalise_number(token):
     """
     token = token.rstrip(".,")
     percent = "%" if token.endswith("%") else ""
-    return "/".join(_normalise_part(part) for part in token.rstrip("%").split("/")) + percent
+    parts = tuple(_normalise_part(part) for part in token.rstrip("%").split("/"))
+    if comparison_key:
+        return parts, percent
+    return "/".join(value for value, _ in parts) + percent
 
 
 def number_tokens(text):
-    """{dạng chuẩn hoá: dạng nguyên văn gặp đầu tiên}."""
+    """{khóa so sánh có phân biệt cách viết mơ hồ: dạng nguyên văn đầu tiên}."""
     found = {}
     for raw in NUMBER_RX.findall(text):
-        key = _normalise_number(raw)
-        if key:
-            found.setdefault(key, raw)
+        key = _normalise_number(raw, comparison_key=True)
+        found.setdefault(key, raw)
     return found
 
 

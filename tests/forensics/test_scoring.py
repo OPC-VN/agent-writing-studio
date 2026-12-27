@@ -149,6 +149,12 @@ class ScoringTests(unittest.TestCase):
         self.assertNotIn("ai_probability", result)
 
 
+    def test_second_review_group_scores_must_be_an_object(self):
+        reading = dict(self.reading(["PLAIN"]), group_scores=None)
+        with self.assertRaisesRegex(ValueError, "group_scores.*object"):
+            self.score_evidence(reading, genre="essay", rules=self.rules)
+
+
 class ScoreTableVersionTests(unittest.TestCase):
     def test_version_3_1_keeps_every_number_of_3_0(self):
         rules = json.loads(

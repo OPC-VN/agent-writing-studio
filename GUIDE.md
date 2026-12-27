@@ -2,7 +2,7 @@
 
 ## Reviewed delivery
 
-Install python-docx and jsonschema for this path. Choose `author-only`, `co-writing` or `ai-drafting`. Preserve the author’s original text and separate comments in author-only mode. Before delivery, check the final revision against independently completed critique and reading records. Open a new session for every new critique round. Then attach the contribution statement and follow the [manifest instructions](GUIDE.vi.md#kiểm-tra-bản-giao). Run `shared/scripts/export_docx.py` with `--review` and `--provenance` on the final text. Without review the script only converts a file.
+Install python-docx and jsonschema for this path. Choose `author-only`, `co-writing` or `ai-drafting`. Preserve the author’s original text and separate comments in author-only mode. After humanizing, have a fresh session critique the final revision and lock a separate independent reading of that same text. Both records must carry its content hash. Audit the final revision before delivering Word. Open a new session for every new critique round. Then attach the contribution statement and follow the [manifest instructions](GUIDE.vi.md#kiểm-tra-bản-giao). Run `shared/scripts/export_docx.py` with `--review` and `--provenance` on the final text. Without review the script only converts a file.
 
 The default `--delivery full` includes a provenance receipt. On explicit request, use `document-only` when permitted, or `author-original --original original.md` in author-only mode. Both retain an internal receipt. Required disclosure must appear as its own paragraph. Choose a new filename for each delivery. Older examples below describe the default packaging.
 
@@ -267,7 +267,7 @@ exist, is in [`docs/troubleshooting.md`](docs/troubleshooting.md).
 ---
 
 The rest of this page walks **one piece of writing from start to finish**: context → draft → critique →
-humanize → Word delivery → audit.
+humanize → fresh critique and independent reading of the final revision → audit → Word delivery.
 
 You **talk to the agent in plain Vietnamese** (the studio writes and reviews Vietnamese); the agent picks
 the axis. Each step lists a sample request and the equivalent single-step command
@@ -330,7 +330,17 @@ is returned.
 
 **Writes:** `polished.md`, `polish.diff.json`, `polished.provenance.json` (only when there is a `draft.meta.json`; travels with the delivery).
 
-## 5. Deliver as Word — `deliver-docx`
+## 5. Check the final revision and audit — `05-audit` (axis Y5)
+
+> *"Giám định ca `bai-luan-ai`."*
+
+When the case has both `draft.meta.json` and `sentences.json`, **`audit`** runs: blind reading first,
+locked, then the `draft.meta.json` self-declaration is checked against the draft; otherwise, or with `--blind`, **`blind`** runs. Regenerate the sentence index for edited text and map final sentences back to draft sentences by exact wording or via the edit log. For delivery, critique and independently read the final revision before auditing it.
+
+**Writes:** `evidence.json`, `report.md` — every finding with a counter-explanation and a verification
+question. **No output is enough to accuse anyone**; the reasoning is in [README.vi.md §5](README.vi.md).
+
+## 6. Deliver as Word — `deliver-docx`
 
 > *"Giao bản docx của ca `bai-luan-ai` vào thư mục D:/bai-nop."*
 
@@ -338,18 +348,6 @@ The default delivery is `.docx` in standard Vietnamese document format (Times Ne
 margins 2/2/3/2 cm), written **exactly to the folder you name**, with the provenance file beside it when there is a self-declaration.
 Needs `python-docx`; if missing, the agent prints the install command. Markdown tables are not yet
 converted to Word tables.
-
-## 6. Audit — `05-audit` (axis Y5)
-
-> *"Giám định ca `bai-luan-ai`."*
-
-When the case has both `draft.meta.json` and `sentences.json`, **`audit`** runs: blind reading first,
-locked, then the `draft.meta.json` self-declaration is checked against the text — the right question is
-*does the declaration match*, not *can a machine guess*; otherwise, or with `--blind`, **`blind`** runs.
-`blind` mode is for outside documents with no declaration, and for calibration.
-
-**Writes:** `evidence.json`, `report.md` — every finding with a counter-explanation and a verification
-question. **No output is enough to accuse anyone**; the reasoning is in [README.vi.md §5](README.vi.md).
 
 ## Tips and limits
 

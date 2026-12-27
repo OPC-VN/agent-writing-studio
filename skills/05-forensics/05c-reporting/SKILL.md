@@ -27,7 +27,7 @@ Mục này nêu từng lệnh `check_spans.py` đã chạy và mã thoát thật
    `S=null`, `C=null`, lý do và không tạo action band.
 3. Findings theo mức độ rồi theo vị trí.
 4. Dấu hiệu ngược lại, có lợi cho tác giả.
-5. Số liệu/nguồn cần trưng ra.
+5. Bảng số chưa có nguồn để tự kiểm. Chỉ `priority_check`, `verified_fabrication` yêu cầu tác giả trưng nguồn.
 6. Câu hỏi về findings mạnh nhất (chỉ `priority_check`, `verified_fabrication` gửi tác giả; mức khác để tự kiểm): tối đa 5 câu, 0 câu khi không có nhận xét đứng vững.
 7. Giới hạn và hành động rẻ, đảo ngược được.
 
