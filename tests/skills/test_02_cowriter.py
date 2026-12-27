@@ -383,6 +383,11 @@ class SentenceIndexLifecycleTests(unittest.TestCase):
         text = self.read("skills/05-forensics/05b-scoring/SKILL.md")
         self.assertIn("kèm hai tham số `genre=<slug>` và `rules=` nội dung `shared/rules/forensics-scoring-v3.json`", text)
 
+    def test_architecture_holds_back_only_the_declaration(self):
+        text = " ".join(self.read("docs/ARCHITECTURE.md").split())
+        self.assertNotIn("Đọc hai file đó", text)
+        self.assertIn("chỉ `draft.meta.json` mở **sau** khi `05a-reading` đã khoá bản đọc mù", text)
+
     def test_public_docs_say_the_index_follows_the_latest_text(self):
         for relative in ("README.vi.md", "docs/ARCHITECTURE.md"):
             with self.subTest(file=relative):
