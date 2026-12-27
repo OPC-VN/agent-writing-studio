@@ -74,7 +74,7 @@ bất thường mạnh (thực đo: 7 lần/18k ký tự).
 | Danh từ hoá /1000 âm tiết | `counters.G2.nominalisation.per_1000_syllables` | <8 → **0** · [8–15) → **2** · [15–25) → **5** · ≥25 → **8** |
 | MATTR-100 | — | **0 điểm, vĩnh viễn** — đã bị bác bỏ thực nghiệm (`references/03` mục 6). Giữ trong JSON để tham khảo, cấm đưa vào điểm |
 
-Cơ sở: AI ≈ 5,8 gloss/1000, người chuyên nghiệp ≈ 0,26/1000 (chênh 22×). ⚠️ **Hiệu chỉnh writer
+Mốc đo trên hai bài: một bài nghi vấn chưa rõ ai viết ≈ 5,8 gloss/1000; một bài của người viết chuyên nghiệp ≈ 0,26/1000. Chưa đủ để nói mức nào là của máy. ⚠️ **Hiệu chỉnh writer
 profile:** nếu có hồ sơ giọng chính chủ (phân giải `writer_profile_ref`: kho tri thức `WRITING_STUDIO_KNOWLEDGE`
 → station `<trạm>/writers/` → `shared/writers/`) và gloss baseline chính chủ ≥3/1000 (dân kỹ thuật viết vậy thật), hạ một bậc điểm
 gloss. Nếu khuôn lặp trùng `pet_templates` của chính chủ, hạ một bậc điểm khuôn ở G1. Việc hạ bậc là
@@ -116,8 +116,7 @@ không sinh cáo buộc.
 
 ### G5 · Lắp ráp và G6 · File — **0 điểm**
 
-Vỡ đánh số, mục tổng kết đơn độc, lỗi Telex, TotalTime chuẩn hoá, RSID: chỉ dùng để **diễn giải
-kịch bản** (người viết ↔ người ghép) và làm bằng chứng bênh vực/đảo chiều trong báo cáo. Đưa chúng
+Vỡ đánh số, mục tổng kết đơn độc, lỗi Telex, TotalTime chuẩn hoá, RSID: chỉ dùng để nêu **chỗ cần hỏi** trong báo cáo, không nói ai viết. Đưa chúng
 vào điểm là trộn hai câu hỏi khác nhau ("có dấu hiệu AI?" và "quy trình soạn thảo ra sao?").
 
 ### Tín hiệu phụ trợ không điểm

@@ -27,7 +27,7 @@ phản chứng · cách sửa. Không cho điểm số trong lượt đọc mù;
 
 **Người:** có ít nhất vài chỗ dùng từ "không chuẩn" nhưng đúng ý — dấu hiệu của người thật đang vật lộn với ý tưởng.
 
-**Ngưỡng tham chiếu thực đo:** bài chính luận do LLM sinh ≈ **5,8 gloss/1000 âm tiết**; bài chính luận chuyên nghiệp do người viết ≈ **0,26/1000**. Chênh **22×**. Đây là một trong các tín hiệu mạnh nhất tìm được cho tiếng Việt.
+**Mốc thực đo, chỉ hai bài:** bài nghi vấn, chưa rõ ai viết, ≈ **5,8 gloss/1000 âm tiết**; một bài chính luận chuyên nghiệp do người viết ≈ **0,26/1000**. Chưa đủ để nói mức nào là của máy.
 
 ---
 
@@ -68,7 +68,7 @@ Mỗi thể loại có những thứ **bắt buộc phải có** mà người tr
 | Báo cáo thực tập | Tên đơn vị, tên người hướng dẫn, mốc thời gian cụ thể |
 | Sáng kiến kinh nghiệm | Số liệu lớp/trường mình, so sánh trước–sau |
 
-**Thực đo:** bài chính luận do người viết đăng Tạp chí Cộng sản = **15 lượt** trích kinh điển. Bài nghi vấn cùng thể loại = **2 lượt**, và cả 2 nằm ở danh mục tham khảo chứ không trong thân bài. Người dự thi thật **biết** đó là yêu cầu; LLM viết "tiểu luận triết học công nghệ" chung chung thì không.
+**Thực đo:** bài chính luận do người viết đăng Tạp chí Cộng sản = **15 lượt** trích kinh điển. Bài nghi vấn cùng thể loại = **2 lượt**, và cả 2 nằm ở danh mục tham khảo chứ không trong thân bài. Thiếu mục này nói về mức am hiểu thể loại, không nói về nguồn gốc: người viết yếu hoặc vội cũng thiếu.
 
 → **Luôn hỏi: thể loại này bắt buộc phải có gì? Bài có không?**
 
@@ -79,6 +79,7 @@ Mỗi thể loại có những thứ **bắt buộc phải có** mà người tr
 **Máy:**
 - **Số liệu tròn trịa rắc đều mỗi đoạn một con số, không nguồn**: *"hơn 40% doanh nghiệp"*, *"tăng 35% so với 2020"*, *"150 tỷ USD"*. Đôi khi con số **không ăn nhập logic câu** — dấu hiệu gắn số theo phản xạ.
 - Mỏ neo nổi tiếng thì đúng (Nghị định 13/2023/NĐ-CP, Luật An ninh mạng 2018, UNESCO) vì LLM thuộc lòng; phần còn lại thì mơ hồ.
+- Đơn vị đo **mơ hồ** (*"tỷ lệ tự động hoá"* của cái gì?)
 - Văn bản được nêu **tên nhưng không số hiệu, không cơ quan ban hành** → kiểu "biết mang máng rồi tự tin hoá".
 - Không có **một** trải nghiệm hay quan sát cá nhân nào.
 
@@ -88,13 +89,14 @@ Mỗi thể loại có những thứ **bắt buộc phải có** mà người tr
 
 ---
 
-## Dấu vết LẮP RÁP — đọc ngược lại
+## Dấu vết LẮP RÁP — chỉ để hỏi
 
-Những thứ sau là **dấu tay người**, nhưng là người *ghép*, không phải người *viết*:
+Những thứ sau thường là **dấu tay người**, và cho thấy bài **có thể** được ghép hoặc sửa nhiều lần. Chúng không tính điểm:
 
 - Vỡ hệ đánh số giữa chừng (`CHƯƠNG I, II, III` rồi `CHƯƠNG 4, 5`)
 - Chỉ **một** chương có mục "Tổng kết", các chương khác không
-- Lỗi gõ dấu kiểu Telex (*"biến thế"* thay vì *"biến thể"*) — LLM hầu như không sai kiểu này
-- Khối metadata hành chính (tiêu đề cuộc thi, "Loại hình bài viết: …") chỉ người dự thi mới điền được
+- Lỗi gõ dấu kiểu Telex (*"biến thế"* thay vì *"biến thể"*)
+- Khối metadata hành chính (tiêu đề cuộc thi, "Loại hình bài viết: …") do người dự thi điền
 
-⚠️ **Đọc đúng ý nghĩa:** những dấu này **tương thích với kịch bản "người ghép và nộp bài do AI viết"** nhiều hơn là "người tự viết". Đừng dùng chúng làm bằng chứng bênh vực một cách máy móc.
+⚠️ Viết chung, sửa nhiều bản hay chép từ bản nháp của mình cũng để lại dấu này. Không suy ra phần nào do AI viết, và cũng
+đừng dùng chúng làm bằng chứng bênh vực một cách máy móc.

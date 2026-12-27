@@ -38,15 +38,7 @@ của tác giả B. Nó vượt qua kiểm tra "tác giả có tồn tại" như
 
 ## Con số không nguồn — đường điều tra rẻ nhất
 
-Trong ca 2026-08-29, bài nghi vấn có **74 con số**, hầu như không con số nào có nguồn:
-*"hơn 40% doanh nghiệp lớn tích hợp AI vào tuyển dụng"*, *"tự động hoá tăng 35% so với 2020"*,
-*"150 tỷ USD giao dịch số"*.
-
-Dấu hiệu "stat-sprinkling" của LLM:
-- Con số **tròn trịa**, rắc đều mỗi đoạn một con số
-- Đơn vị đo **mơ hồ** (*"tỷ lệ tự động hoá"* của cái gì?)
-- Con số **không ăn nhập logic câu** — gắn theo phản xạ để "làm dày" bài
-- Văn bản được nêu **tên nhưng không số hiệu, không cơ quan ban hành**
+Dấu hiệu con số gắn theo phản xạ: xem [rubric](01-rubric-5-axes.md) trục 5.
 
 **Quy trình:** liệt kê toàn bộ con số không nguồn thành một bảng, đưa cho tác giả, yêu cầu trưng nguồn.
 Đây **không phải buộc tội** — đây là thủ tục học thuật hợp lệ. Kết quả có ba khả năng: có nguồn thật

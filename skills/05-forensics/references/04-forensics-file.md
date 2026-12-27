@@ -36,13 +36,10 @@ Word chỉ tăng `TotalTime` **khi tài liệu đang mở trong Word, đang có 
 phút_trên_100_từ = TotalTime / (Words / 100)
 ```
 
-Mốc tham chiếu thô cho văn học thuật nguyên gốc: **≥8–10 phút/100 từ** là hợp lý cho sáng tác;
-**≤5 phút/100 từ** nghiêng về biên tập/lắp ráp hơn là sáng tác.
+Chưa có mốc nào được kiểm trên nhiều bài. Chỉ dùng tỷ lệ này để đặt câu hỏi về cách soạn, không dùng để nói bài
+được sáng tác hay lắp ráp.
 
-*Ca 2026-08-29:* `TotalTime` 130 phút · `Words` 2707 → **4,8 phút/100 từ** cho một bài lý luận chính trị
-12 trang. Ban đầu bị đọc nhầm là bằng chứng bênh vực; thực ra nghiêng về lắp ráp.
-
-**Chiều ngược lại thì mạnh hơn:** `TotalTime` **cao** là bằng chứng **bênh vực** tác giả.
+**Chiều ngược lại:** `TotalTime` **cao** là bằng chứng **bênh vực** tác giả.
 
 ---
 

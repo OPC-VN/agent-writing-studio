@@ -1,6 +1,6 @@
 ---
 name: 05a-reading
-description: Use when an agent must read a document closely, locate possible AI-writing signals, distinguish mixed authorship, or prepare evidence before any score is calculated.
+description: Use when an agent must read a document closely, locate possible AI-writing signals, mark where the voice changes, or prepare evidence before any score is calculated.
 ---
 
 # Đọc bằng chứng giám định
@@ -27,7 +27,7 @@ của một người hiểu điều mình đang viết, đồng thời chủ đ�
      ba vị trí;
    - ba từ thuộc cùng một danh sách vẫn chỉ là một họ bằng chứng.
 5. **Đọc theo đoạn/chương.** Tìm đổi giọng, định nghĩa lặp, vỡ hệ đánh số, độ sâu và kiểu nguồn thay
-   đổi. Đường ranh lắp ráp mạnh hơn một chỉ số trung bình toàn bài.
+   đổi. Đường ranh chỉ là chỗ cần hỏi.
 6. **Phản biện ngược.** Sau khi đã ghi nhận tín hiệu mù, nạp baseline thể loại và writer profile nếu
    có. Baseline chỉ được hạ/bỏ G1–G2, không được tạo thêm nghi vấn. Nạp
    [`shared/rules/vi-ai-tells.json`](../../../shared/rules/vi-ai-tells.json) **chỉ để đọc**

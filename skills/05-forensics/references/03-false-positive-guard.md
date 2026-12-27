@@ -77,24 +77,21 @@ mô hình ngôn ngữ nào cũng thấy **cực kỳ dễ đoán**. Perplexity t
 - Một bài mốc **không phải** phân bố. Không được nói "phân vị" khi chỉ có một bài.
 - Mốc phải khớp: **thể loại · độ dài · trình độ tác giả · thời kỳ**.
 
+**Khi bản đọc và một công cụ đo khác bất đồng mạnh:** không lấy trung bình, phải điều tra chỗ lệch (bài mốc, thể loại,
+phần trích dẫn). Đọc và đo thống kê thấy những thứ khác nhau; cả hai đồng thuận cũng chưa chứng minh được nguồn gốc.
+Script hay model đối chứng là tùy chọn và không thay được nguồn, bản nháp hoặc vấn đáp. Chưa biết chắc ai viết thì chỉ
+trao đổi với tác giả, kiểm nguồn và xem bản nháp; không kết luận kỷ luật.
+
 ---
 
 ## 5. Diễn giải metadata cho đúng
 
-`TotalTime` (thời gian soạn thảo trong Word) phải đọc **theo tỷ lệ với độ dài**, không theo ngưỡng tuyệt đối.
-
-- 130 phút cho **12 trang lý luận chính trị nguyên gốc** là **NHANH** → khớp với biên tập/lắp ráp hơn là sáng tác.
-- 130 phút cho **một bài luận 500 từ** là chậm và bình thường.
-
-`TotalTime` **thấp KHÔNG phải bằng chứng gian lận** — nó bằng 0 hoàn toàn vô tội nếu soạn trên
-Google Docs, LibreOffice, WPS hay Word Online.
-
-`RSID` **không phục dựng được thứ tự thời gian** — cài đặt OOXML của Microsoft không tuân chuẩn.
-RSID gắn với *sự kiện sửa*, không phải *dấu thời gian*.
+Đọc `TotalTime` và `RSID` theo [forensics file](04-forensics-file.md). `TotalTime` **thấp KHÔNG phải bằng chứng gian
+lận**; `RSID` **không phục dựng được thứ tự thời gian**.
 
 ### 5.1 Metadata của chính studio: hai chế độ `blind` và `audit`
 
-Ba đoạn trên nói về metadata do phần mềm soạn thảo sinh ra. Còn một loại metadata khác, quan trọng
+Đoạn trên nói về metadata do phần mềm soạn thảo sinh ra. Còn một loại metadata khác, quan trọng
 hơn nhiều khi bài đi qua chính repo này: **bản tự khai nguồn gốc** — `draft.meta.json` của trục 2 và
 sidecar `polished.provenance.json` của trục 4. Đọc sai loại này cũng báo oan như đọc sai `TotalTime`,
 chỉ khác là báo oan theo chiều ngược lại: **kết luận vô tội từ một phép đo không có thẩm quyền**.

@@ -14,10 +14,7 @@ Toàn bộ bước A–D chạy thành ba lượt tách biệt:
    G1–G2, không được tạo nghi vấn mới. Chủ động tìm bằng chứng ngược lại và bỏ finding không còn đứng
    vững. Chỉ sau khi khóa lượt này mới chuyển sang scoring/script tùy chọn.
 
-Lý do: kết luận thường gặp nhất trong thực tế là **"AI soạn, người lắp ráp"** hoặc ngược lại
-**"người viết, AI trau chuốt"**. Cả hai đều *không nhìn thấy được* qua số trung bình toàn bài.
-Một tài liệu 60% người + 40% máy có mọi chỉ số trung bình nằm giữa — trông y hệt một tài liệu
-"hơi công thức" do người viết. Chỉ đọc từng câu mới tách được hai thứ đó.
+Lý do: số trung bình toàn bài che mất chỗ đổi giọng. Đọc từng câu chỉ ra được chỗ cần hỏi, không chứng minh được ai viết.
 
 ---
 
@@ -81,7 +78,7 @@ Không phải đếm từ khoá. Hỏi **năm câu hỏi nội dung**:
 
 ## Bước C — Đọc theo ĐOẠN, tìm chỗ đổi giọng
 
-Đây là bước bắt được kịch bản "lắp ráp", và **script không làm được**.
+Đây là bước chỉ ra chỗ cần hỏi, và **script không làm được**.
 
 Chia bài theo mục/chương. Với mỗi khối, trả lời:
 
@@ -91,10 +88,10 @@ Chia bài theo mục/chương. Với mỗi khối, trả lời:
 - **Cách trích nguồn** — nhất quán hay mỗi khối một kiểu?
 - **Độ sâu** — khối này có đi tới cùng vấn đề, hay dừng ở mức mô tả?
 
-Rồi hỏi câu quyết định: **nếu bảo đây là hai người viết, đường ranh nằm ở đâu?**
-Nếu bạn chỉ được ranh giới rõ ràng, đó là tín hiệu mạnh hơn bất kỳ con số nào.
+Rồi hỏi: **có chỗ nào giọng đổi rõ không, và có lý do bình thường nào không** (viết chung, sửa sau, trích dẫn)?
+Ranh giới rõ là chỗ đáng hỏi tác giả, không phải bằng chứng về người viết.
 
-Dấu hiệu lắp ráp hay gặp:
+Dấu vết lắp ráp hay gặp (chỉ để hỏi):
 - Một chương có mục "Tổng kết", các chương khác không
 - Vỡ hệ đánh số giữa chừng (`I, II, III` rồi `4, 5`)
 - Đổi ngôi xưng giữa chừng (*tôi* → *chúng ta* → *người viết*)
@@ -108,7 +105,7 @@ Dấu hiệu lắp ráp hay gặp:
 Hỏi: **thể loại này bắt buộc phải có gì?** Rồi kiểm bài có không.
 
 Ví dụ đã đo: bài dự thi *"bảo vệ nền tảng tư tưởng của Đảng"* mà thân bài gần như không trích
-Mác – Lênin – Hồ Chí Minh – Văn kiện là bất thường, vì người dự thi thật **biết** đó là yêu cầu.
+Mác – Lênin – Hồ Chí Minh – Văn kiện là thiếu một yêu cầu của thể loại.
 
 ⚠️ **Nhưng đây là suy luận về sự am hiểu, không phải về nguồn gốc.** Một học viên yếu, viết vội,
 hoặc chưa từng dự thi loại này cũng thiếu đúng thứ đó. Nhãn đúng cho phát hiện này là

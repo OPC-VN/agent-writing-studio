@@ -25,12 +25,14 @@ tay của chính hệ dịch. Detector cuối cùng phát hiện *bản dịch*,
 
 ## Bảng mốc tham chiếu
 
-| Chỉ số | AI thuần | Người (chính luận chuyên nghiệp) | Bài nghi vấn (ca 2026-08-29) | Đọc thế nào |
+| Chỉ số | AI thuần | Người (một bài chính luận chuyên nghiệp) | Bài nghi vấn (một bài, ca 2026-08-29) | Đọc thế nào |
 |---|---|---|---|---|
 | **Gloss tiếng Anh /1000 âm tiết** | — | **0,26** | **5,79** | **Tín hiệu mạnh.** >3/1000 là bất thường rõ với văn tiếng Việt |
 | **Lặp cùng một khuôn tu từ** | — | — | **7 lần / 18k ký tự** | **Tín hiệu mạnh.** ≥5 lần cùng khuôn = bất thường |
 | **Con số /1000 âm tiết** | — | 8,04 | **18,63** | Chỉ đáng ngờ khi kèm **tỷ lệ có nguồn thấp** |
 | **Tỷ lệ số liệu có nguồn** (`sourced_ratio`) | 0,0%¹ | **93,9%**² | ~20% | ⚠️ Đọc mục dưới trước khi tin |
+
+Cột «Người» và «Bài nghi vấn» mỗi cột chỉ một bài; bài nghi vấn chưa rõ ai viết. Chưa đủ để nói mức nào là của máy.
 
 ² Bài báo hội thảo Tam giác 3C (30/08), đo bằng `counters.py` **sau 5 lượt vá**. Trước vá: **7,5%** — tức
 script từng báo oan chính bài trích nguồn tốt nhất. Mốc "văn rắc số" là mẫu tự tạo 8 câu, không phải corpus.
@@ -93,7 +95,6 @@ hạ một bậc**, vì G1+G2 là hai nhóm dễ báo oan nhất với văn hàn
 trong tài liệu dài; máy nhất quán tuyệt đối. **Trạng thái: chưa kiểm chứng đủ.** Trong ca đã đo, tỷ lệ
 kiểu cũ/mới là 1/11 — có lẫn lộn, nghiêng "người", nhưng n=1. Giữ làm tín hiệu **bổ trợ**, không tính điểm.
 
-**Lỗi gõ dấu kiểu Telex** (*"biến thế"* ← *"biến thể"*): LLM hầu như không sai kiểu này. Đây là dấu tay
-người **gõ**, nhưng nhớ đọc theo hướng lắp ráp (xem trục "dấu vết lắp ráp").
+**Lỗi gõ dấu kiểu Telex** (*"biến thế"* ← *"biến thể"*): chỉ ghi nhận để hỏi, không tính điểm, không nói ai viết.
 
 **Chuẩn hoá Unicode NFC/NFD: ĐÃ BỊ BÁC BỎ.** Word tự chuẩn hoá NFC khi lưu. Xem `03-false-positive-guard.md` mục 6.

@@ -1,5 +1,6 @@
 """Một luật giám định: skill, lệnh, tài liệu kèm và tài liệu công khai phải nói như nhau."""
 
+import re
 import unittest
 from pathlib import Path
 
@@ -116,6 +117,54 @@ class CalibrationProfileTextTests(unittest.TestCase):
             "(tới ±25/±10) và nói rõ ở `limitations[]`.",
             flat("skills/05-forensics/references/09-agent-first-scoring.md"),
         )
+
+
+def forensic_documents():
+    paths = [path for pattern in ("skills/05-forensics/**/*.md", "shared/genres/*.md") for path in ROOT.glob(pattern)]
+    paths += [ROOT / "commands/05-audit.md", ROOT / "docs/SCORING.md"]
+    return {path.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8") for path in paths}
+
+
+class WeakSignalTests(unittest.TestCase):
+    def test_no_text_infers_the_writer_from_a_weak_trace(self):
+        banned = ("tín hiệu mạnh hơn bất kỳ con số nào", "nghiêng về lắp ráp", "nghiêng về biên tập/lắp ráp",
+                  "khớp với biên tập/lắp ráp", "LLM hầu như không sai kiểu này", "Đường ranh lắp ráp mạnh hơn",
+                  "người ghép và nộp bài do AI viết", "theo hướng lắp ráp", "người viết ↔ người ghép",
+                  "người dự thi thật **biết**", "Người dự thi thật **biết**", "cao hơn bài do máy sinh",
+                  "bài chính luận do LLM sinh", "22×")
+        for relative, text in forensic_documents().items():
+            text = " ".join(text.split())
+            for phrase in banned:
+                with self.subTest(file=relative, phrase=phrase):
+                    self.assertNotIn(phrase, text)
+
+    def test_a_gloss_benchmark_says_how_many_texts_it_was_measured_on(self):
+        for relative, text in forensic_documents().items():
+            for paragraph in re.split(r"\n\s*\n", text):
+                if re.search(r"5,8 gloss|5,79", paragraph):
+                    with self.subTest(file=relative, paragraph=paragraph[:60]):
+                        self.assertRegex(paragraph, r"hai bài|một bài")
+
+    def test_assembly_traces_only_raise_questions(self):
+        self.assertIn("## Dấu vết LẮP RÁP — chỉ để hỏi", flat("skills/05-forensics/references/01-rubric-5-axes.md"))
+        self.assertIn("chỉ ghi nhận để hỏi, không tính điểm, không nói ai viết.",
+                      flat("skills/05-forensics/references/02-vietnamese-signals.md"))
+        self.assertIn("chỉ dùng để nêu **chỗ cần hỏi** trong báo cáo, không nói ai viết", flat("docs/SCORING.md"))
+        self.assertIn("Đường ranh chỉ là chỗ cần hỏi.", flat("skills/05-forensics/05a-reading/SKILL.md"))
+
+    def test_no_text_points_at_the_removed_case_study(self):
+        self.assertFalse((ROOT / "skills/05-forensics/references/07-case-study.md").exists())
+        for relative, text in published_texts().items():
+            with self.subTest(file=relative):
+                self.assertNotIn("07-case-study", text)
+
+    def test_the_guard_keeps_what_only_the_case_study_said(self):
+        guard = flat("skills/05-forensics/references/03-false-positive-guard.md")
+        for needle in ("không lấy trung bình, phải điều tra chỗ lệch",
+                       "cả hai đồng thuận cũng chưa chứng minh được nguồn gốc",
+                       "không thay được nguồn, bản nháp hoặc vấn đáp", "không kết luận kỷ luật"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, guard)
 
 
 if __name__ == "__main__":
