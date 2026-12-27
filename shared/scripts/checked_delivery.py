@@ -115,6 +115,23 @@ def check_origin(folder: Path, plan: dict, provenance: Path) -> dict:
     return record
 
 
+def check_author_confirmation(plan: Any, text: str) -> None:
+    if not isinstance(plan, dict) or plan.get("writing_mode") != "author-only":
+        return
+    confirmation = plan.get("author_confirmation")
+    if (not isinstance(confirmation, dict)
+            or confirmation.get("no_machine_written_or_edited_sentences") is not True):
+        raise ValueError(
+            "Thiếu xác nhận hợp lệ trong author_confirmation. Hãy hỏi tác giả xác nhận không câu nào "
+            "do máy viết hay sửa, rồi ghi xác nhận cùng mã băm của bản giao."
+        )
+    if confirmation.get("source_sha256") != ed.content_hash(text):
+        raise ValueError(
+            "author_confirmation.source_sha256 không khớp bản giao. "
+            "Hãy xin tác giả xác nhận lại đúng nội dung này rồi ghi mã băm mới."
+        )
+
+
 def validate_request(plan: dict, mode: str, original: str | None, text: str) -> None:
     policy = plan["policy"]
     if policy not in ("required", "permitted", "unknown"):
@@ -161,6 +178,7 @@ def publish(source: Path, destination: Path, provenance: str | None, manifest: s
         raise ValueError("Đích đã có bản giao, chọn tên phiên bản mới")
     plan = json.loads(Path(manifest).read_bytes())
     text = source.read_text(encoding="utf-8")
+    check_author_confirmation(plan, text)
     validate_schema("review-manifest", plan)
     validate_request(plan, mode, original, text)
     check_reviews(folder, plan, text)

@@ -213,6 +213,8 @@ Thư mục ca chứa văn của người thật, nên **không bao giờ vào Gi
    Mặc định giao hồ sơ cùng Word. Khi chỉ giao Word theo điều kiện được phép, lưu hồ sơ
    trong ca, giữ công bố bắt buộc trong tài liệu. Xem [quy trình](../GUIDE.vi.md#kiểm-tra-bản-giao).
    `editorial.py` hỗ trợ rà bản thảo và `checked_delivery.py` kiểm theo `review-manifest.schema.json`.
+   Với `author-only`, agent hỏi tác giả rồi mới ghi `author_confirmation`. Cổng giao kiểm lời xác nhận
+   và mã băm nội dung trước khi tạo Word hoặc biên nhận.
 
 ---
 

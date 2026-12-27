@@ -8,7 +8,7 @@ description: Use when a draft is to be written from an approved context file —
 ## Điều kiện chạy — không có thì dừng
 
 Thiếu `context.json` hợp lệ hoặc còn `intent.unresolved[]` thì từ chối viết và gọi `01-context-architect`. Không viết thử một đoạn.
-Đọc [chế độ viết và mạch bài](references/06-continuity.md). Với `author-only`, giữ nguyên bản gốc và chỉ góp ý riêng, bỏ qua bước sinh văn.
+Đọc [chế độ viết và mạch bài](references/06-continuity.md). `author-only`: giữ bản gốc, góp ý riêng. Chỉ ghi `author_confirmation` sau khi tác giả xác nhận.
 
 ## Quy trình
 

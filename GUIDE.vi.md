@@ -16,6 +16,7 @@ Cài `python-docx` và `jsonschema>=4.23` cho chế độ này. Tên tệp dư�
 | `author`, `writing_mode`, `contributions` | Tên tác giả được xác nhận. Vai trò `thesis`, `drafting` (author, mixed hoặc ai), `approval` cùng các đóng góp khác được phép chia sẻ. |
 | `source_sha256`, `provenance_sha256`, `reviews` | Mã nội dung, mã tệp tự khai trước xuất, hai mã tệp riêng cho `critique` và `reading`. |
 | `approved_outline_ref`, `outline_sha256` | Tệp dàn ý trong ca và mã tệp. Với bản tác giả tự viết, thay bằng `original_sha256` và truyền `--original`. |
+| `author_confirmation` | Bắt buộc khi giao `author-only`. Hỏi tác giả xác nhận không câu nào do máy viết hay sửa trên bản cuối, rồi ghi `no_machine_written_or_edited_sentences: true` và `source_sha256` của bản đó. Agent không xác nhận thay. Đổi nội dung thì hỏi lại. |
 | `review_limit`, `rounds_used`, `open_issues` | Giới hạn đã duyệt, số lượt thực tế, danh sách việc chưa xử lý. |
 | `inventory` | Ít nhất một cụm đã đọc, ghi `location`, `action` (keep hoặc revise), `reason`. |
 | `edits` | Từng mục ghi `before`, `after`, `meaning` theo bước 04. Để mảng rỗng khi không sửa. |
@@ -31,7 +32,7 @@ python shared/scripts/export_docx.py case/final.md --review case/review-manifest
 
 Chế độ full lưu biên nhận theo mã tệp tại `case/deliveries/` và giao kèm một bản. Chỉ khi có yêu cầu phù hợp mới dùng `document-only` hoặc `author-original --original case/original.md` để giao riêng Word và giữ biên nhận trong ca. Chế độ tác giả tự viết giữ cả ký hiệu Markdown theo dòng. Các chế độ còn lại hiển thị bảng và chú thích dưới dạng văn bản. Xem lại bố cục trước khi phát hành. Không thay hồ sơ hay xóa công bố theo tùy chọn đóng gói. Dùng tên mới mỗi lần giao.
 
-Không có `--review` chỉ là chuyển định dạng. Lệnh không tự xác minh nội dung bài báo, danh tính người chấm hoặc nguồn gốc trước khi nhận văn bản. Chương trình chỉ kiểm sự nhất quán của dữ liệu khai, nên người phản biện phải đọc đủ bản cuối.
+Không có `--review` chỉ là chuyển định dạng xem trước, không cần tác giả xác nhận và không kèm hồ sơ khai 100% câu do người viết. Lệnh không tự xác minh nội dung bài báo, danh tính người chấm hoặc nguồn gốc trước khi nhận văn bản. Chương trình chỉ kiểm sự nhất quán của dữ liệu khai, nên người phản biện phải đọc đủ bản cuối.
 
 [English](GUIDE.md) · **Tiếng Việt**
 

@@ -219,6 +219,26 @@
       },
       "minItems": 1
     },
+    "author_confirmation": {
+      "type": "object",
+      "description": "Ghi sau khi tác giả xác nhận chính nội dung được giao.",
+      "additionalProperties": false,
+      "required": [
+        "no_machine_written_or_edited_sentences",
+        "source_sha256"
+      ],
+      "properties": {
+        "no_machine_written_or_edited_sentences": {
+          "const": true,
+          "description": "Tác giả xác nhận không câu nào do máy viết hay sửa."
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 của Markdown UTF-8 đã chuẩn hóa xuống dòng LF."
+        }
+      }
+    },
     "original_sha256": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
@@ -287,7 +307,8 @@
       },
       "then": {
         "required": [
-          "original_sha256"
+          "original_sha256",
+          "author_confirmation"
         ]
       },
       "else": {

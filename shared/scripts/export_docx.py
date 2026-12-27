@@ -46,9 +46,9 @@ import argparse
 import datetime
 import hashlib
 import importlib.util
+import json
 import os
 import re
-import shutil
 import sys
 from pathlib import Path
 
@@ -496,21 +496,39 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
     return dich, dong
 
 
+def _provenance_xem_truoc(provenance):
+    """Giữ hồ sơ đã cung cấp, trừ lời khai toàn bộ câu do tác giả viết."""
+    if not provenance:
+        return None
+    data = Path(provenance).read_bytes()
+    try:
+        record = json.loads(data)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return data
+    if isinstance(record, dict):
+        origin = record.get("origin")
+        if record.get("writing_mode") == "author-only" or (
+            isinstance(origin, dict) and origin.get("human_pct") in (100, "100", "100%")
+        ):
+            return None
+    return data
+
+
 def xuat(nguon, out, provenance=None, quy_cach=None):
     """Chạy trọn một lượt: đọc md ➜ dựng docx ➜ ghi đĩa (+ chép sidecar). Trả về đường dẫn docx."""
     nguon = Path(nguon)
     van_ban = nguon.read_text(encoding="utf-8")
     dich = duong_dan_dich(nguon, out)
+    sidecar = dich.with_suffix(".provenance.json")
+    data = _provenance_xem_truoc(provenance)
     dich.parent.mkdir(parents=True, exist_ok=True)
-    if dich.exists() or dich.with_suffix(".provenance.json").exists():
+    if dich.exists() or sidecar.exists():
         raise TuChoi("Tên bản xuất đã tồn tại, hãy chọn tên mới")
     with dich.open("xb") as target:
         dung_tai_lieu(phan_tich_markdown(van_ban), quy_cach).save(target)
 
-    if provenance:
-        canh_ben = dich.with_suffix("")
-        canh_ben = canh_ben.with_name(canh_ben.name + ".provenance.json")
-        shutil.copyfile(str(Path(provenance)), str(canh_ben))
+    if data is not None:
+        sidecar.write_bytes(data)
     return dich
 
 
@@ -573,7 +591,11 @@ def main(argv=None):
     if tham_so.review and tham_so.delivery != "full":
         print("Bản đọc Word, lưu hồ sơ riêng theo chính sách đã khai.")
     elif tham_so.provenance:
-        print(f"Sidecar provenance: {dich.with_name(dich.stem + '.provenance.json').resolve()}")
+        sidecar = dich.with_suffix(".provenance.json")
+        if sidecar.is_file():
+            print(f"Sidecar provenance: {sidecar.resolve()}")
+        else:
+            print("Tỷ lệ nguồn gốc chưa được xác nhận cho bản giao. Bản xem trước không kèm hồ sơ này.")
     else:
         print(
             "⚠️  Không có sidecar provenance đi kèm. Bản giao của studio phải mang theo bản tự khai "

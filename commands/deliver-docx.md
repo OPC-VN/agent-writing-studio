@@ -12,6 +12,9 @@ Người dùng muốn **giao bản docx**: **$ARGUMENTS**
 chỉ xuất bản xem trước theo yêu cầu và ghi rõ giới hạn. Không tự làm phiếu phản biện thay người đọc.
 Giữ bản gốc và chọn tên mới nếu đã có tệp. Chỉ dùng `document-only` theo yêu cầu khi được phép.
 Chế độ `author-original` phải có `--original`, giữ nguyên cả ký hiệu văn bản. Không xóa công bố bắt buộc.
+Với `author-only`, hỏi tác giả xác nhận không câu nào do máy viết hay sửa trên đúng bản giao. Sau đó mới ghi
+`author_confirmation` trong `review-manifest.json` với `no_machine_written_or_edited_sentences: true`
+và `source_sha256` của bản giao. Agent không xác nhận thay. Đổi nội dung thì hỏi lại.
 
 ## Việc của lệnh này
 
@@ -55,7 +58,7 @@ Không có file `.md` nào để giao thì dừng và nói rõ thiếu gì cùng
 lại bài** để có cái mà xuất.
 
 Bản kiểm tra thiếu hồ sơ sẽ dừng. Chuyển định dạng riêng để xem trước có thể xuất với cảnh báo.
-Không báo bản đó là đã kiểm.
+Bản xem trước không cần xác nhận của tác giả và không kèm hồ sơ khai 100% câu do người viết. Ghi rõ bản chưa kiểm.
 
 ## Đích giao — chỗ hay làm sai nhất
 
