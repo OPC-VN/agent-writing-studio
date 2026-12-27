@@ -20,7 +20,7 @@ tiếng Việt (Times New Roman 13pt, giãn dòng 1,5, lề trên/dưới 2cm ·
 đậm 14–16), rồi **đặt bản giao vào đúng thư mục người dùng đang làm việc**.
 
 ```bash
-python shared/scripts/export_docx.py <file.md> --out "<thư-mục-dự-án>" --review <review-manifest.json> --provenance <sidecar.json> --delivery full
+python "<gốc_plugin>/shared/scripts/export_docx.py" <file.md> --out "<thư-mục-dự-án>" --review <review-manifest.json> --provenance <sidecar.json> --delivery full
 ```
 
 `--out` nhận thư mục (tên file lấy theo file nguồn) hoặc đường dẫn `.docx` cụ thể. Khi `--out` là
@@ -43,8 +43,10 @@ hoặc dùng `workspaces/out/` ở chế độ mặc định, không tạo `PROJ
 Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work` và thêm `<slug>/`
 vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. Từ thư mục ca:
 
-- `polished.md` — bản đã biên tập; chưa có thì dùng `draft.md` và **nói rõ đang giao bản chưa biên
-  tập**, kèm lệnh `/agent-writing-studio:04-humanize <slug>`;
+- `polished.md` — bản đã biên tập; chưa có thì chỉ xuất `draft.md` làm **bản xem trước**, không `--review`
+  (đường đó đòi hồ sơ khai `stylometric_polish: true`), và **nói rõ đang giao bản chưa biên tập**, kèm lệnh
+  `/agent-writing-studio:04-humanize <slug>`. Không khai `true` cho bản chưa qua trục 4. Riêng `author-only`
+  giao bản gốc bằng `--review` và `--original`, hồ sơ khai `stylometric_polish: false`;
 - `polished.provenance.json` — sidecar tự khai nguồn gốc.
 
 Không có file `.md` nào để giao thì dừng và nói rõ thiếu gì cùng lệnh sinh ra nó. **Không tự viết
@@ -56,6 +58,8 @@ Không báo bản đó là đã kiểm.
 ## Đích giao — chỗ hay làm sai nhất
 
 - Bản giao ghi **CHÍNH XÁC vào thư mục người dùng yêu cầu hoặc đang làm việc** (`--out`), không phải station.
+  Với `--review`, thư mục đó không được là thư mục ca hay thư mục chứa thư mục ca: script dừng, không ghi gì.
+  Gặp vậy thì hỏi người dùng chọn thư mục khác, ví dụ một thư mục con riêng cho bản giao.
 - Chỉ có **hai chỗ** được ghi: thư mục `--out`, hoặc ô `exports` của trạm (`workspaces/out/` ở chế độ mặc định). Đích nằm trong trạm mà ngoài
   ô `exports` (ví dụ ô `work` hoặc `corpus`) hay nằm trong cây source của repo → script **từ chối, mã thoát 2,
   không ghi gì**. Nói lại lý do cho người dùng, đừng tìm đường vòng. Riêng ô `dev_cases` (vùng

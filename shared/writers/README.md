@@ -53,13 +53,13 @@ và chân dung độc giả là `audience.schema.json`. Hai file đó được c
 thì không — chúng ở kho tri thức hoặc station. Dựng hồ sơ bằng:
 
 ```
-python shared/scripts/profile_build.py --writer <slug> --genre <genre>
+python "<gốc_plugin>/shared/scripts/profile_build.py" --writer <slug> --genre <genre>
 ```
 
 Hồ sơ và bài mẫu nằm trong kho tri thức thì chỉ rõ hai đường, và dựng lại mà giữ phần điền tay:
 
 ```
-python shared/scripts/profile_build.py --writer <slug> --genre <genre> \
+python "<gốc_plugin>/shared/scripts/profile_build.py" --writer <slug> --genre <genre> \
   --samples-dir <kho>/<thư mục bài mẫu> --out <kho>/<đường profile.yaml> --keep-manual
 ```
 

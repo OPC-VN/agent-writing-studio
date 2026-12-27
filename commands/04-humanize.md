@@ -49,7 +49,7 @@ Phát hiện mình đã thêm hoặc bớt một dữ kiện (`facts_added` / `f
 - `<thư-mục-ca>/polish.diff.json` — từng nhát sửa: vị trí, lý do, trước/sau
 - `polished.provenance.json` lưu trong ca, mặc định giao kèm. Ghi `inventory` và `meaning` theo skill. Nếu chọn `author-only`, không chạy sửa văn bản.
 
-Kiểm bằng `python skills/04-humanizer/scripts/polish_check.py` trước khi báo xong.
+Ghi `polish.diff.json` và bản tự khai trước, rồi chạy `python "<gốc_plugin>/skills/04-humanizer/scripts/polish_check.py" --before <bản gốc> --after <bản sửa> --genre <slug> --diff <ca>/polish.diff.json`. Mã 2: trả bản gốc. Mã 1: nêu mọi cảnh báo cho người dùng.
 
 ## Chỉ làm đúng bước này
 
