@@ -16,6 +16,7 @@ môi trường thiếu thư viện là test nói dối về code.
 import contextlib
 import io
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -203,6 +204,115 @@ class ChayThatTests(unittest.TestCase):
                 self.assertEqual(0, XD.main([str(nguon), "--out", str(tam / "giao" / "bai.docx")]))
             self.assertIn("Bài ngoài không có `draft.meta.json` thì không tạo file này; "
                           "hãy nói rõ bài đã qua biên tập máy.", ra.getvalue())
+
+
+class PreviewProvenanceTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.sidecar = self.folder / "preview.provenance.json"
+
+    def preview_sidecar(self, payload):
+        self.sidecar.write_bytes(payload)
+        return XD._provenance_xem_truoc(self.sidecar)
+
+    def test_preview_provenance_rejects_unreadable_or_ambiguous_json(self):
+        for payload in (
+            b'{"origin":{},}', b'[]', b'null', b'"sample"', b'\xff',
+            b'{"origin":{"human_pct":40,"human_pct":100}}',
+            b'{"origin":{"human_pct":100,"human_pct":40}}',
+            b'{"origin":{"human_pct":100},"origin":{"human_pct":40}}',
+            b'\xef\xbb\xbf{"origin":{"human_pct":100,"human_pct":40}}',
+            b'\xef\xbb\xbf{"origin":{"human_pct":"100 %"}}',
+        ):
+            with self.subTest(payload=payload):
+                self.assertIsNone(self.preview_sidecar(payload))
+
+    def test_preview_provenance_rejects_an_invalid_origin_or_missing_human_share(self):
+        for payload in (
+            b'{"origin":null}', b'{"origin":[]}', b'{"origin":false}',
+            b'{"origin":"sample"}', b'{"origin":{"machine_pct":10}}',
+            b'{"origin":{"machine_edited_pct":10}}',
+        ):
+            with self.subTest(payload=payload):
+                self.assertIsNone(self.preview_sidecar(payload))
+
+    def test_preview_provenance_validates_each_share_as_a_finite_number_in_range(self):
+        values = ("100.0%", "100 %", "100", True, None, float("nan"), float("inf"), -float("inf"), -1, 101)
+        for key in ("machine_pct", "machine_edited_pct", "human_pct"):
+            for value in values:
+                with self.subTest(key=key, value=value):
+                    origin = {"human_pct": 40, key: value}
+                    payload = json.dumps({"origin": origin}).encode("utf-8")
+                    self.assertIsNone(self.preview_sidecar(payload))
+        self.assertIsNone(self.preview_sidecar(b'{"origin":{"human_pct":-1e-999}}'))
+
+    def test_preview_provenance_rejects_author_only_or_an_entirely_human_share(self):
+        for payload in (
+            b'{"writing_mode":"author-only"}', b'{"writing_mode":"author-only","origin":{"human_pct":40}}',
+            b'{"origin":{"human_pct":100}}', b'{"origin":{"human_pct":100.0}}',
+            b'\xef\xbb\xbf{"origin":{"human_pct":100}}',
+        ):
+            with self.subTest(payload=payload):
+                self.assertIsNone(self.preview_sidecar(payload))
+
+    def test_preview_provenance_preserves_eligible_bytes_including_a_bom(self):
+        for payload in (
+            b'{"stylometric_polish": true}\r\n', b'{"origin":{}}',
+            b'{"origin":{"human_pct":0}}',
+            b'{"origin":{"human_pct":99.99999999999999999999}}',
+            b'\xef\xbb\xbf{ "origin": { "machine_pct": 20, "machine_edited_pct": 10, "human_pct": 70 } }\r\n',
+        ):
+            with self.subTest(payload=payload):
+                self.assertEqual(payload, self.preview_sidecar(payload))
+
+    @unittest.skipUnless(CO_DOCX, "cần python-docx để xuất Word")
+    def test_preview_provenance_cli_writes_word_and_explains_each_omission(self):
+        source = self.folder / "mau.md"
+        source.write_text("# Mẫu", encoding="utf-8")
+        cases = (
+            (b'{"private_text":"NO_PRINT_THIS",}', "JSON hợp lệ"),
+            (b'[]', "đối tượng JSON"),
+            (b'{"private_text":1,"private_text":2}', "khóa lặp"),
+            (b'{"origin":null}', "phần nguồn gốc"),
+            (b'{"origin":{"human_pct":true}}', "tỷ lệ nguồn gốc"),
+            (b'{"origin":{"human_pct":NaN}}', "không hữu hạn"),
+            (b'{"origin":{"machine_pct":10}}', "thiếu tỷ lệ câu do người viết"),
+            (b'{"origin":{"human_pct":100}}', "toàn bộ câu do người viết"),
+            (b'{"writing_mode":"author-only"}', "toàn bộ câu do người viết"),
+        )
+        for case_id, (payload, reason) in enumerate(cases):
+            with self.subTest(reason=reason):
+                self.sidecar.write_bytes(payload)
+                target = self.folder / f"mau-{case_id}.docx"
+                message = io.StringIO()
+                with contextlib.redirect_stdout(message), contextlib.redirect_stderr(message):
+                    result = XD.main([str(source), "--out", str(target), "--provenance", str(self.sidecar)])
+                self.assertEqual(0, result, message.getvalue())
+                self.assertTrue(target.is_file())
+                self.assertFalse(target.with_suffix(".provenance.json").exists())
+                self.assertIn(reason, message.getvalue())
+                self.assertEqual(1, sum("bỏ hồ sơ" in line.lower() for line in message.getvalue().splitlines()))
+                self.assertNotIn("NO_PRINT_THIS", message.getvalue())
+
+
+    def test_cli_missing_provenance_refuses_before_writing(self):
+        source = self.folder / "mau.md"
+        source.write_text("# Mẫu", encoding="utf-8")
+        for mode, extra in (
+            ("preview", []),
+            ("review", ["--review", str(self.folder / "review-manifest.json")]),
+        ):
+            with self.subTest(mode=mode):
+                target = self.folder / mode / "mau.docx"
+                error = io.StringIO()
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(error):
+                    result = XD.main([str(source), "--out", str(target),
+                                      "--provenance", str(self.sidecar), *extra])
+                self.assertEqual(XD.EXIT_LOI, result, error.getvalue())
+                self.assertIn("Không thấy sidecar provenance", error.getvalue())
+                self.assertFalse(target.parent.exists())
 
 
 if __name__ == "__main__":

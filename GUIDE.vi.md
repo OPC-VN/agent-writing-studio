@@ -32,7 +32,7 @@ python shared/scripts/export_docx.py case/final.md --review case/review-manifest
 
 Chế độ full lưu biên nhận theo mã tệp tại `case/deliveries/` và giao kèm một bản. Chỉ khi có yêu cầu phù hợp mới dùng `document-only` hoặc `author-original --original case/original.md` để giao riêng Word và giữ biên nhận trong ca. Chế độ tác giả tự viết giữ cả ký hiệu Markdown theo dòng. Các chế độ còn lại hiển thị bảng và chú thích dưới dạng văn bản. Xem lại bố cục trước khi phát hành. Không thay hồ sơ hay xóa công bố theo tùy chọn đóng gói. Dùng tên mới mỗi lần giao.
 
-Không có `--review` chỉ là chuyển định dạng xem trước, không cần tác giả xác nhận. Lệnh bỏ hồ sơ khai `author-only` hoặc có `origin.human_pct` là số `100`, chuỗi `"100"` hay `"100%"`. Bỏ `--provenance` nếu chỉ muốn xuất Word xem trước. Lệnh không tự xác minh nội dung bài báo, danh tính người chấm hoặc nguồn gốc trước khi nhận văn bản. Chương trình chỉ kiểm sự nhất quán của dữ liệu khai, nên người phản biện phải đọc đủ bản cuối.
+Không có `--review` chỉ là chuyển định dạng xem trước, không cần tác giả xác nhận. Lệnh vẫn xuất Word và nêu lý do bỏ hồ sơ nếu hồ sơ khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ. Hồ sơ JSON không khai tỷ lệ vẫn được chép nguyên byte. Bỏ `--provenance` nếu chỉ muốn xuất Word xem trước. Lệnh không tự xác minh nội dung bài báo, danh tính người chấm hoặc nguồn gốc trước khi nhận văn bản. Chương trình chỉ kiểm sự nhất quán của dữ liệu khai, nên người phản biện phải đọc đủ bản cuối.
 
 [English](GUIDE.md) · **Tiếng Việt**
 

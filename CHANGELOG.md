@@ -14,7 +14,7 @@ Chi tiết thiết kế và lý do nằm ở tài liệu tương ứng, không c
 - Thể loại mới có hướng dẫn giám định có thể dùng `write_with` để mượn hướng dẫn chuẩn bị, viết, phản biện và biên tập của một thể loại đã có đủ hướng dẫn. Báo cáo vẫn ghi thể loại gốc và người dùng được báo khi dùng hướng dẫn thay thế.
 - Khi biên tập, bộ kiểm tra so giá trị số sau khi chuẩn hóa dấu phân cách và giữ riêng cách viết mơ hồ. Cảnh báo số khiến lệnh trả mã 1 nếu không có lỗi chặn, để người dùng kiểm tra lại. Lỗi làm bản sửa không thể nhận trả mã 2.
 - Sau biên tập, hướng dẫn yêu cầu chấm lại ở phiên mới và đọc độc lập đúng bản cuối trước khi giám định rồi giao Word. Công cụ giao có kiểm tra đối chiếu mã nội dung của hai phiếu với bản giao. Khi biên tập bài ngoài chưa có bản tự khai, lệnh giao Word chỉ hướng dẫn xuất bản xem trước và nêu rõ phần chưa kiểm.
-- Giao Word ở chế độ `author-only` yêu cầu tác giả xác nhận không câu nào do máy viết hay sửa và gắn lời xác nhận với mã băm của bản giao. Lệnh từ chối nếu thiếu xác nhận, xác nhận chưa rõ hoặc nội dung đã đổi. Bản xem trước vẫn xuất được và không kèm hồ sơ khai 100% câu do người viết.
+- Giao Word ở chế độ `author-only` yêu cầu tác giả xác nhận không câu nào do máy viết hay sửa và gắn lời xác nhận với mã băm của bản giao. Lệnh từ chối nếu thiếu xác nhận, xác nhận chưa rõ hoặc nội dung đã đổi. Bản xem trước vẫn xuất Word và nêu lý do khi bỏ hồ sơ khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ. Hồ sơ JSON không khai tỷ lệ vẫn được chép nguyên byte.
 - Ví dụ giả định phải được ghi rõ là giả định, gọi người theo vai trò và ghi nhãn ngay cạnh số liệu giả định.
 - Đã bỏ ba tệp của bộ công cụ gồm hướng dẫn tích hợp phản hồi dự án, kho thành ngữ dùng khi biên tập và tài liệu ca mẫu giám định.
 
