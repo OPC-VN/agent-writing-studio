@@ -4,14 +4,16 @@ Agent chạy lệnh đúng theo chữ, và khi cài dạng plugin thì nó đứ
 được tính là **chỗ gọi** khi có chữ `python` trước đường `*.py`, hoặc đường `*.py` có tham số `--…`
 theo sau, hoặc là `station_resolve.py` kèm lệnh con. Chỗ gọi phải:
 
-1. mở bằng `python "<gốc_plugin>/…"`;
+1. mở bằng `python "<gốc_plugin>/…"` — mọi đoạn mở bằng `python*` hay `py` mà có `*.py` cũng vậy;
 2. trỏ tới script có thật trong repo;
-3. đủ tham số bắt buộc và không có tham số lạ, so với `add_argument` trong mã (đọc bằng `ast`).
+3. đủ tham số bắt buộc, không thừa và không lạ, giá trị nằm trong `choices`, so với `add_argument`
+   trong mã (đọc bằng `ast`). Khoá của `station_resolve.py slot` so với `slots` trong tệp khai trạm.
 
 Chỉ nhắc tên script, không kèm tham số, thì không tính. `<gốc_plugin>` được giải nghĩa ở `list.md`.
 """
 
 import ast
+import json
 import re
 import unittest
 from pathlib import Path
@@ -25,6 +27,9 @@ SCRIPTS = {
     for pattern in ("*.py", "scripts/*.py", "shared/scripts/*.py", "skills/**/scripts/*.py")
     for path in ROOT.glob(pattern)
 }
+
+SLOT_KEYS = json.loads((ROOT / "workspace.station.json").read_text(encoding="utf-8"))["slots"]
+INTERPRETER = re.compile(r"(?:python[\d.]*|py)\s")
 
 FENCE = re.compile(r"^[ \t]*```[^\n]*\n(.*?)^[ \t]*```", re.DOTALL | re.MULTILINE)
 SPAN = re.compile(r"`([^`]+)`")
@@ -49,9 +54,22 @@ def constant(node):
     return node.value if isinstance(node, ast.Constant) else None
 
 
+def constants(node, names):
+    """Danh sách giá trị của `choices`: viết tại chỗ hoặc là hằng ở đầu file."""
+    if isinstance(node, (ast.Tuple, ast.List)):
+        return [constant(item) for item in node.elts]
+    return names.get(getattr(node, "id", None))
+
+
 def interface(path):
     """Lệnh con và tham số mà một script khai."""
     subcommands, arguments = [], []
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    names = {
+        node.targets[0].id: constants(node.value, {})
+        for node in tree.body
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+    }
 
     def walk(node, loop_values, only):
         if isinstance(node, ast.For) and isinstance(node.iter, (ast.Tuple, ast.List)):
@@ -72,19 +90,31 @@ def interface(path):
                     "only": only,
                     "switch": keywords.get("action") in ("store_true", "store_false"),
                     "optional": keywords.get("nargs") in ("?", "*"),
+                    "many": keywords.get("nargs") in ("*", "+"),
+                    "choices": constants(
+                        next((item.value for item in node.keywords if item.arg == "choices"), None), names
+                    ),
                     "required": bool(keywords.get("required"))
                     or (not name.startswith("-") and keywords.get("nargs") not in ("?", "*")),
                 })
         for child in ast.iter_child_nodes(node):
             walk(child, loop_values, only)
 
-    walk(ast.parse(path.read_text(encoding="utf-8")), [], None)
+    walk(tree, [], None)
     return subcommands, arguments
+
+
+def unknown_value(value, choices):
+    """Chỗ thay (`<slug>`, `…`) thì chưa có giá trị để so."""
+    value = value.strip("\"'")
+    if choices is None or "<>" in value or value == "…" or value in choices:
+        return []
+    return [f"giá trị lạ {value}"]
 
 
 def argument_problems(script, rest):
     subcommands, arguments = interface(script)
-    tokens = re.sub(r"<[^<>]*>", "X", rest.split("`")[0]).split()
+    tokens = re.sub(r"<[^<>]*>", "<>", rest.split("`")[0]).split()
     command = None
     if subcommands:
         if not tokens or tokens[0] not in subcommands:
@@ -98,53 +128,81 @@ def argument_problems(script, rest):
         if not token.startswith("--"):
             positionals.append(token)
             continue
-        name, equals, _ = token.partition("=")
+        name, equals, value = token.partition("=")
         if name not in flags:
             problems.append(f"tham số lạ {name}")
         elif not flags[name]["switch"] and not equals:
             if tokens and not tokens[0].startswith("--"):
-                tokens.pop(0)
+                problems += unknown_value(tokens.pop(0), flags[name]["choices"])
             elif not flags[name]["optional"]:
                 problems.append(f"{name} thiếu giá trị")
                 continue
+        elif equals:
+            problems += unknown_value(value, flags[name]["choices"])
         given.add(name)
     problems += [f"thiếu {name}" for name, item in flags.items() if item["required"] and name not in given]
-    needed = [item["name"] for item in arguments if not item["name"].startswith("-") and item["required"]]
+    declared = [item for item in arguments if not item["name"].startswith("-")]
+    needed = [item["name"] for item in declared if item["required"]]
     problems += [f"thiếu tham số {name}" for name in needed[len(positionals):]]
+    if not any(item["many"] for item in declared):
+        problems += [f"thừa tham số {value}" for value in positionals[len(declared):]]
+    for item, value in zip(declared, positionals):
+        problems += unknown_value(value, item["choices"])
+    if script.name == "station_resolve.py" and command == "slot":
+        for value in positionals[:1]:
+            problems += unknown_value(value, SLOT_KEYS)
     return problems
 
 
+def calls_in(chunk):
+    """(khớp đường script, phần tham số) của từng chỗ gọi trong một đoạn."""
+    found = list(SCRIPT_REF.finditer(chunk))
+    for index, match in enumerate(found):
+        end = found[index + 1].start() if index + 1 < len(found) else len(chunk)
+        rest = chunk[match.end():end]
+        first = rest.split()[:1]
+        subcommand = match["path"].endswith("station_resolve.py") and first and first[0] in ("root", "slot", "init")
+        if match["python"] or subcommand or (first and first[0].startswith("--")):
+            yield match, rest
+
+
 def calls(text):
-    """(khớp đường script, phần tham số) của từng chỗ gọi."""
     for chunk in chunks(text):
-        found = list(SCRIPT_REF.finditer(chunk))
-        for index, match in enumerate(found):
-            end = found[index + 1].start() if index + 1 < len(found) else len(chunk)
-            rest = chunk[match.end():end]
-            first = rest.split()[:1]
-            subcommand = match["path"].endswith("station_resolve.py") and first and first[0] in ("root", "slot", "init")
-            if match["python"] or subcommand or (first and first[0].startswith("--")):
-                yield match, rest
+        yield from calls_in(chunk)
+
+
+def opens_wrong(chunk):
+    """Mở bằng trình thông dịch và có `*.py` nhưng không đúng dạng chạy được từ mọi thư mục."""
+    command = chunk.strip().removeprefix("$ ")
+    return bool(
+        INTERPRETER.match(command)
+        and re.search(r"\.py\b", command)
+        and not command.startswith(f'python "{PLACEHOLDER}')
+    )
 
 
 def problems_in(text, name="mẫu.md"):
     found = []
-    for match, rest in calls(text):
-        path = match["path"]
-        mention = f"{path} {' '.join(rest.split()[:1])}".strip()
-        reasons = []
-        if not (match["python"] and match["quote"] and path.startswith(PLACEHOLDER)):
-            reasons.append('thiếu python "<gốc_plugin>/…"')
-        if path.startswith(PLACEHOLDER):
-            script = ROOT / path[len(PLACEHOLDER):]
-        else:
-            script = SCRIPTS.get(Path(path).name, ROOT / path)
-        if script.is_file():
-            reasons += argument_problems(script, rest)
-        else:
-            reasons.append("script không tồn tại")
-        if reasons:
-            found.append(f"{name}: {mention} → {', '.join(reasons)}")
+    for chunk in chunks(text):
+        reported = len(found)
+        for match, rest in calls_in(chunk):
+            path = match["path"]
+            mention = f"{path} {' '.join(rest.split()[:1])}".strip()
+            reasons = []
+            if not (match["python"] and match["quote"] and path.startswith(PLACEHOLDER)):
+                reasons.append('thiếu python "<gốc_plugin>/…"')
+            if path.startswith(PLACEHOLDER):
+                script = ROOT / path[len(PLACEHOLDER):]
+            else:
+                script = SCRIPTS.get(Path(path).name, ROOT / path)
+            if script.is_file():
+                reasons += argument_problems(script, rest)
+            else:
+                reasons.append("script không tồn tại")
+            if reasons:
+                found.append(f"{name}: {mention} → {', '.join(reasons)}")
+        if opens_wrong(chunk) and len(found) == reported:
+            found.append(f'{name}: {chunk.strip()} → thiếu python "<gốc_plugin>/…"')
     return found
 
 
@@ -186,6 +244,15 @@ class ScannerProofTests(unittest.TestCase):
             'python "<gốc_plugin>/shared/scripts/editorial.py"': "thiếu tham số source",
             'python "<gốc_plugin>/scripts/station_resolve.py" slot': "thiếu tham số key",
             'python "<gốc_plugin>/studio.py"': "thiếu lệnh con",
+            "python -I shared/scripts/editorial.py bai.md": "thiếu python",
+            "python3.12 shared/scripts/editorial.py bai.md": "thiếu python",
+            "py -3 shared/scripts/editorial.py bai.md": "thiếu python",
+            "python '<gốc_plugin>/shared/scripts/editorial.py' bai.md": "thiếu python",
+            'python "${CLAUDE_PLUGIN_ROOT}/shared/scripts/editorial.py" bai.md': "thiếu python",
+            'python "<gốc_plugin>/scripts/station_resolve.py" slot khongco': "giá trị lạ khongco",
+            'python "<gốc_plugin>/shared/scripts/export_docx.py" a.md --delivery sai': "giá trị lạ sai",
+            'python "<gốc_plugin>/studio.py" install --host sai': "giá trị lạ sai",
+            'python "<gốc_plugin>/shared/scripts/editorial.py" a b': "thừa tham số b",
         }
         for command, reason in cases.items():
             for text in (f"Chạy `{command}`.", f"```bash\n{command}\n```\n"):

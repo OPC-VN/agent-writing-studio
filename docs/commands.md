@@ -19,7 +19,7 @@ Gõ theo dạng `/agent-writing-studio:<tên-lệnh>`. Số đầu tên chính l
 Hai lệnh cuối không mang số vì chúng **không thuộc trục nào**: `deliver-docx` là bàn giao thành phẩm,
 `list` là tra cứu.
 
-**`<gốc_plugin>`** là thư mục gốc của plugin: `${CLAUDE_PLUGIN_ROOT}` khi cài dạng plugin, còn lại là thư mục chứa `skills/` và `commands/` của xưởng. Thay bằng đường thật trước khi chạy.
+**`<gốc_plugin>`** là thư mục gốc của plugin: `${CLAUDE_PLUGIN_ROOT}` khi cài dạng plugin, còn lại là thư mục chứa `skills/` và `commands/` của xưởng. Thay bằng đường thật trước khi chạy. Đường nào có dấu cách thì bọc trong nháy kép.
 
 ## Luật của mọi lệnh: chỉ làm đúng bước của nó
 
