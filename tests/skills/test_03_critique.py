@@ -25,7 +25,6 @@ REQUIRED_REFERENCES = (
     "02-fallacies-13-vi.md",
     "03-blind-referee.md",
     "04-rubric-samples.md",
-    "05-project-feedback-integration.md",
     "06-source-check.md",
 )
 
@@ -296,22 +295,18 @@ class RubricReferenceTests(unittest.TestCase):
         self.assertIn("Chưa xác minh", text)
 
 
-class IntegrationReferenceTests(unittest.TestCase):
-    def test_integration_reference_covers_the_five_axes_of_project_feedback(self):
-        text = (REFERENCES / "05-project-feedback-integration.md").read_text(encoding="utf-8")
-        for axis in (
-            "Đáp ứng yêu cầu",
-            "Năng lực kỹ thuật",
-            "Tư duy phân tích",
-            "Trình bày",
-            "Hoàn thiện",
-        ):
-            self.assertIn(axis, text, f"Thiếu trục '{axis}' của project-feedback")
-
-    def test_integration_is_a_file_contract_not_an_import(self):
-        text = (REFERENCES / "05-project-feedback-integration.md").read_text(encoding="utf-8")
-        self.assertIn("không import", text)
-        self.assertIn("critique.json", text)
+class RemovedReferenceTests(unittest.TestCase):
+    def test_nothing_still_points_at_the_removed_integration_file(self):
+        removed = "05-project-feedback-integration"
+        self.assertFalse((REFERENCES / f"{removed}.md").exists())
+        paths = sorted(ROOT.glob("*.md"))
+        for folder in ("commands", "docs", "shared", "skills"):
+            paths += sorted((ROOT / folder).rglob("*.md"))
+        for path in paths:
+            if path.name == "CHANGELOG.md":
+                continue
+            with self.subTest(path=path.relative_to(ROOT).as_posix()):
+                self.assertNotIn(removed, path.read_text(encoding="utf-8"))
 
 
 class ScenarioTests(unittest.TestCase):

@@ -13,7 +13,8 @@ Chấm theo `§3`. Đọc [kiểm chứng và phiên bản](references/07-review
 
 1. **Nạp hồ sơ và barem.** Đọc `shared/genres/<genre>.md`, mục `§3`. Có barem thật của nhiệm vụ thì
    **barem của nhiệm vụ thắng hồ sơ**; ghi vào `rubric_source`.
-   Xem [barem mẫu](references/04-rubric-samples.md).
+   Xem [barem mẫu](references/04-rubric-samples.md). Không có hồ sơ đầy đủ thì theo `write_with`,
+   không khớp thể loại nào thì lấy hồ sơ gần nhất; ghi `limitations[]`.
 2. **Chấm mù, bốn bước, đúng thứ tự:** đọc trôi → chấm từng tiêu chí → chạy lăng kính → mở phong bì
    rồi viết `must_fix`. Không xem `draft.meta.json` và không nhận câu hỏi mớm trước khi chấm xong.
    Xem [chấm mù](references/03-blind-referee.md).
@@ -53,5 +54,4 @@ Chấm theo `§3`. Đọc [kiểm chứng và phiên bản](references/07-review
 
 ## Bàn giao
 
-`critique.json` là đầu vào của trục 4 khi người viết muốn sửa. Gọi làm trục chuyên môn để chấm bài
-học viên: xem [tích hợp](references/05-project-feedback-integration.md).
+`critique.json` là đầu vào của trục 4 khi người viết muốn sửa.

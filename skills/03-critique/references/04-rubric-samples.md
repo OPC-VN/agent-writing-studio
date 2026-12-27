@@ -152,3 +152,8 @@ với luận văn, khoá luận và đồ án, **hỏi phiếu chấm trước**
 
 Ai cập nhật file này: giữ nguyên cột "chưa xác minh". Một barem ghi sai số điểm còn nguy hiểm hơn
 không có barem, vì nó trông như đã kiểm.
+
+## Bài không khớp thể loại nào
+
+Đừng tạo hồ sơ thể loại mới giữa lúc đang chấm: thêm thể loại là một việc riêng, có ca kiểm riêng,
+không làm trong lúc một người đang chờ điểm.
