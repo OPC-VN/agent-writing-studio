@@ -528,6 +528,10 @@ class OutlineWordingAndGateTests(unittest.TestCase):
             with self.subTest(file=relative):
                 self.assertNotRegex(self.flat(relative), banned)
 
+    def test_the_skills_index_line_names_the_genre_depth(self):
+        self.assertIn("| `02-cowriter/` | Y2 | Dàn ý theo số tầng của thể loại → chờ bạn duyệt → viết văn xuôi, "
+                      "kèm bản tự khai câu nào máy viết. |", self.flat("skills/README.md"))
+
     def test_the_outline_reference_waits_for_the_last_layer(self):
         text = self.flat("skills/02-cowriter/references/01-three-layer-outline.md")
         self.assertTrue(text.startswith("# Outline theo số tầng của thể loại — duyệt xong tầng cuối mới được viết prose"))
