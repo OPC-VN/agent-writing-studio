@@ -353,6 +353,12 @@ class SentenceIndexLifecycleTests(unittest.TestCase):
         self.assertIn('**sau khi khoá phần chấm** mới chạy `python "<gốc_plugin>/shared/scripts/check_spans.py"', text)
         self.assertNotIn("Phase 5", text)
 
+    def test_later_steps_generate_a_missing_index_with_extract(self):
+        for relative in ("skills/04-humanizer/references/06-output-modes.md", "commands/04-humanize.md"):
+            with self.subTest(file=relative):
+                self.assertIn('skills/05-forensics/scripts/extract.py"', self.read(relative))
+
+
 class AntiTemplateReferenceTests(unittest.TestCase):
     """`anti_llm_defaults[]` phải được gom đủ, không được rơi mục nào."""
 

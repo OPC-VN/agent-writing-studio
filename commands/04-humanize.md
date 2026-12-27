@@ -23,7 +23,8 @@ Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot 
 vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. Từ thư mục ca:
 
 - văn bản cần sửa — `draft.md`, hoặc file người dùng chỉ định, hoặc đoạn dán thẳng;
-- `sentences.json` — để mỗi nhát sửa neo được vào `sentence_id`;
+- `sentences.json` — để mỗi nhát sửa neo được vào `sentence_id`; chưa có thì sinh bằng
+  `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <ca>`;
 - `critique.json` — nên có: `must_fix[]` nào có `owner: 04-humanizer` là việc của lượt này;
 - `draft.meta.json` — **ranh giới đạo đức**: trục 4 chỉ chạy trên bản thảo đã biết nguồn gốc. Trường
   `profile_used` khác `null` thì nạp hồ sơ giọng theo luật phân giải của
