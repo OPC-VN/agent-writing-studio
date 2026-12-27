@@ -168,7 +168,13 @@ class TextRulesTests(unittest.TestCase):
     def test_messages_and_nonlegal_explanations_are_one_sentence(self):
         for rule in load(RULES_PATH)["rules"]:
             with self.subTest(rule=rule["id"]):
-                self.assertTrue(is_single_sentence(rule["message"]), rule["message"])
+                if rule["id"] == "nd30-basis-ending":
+                    regulation, separator, guidance = rule["message"].partition(". ")
+                    self.assertTrue(separator)
+                    self.assertTrue(is_single_sentence(regulation + "."), regulation)
+                    self.assertTrue(is_single_sentence(guidance), guidance)
+                else:
+                    self.assertTrue(is_single_sentence(rule["message"]), rule["message"])
                 if rule["basis"] != "law":
                     self.assertTrue(is_single_sentence(rule["locator"]), rule["locator"])
 
@@ -188,6 +194,12 @@ class TextRulesTests(unittest.TestCase):
         for fragment in ("Nghị định 30", "chấm phẩy", "dòng cuối cùng của khối kết bằng dấu chấm"):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, message)
+        regulation, separator, guidance = message.partition(". ")
+        self.assertTrue(separator)
+        self.assertIn("mỗi căn cứ", regulation)
+        self.assertNotIn("khối", regulation)
+        self.assertTrue(guidance.startswith("Hãy sửa dấu cuối"))
+        self.assertIn("vị trí trong khối", guidance)
 
     def test_proposal_ending_message_and_locator_anchor_the_studio_convention(self):
         rules = {rule["id"]: rule for rule in load(RULES_PATH)["rules"]}

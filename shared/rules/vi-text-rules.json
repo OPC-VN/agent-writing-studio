@@ -249,7 +249,7 @@
       "basis": "law",
       "source": "nd30",
       "locator": "Phụ lục I, Phần I, Mục II, điểm a khoản 6",
-      "message": "Theo Nghị định 30, mỗi dòng trong khối căn cứ kết bằng dấu chấm phẩy và dòng cuối cùng của khối kết bằng dấu chấm, hãy sửa dấu cuối bị sai hoặc thiếu ở dòng này theo vị trí của nó.",
+      "message": "Theo Nghị định 30, mỗi căn cứ kết bằng dấu chấm phẩy, còn dòng cuối cùng trong phần căn cứ kết bằng dấu chấm. Hãy sửa dấu cuối theo vị trí trong khối, để các dòng trước kết bằng dấu chấm phẩy và dòng cuối cùng của khối kết bằng dấu chấm.",
       "checkable": true
     },
     {
