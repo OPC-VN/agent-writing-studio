@@ -269,15 +269,49 @@ _LEAD_CHARS = " \t#*->_\"'“”‘’()[]|•·"
 _SENTENCE_END = ".!?:;…"
 
 
-def _normalise_number(token):
-    """`1.000`, `1,000`, `1000` về cùng một dạng; giữ `/` của ngày tháng và giữ `%`.
+# Nhóm nghìn: đầu 1–3 chữ số khác 0, sau là các nhóm đúng ba chữ số, cùng một loại dấu.
+_GROUPED_RX = re.compile(r"[1-9]\d{0,2}(?:([.,])\d{3})(?:\1\d{3})*")
 
-    Đổi cách viết dấu phân cách là việc biên tập hợp lệ, không phải thêm số liệu.
+
+def _normalise_part(part):
+    """Dạng chuẩn của một số (đã bỏ `%`, đã tách `/`). Xét từ trên xuống, dạng nào khớp trước thì dùng."""
+    grouped = _GROUPED_RX.fullmatch(part)
+    if grouped:
+        # `1,000`: một nghìn hay một phẩy không? Một dấu phẩy thì giữ nguyên chuỗi, chỉ khớp chính nó.
+        if grouped.group(1) == "," and part.count(",") == 1:
+            return part
+        return re.sub(r"[.,]", "", part)
+    marks = re.findall(r"[.,]", part)
+    if not marks:
+        return part
+    whole, _, fraction = part.rpartition(marks[-1])
+    if len(marks) > 1:
+        # Chỉ là số khi phần trước là nhóm nghìn hợp lệ và dấu cuối khác loại: `1.234,5`, `1,234.5`.
+        head = _GROUPED_RX.fullmatch(whole)
+        if not head or head.group(1) == marks[-1]:
+            return part  # `20.11.2017`, `1.2.3`: không phải một số
+        whole = re.sub(r"[.,]", "", whole)
+    if marks[-1] == "," or len(marks) > 1:
+        # Một dấu chấm đơn thì giữ số 0 cuối: `1.10` có thể là ngày, phiên bản hay số mục, khác `1.1`.
+        fraction = fraction.rstrip("0")
+    return f"{whole}.{fraction}" if fraction else whole
+
+
+def _normalise_number(token):
+    """Hai cách viết của cùng một giá trị về cùng một dạng; giữ `%`, tách `/` thành từng phần.
+
+    Đổi cách viết dấu phân cách là việc biên tập hợp lệ, không phải thêm số liệu; đổi giá trị thì
+    phải báo. Không chắc thì thà báo thừa: `1,000` chỉ khớp chính nó, `0.50` khác `0.5`.
+
+    Giới hạn, phép so chỉ nhìn chữ số và dấu phân cách nên các ca sau VẪN IM: đổi dấu âm
+    (`-5` → `5`); đổi đơn vị hay chữ đi kèm (`1,5 tỷ` → `1,5 triệu`, `100k` → `100`); ngày viết
+    bằng chấm đổi sang phẩy (`1.5` → `1,5`); `1.500` theo lối Anh (một phẩy năm) đổi thành `1500`,
+    vì lối Việt đọc đó là một nghìn năm trăm. So theo tập số, nên `1,5` → `15` vẫn lọt nếu `15` đã
+    có ở chỗ khác trong bản trước.
     """
     token = token.rstrip(".,")
-    percent = token.endswith("%")
-    core = token.rstrip("%").replace(".", "").replace(",", "")
-    return core + ("%" if percent else "")
+    percent = "%" if token.endswith("%") else ""
+    return "/".join(_normalise_part(part) for part in token.rstrip("%").split("/")) + percent
 
 
 def number_tokens(text):
@@ -337,7 +371,9 @@ def check_new_tokens(text_before, text_after):
         warnings.append(
             "Bản sau có {} token SỐ không có ở bản trước: {}. Biên tập không sinh ra số liệu; "
             "mỗi token phải chỉ được chỗ tương ứng trong bản trước, chỉ không được thì đó là "
-            "fact thêm — đưa vào `facts_added` và dừng.".format(
+            "fact thêm — đưa vào `facts_added` và dừng. Số có thể vẫn nằm ở bản trước dưới cách viết khác: "
+            "`1,000` đọc được hai cách (một nghìn hoặc một phẩy không), còn `0.50` và `0.5` được coi là "
+            "khác nhau; giá trị không đổi thì cần người xác nhận rồi mới đi tiếp.".format(
                 len(found["numbers"]), ", ".join(found["numbers"])
             )
         )

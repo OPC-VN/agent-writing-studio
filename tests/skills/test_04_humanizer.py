@@ -855,6 +855,62 @@ class NewTokenTests(unittest.TestCase):
         after = "Trường có 1000 học sinh. Mỗi lớp có 0.5 suất ăn dự phòng."
         self.assertEqual(self.module.new_tokens(before, after)["numbers"], [])
 
+    def assert_number_pairs(self, pairs, warns):
+        for before, after in pairs:
+            with self.subTest(before=before, after=after):
+                found = self.module.new_tokens(f"Có {before} đơn vị.", f"Có {after} đơn vị.")
+                self.assertEqual(bool(found["numbers"]), warns, found["numbers"])
+
+    def test_a_changed_value_is_reported(self):
+        self.assert_number_pairs([
+            ("1,5", "15"), ("0,125", "125"), ("0.125", "125"), ("1,5%", "15%"), ("2,75", "275"),
+            ("1.000", "1,000"), ("1,000", "1.000"), ("1,000", "1000"), ("1,000", "1"), ("1,500", "1,5"),
+            ("1.500", "1,5"), ("1.234,5", "12345"), ("20.11.2017", "20112017"), ("5%", "5"),
+            ("1.10", "1.1"), ("2.10", "2.1"), ("3.0", "3"),
+        ], warns=True)
+
+    def test_only_the_spelling_of_a_number_changed(self):
+        self.assert_number_pairs([
+            ("1.000", "1000"), ("1,5", "1.5"), ("1,50", "1,5"), ("0,5", "0.5"), ("0,500", "0,5"),
+            ("1.234.567", "1234567"), ("1,234,567", "1.234.567"), ("1.234,5", "1,234.5"),
+            ("12/9", "12/9"), ("63,5%", "63.5%"),
+        ], warns=False)
+
+    def test_over_reporting_that_is_accepted_on_purpose(self):
+        """Giá trị không đổi mà vẫn báo: cái giá để không bỏ lọt `1.10` → `1.1`. Đừng «sửa»."""
+        self.assert_number_pairs([("0.50", "0.5"), ("1,50", "1.50")], warns=True)
+
+    def test_each_rule_of_the_normal_form(self):
+        same = (
+            ("1.000", "1000"), ("1.234.567", "1234567"), ("1,234,567", "1.234.567"),
+            ("1,5", "1.5"), ("1,50", "1.5"), ("0,1250", "0.125"), ("1.234,5", "1,234.5"),
+            ("1.234,5", "1,234.50"), ("1.000/2,50", "1000/2,5"), ("1.000%", "1000%"),
+        )
+        different = (
+            ("1,000", "1.000"), ("1,000", "1000"), ("1,000", "1"), ("1.10", "1.1"), ("3.0", "3"),
+            ("0,125", "125"), ("12/9", "129"),
+        )
+        normal = self.module._normalise_number
+        for left, right in same:
+            with self.subTest(same=(left, right)):
+                self.assertEqual(normal(left), normal(right))
+        for left, right in different:
+            with self.subTest(different=(left, right)):
+                self.assertNotEqual(normal(left), normal(right))
+        for not_a_number in ("20.11.2017", "1.2.3", "1,000,5", "12.34,5"):
+            with self.subTest(kept=not_a_number):
+                self.assertEqual(normal(not_a_number), not_a_number)
+
+    def test_an_ambiguous_number_warning_asks_for_a_human(self):
+        warnings = self.module.check_new_tokens("Có 1,000 đơn vị.", "Có 1.000 đơn vị.")
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("đưa vào `facts_added` và dừng", warnings[0])
+        self.assertTrue(warnings[0].endswith(
+            "Số có thể vẫn nằm ở bản trước dưới cách viết khác: `1,000` đọc được hai cách (một nghìn "
+            "hoặc một phẩy không), còn `0.50` và `0.5` được coi là khác nhau; giá trị không đổi thì cần "
+            "người xác nhận rồi mới đi tiếp."
+        ), warnings[0])
+
     def test_splitting_a_sentence_does_not_invent_a_name(self):
         """Tách câu đẩy một từ lên đầu câu; tiếng Việt viết hoa đầu câu nên đó không phải tên mới."""
         before = "Cô Hoa dạy lớp 6A và thầy Nam dạy lớp 6B trong học kỳ này."
