@@ -511,6 +511,11 @@ class FictionWordingTests(unittest.TestCase):
         self.assertNotIn("Ngoại lệ hư cấu", flat)
 
 
+THREE_LAYERS = re.compile(
+    r"(?i)(dàn ý|outline)(\s+đủ)?\W{0,4}(ba|3)[ -](tầng|lớp)|(ba|3)[ -](tầng|lớp)\W{0,4}(dàn ý|outline|→|->)"
+    r"|(?<!\d\d-)(three|3)[- ](layer|tier|level)s?\W{0,3}outline|outline in (three|3) (layers|tiers|levels)")
+
+
 class OutlineWordingAndGateTests(unittest.TestCase):
     """Số tầng theo thể loại ở mọi trang giới thiệu; cổng duyệt và câu tự suy giữ nguyên văn."""
 
@@ -521,12 +526,12 @@ class OutlineWordingAndGateTests(unittest.TestCase):
         paths = [ROOT / name for name in ("README.md", "README.vi.md", "GUIDE.md", "GUIDE.vi.md", "skills/README.md")]
         for pattern in ("docs/**/*.md", "docs/**/*.html", "commands/*.md", "skills/**/*.md"):
             paths += ROOT.glob(pattern)
-        banned = re.compile(r"(?i)(dàn ý|outline)\W{0,4}ba tầng|ba tầng\W{0,4}(dàn ý|outline|→|->)"
-                            r"|(?<!\d\d-)three[- ](layer|tier|level)s?\W{0,3}outline|outline in three (layers|tiers|levels)")
         for path in paths:
             relative = path.relative_to(ROOT).as_posix()
+            if relative.endswith("01-corpus-log.md"):
+                continue  # sổ ghi việc đã làm, giữ nguyên chữ cũ
             with self.subTest(file=relative):
-                self.assertNotRegex(self.flat(relative), banned)
+                self.assertNotRegex(self.flat(relative), THREE_LAYERS)
 
     def test_the_skills_index_line_names_the_genre_depth(self):
         self.assertIn("| `02-cowriter/` | Y2 | Dàn ý theo số tầng của thể loại → chờ bạn duyệt → viết văn xuôi, "
@@ -579,6 +584,40 @@ class OutlineWordingAndGateTests(unittest.TestCase):
                  "- mọi `answers[].source: inferred` đã được xác nhận;")):
             with self.subTest(file=relative, sentence=sentence[:50]):
                 self.assertIn(sentence, self.flat(relative))
+
+
+class OutlinePinsTests(unittest.TestCase):
+    def flat(self, relative):
+        return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+
+    def test_the_banned_wording_also_covers_its_variants(self):
+        for text in ("Dựng dàn ý đủ ba tầng", "dàn ý ba lớp", "Dàn ý 3 tầng → chờ duyệt", "3 tầng dàn ý",
+                     "a 3-layer outline"):
+            with self.subTest(text=text):
+                self.assertRegex(text, THREE_LAYERS)
+
+    def test_profile_paths_stay_relative_and_gaps_stay_gaps(self):
+        for relative, sentence in (
+                ("skills/01-context-architect/SKILL.md",
+                 "`writer_profile_ref` ghi slug hoặc đường tương đối (xem cầu nối), **không nhúng nội dung**"),
+                ("skills/01-context-architect/references/03-knowledge-bridge.md",
+                 "Đường **tương đối**, agent tự ghép"),
+                ("skills/01-context-architect/references/03-knowledge-bridge.md",
+                 "`null` = giọng mặc định thể loại. Không bao giờ ghi đường tuyệt đối."),
+                ("skills/02-cowriter/SKILL.md", "chỗ trống ở tầng cuối là chỗ trống thật"),
+                ("skills/02-cowriter/references/01-three-layer-outline.md",
+                 "- **Chỗ trống ở tầng ba là chỗ trống thật.** Không được lấp bằng prose."),
+                ("skills/01-context-architect/references/01-brief-interview.md",
+                 "`source` là `user` hoặc `document`, không hỏi lại. Còn lại hỏi **từng câu**, không gộp năm câu vào "
+                 "một tin nhắn")):
+            with self.subTest(file=relative, sentence=sentence):
+                self.assertIn(sentence, self.flat(relative))
+
+    def test_nothing_says_an_inferred_answer_needs_no_question(self):
+        for path in (ROOT / "skills/01-context-architect").rglob("*.md"):
+            with self.subTest(file=path.name):
+                self.assertNotRegex(" ".join(path.read_text(encoding="utf-8").split()),
+                                    r"(?i)tự suy[^.]{0,40}không (cần |phải )?hỏi")
 
 
 if __name__ == "__main__":
