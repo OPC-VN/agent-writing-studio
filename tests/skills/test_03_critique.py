@@ -324,6 +324,8 @@ class RubricReferenceTests(unittest.TestCase):
             "Có barem thật, đề IELTS/THPT, luận văn/khoá luận/đồ án mới mở "
             "[barem mẫu](references/04-rubric-samples.md).",
             "bật `fallacy_scan` thì đọc [ngụy biện](references/02-fallacies-13-vi.md).",
+            "Không xem `draft.meta.json`, `context.json` và không nhận câu hỏi mớm trước khi chấm xong. "
+            "[Chấm mù](references/03-blind-referee.md).",
         ):
             with self.subTest(sentence=sentence[:30]):
                 self.assertIn(sentence, flat)

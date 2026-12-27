@@ -33,6 +33,13 @@ CASES = (
     ("quý quỳ quỷ QUÝ Quỹ", 0, 0),
     ("khoảng hoạt hoài huyện khuỷu ngoáy Huỳnh", 0, 0),
     (unicodedata.normalize("NFD", "Ủy ban, hoạ sĩ"), 1, 1),
+    # Đủ năm dấu cho từng vần oa, oe, uy ở cả hai kiểu.
+    ("hòa hóa hỏa hõa họa", 5, 0),
+    ("hoà hoá hoả hoã hoạ", 0, 5),
+    ("hòe hóe hỏe hõe họe", 5, 0),
+    ("hoè hoé hoẻ hoẽ hoẹ", 0, 5),
+    ("tùy túy tủy lũy tụy", 5, 0),
+    ("tuỳ tuý tuỷ luỹ tuỵ", 0, 5),
 )
 
 

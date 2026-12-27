@@ -648,6 +648,21 @@ class NoRepeatQuestionTests(unittest.TestCase):
         self.assertNotRegex(text, r"3\s?[–-]\s?6 bài|Trên sáu bài")
 
 
+class TrimmedReferencePinTests(unittest.TestCase):
+    """Câu cấm và câu ngưỡng còn lại ở tài liệu kèm sau khi rút gọn."""
+
+    def test_the_sentences_stay_word_for_word(self):
+        for name, sentence in (
+            ("02-reader-testing.md",
+             "- **Không suy ra chân dung từ chính bài đang viết.** Suy ngược như vậy chỉ khẳng định lại bài."),
+            ("03-knowledge-bridge.md",
+             "1. **Đọc `context.json` một mình, không mở tài liệu gốc — có dùng được nội dung không?** Có nghĩa là "
+             "đã copy quá tay. Con trỏ phải *đòi* người đọc mở tài liệu gốc."),
+        ):
+            with self.subTest(name=name):
+                self.assertIn(sentence, " ".join((REFERENCES / name).read_text(encoding="utf-8").split()))
+
+
 class BanAndThresholdPinTests(unittest.TestCase):
     """Khuôn không chặn những ngưỡng và điều cấm này, chỉ còn chữ giữ: so nguyên câu."""
 

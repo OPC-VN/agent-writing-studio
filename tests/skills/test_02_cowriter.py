@@ -631,6 +631,15 @@ class BanSentencePinTests(unittest.TestCase):
         )
 
 
+class OutlineDepthSentencePinTests(unittest.TestCase):
+    def test_the_reference_says_how_many_layers_must_be_approved(self):
+        self.assertIn(
+            "Trục 2 đọc `outline_depth` và `outline_layers[]` ở `§2` của hồ sơ thể loại: `outline_depth` cho "
+            "biết phải duyệt xong bao nhiêu tầng, `outline_layers[]` cho biết mỗi tầng là gì.",
+            " ".join(reference_text("01-three-layer-outline.md").split()),
+        )
+
+
 class OutlinePinsTests(unittest.TestCase):
     def flat(self, relative):
         return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
