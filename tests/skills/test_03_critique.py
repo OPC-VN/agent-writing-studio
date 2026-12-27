@@ -293,6 +293,31 @@ class BlindRefereeTests(unittest.TestCase):
 
 
 class RubricReferenceTests(unittest.TestCase):
+    def test_the_inapplicable_criterion_law_sits_in_a_file_read_on_every_scoring(self):
+        # Liên kết nằm trong câu không có điều kiện («thì», «mới», «khi», «bật») là tệp đọc ở mọi lượt chấm.
+        every_time = [
+            name
+            for sentence in re.split(r"(?<=[.;])\s+", " ".join(skill_text().split()))
+            if not re.search(r"(?i)\b(thì|mới|khi|bật)\b", sentence)
+            for name in re.findall(r"\]\(references/([^)]+)\)", sentence)
+        ]
+        self.assertNotIn("04-rubric-samples.md", every_time)
+        law = ("Tiêu chí của hồ sơ dùng thay không áp được cho thể loại này (đề cương chưa có kết quả) thì không "
+               "đưa vào `criteria_scores[]`: không cho 0, không tự suy ra điểm; ghi tên tiêu chí và lý do vào "
+               "`limitations[]`.")
+        self.assertTrue(
+            any(law in " ".join((REFERENCES / name).read_text(encoding="utf-8").split()) for name in every_time),
+            f"luật không nằm ở tệp nào trong {every_time}",
+        )
+
+    def test_the_sample_tables_never_become_the_rubric_source(self):
+        text = " ".join((REFERENCES / "04-rubric-samples.md").read_text(encoding="utf-8").split())
+        self.assertIn("2. Không có barem thật → dùng `criteria[]` của §3, và `rubric_source` để trống — kể cả đề "
+                      "IELTS/THPT; các bảng dưới chỉ để đối chiếu, không ghi vào `rubric_source`.", text)
+
+    def test_the_skill_keeps_the_lens_count_law(self):
+        self.assertIn("chạy thừa/thiếu đều ghi `limitations[]`", " ".join(skill_text().split()))
+
     def test_skill_says_when_the_two_large_references_are_opened(self):
         flat = " ".join(skill_text().split())
         for sentence in (

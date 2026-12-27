@@ -10,7 +10,7 @@ Vận hành:
 
 1. Có barem thật → ghi nguyên văn nguồn vào `rubric_source` của `critique.json`, dựng `criteria[]`
    theo barem đó, và ghi vào `limitations[]` chỗ nào hồ sơ thể loại đòi mà barem không đòi.
-2. Không có barem thật → dùng `criteria[]` của §3, và `rubric_source` để trống.
+2. Không có barem thật → dùng `criteria[]` của §3, và `rubric_source` để trống — kể cả đề IELTS/THPT; các bảng dưới chỉ để đối chiếu, không ghi vào `rubric_source`.
 3. **Không bao giờ** trộn hai bên rồi im lặng. Người học có quyền biết mình bị chấm theo cái gì.
 
 Hệ quả thứ hai: **không được thêm tiêu chí sau khi đã thấy lỗi.** Tiêu chí chốt trước bước 2 của
@@ -66,7 +66,7 @@ trong 40 phút. Lấy **cách phân mức**, không lấy **mức**.
 nghiệp THPT. Từ chương trình 2018, phần Viết gồm một câu viết đoạn và một câu viết bài, tổng 6,0 điểm.
 
 Điều lấy được là **bộ tiêu chí thành phần**, ổn định qua nhiều năm và qua cả hai chương trình.
-**Cố ý không ghi điểm của từng tiêu chí**: số điểm chưa đọc được nguyên văn trong phiên soạn (xem
+**Cố ý không ghi điểm của từng tiêu chí**: số điểm chưa đọc được nguyên văn (xem
 mục *Chưa xác minh* cuối file). Ai cần số thì mở đáp án chính thức của đúng năm đang chấm rồi ghi
 vào `rubric_source`; đừng lấy số từ trí nhớ hay từ bài giải mẫu trên mạng.
 
@@ -153,6 +153,3 @@ Chưa đối chiếu nguồn gốc thì không xoá các dòng này và không t
 không làm trong lúc một người đang chờ điểm.
 
 Bài không khớp thể loại nào: dựa dữ liệu thì lấy `research`, dựa lập luận thì lấy `essay`.
-
-Tiêu chí của hồ sơ dùng thay không áp được cho thể loại này (đề cương chưa có kết quả) thì không đưa
-vào `criteria_scores[]`: không cho 0, không tự suy ra điểm; ghi tên tiêu chí và lý do vào `limitations[]`.

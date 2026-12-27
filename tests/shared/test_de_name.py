@@ -156,7 +156,7 @@ NARRATIVE_FREE_DIRS = ("skills/01-context-architect", "skills/02-cowriter", "ski
                        "skills/04-humanizer")
 HISTORY_NARRATIVE = re.compile(
     r"Phase \d|lượt vá|cổng cũ|\b[Cc]a 20\d\d-|plan\.md|lượt tìm trên|\(rà \d\d/\d\d/\d{4}\)"
-    r"|ca-mau-|đợt xây|ca thật ngày|nhật ký cổng", re.IGNORECASE
+    r"|ca-mau-|đợt xây|ca thật ngày|nhật ký cổng|phiên soạn", re.IGNORECASE
 )
 
 

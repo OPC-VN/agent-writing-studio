@@ -1059,6 +1059,40 @@ class NewTokenTests(unittest.TestCase):
             self.assertIn("Viện", output)
 
 
+class BanSentencePinTests(unittest.TestCase):
+    """Câu cấm và câu giới hạn chỉ còn chữ giữ: so nguyên câu."""
+
+    def assert_all(self, text, sentences):
+        text = " ".join(text.split())
+        for sentence in sentences:
+            with self.subTest(sentence=sentence[:40]):
+                self.assertIn(sentence, text)
+
+    def test_the_skill_bans(self):
+        self.assert_all(skill_text(), (
+            "- **Chỉ chạy khi biết nguồn gốc bài:** `draft.meta.json` của trục 2, hoặc người dùng tự khai; thiếu thì "
+            "dừng và hỏi.",
+            "- **Không đổi mức mạnh của khẳng định,** kể cả khi `must_fix` đòi hạ",
+        ))
+
+    def test_a_blocking_item_is_still_not_edited(self):
+        self.assert_all(reference_text("02-protected-zones.md"), ("1. **Không sửa.** Kể cả khi `blocking: true`.",))
+
+    def test_the_cliche_measurement_states_its_sample_size(self):
+        self.assert_all(reference_text("03-anti-overcorrection.md"), (
+            "§2 đã đo trên một cặp bài (một của người, một bị nghi vấn):",
+        ))
+
+    def test_the_number_check_states_what_it_cannot_see(self):
+        self.assert_all((ROOT / "skills/04-humanizer/scripts/polish_check.py").read_text(encoding="utf-8"), (
+            "Giới hạn, phép so chỉ nhìn chữ số và dấu phân cách nên các ca sau VẪN IM: đổi dấu âm (`-5` → `5`); đổi "
+            "đơn vị hay chữ đi kèm (`1,5 tỷ` → `1,5 triệu`, `100k` → `100`); ngày viết bằng chấm đổi sang phẩy "
+            "(`1.5` → `1,5`); `1.500` theo lối Anh (một phẩy năm) đổi thành `1500`, vì lối Việt đọc đó là một nghìn "
+            "năm trăm.",
+            "So theo tập số, nên `1,5` → `15` vẫn lọt nếu `15` đã có ở chỗ khác trong bản trước.",
+        ))
+
+
 class ScenarioTests(unittest.TestCase):
     def test_formal_human_scenario_protects_the_report_skeleton(self):
         self.assertTrue(SCENARIO.is_file(), "Thiếu kịch bản 04-human-formal-prose.md")

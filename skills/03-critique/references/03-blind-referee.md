@@ -47,6 +47,9 @@ biến ấn tượng thành điểm số.
 Chấm **riêng** từng tiêu chí. `critique.schema.json` cố ý không có điểm tổng: cộng gộp che mất
 chuyện văn trơn tru đang gánh cho lập luận yếu, đúng thứ repo này tồn tại để không làm.
 
+Tiêu chí của hồ sơ dùng thay không áp được cho thể loại này (đề cương chưa có kết quả) thì không đưa
+vào `criteria_scores[]`: không cho 0, không tự suy ra điểm; ghi tên tiêu chí và lý do vào `limitations[]`.
+
 ### Bước 3 — Chạy lăng kính
 
 Chạy đúng các `lenses[]` mà §3 bật, không hơn không kém, theo
