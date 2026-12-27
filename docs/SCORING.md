@@ -228,9 +228,9 @@ duy nhất quyết định "được phép nói gì"; phần II mô tả cách g
 | ≥300 human | — | — | Mới được tuyên bố kiểm chứng vùng FPR 1% (3/300) |
 
 Cách render: `S = 64/100 (khoảng 39–89, chưa hiệu chuẩn)` · `C = 13% câu hợp lệ (khoảng 3–23%)`.
-Precision của từng loại cờ (bao nhiêu cờ trên fixtures human là oan) đo được ngay từ bậc ≥10+10,
-và là con số quyết định ε — cờ nào precision <50% trên fixtures thì **hạ trọng số về một nửa** ở
-bản kế tiếp (quy trình sửa bảng: đo → sửa tài liệu này → tăng version `scoring.py`, không sửa nóng).
+Precision của từng loại cờ đo trên tập **có cả bài người và bài AI**; cờ nào dưới 50 % thì tắt hoặc chuyển vào hồ sơ thể loại ở
+bản kế tiếp (quy trình sửa bảng: đo → sửa tài liệu này → tăng version `scoring.py`, không sửa nóng). Số này đo được
+ngay từ bậc ≥10+10 và là con số quyết định ε.
 
 ---
 
@@ -284,7 +284,7 @@ Cùng một thang với §5, nhìn từ phía corpus:
 
 1. Chạy baseline chưa sửa.
 2. Chỉnh rule/trọng số chỉ trên dev.
-3. Tắt hoặc giảm rule có precision dưới 50% trên human.
+3. Rule có precision dưới 50 % (đo trên tập có cả bài người và bài AI) thì tắt hoặc chuyển vào hồ sơ thể loại.
 4. Đóng băng version rules.
 5. Chạy hidden test đúng một lần.
 6. Công bố cỡ mẫu, slices, FPR, recall, abstention và failure modes.

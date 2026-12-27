@@ -117,8 +117,8 @@ cho A1/A2/A4/A5/A6; A3 là `prompt_family` riêng (`bare-prompt`) — chia split
 
 ### 2.3 Điều kiện tiên quyết và thứ tự
 
-1. P0 `vi_segment` không nuốt câu + `sentence_id` ổn định xuyên chuỗi (nếu không, cột đúng/trượt/oan
-   không đối chiếu được — datum #1 đã phải map tay).
+1. Trước khi đo, kiểm `sentence_id` khớp giữa các bước bằng `shared/scripts/check_spans.py` (bộ tách câu nay không còn
+   nuốt câu); lệch thì cột đúng/trượt/oan không đối chiếu được.
 2. Khoá phiên bản `vi-ai-tells.json` + `counters.py` trước khi chạy A1–A6; 3 ứng viên tell ở §1.1 đưa
    vào dưới trạng thái `candidate`, **không** tạo finding.
 3. Chạy `ai` trước, `human` sau, cùng một tuần; ghi mỗi datum ngay sau khi chấm.

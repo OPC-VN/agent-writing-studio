@@ -199,6 +199,23 @@ class ReportingRuleTests(unittest.TestCase):
                                "không dùng để phán xét"):
                     self.assertIn(needle, text)
 
+    def test_precision_is_measured_on_mixed_authorship_and_handled_one_way(self):
+        skill = flat("skills/05-forensics/05d-calibration/SKILL.md")
+        scoring = flat("docs/SCORING.md")
+        self.assertIn("đo trên tập có cả bài người và bài AI) bị tắt hoặc chuyển vào profile thể loại", skill)
+        self.assertEqual(scoring.count("tắt hoặc chuyển vào hồ sơ thể loại"), 2)
+        self.assertEqual(len(re.findall(r"có cả bài người và bài AI", scoring)), 2)
+        for text in (skill, scoring):
+            self.assertNotRegex(text, r"(dưới 50 ?%|<50%) trên (bài người|human|fixtures)")
+            self.assertNotIn("hạ trọng số về một nửa", text)
+
+    def test_calibration_points_to_its_own_log_and_the_summary_script(self):
+        skill = flat("skills/05-forensics/05d-calibration/SKILL.md")
+        self.assertIn("[sổ corpus](references/01-corpus-log.md)", skill)
+        self.assertIn('python "<gốc_plugin>/shared/scripts/evaluate.py" <bản ghi>', skill)
+        log = flat("skills/05-forensics/05d-calibration/references/01-corpus-log.md")
+        self.assertIn("Trước khi đo, kiểm `sentence_id` khớp giữa các bước bằng `shared/scripts/check_spans.py`", log)
+
 
 if __name__ == "__main__":
     unittest.main()

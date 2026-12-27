@@ -25,10 +25,12 @@ Khi dùng trạm, lấy đường bộ mẫu bằng
 3. Chỉ chỉnh trên dev; test ẩn chạy một lần sau khi đóng băng.
 4. Đo FPR người thật, recall AI, precision từng finding, span overlap của mixed, abstention và độ ổn
    định qua ba lượt đọc.
-5. Rule có precision dưới 50% trên bài người bị tắt hoặc chuyển vào profile thể loại.
+5. Rule có precision dưới 50% (đo trên tập có cả bài người và bài AI) bị tắt hoặc chuyển vào profile thể loại.
 6. Chạy paraphrase, công cụ máy-làm-mượt, homoglyph, lỗi chính tả, đổi khoảng trắng và chèn đoạn người.
 7. Xuất số liệu kèm cỡ mẫu và khoảng; không công bố “X% chính xác” trần trụi.
 
+Ghi hoặc đối chiếu số đo: [sổ corpus](references/01-corpus-log.md), tổng hợp bằng
+`python "<gốc_plugin>/shared/scripts/evaluate.py" <bản ghi>`.
 Đọc [giao thức đánh giá](../../../docs/SCORING.md) và
 [chống báo oan](../references/03-false-positive-guard.md). Khi thêm ngôn ngữ, bắt buộc đọc
 [hướng dẫn hiệu chỉnh ngôn ngữ](../references/11-language-calibration.md).
