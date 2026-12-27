@@ -22,7 +22,8 @@ Chỉ để hỏi, không nói ai viết.
 ### `docProps/app.xml` — `extract.py` đã đọc sẵn vào `meta.json`
 
 Có `TotalTime` (Total Editing Time), `Words`, `Pages`, `Application`, `AppVersion`,
-`Company` (email và dãy số dài đã che một phần), `Template`.
+`Company` (chỉ che email và dãy số viết liền dạng thường gặp; tự soát và che nốt trước khi ghi
+`evidence.json`), `Template`.
 
 ---
 
@@ -95,4 +96,5 @@ Khung này bảo vệ cả hai phía — hãy trình bày theo hướng đó, kh
 ## Ký tự lạ
 
 Phần lớn đã bị bác bỏ cho tiếng Việt, xem `03-false-positive-guard.md` mục 6. Còn dùng được: **homoglyph
-Cyrillic** (`а е о р с х` trông y hệt Latin) — hiếm, có thì hỏi tác giả.
+Cyrillic** (`а е о р с х` trông y hệt Latin) — hiếm; ghi nhận, không tính điểm, không nói ai viết; chỉ hỏi tác giả
+ở `priority_check`, `verified_fabrication`.

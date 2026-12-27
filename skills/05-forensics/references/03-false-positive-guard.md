@@ -123,7 +123,7 @@ Cả ba đều không suy ra máy viết.
 > Trên văn đã đi qua chính studio này, `low_signal` ở chế độ mù là **kết quả kỳ vọng, không phải bằng
 > chứng**. Không lấy S/C mù của sản phẩm studio ra phán xét — dùng `audit`.
 
-Lý do: trục 2 tránh đúng danh mục mà trục 5 dùng để soi, nên danh mục ấy không thấy được văn của studio.
+Lý do: trục 2 tránh đúng danh mục mà trục 5 dùng để soi, nên danh mục ấy không thấy được văn của studio. Điểm thấp ở đây không phải dấu hiệu tác giả cố lách.
 Ở trạng thái 0 tell `calibrated`, trục 5 chỉ nhìn thấy **tell rẻ** (cụm đệm, kết lạc quan, bộ ba); những tật
 đắt — cụ-thể-giả-định thay cho cụ-thể-đã-sống, khuôn đối xứng lặp cả bài — cần đọc trọn bài mới thấy. Số đo
 của datum đầu tiên nằm ở `05d-calibration/references/01-corpus-log.md`.
@@ -145,7 +145,7 @@ Hệ quả cho người viết báo cáo:
 | Tín hiệu | Vì sao bỏ |
 |---|---|
 | **Tỷ lệ NFC/NFD Unicode** | Word **tự chuẩn hoá NFC khi lưu**. Mọi file `.docx` đều thuần NFC. Vô dụng. |
-| Ký tự ẩn (ZWSP, NBSP), em-dash | Đo trong ca thật: **0 lần** ở cả bài AI lẫn bài người. Tín hiệu tiếng Anh, không chuyển sang tiếng Việt. |
+| Ký tự ẩn (ZWSP, NBSP, narrow-NBSP, soft hyphen), em-dash, curly quotes | Đo trong ca thật: **0 lần** ở cả bài AI lẫn bài người. Tín hiệu tiếng Anh, không chuyển sang tiếng Việt. |
 | MATTR-100 đơn độc | Thực đo: 0,851 / 0,823 / 0,865 cho bài nghi vấn / người / AI — **không phân biệt được**. |
 | Danh sách cliché viết tay | Xem mục 2. |
 

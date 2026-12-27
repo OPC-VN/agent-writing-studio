@@ -42,7 +42,7 @@ tay của chính hệ dịch. Detector cuối cùng phát hiện *bản dịch*,
 
 Cột «Người» và «Bài nghi vấn» mỗi cột chỉ một bài; bài nghi vấn chưa rõ ai viết. Chưa đủ để nói mức nào là của máy.
 
-⚠️ `sourced_ratio` là thước dễ báo oan nhất: 93,9% đo trên một bài hội thảo, 0,0% trên mẫu tự tạo 8 câu,
+⚠️ `sourced_ratio` là thước dễ báo oan nhất: 93,9% đo trên một bài hội thảo, 0,0% trên mẫu tự tạo (chưa rõ cỡ mẫu),
 không phải corpus. Script cho một con số thừa nguồn từ tối đa 2 câu trước (`SOURCE_CARRY=2`, chọn tay từ
 **một** ca, cần fixture để hiệu chuẩn); câu bình luận số đã dẫn ở xa hơn vẫn bị tính là thiếu nguồn. Mỗi lần
 siết một quy tắc để chống một lỗi phải chạy lại trên **văn bản tốt** xem có báo oan chiều ngược không. Với
@@ -68,7 +68,7 @@ chỉ để hỏi; **G6 · File** *không tính điểm* — ghi nhận.
 ## Tín hiệu không dùng để buộc tội
 
 **Vị trí dấu thanh kiểu cũ/mới** (`hòa` vs `hoà`, `thúy` vs `thuý`): **Trạng thái: chưa kiểm chứng đủ.** Trong ca đã đo, tỷ lệ
-kiểu cũ/mới là 1/11, n=1. Chỉ ghi nhận, không tính điểm, không nói ai viết.
+kiểu cũ/mới là 1/11, n=1. Chỉ ghi nhận, không tính điểm, không nói ai viết. Số này chưa đo lại bằng cách đếm hiện tại.
 
 **Lỗi gõ dấu kiểu Telex** (*"biến thế"* ← *"biến thể"*): chỉ ghi nhận để hỏi, không tính điểm, không nói ai viết.
 

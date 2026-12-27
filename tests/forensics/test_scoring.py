@@ -273,8 +273,9 @@ class OneHeavyFlagRuleTests(unittest.TestCase):
             ("05b-scoring/SKILL.md",
              (f"cùng một đoạn có **≥{two} họ tín hiệu khác nhau**, hoặc **một họ lặp ≥{three} lượt** toàn bài",)),
             ("references/08-sentence-reading-protocol.md",
-             (f"| `FLAG` | ≥{two} họ dấu hiệu khác nhau trong cùng một đoạn, hoặc một họ lặp ≥{three} lượt toàn bài "
-              "| Ghi đủ: dấu hiệu · phản chứng · câu hỏi vấn đáp |",)),
+             (f"| `FLAG` | ≥{two} họ dấu hiệu khác nhau, khác bản chất, trong cùng một đoạn, hoặc một khuôn đặc hiệu "
+              f"lặp ≥{three} lượt toàn bài (ít nhất {words[three]} vị trí) | Ghi đủ: dấu hiệu · phản chứng · câu hỏi "
+              "vấn đáp |",)),
             ("references/09-agent-first-scoring.md",
              (f"trong cùng một đoạn có **≥{two} họ tín hiệu khác nhau**",
               f"**một họ lặp ≥{three} lượt** trên toàn bài")),

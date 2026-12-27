@@ -44,7 +44,7 @@ Câu 3 quan trọng nhất — nó là sản phẩm thật của giám định. 
 | `SKIP` | Không đủ chất liệu để nhận xét | Tiêu đề, câu dưới 8 âm tiết, mục lục, danh mục tham khảo |
 | `PLAIN` | Bình thường, không có gì đáng nói | Mặc định. **Phần lớn câu phải rơi vào đây** |
 | `NOTE` | Có một dấu hiệu, chưa đủ nặng | Ghi dấu hiệu + phản chứng |
-| `FLAG` | ≥2 họ dấu hiệu khác nhau trong cùng một đoạn, hoặc một họ lặp ≥3 lượt toàn bài | Ghi đủ: dấu hiệu · phản chứng · câu hỏi vấn đáp |
+| `FLAG` | ≥2 họ dấu hiệu khác nhau, khác bản chất, trong cùng một đoạn, hoặc một khuôn đặc hiệu lặp ≥3 lượt toàn bài (ít nhất ba vị trí) | Ghi đủ: dấu hiệu · phản chứng · câu hỏi vấn đáp |
 
 > ⚠️ **Kiểm tra sức khoẻ:** nếu bạn gán `NOTE`/`FLAG` cho quá **25%** số câu, bạn đang chấm sai —
 > hãy dừng lại và đọc `03-false-positive-guard.md` mục 2. Văn học thuật tiếng Việt vốn dĩ công thức;

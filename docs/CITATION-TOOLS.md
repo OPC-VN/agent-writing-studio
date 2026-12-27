@@ -10,7 +10,7 @@ Số liệu chép từ bản tháng 8/2026, chưa kiểm lại; đọc tài li�
 | [GROBID](https://grobid.readthedocs.io/en/latest/Grobid-docker/) `0.9.1-crf` | Apache-2.0 | Docker ~500MB · CPU · RAM 3GB. **Chọn `-crf` không phải `-full` (8GB)** — GPU qua container không hỗ trợ trên Windows |
 | Hallucinator | 🔴 AGPL-3.0 | 12+ nguồn nhưng AGPL — **không nhúng vào dịch vụ cho trường** |
 
-## Rate limit đã verify (2026)
+## Giới hạn gọi API (chép tháng 8/2026)
 
 | API | Giới hạn |
 |---|---|

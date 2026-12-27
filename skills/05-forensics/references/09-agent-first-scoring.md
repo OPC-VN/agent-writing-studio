@@ -90,7 +90,7 @@ không dùng tiêu chí tỷ lệ nguồn.
 | Thiếu trải nghiệm riêng: thể loại không cần / trung tính / bắt buộc cần | 0 / 2 / 5 |
 
 Áp trần 25. Một con số sai hoặc nguồn không tồn tại chỉ thành `verified_fabrication` sau khi con người
-tra tay; trong lượt agent chỉ ghi `cần kiểm chứng`.
+tra tay; trong lượt agent chỉ ghi `cần kiểm chứng`. `not_found` KHÔNG đồng nghĩa `bịa`.
 
 ### G4 · Chuẩn mực thể loại — tối đa 25
 

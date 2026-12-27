@@ -16,8 +16,8 @@
   `calibrated`" chỉ dùng để hiệu chuẩn, không dùng để phán xét.
 - Ba cột "đúng / trượt / oan" đếm ở mức **câu**, đối chiếu cờ của Y5 với `machine_written_spans[]`
   của `draft.meta.json` (đối với bài từ studio) hoặc với `spans[]` của manifest (đối với mixed).
-- `sentence_id` phải là ID của `sentences.json` **bản cuối** (sau Y4). Trước khi task P0 "sentence_id
-  ổn định xuyên chuỗi" xong, mọi ID trong sổ này là ID map bằng trích dẫn, ghi rõ ở cột ghi chú.
+- `sentence_id` phải là ID của `sentences.json` **bản cuối** (sau Y4). ID của datum đo khi bộ tách câu còn
+  bỏ câu ngắn là ID map bằng trích dẫn, ghi rõ ở cột ghi chú.
 
 ## 1. Datum
 
@@ -90,7 +90,7 @@ Mục tiêu của đợt tối thiểu **không phải** đo FPR (cần ≥ 30 b
 
 | # | Thể loại | Cấu hình | Mục đích so sánh |
 |---|---|---|---|
-| A1 | `essay` | Y1→Y2→Y3→**Y4** | = datum #1, chạy lại **sau** khi P0 `min_chars` + `sentence_id` xong → cột đối chiếu sạch |
+| A1 | `essay` | Y1→Y2→Y3→**Y4** | = datum #1, chạy lại bằng bộ tách câu hiện tại → cột đối chiếu sạch |
 | A2 | `essay` | Y1→Y2→Y3, **không Y4** | tách hiệu ứng Y4: Y4 có xoá tín hiệu Y5 không (datum #1 nghi ngờ ở F2) |
 | A3 | `essay` | Y2 **không** đọc `anti_llm_defaults` (prompt trần, cùng đề) | đối chứng "một danh sách, hai chiều": tell có bắt được máy khi máy không được cảnh báo không |
 | A4 | `research` (structure `phan_tich_chinh_sach`) | Y1→Y2→Y3→Y4 | thể loại có baseline NOMINAL/TEMPLATES rộng nhất → đo Y5 còn nhìn được gì |
@@ -113,8 +113,8 @@ cho A1/A2/A4/A5/A6; A3 là `prompt_family` riêng (`bare-prompt`) — chia split
 
 1. Trước khi đo, kiểm `sentence_id` khớp giữa các bước bằng `shared/scripts/check_spans.py` (bộ tách câu nay không còn
    nuốt câu); lệch thì cột đúng/trượt/oan không đối chiếu được.
-2. Khoá phiên bản `vi-ai-tells.json` + `counters.py` trước khi chạy A1–A6; 3 ứng viên tell ở §1.1 đưa
-   vào dưới trạng thái `candidate`, **không** tạo finding.
+2. Khoá phiên bản `vi-ai-tells.json` + `counters.py` trước khi chạy A1–A6; `T36`–`T38` (§1.1) còn
+   `candidate`, **không** tạo finding.
 3. Chạy `ai` trước, `human` sau, cùng một tuần; ghi mỗi datum ngay sau khi chấm.
 4. Kết quả kỳ vọng để ra quyết định, chỉ áp cho ứng viên ở đợt tối thiểu (n = 5): tell nào NOTE ≥ 2/5 bài máy **và** 0/5 bài người → ứng viên corpus
    thật (≥ 30 + 30 theo `docs/SCORING.md` §8); tell nào NOTE bài người → tắt hoặc chuyển vào

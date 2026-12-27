@@ -81,8 +81,10 @@ class TrimmedForensicsTests(unittest.TestCase):
     def test_the_router_says_when_to_open_the_signal_file_and_citation_documents(self):
         self.assert_kept(
             self.FOLDER + "SKILL.md",
-            "Ngoài `extract.py`, script là tùy chọn **sau** bản đọc mù: đếm lặp (`counters.py`, `report.py`).",
-            "Có thì mở: [số đếm](references/02-vietnamese-signals.md), [metadata](references/04-forensics-file.md), "
+            "Ngoài `extract.py`, script là tùy chọn **sau** bản đọc mù: đếm lặp (`counters.py`), tính lại điểm "
+            "(`05b`), dựng báo cáo (`report.py`).",
+            "Có số đếm, metadata hay nguồn cần tra, kể cả khi không chạy script, thì mở: "
+            "[số đếm](references/02-vietnamese-signals.md), [metadata](references/04-forensics-file.md), "
             "[nguồn cần tra](references/05-citation-verification.md).",
             "Số mâu thuẫn nhận định: đọc lại ngữ cảnh, hạ/rút finding; không lấy số đè nghĩa.",
         )
@@ -90,7 +92,7 @@ class TrimmedForensicsTests(unittest.TestCase):
     def test_the_group_caps_are_written_in_one_reference_only(self):
         folder = ROOT / self.FOLDER / "references"
         found = [path.name for path in sorted(folder.glob("*.md"))
-                 if re.search(r"(?m)^(\| \*\*G\d ·.*\| \d+ \||### G\d ·.*tối đa \d+)",
+                 if re.search(r"(?m)^(\| (?:\*\*)?G\d ·.*\| \d+ \||### G\d ·.*tối đa \d+)",
                               path.read_text(encoding="utf-8"))]
         self.assertEqual(found, ["09-agent-first-scoring.md"])
         self.assert_kept(
@@ -138,8 +140,10 @@ class TrimmedForensicsTests(unittest.TestCase):
         self.assert_kept(
             self.FOLDER + "references/04-forensics-file.md",
             "### `docProps/app.xml` — `extract.py` đã đọc sẵn vào `meta.json`",
-            "`Company` (email và dãy số dài đã che một phần), `Template`.",
-            "Còn dùng được: **homoglyph Cyrillic** (`а е о р с х` trông y hệt Latin) — hiếm, có thì hỏi tác giả.",
+            "`Company` (chỉ che email và dãy số viết liền dạng thường gặp; tự soát và che nốt trước khi ghi "
+            "`evidence.json`), `Template`.",
+            "Còn dùng được: **homoglyph Cyrillic** (`а е о р с х` trông y hệt Latin) — hiếm; ghi nhận, không tính "
+            "điểm, không nói ai viết; chỉ hỏi tác giả ở `priority_check`, `verified_fabrication`.",
         )
         self.assert_kept(
             "commands/05-audit.md",
@@ -201,6 +205,80 @@ class TrimmedForensicsTests(unittest.TestCase):
             "Khi thêm ngôn ngữ, bắt buộc đọc [hướng dẫn hiệu chỉnh ngôn ngữ]"
             "(../references/11-language-calibration.md).",
         )
+
+    def test_the_rules_against_wrongful_accusation_stay_word_for_word(self):
+        refs = self.FOLDER + "references/"
+        for relative, sentence in (
+            (refs + "09-agent-first-scoring.md", "`not_found` KHÔNG đồng nghĩa `bịa`."),
+            (refs + "04-forensics-file.md",
+             "> 🔴 **`TotalTime` thấp KHÔNG phải bằng chứng gian lận.** Nó bằng 0 hoặc gần 0 một cách "
+             "**hoàn toàn vô tội**"),
+            (refs + "03-false-positive-guard.md",
+             "`TotalTime` **thấp KHÔNG phải bằng chứng gian lận**"),
+            (refs + "03-false-positive-guard.md",
+             "**Kết luận vận hành:** mật độ cliché đo **THỂ LOẠI**, không đo nguồn gốc."),
+            (self.FOLDER + "05a-reading/SKILL.md", "mục `candidate` không bao giờ được tạo finding."),
+            (self.FOLDER + "05d-calibration/references/01-corpus-log.md",
+             "`T36`–`T38` (§1.1) còn `candidate`, **không** tạo finding."),
+            (self.FOLDER + "SKILL.md", "cho đúng bản giao. Không dùng kết quả để kết tội."),
+            (refs + "03-false-positive-guard.md", "→ **Đừng tin `confidence` do chính bạn tự khai.**"),
+            (refs + "03-false-positive-guard.md",
+             "→ Với bài tiếng Anh của học viên Việt Nam: **giảm mạnh trọng số mọi tín hiệu về \"độ trơn tru ngôn "
+             "ngữ\"**, và dựa nhiều hơn vào chuẩn mực thể loại + dẫn chứng."),
+            (self.FOLDER + "05b-scoring/SKILL.md",
+             "giảm tổng nếu chỉ G1/G2 kích hoạt vì đây là hai nhóm dễ báo oan nhất. Không cộng điểm ngoài bảng."),
+            (self.FOLDER + "05b-scoring/SKILL.md", "Chỉ G1/G2 kích hoạt: không được lên kết luận nặng."),
+            (refs + "09-agent-first-scoring.md",
+             "- Chỉ G1/G2 kích hoạt: không được kết luận nặng; đây là hai nhóm dễ báo oan nhất."),
+        ):
+            with self.subTest(path=relative, sentence=sentence[:40]):
+                self.assertIn(" ".join(sentence.split()), self.flat(relative).replace("> ", "")
+                              if not sentence.startswith(">") else self.flat(relative))
+
+    def test_hidden_characters_stay_on_the_rejected_list(self):
+        self.assert_kept(
+            self.FOLDER + "references/03-false-positive-guard.md",
+            "| Ký tự ẩn (ZWSP, NBSP, narrow-NBSP, soft hyphen), em-dash, curly quotes | Đo trong ca thật: "
+            "**0 lần** ở cả bài AI lẫn bài người. Tín hiệu tiếng Anh, không chuyển sang tiếng Việt. |",
+            "nên danh mục ấy không thấy được văn của studio. Điểm thấp ở đây không phải dấu hiệu tác giả cố lách.",
+        )
+
+    def test_old_numbers_say_how_far_they_go(self):
+        self.assert_kept(
+            self.FOLDER + "references/02-vietnamese-signals.md",
+            "không nói ai viết. Số này chưa đo lại bằng cách đếm hiện tại.",
+            "0,0% trên mẫu tự tạo (chưa rõ cỡ mẫu), không phải corpus.",
+            "⇒ **Không so MATTR đo bằng hai tokenizer khác nhau.**",
+        )
+
+    def test_both_api_limit_tables_are_pinned_row_by_row(self):
+        self.assert_kept(
+            "docs/CITATION-TOOLS.md",
+            "## Giới hạn gọi API (chép tháng 8/2026)",
+            "| [RefChecker](https://github.com/markrussinovich/refchecker) | MIT | `pip install academic-refchecker` · "
+            "có installer Windows · tra Semantic Scholar + OpenAlex + Crossref + DBLP + ACL · nhận PDF, fallback "
+            "GROBID |",
+            "| [GROBID](https://grobid.readthedocs.io/en/latest/Grobid-docker/) `0.9.1-crf` | Apache-2.0 | Docker "
+            "~500MB · CPU · RAM 3GB. **Chọn `-crf` không phải `-full` (8GB)** — GPU qua container không hỗ trợ trên "
+            "Windows |",
+            "| Hallucinator | 🔴 AGPL-3.0 | 12+ nguồn nhưng AGPL — **không nhúng vào dịch vụ cho trường** |",
+            "| **Crossref** | Đổi từ 01.12.2025: public **5 req/s** (bản ghi đơn), **1 req/s** (list). Polite pool "
+            "10/3 — vào bằng tham số `mailto=` |",
+            "| **OpenAlex** | **Bắt buộc API key từ 13.02.2026** (miễn phí, phải đăng ký) |",
+            "| **PubMed** | 3 req/s → **10 req/s** có key |",
+            "| **arXiv** | **1 request / 3 giây**, 1 connection |",
+            "| **Semantic Scholar** | ⚠️ Nguồn mâu thuẫn (1 RPS vs 5.000/5 phút) — **tự đo trước khi thiết kế nhịp "
+            "gọi** |",
+        )
+
+    def test_the_corpus_log_no_longer_waits_for_finished_work(self):
+        text = self.flat(self.FOLDER + "05d-calibration/references/01-corpus-log.md")
+        for stale in ("task P0", "P0 `min_chars`", "3 ứng viên tell ở §1.1 đưa vào"):
+            with self.subTest(stale=stale):
+                self.assertNotIn(stale, text)
+        for label in ("| A1 |", "| A2 |", "| A3 |", "| A4 |", "| A5 |", "| A6 *(nếu kịp)* |"):
+            with self.subTest(label=label):
+                self.assertIn(label, text)
 
 
 if __name__ == "__main__":
