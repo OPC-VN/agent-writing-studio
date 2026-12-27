@@ -417,6 +417,7 @@ class KeptAntiFalseAccusationTests(unittest.TestCase):
         ),
     }
     ROUTER_WORDS = (
+        "); không gọi trong lượt review thường.",
         "`05a-reading` — đọc mù (",
         "`05b-scoring` — chấm (",
         "`05c-reporting` — viết báo cáo (",

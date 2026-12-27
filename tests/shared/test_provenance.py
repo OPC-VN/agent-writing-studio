@@ -33,6 +33,11 @@ THIRD_PARTY_MARKS = (
     re.compile(r"(?i)(?:copyright\s*(?:\(c\)|©)?\s*\d{4}(?:\s*[-–]\s*\d{4})?|©\s*\d{4}(?:\s*[-–]\s*\d{4})?"
                r"|©(?!\s*\d{4}))\s*,?\s*(?!Nguyễn Quang Đức)\S"),
 )
+# Ô giấy phép khác MIT trong file dữ liệu: JSON ở bất kỳ đâu, hoặc dòng `license:` của YAML/CFF.
+OTHER_LICENSE = (
+    re.compile(r'"license"\s*:\s*(?!"MIT")\S'),
+    re.compile(r'(?m)^license:[ \t]*(?!"?MIT"?[ \t]*\r?$)\S'),
+)
 # Miễn dò dấu: nêu tên từng file, không miễn theo thư mục hay đuôi file.
 MARK_EXEMPT = {"LICENSE", "tests/shared/test_provenance.py"}
 # Giấy phép được phép và câu bắt buộc của nó. Tên khác, kể cả «MIT License», là đỏ.
@@ -79,6 +84,18 @@ def has_mark(path: Path) -> bool:
     return any(mark.search(text) for mark in THIRD_PARTY_MARKS)
 
 
+def other_license(root: Path, name) -> bool:
+    try:
+        text = (root / name).read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return False
+    if name == "provenance.json":  # `runtime_optional` kê giấy phép của thư viện không đi kèm
+        data = json.loads(text)
+        data.pop("runtime_optional", None)
+        text = json.dumps(data)
+    return any(mark.search(text) for mark in OTHER_LICENSE)
+
+
 def entry_errors(root: Path, item, notice):
     """Đã khai thì phải đủ, bất kể giấy phép."""
     path = root / item["path"]
@@ -120,6 +137,8 @@ def data_errors(root: Path):
             continue
         if Path(name).suffix not in (".md", ".py") and name not in own:
             errors.append(f"file dữ liệu chưa khai: {name}")
+        if name in own and Path(name).suffix not in (".md", ".py") and other_license(root, name):
+            errors.append(f"giấy phép khác MIT mà khai là của nhà: {name}")
         if name not in MARK_EXEMPT and has_mark(root / name):
             errors.append(f"có dấu của bên thứ ba mà chưa khai: {name}")
     return errors
@@ -273,6 +292,35 @@ class UndeclaredDataTests(unittest.TestCase):
                 write(self.root, name, {"entries": ["không ghi nguồn gì"]})
                 self.assert_error(f"file dữ liệu chưa khai: {name}")
                 (self.root / name).unlink()
+
+    def test_a_data_file_under_another_license_is_not_our_own(self):
+        """Giới hạn: tệp `.md`, `.py` chép ngoài chỉ ghi tên giấy phép khác (không có dòng bản quyền hay lời
+        cấp phép MIT) thì ca không nhận ra."""
+        for name, content in (
+            ("a.json", {"license": "CC-BY-4.0"}), ("b.json", {"meta": {"license": "Apache-2.0"}}),
+            ("c.json", {"license": "MIT License"}), ("d.json", {"license": {"name": "GPL-3.0"}}),
+            ("e.yaml", "license: CC-BY-SA-4.0\n"), ("f.cff", "title: x\nlicense: \"Apache-2.0\"\n"),
+        ):
+            with self.subTest(name=name):
+                write(self.root, name, content)
+                self.declare(own=("NOTICE", "LICENSE", "provenance.json", name))
+                self.assert_error(f"giấy phép khác MIT mà khai là của nhà: {name}")
+                (self.root / name).unlink()
+                self.declare()
+
+    def test_mit_and_the_library_list_are_not_flagged(self):
+        write(self.root, "a.json", {"license": "MIT"})
+        write(self.root, "b.cff", "license: MIT\n")
+        write(self.root, "provenance.json", {
+            "bundled": [], "runtime_optional": [{"name": "x", "license": "Apache-2.0"}],
+            "first_party_data": ["NOTICE", "LICENSE", "provenance.json", "a.json", "b.cff"]})
+        self.assertEqual(data_errors(self.root), [])
+
+    def test_the_library_list_exemption_covers_nothing_else(self):
+        write(self.root, "provenance.json", {
+            "bundled": [], "extra": {"license": "CC-BY-4.0"},
+            "first_party_data": ["NOTICE", "LICENSE", "provenance.json"]})
+        self.assert_error("giấy phép khác MIT mà khai là của nhà: provenance.json")
 
     def test_a_file_forced_past_gitignore_is_still_seen(self):
         write(self.root, ".gitignore", "kin/\n")

@@ -413,6 +413,18 @@ class SpellingReferenceTests(unittest.TestCase):
         self.assertIn("nói về **người gõ**", text)
 
 
+class KeptWordingTests(unittest.TestCase):
+    def test_skill_keeps_spelling_optional_and_self_installed(self):
+        self.assertIn("[Chính tả](references/05-spelling.md): tuỳ chọn, tự cài.", skill_text())
+
+    def test_vision_forbids_sprinkling(self):
+        self.assertIn(
+            "**Thuần Việt hóa:** Ưu tiên từ và nhịp câu của chính tác giả; không chêm thành ngữ để bài nghe giống "
+            "người viết.",
+            (ROOT / "docs/VISION.md").read_text(encoding="utf-8"),
+        )
+
+
 class ExcludedPatternTests(unittest.TestCase):
     """Lý do loại chỉ ở dữ liệu; tài liệu nêu tên năm mẫu và điều cấm, không chép lại bảng."""
 
