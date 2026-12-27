@@ -323,5 +323,31 @@ class ScenarioTests(unittest.TestCase):
         self.assertIn("không phải bằng chứng bài do máy viết", text)
 
 
+class SourceCheckScopeTests(unittest.TestCase):
+    def test_fiction_exception_follows_the_evidence_sentence(self):
+        text = " ".join(
+            (REFERENCES / "06-source-check.md").read_text(encoding="utf-8").split()
+        )
+        evidence = text.index("Đây là thứ đối chiếu được")
+        fiction = text.index("Ở thể loại hư cấu")
+        self.assertLess(evidence, fiction)
+        self.assertLess(fiction, text.index("Không được cấp tư liệu để đối chiếu"))
+
+    def test_user_documents_only_promise_provenance_when_there_is_a_declaration(self):
+        for name, marker in (
+            ("GUIDE.md", "provenance file beside it"),
+            ("ECOSYSTEM.md", "<tên>.provenance.json"),
+            ("README.vi.md", "sidecar provenance"),
+            ("README.vi.md", "Bản tự khai nguồn gốc được chép sang"),
+        ):
+            with self.subTest(name=name, marker=marker):
+                paragraphs = (ROOT / name).read_text(encoding="utf-8").split("\n")
+                at = next(i for i, line in enumerate(paragraphs) if marker in line)
+                near = paragraphs[at]
+                if not near.startswith("|"):
+                    near = " ".join(paragraphs[max(0, at - 1) : at + 2])
+                self.assertRegex(near, "khi có bản tự khai|when there is a self-declaration")
+
+
 if __name__ == "__main__":
     unittest.main()

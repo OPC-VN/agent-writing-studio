@@ -18,11 +18,11 @@ với luật *không gán nhận định cho nguồn* của trục 2
    - nói rõ tư liệu không có ý ấy;
    - `severity: high` nếu bài sẽ đăng công khai.
 
-   Ở thể loại hư cấu, nguồn do truyện dựng ra không phải finding; chỉ rà nguồn có thật. Chưa rõ thì hỏi
-   trong `limitations[]`.
-
    Đây là thứ đối chiếu được, nên nó là bằng chứng đủ theo luật *không có bằng chứng thì không có
    finding*.
+
+   Ở thể loại hư cấu, nguồn do truyện dựng ra không phải finding; chỉ rà nguồn có thật. Chưa rõ thì hỏi
+   trong `limitations[]`.
 4. Không được cấp tư liệu để đối chiếu thì **không suy đoán** — ghi vào `limitations[]`.
 
 ## Kết quả phải nói ra

@@ -335,7 +335,7 @@ is returned.
 > *"Giao bản docx của ca `bai-luan-ai` vào thư mục D:/bai-nop."*
 
 The default delivery is `.docx` in standard Vietnamese document format (Times New Roman 13, 1.5 spacing,
-margins 2/2/3/2 cm), written **exactly to the folder you name**, with the provenance file beside it.
+margins 2/2/3/2 cm), written **exactly to the folder you name**, with the provenance file beside it when there is a self-declaration.
 Needs `python-docx`; if missing, the agent prints the install command. Markdown tables are not yet
 converted to Word tables.
 

@@ -13,7 +13,7 @@ chung `<OPCOS_WORKSPACES>/_STUDIOS/agent-writing-studio` và nhận việc qua `
 | Chiều | Ai | Đưa vào / nhận về |
 |---|---|---|
 | Vào | người dùng, hoặc repo team cần chữ (truyền thông, đào tạo, chăm sóc khách hàng, bán hàng…) | đề bài, tư liệu, bài mẫu, hồ sơ giọng nếu có; thư mục dự án qua `--out <thư mục>` |
-| Ra | thư mục dự án được giao (`--out`) | bản `.docx` + `<tên>.provenance.json` (tự khai câu nào máy viết) + một dòng `DELIVERY` trong `PROJECT.md` (studio, ngày, file, sha256, mã phòng); không `--out` → `out/` của trạm |
+| Ra | thư mục dự án được giao (`--out`) | bản `.docx` + `<tên>.provenance.json` (tự khai câu nào máy viết; khi có bản tự khai) + một dòng `DELIVERY` trong `PROJECT.md` (studio, ngày, file, sha256, mã phòng); không `--out` → `out/` của trạm |
 | Ra (khi được nhờ) | người dùng | báo cáo phản biện theo barem (`critique.json`), báo cáo giám định (`report.md`) |
 | Hạ nguồn | studio slide, studio giọng đọc, studio video | nhận chữ đã biên tập làm đầu vào |
 
