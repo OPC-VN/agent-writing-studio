@@ -163,7 +163,7 @@ cả tử và mẫu số — bài học GLTR: đầu bảng toàn tiêu đề l�
 
 | Nhãn | w |
 |---|---|
-| `FLAG` (nhiều dấu hiệu hội tụ, có phản chứng) | 1,0 |
+| `FLAG` (≥2 họ dấu hiệu khác bản chất trong cùng một đoạn, hoặc một khuôn đặc hiệu lặp ≥3 lượt toàn bài; có phản chứng) | 1,0 |
 | `NOTE` (một dấu hiệu) | 0,4 |
 | `PLAIN` | 0 |
 

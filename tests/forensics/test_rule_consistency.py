@@ -437,6 +437,35 @@ class KeptAntiFalseAccusationTests(unittest.TestCase):
                 self.assertIn(sentence, text)
 
 
+class FlagNeedsAClusterTests(unittest.TestCase):
+    """Một dấu hiệu đơn không lên được `FLAG`, và mọi nơi nói ngưỡng bằng cùng con số."""
+
+    KEPT = {
+        "skills/05-forensics/references/09-agent-first-scoring.md": (
+            "| `FLAG` | 1,0 | ≥2 họ dấu hiệu khác bản chất trong cùng một đoạn, hoặc một khuôn đặc hiệu lặp ≥3 lượt toàn bài (ít nhất ba vị trí) |",
+            "một dấu hiệu đứng một mình dừng ở `NOTE`, hội tụ mới lên `FLAG`. Đủ cụm mới là điều kiện cần: `FLAG` còn đòi hai họ khác bản chất hoặc một khuôn đặc hiệu, theo `05a-reading`.",
+        ),
+        "skills/05-forensics/references/08-sentence-reading-protocol.md": (
+            "**Không có phản chứng thì không được ghi `FLAG`.**",
+        ),
+        "skills/05-forensics/05b-scoring/SKILL.md": (
+            "dùng khoảng rộng trong reference và ghi `chưa hiệu chỉnh`.",
+        ),
+        "docs/SCORING.md": (
+            "| `FLAG` (≥2 họ dấu hiệu khác bản chất trong cùng một đoạn, hoặc một khuôn đặc hiệu lặp ≥3 lượt toàn bài; có phản chứng) | 1,0 |",
+            'báo cáo phải in dòng *"chưa hiệu chuẩn — chưa có corpus mốc"* |',
+        ),
+        "README.vi.md": ("Trục 5 vẫn không kết luận ai viết.",),
+    }
+
+    def test_each_rule_is_still_stated(self):
+        for name, sentences in self.KEPT.items():
+            text = flat(name)
+            for sentence in sentences:
+                with self.subTest(path=name, sentence=sentence[:40]):
+                    self.assertIn(sentence, text)
+
+
 class CalibrationProfileTextTests(unittest.TestCase):
     def test_label_table_says_when_there_is_no_score(self):
         self.assertIn(

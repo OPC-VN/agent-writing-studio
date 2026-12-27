@@ -559,7 +559,8 @@ bất cứ con số nào** ở trên.
    đo trên bài có nguồn gốc biết trước) và 1 `needs_corpus` (chưa đủ cơ sở để viết cả ví dụ).
    Chưa dấu hiệu nào trong danh mục được hiệu chuẩn, nên danh mục chỉ dùng
    để **hạ** nghi vấn. Cờ nặng chỉ đặt khi dấu hiệu đứng thành cụm (từ hai họ trong một đoạn, hoặc một họ
-   lặp từ ba lượt), và mọi con số phải ghi «chưa hiệu chuẩn». `tests/fixtures/` hiện còn rỗng, và ngưỡng trong
+   lặp từ ba lượt), và mọi con số phải ghi «chưa hiệu chuẩn».
+   Trục 5 vẫn không kết luận ai viết. `tests/fixtures/` hiện còn rỗng, và ngưỡng trong
    `docs/SCORING.md` là **mốc tham chiếu với n rất nhỏ (1–3 văn bản)**, không phải phân vị của một
    cohort thật.
 

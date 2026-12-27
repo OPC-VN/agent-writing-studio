@@ -16,10 +16,10 @@ phần trích dẫn dài nguyên văn.
 |---|---:|---|
 | `PLAIN` | 0 | Không có dấu hiệu đáng kể |
 | `NOTE` | 0,4 | Một dấu hiệu, có thể giải thích vô tội |
-| `FLAG` | 1,0 | Ít nhất hai dấu hiệu khác bản chất hội tụ, hoặc một khuôn mạnh lặp có hệ thống |
+| `FLAG` | 1,0 | ≥2 họ dấu hiệu khác bản chất trong cùng một đoạn, hoặc một khuôn đặc hiệu lặp ≥3 lượt toàn bài (ít nhất ba vị trí) |
 
 `SKIP` không vào tử số hoặc mẫu số. Ranh giới `NOTE`/`FLAG` ở đây chính là **luật cụm** ở mục 1b:
-một dấu hiệu đứng một mình dừng ở `NOTE`, hội tụ mới lên `FLAG`.
+một dấu hiệu đứng một mình dừng ở `NOTE`, hội tụ mới lên `FLAG`. Đủ cụm mới là điều kiện cần: `FLAG` còn đòi hai họ khác bản chất hoặc một khuôn đặc hiệu, theo `05a-reading`.
 
 ## 1b. Luật cụm — điều kiện đứng trước mọi phép cộng G1/G2
 
