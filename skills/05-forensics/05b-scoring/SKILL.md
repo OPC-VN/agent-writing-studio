@@ -31,6 +31,8 @@ G3, G4 không chịu luật cụm. Lý do và chi tiết: mục 1b của bảng 
 
 ## Tính S
 
+Thể loại còn tạm: ghi 0 cho G4 và cho dòng thiếu trải nghiệm riêng của G3, theo [giao thức từng câu](../references/08-sentence-reading-protocol.md).
+
 Áp đúng [bảng điểm](../references/09-agent-first-scoring.md): G1 khuôn/cấu trúc,
 G2 độ rỗng/từ vựng, G3 dẫn chứng, G4 chuẩn thể loại. Qua cổng cụm trước, rồi áp trần từng nhóm và
 giảm tổng nếu chỉ G1/G2 kích hoạt vì đây là hai nhóm dễ báo oan nhất. Không cộng điểm ngoài bảng.

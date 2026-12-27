@@ -20,7 +20,7 @@ Lý do: số trung bình toàn bài che mất chỗ đổi giọng. Đọc từn
 
 Trước bước A, chép mọi mục `must_have` của thể loại. Thể loại lấy từ người dùng, hoặc nhờ lệnh chỉ in ô `genre`
 của `context.json`; không xem `writing_mode` và không mở `draft.meta.json` trước khi khoá bản đọc.
-Chưa rõ, lệnh lỗi hoặc thiếu ô `genre` thì không mở file và không dừng hỏi: chọn tạm thể loại theo tên tệp và tiêu đề, không đọc thân bài, ghi «thể loại tạm, chưa xác nhận» vào giới hạn của báo cáo rồi làm tiếp.
+Chưa rõ, lệnh lỗi hoặc thiếu ô `genre` thì không mở file và không dừng hỏi: chọn tạm thể loại theo tên tệp và tiêu đề, không đọc thân bài, ghi «thể loại tạm, chưa xác nhận» vào giới hạn của báo cáo rồi làm tiếp. Thể loại còn tạm thì ghi 0 cho G4 và cho dòng thiếu trải nghiệm riêng của G3, không gắn `NOTE`/`FLAG` vì thiếu mục `must_have`, và ghi vào giới hạn «chưa chấm chuẩn thể loại».
 Lệnh: `python -X utf8 -c "import json,sys; print(json.load(open(sys.argv[1], encoding='utf-8'))['genre'])" <ca>/context.json`
 
 ## Bước A — Đọc trôi toàn bài, KHÔNG chấm

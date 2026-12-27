@@ -241,6 +241,9 @@ class ModeRuleTests(unittest.TestCase):
         protocol = flat("skills/05-forensics/references/08-sentence-reading-protocol.md")
         for asking in ("chưa rõ thì hỏi", "cũng hỏi người dùng"):
             self.assertNotIn(asking, protocol)
+        self.assertIn("rồi làm tiếp. Thể loại còn tạm thì ghi 0 cho G4 và cho dòng thiếu trải nghiệm riêng của G3, không gắn `NOTE`/`FLAG` vì thiếu mục `must_have`, và ghi vào giới hạn «chưa chấm chuẩn thể loại».", protocol)
+        self.assertIn("Thể loại còn tạm: ghi 0 cho G4 và cho dòng thiếu trải nghiệm riêng của G3, theo [giao thức từng câu](../references/08-sentence-reading-protocol.md).",
+                      flat("skills/05-forensics/05b-scoring/SKILL.md"))
 
     def test_the_genre_command_prints_nothing_but_the_genre(self):
         protocol = flat("skills/05-forensics/references/08-sentence-reading-protocol.md")
