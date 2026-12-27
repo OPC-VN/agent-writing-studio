@@ -108,7 +108,8 @@ class SkillStructureTests(unittest.TestCase):
     def test_delivery_rows_say_when_a_sidecar_exists(self):
         root = SKILL.parents[2]
         for relative, row in (("README.vi.md", "`<tên>.docx` + sidecar khi có bản tự khai |"),
-                              ("docs/index.html", "<code>&lt;tên&gt;.docx</code> + sidecar khi có bản tự khai</td>")):
+                              ("docs/index.html", "<code>&lt;tên&gt;.docx</code> + sidecar khi có bản tự khai</td>"),
+                              ("docs/index.html", "<code>polish.diff.json</code> · sidecar khi có bản tự khai</td>")):
             with self.subTest(file=relative):
                 self.assertIn(row, (root / relative).read_text(encoding="utf-8"))
 
