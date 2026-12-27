@@ -304,7 +304,8 @@ agent-writing-studio/
 │  │  └─ commentary.md · thesis-proposal.md · internship-report.md
 │  │     · teaching-initiative.md                                           (partial, chỉ §5)
 │  ├─ rules/                          # ✅ vi-ai-tells.json · forensics-scoring-v3.json
-│  │                                  #    · forensic-rule-registry.json
+│  │                                  #    · forensic-rule-registry.json · vi-text-rules.json
+│  ├─ references/                     # ✅ vi-text-format.md (chọn chuẩn chữ, viết hoa, số và ngày)
 │  └─ writers/                        # ✅ CHỈ schema + README; dữ liệu ở station ngoài repo
 │     └─ README.md                    # cách dựng profile, luật riêng tư, hợp đồng station
 │

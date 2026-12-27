@@ -380,7 +380,8 @@ agent-writing-studio/
 ├─ shared/                      DỮ LIỆU DÙNG CHUNG — nhiều skill cùng đọc một nguồn
 │  ├─ genres/                     9 hồ sơ thể loại + _schema.md (hợp đồng hình dạng file)
 │  ├─ schemas/                    context · draft · critique · polish · provenance · review-manifest
-│  ├─ rules/                      quy tắc máy đọc được: 33 dấu hiệu tiếng Việt, bảng chấm điểm
+│  ├─ rules/                      quy tắc máy đọc được: 33 dấu hiệu tiếng Việt, bảng chấm điểm, quy cách chữ
+│  ├─ references/                 hướng dẫn chọn chuẩn chữ cho bài tiếng Việt
 │  ├─ scripts/                    script dùng lại: đo, đối chiếu, dựng hồ sơ, xuất docx, tìm trạm
 │  └─ writers/                    CHỈ schema + hướng dẫn; hồ sơ người thật ở kho tri thức hoặc station
 │

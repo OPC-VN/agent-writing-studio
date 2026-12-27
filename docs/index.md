@@ -18,6 +18,7 @@ voice, and review with provenance instead of a detector score.
 | [`SCORING.md`](SCORING.md) | The signal score S and coverage C of the forensic axis, thresholds and report template |
 | [`CITATION-TOOLS.md`](CITATION-TOOLS.md) | Citation-checking tools, their licences and API rate limits (copied from August 2026, not re-checked) |
 | [`GENRES.md`](GENRES.md) | How to write a new genre profile |
+| [`vi-text-format.md`](../shared/references/vi-text-format.md) | Which Vietnamese text standard applies to a piece, who must follow it, capitalisation, numbers and dates |
 | [`commands.md`](commands.md) | The seven single-step commands and their order |
 | [`samples/`](samples/README.md) | A synthetic sample case with the expected critique, checked offline by `doctor` |
 | [`VISION.md`](VISION.md) | The owner's original vision: a 5-stage × 5-genre matrix, written before any code |
