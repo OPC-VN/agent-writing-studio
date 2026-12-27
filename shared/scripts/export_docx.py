@@ -651,9 +651,9 @@ def main(argv=None):
             print(f"Sidecar provenance: {sidecar.resolve()}")
     else:
         print(
-            "⚠️  Không có sidecar provenance đi kèm. Bản giao của studio phải mang theo bản tự khai "
-            "nguồn gốc — chạy lại với `--provenance` khi bài đã qua trục 2 hoặc trục 4. Bài ngoài không có "
-            "`draft.meta.json` thì không tạo file này; hãy nói rõ bài đã qua biên tập máy."
+            "⚠️  Đây là bản xem trước, không có hồ sơ nguồn gốc đi kèm. Khi giao có kiểm, dùng `--review` và "
+            "`--provenance`; chỉ chế độ `full` đặt bản sao cạnh Word. Bài ngoài không có `draft.meta.json` "
+            "thì không tạo file này; hãy nói rõ bài đã qua biên tập máy."
         )
     return EXIT_OK
 
