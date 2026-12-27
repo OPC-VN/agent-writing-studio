@@ -37,7 +37,7 @@ Thiếu `context.json` hợp lệ hoặc còn `intent.unresolved[]` thì từ ch
   `outline_approved: false`, và bản đó không được nộp.
 - **Không đặt lại luận đề.** `thesis_one_sentence` không phản bác được thì trả về trục 1.
 - **Không bịa bằng chứng, số liệu, nguồn, trích dẫn — kể cả gán nhận định cho nguồn**
-  ([dẫn nguồn](references/05-source-attribution.md)). Ngoại lệ hư cấu do `§4` khai, không tự suy.
+  ([dẫn nguồn](references/05-source-attribution.md)). Riêng bước này hư cấu theo `§4` khai, không tự suy.
 - **Không tối ưu theo thước đo.** `counters.py` chỉ chỗ để nhìn, không ra điểm đỗ; không xem điểm
   trục 5 của bài đang viết.
 - **`genre_baseline` và bài mẫu của tác giả thắng danh sách khuôn.** Khung được dạy trong nhà

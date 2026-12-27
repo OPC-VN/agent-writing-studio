@@ -125,7 +125,7 @@ câu ngắn ngẫu nhiên cho "tự nhiên hơn" — đó là bơm burstiness gi
 
 ---
 
-## 4. Bài mẫu thắng mọi luật
+## 4. Hồ sơ `ready` thắng mọi luật
 
 `voice_priority: [writer_profile, genre_default]` ở `§4` mọi thể loại không phải trang trí.
 

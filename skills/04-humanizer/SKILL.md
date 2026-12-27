@@ -19,8 +19,8 @@ Không né máy chấm. Với `author-only` chỉ góp ý riêng.
 
 ## Quy trình
 
-0. **Nạp:** `§4` của `shared/genres/<genre>.md` (thiếu `§4`: `references/02` mục 2); writer profile hoặc bài mẫu nếu có (**bài mẫu
-   thắng**); cột `fix` của `shared/rules/vi-ai-tells.json` — họ kèm phản chứng,
+0. **Nạp:** `§4` của `shared/genres/<genre>.md` (thiếu `§4`: `references/02` mục 2); writer profile (`ready` thì **thắng**; 1–2 bài
+   mẫu chỉ gợi ý); cột `fix` của `shared/rules/vi-ai-tells.json` — họ kèm phản chứng,
    không phải từ cấm.
 1. **Nhận diện trọn bài** ([mục 0b](references/01-two-pass-process.md)) và
    [giữ nghĩa](references/07-meaning.md) trước khi sửa. Mỗi nhát ghi `sentence_id`, `meaning` vào

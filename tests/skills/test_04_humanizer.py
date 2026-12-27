@@ -190,7 +190,10 @@ class ProtectedZoneTests(unittest.TestCase):
         docs = [SKILL, ROOT / "shared/schemas/polish.schema.json", *sorted(REFERENCES.glob("*.md"))]
         for path in docs:
             with self.subTest(path=path.name):
-                self.assertNotIn("ngoại lệ hư cấu", path.read_text(encoding="utf-8").casefold())
+                joined = " ".join(path.read_text(encoding="utf-8").split())
+                self.assertNotIn("ngoại lệ hư cấu", joined.casefold())
+        self.assertIn("Luật áp cả cho truyện.", schema["description"])
+        self.assertIn("không thêm fact", " ".join(reference_text("01-two-pass-process.md").split()))
 
 
 class ExampleAndPointerTests(unittest.TestCase):
@@ -209,6 +212,32 @@ class ExampleAndPointerTests(unittest.TestCase):
         for before, after in examples:
             with self.subTest(after=after[:40]):
                 self.assertEqual(set(quantity.findall(after)) - set(quantity.findall(before)), set())
+
+    def test_the_examples_are_kept_word_for_word(self):
+        """So chữ số không thấy «ba phòng ban» hay một tên riêng chèn vào câu «Sau»; sửa ví dụ thì sửa ca."""
+        examples = []
+        for path in [SKILL, *sorted(REFERENCES.glob("*.md"))]:
+            examples += re.findall(
+                r'\*\*Trước:\*\*\s*"(.*?)".*?\*\*Sau:\*\*\s*"(.*?)"',
+                " ".join(re.sub(r"\n>\s?", " ", path.read_text(encoding="utf-8")).split()),
+            )
+        self.assertEqual([(
+            "Việc nhà trường đưa phần mềm vào duyệt đơn nghỉ học từ tháng 3/2026 đóng vai trò quan trọng, "
+            "giúp thời gian duyệt một đơn giảm từ hai ngày xuống nửa ngày.",
+            "Từ tháng 3/2026, nhà trường duyệt đơn nghỉ học bằng phần mềm. Nhờ đó, thời gian duyệt một đơn "
+            "giảm từ hai ngày xuống nửa ngày.",
+        )], examples)
+
+    def test_the_new_number_warning_keeps_its_old_instruction(self):
+        warning = load_polish_check().check_new_tokens("Họp ngày 12/9.", "Họp ngày 30/9.")[0]
+        self.assertIn("mỗi token phải chỉ được chỗ tương ứng trong bản trước, chỉ không được thì đó là fact thêm",
+                      warning)
+
+    def test_only_a_ready_profile_wins_where_the_skill_loads_it(self):
+        flat = " ".join(skill_text().split())
+        self.assertIn("writer profile (`ready` thì **thắng**; 1–2 bài mẫu chỉ gợi ý);", flat)
+        self.assertNotIn("bài mẫu thắng", flat)
+        self.assertIn("## 4. Hồ sơ `ready` thắng mọi luật", reference_text("01-two-pass-process.md"))
 
     def test_shipped_files_point_at_no_missing_results_folder(self):
         """`docs/results/` không nằm trong repo; chỉ `vi-ai-tells.json` được ghi nó làm mã nguồn gốc."""

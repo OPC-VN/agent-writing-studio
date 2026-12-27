@@ -504,6 +504,13 @@ class OutlineDepthFollowsTheGenreTests(unittest.TestCase):
         self.assertIn("(`review_limit` của `review-manifest.json`)", text)
 
 
+class FictionWordingTests(unittest.TestCase):
+    def test_only_this_step_may_invent_and_only_where_the_genre_says(self):
+        flat = " ".join(skill_text().split())
+        self.assertIn("Riêng bước này hư cấu theo `§4` khai, không tự suy.", flat)
+        self.assertNotIn("Ngoại lệ hư cấu", flat)
+
+
 class OutlineWordingAndGateTests(unittest.TestCase):
     """Số tầng theo thể loại ở mọi trang giới thiệu; cổng duyệt và câu tự suy giữ nguyên văn."""
 
