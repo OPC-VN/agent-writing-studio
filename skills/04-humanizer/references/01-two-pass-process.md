@@ -120,7 +120,7 @@ Lượt hai chỉ làm ba việc:
 Không gộp/tách đoạn ở lượt hai. Đổi cấu trúc hai lần liên tiếp là dấu hiệu người sửa đang mò, và
 `polish.diff.json` sẽ không đọc được nữa.
 
-Chạy `scripts/polish_check.py` sau lượt hai. Script là cổng 0-token: nó đếm trước/sau và cảnh báo,
+Sau lượt hai, ghi `polish.diff.json` rồi chạy cổng ở bước 5 của `SKILL.md`. Cổng đó là script 0-token: nó đếm trước/sau và cảnh báo,
 **nó không quyết định bản nào tốt hơn**. Cảnh báo CV độ dài câu tăng vọt nghĩa là bản sửa đang chèn
 câu ngắn ngẫu nhiên cho "tự nhiên hơn" — đó là bơm burstiness giả, phải hoàn tác.
 
