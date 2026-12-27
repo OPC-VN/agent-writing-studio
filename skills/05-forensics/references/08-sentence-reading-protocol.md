@@ -104,7 +104,7 @@ Dấu vết lắp ráp hay gặp (chỉ để hỏi):
 
 ## Bước D — Đối chiếu với thể loại
 
-Hỏi: **thể loại này bắt buộc phải có gì?** Rồi kiểm bài có không.
+Mở danh sách đã đăng ký, kiểm từng mục bài có không.
 
 Ví dụ đã đo: bài dự thi *"bảo vệ nền tảng tư tưởng của Đảng"* mà thân bài gần như không trích
 Mác – Lênin – Hồ Chí Minh – Văn kiện là thiếu một yêu cầu của thể loại.
@@ -113,8 +113,8 @@ Mác – Lênin – Hồ Chí Minh – Văn kiện là thiếu một yêu cầu 
 hoặc chưa từng dự thi loại này cũng thiếu đúng thứ đó. Nhãn đúng cho phát hiện này là
 **"cần hỏi chuyên môn"**, không phải "do AI viết".
 
-Và bảng "thể loại bắt buộc có gì" trong `01-rubric` mới chỉ chuẩn hoá từ **một** thể loại.
-Với thể loại khác, hãy tự xây kỳ vọng trước khi chấm, và ghi rõ bạn đã giả định gì.
+Chỉ đối chiếu với các mục `must_have` đã chép trước khi đọc; không thêm mục. Không có hồ sơ thể loại thì
+ghi giới hạn, không chấm G4.
 
 ---
 
@@ -126,6 +126,7 @@ Script **không phải nhánh chấm điểm song song**. Nó có đúng hai vi�
    script đếm ra con số chính xác.
    Số không khớp thì đọc lại ngữ cảnh rồi hạ hoặc rút nhận định. Script chỉ biết
    vài khuôn có sẵn: nó không đo được thì chưa nói lên bạn sai.
+   Nhận định về số lần mà script không đo được thì liệt kê từng vị trí; không liệt kê được thì rút.
 2. **Chỉ ra chỗ bạn bỏ sót** — thứ nằm ngoài văn bản: metadata file, `TotalTime` chuẩn hoá,
    dấu vết đánh số, con số không nguồn ở những đoạn bạn đọc lướt.
 

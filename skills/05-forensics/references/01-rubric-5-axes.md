@@ -58,19 +58,10 @@ Kèm theo: ẩn dụ "kho" lặp lại (*"dữ liệu là dầu mỏ mới"*, *"
 
 **Trung dung:** không dám có quan điểm sắc bén; giải pháp luôn là *"cần cân bằng"*, *"cần kết hợp hài hoà"*.
 
-**Chuẩn mực thể loại — TÍN HIỆU MẠNH NHẤT VÀ HAY BỊ BỎ SÓT NHẤT.**
-Mỗi thể loại có những thứ **bắt buộc phải có** mà người trong nghề biết còn LLM thì không:
-
-| Thể loại | Thứ bắt buộc mà LLM hay thiếu |
-|---|---|
-| Bài chính luận bảo vệ nền tảng tư tưởng | Trích Mác – Lênin – Hồ Chí Minh – Văn kiện Đại hội **trong thân bài** |
-| Đề cương nghiên cứu sinh | Khoảng trống nghiên cứu nêu đích danh tác giả đi trước |
-| Báo cáo thực tập | Tên đơn vị, tên người hướng dẫn, mốc thời gian cụ thể |
-| Sáng kiến kinh nghiệm | Số liệu lớp/trường mình, so sánh trước–sau |
+**Chuẩn mực thể loại — HAY BỊ BỎ SÓT NHẤT.**
+Dùng đúng các mục `must_have` đã đăng ký ở §5 hồ sơ thể loại.
 
 **Thực đo:** bài chính luận do người viết đăng Tạp chí Cộng sản = **15 lượt** trích kinh điển. Bài nghi vấn cùng thể loại = **2 lượt**, và cả 2 nằm ở danh mục tham khảo chứ không trong thân bài. Thiếu mục này nói về mức am hiểu thể loại, không nói về nguồn gốc: người viết yếu hoặc vội cũng thiếu.
-
-→ **Luôn hỏi: thể loại này bắt buộc phải có gì? Bài có không?**
 
 ---
 

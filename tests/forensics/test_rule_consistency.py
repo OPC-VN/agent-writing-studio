@@ -120,6 +120,52 @@ class RegistrationAndScoreTableTests(unittest.TestCase):
         rules = flat("shared/rules/forensics-scoring-v3.json")
         self.assertIn('"schema_version": "3.1"', rules)
 
+    def test_both_documents_carry_the_same_genre_score_table(self):
+        expected = ["| Tình trạng | Điểm |",
+                    "| Đủ mọi mục | 0 |",
+                    "| Thiếu ≥1 mục `minor`, đủ mọi mục `core` | 8 |",
+                    "| Thiếu 1 mục `core` | 18 |",
+                    "| Thiếu ≥2 mục, trong đó có `core` | 25 |"]
+        for relative in (self.SCORING, self.REFERENCE):
+            text = (ROOT / relative).read_text(encoding="utf-8")
+            section = text.split("### G4 ·", 1)[1].split("Bảng điểm 3.1", 1)[0]
+            rows = [row.replace("**", "").replace(" mục trong đó", " mục, trong đó")
+                    for row in section.splitlines() if row.startswith("|") and not row.startswith("|---")]
+            with self.subTest(file=relative):
+                self.assertEqual(expected, rows)
+                self.assertNotIn("sau khi đọc bài", text)
+
+    def test_costly_actions_never_move_to_the_headline_score(self):
+        for relative, sentence in (
+                (self.SCORING, "Hành động **đắt hoặc không đảo ngược được** (lưu hồ sơ nghi vấn, báo hội đồng, ghi vào "
+                               "học bạ) → theo **CẬN DƯỚI của khoảng bất định**. Khoảng [39–89] thì được mời trao đổi "
+                               "(danh nghĩa 64 🔴) nhưng **không được lưu hồ sơ** (cận dưới 39 < 60)."),
+                (self.REFERENCE, "Việc đắt hoặc không đảo ngược được (lưu hồ sơ nghi vấn, báo hội đồng, ghi vào học bạ) "
+                                 "theo **cận dưới của khoảng**, không theo S danh nghĩa: khoảng 39–89 thì **không được "
+                                 "lưu hồ sơ**")):
+            with self.subTest(file=relative):
+                self.assertIn(sentence, flat(relative))
+
+    def test_genre_matching_uses_only_the_registered_list(self):
+        protocol = flat("skills/05-forensics/references/08-sentence-reading-protocol.md")
+        for sentence in ("Mở danh sách đã đăng ký, kiểm từng mục bài có không.",
+                         "Chỉ đối chiếu với các mục `must_have` đã chép trước khi đọc; không thêm mục. Không có hồ sơ "
+                         "thể loại thì ghi giới hạn, không chấm G4.",
+                         "Nhận định về số lần mà script không đo được thì liệt kê từng vị trí; không liệt kê được thì rút."):
+            with self.subTest(sentence=sentence):
+                self.assertIn(sentence, protocol)
+        self.assertNotIn("hãy tự xây kỳ vọng", protocol)
+        rubric = flat("skills/05-forensics/references/01-rubric-5-axes.md")
+        self.assertIn("Dùng đúng các mục `must_have` đã đăng ký ở §5 hồ sơ thể loại.", rubric)
+        for phrase in ("TÍN HIỆU MẠNH NHẤT VÀ", "LLM hay thiếu", "còn LLM thì không", "thể loại này bắt buộc phải có gì? Bài"):
+            with self.subTest(phrase=phrase):
+                self.assertNotIn(phrase, rubric)
+        example = ("- `minor` · Có liên hệ thực tiễn ở địa phương, ngành hoặc cơ quan của tác giả với số liệu cụ thể.")
+        self.assertIn(example, flat(self.SCORING))
+        self.assertIn("Có liên hệ thực tiễn ở địa phương, ngành hoặc cơ quan của tác giả với số liệu cụ thể",
+                      flat("shared/genres/commentary.md"))
+        self.assertNotIn("liên hệ chủ trương/chính sách cụ thể", flat(self.SCORING))
+
     def test_no_text_limits_the_registered_requirements_to_two_to_four(self):
         paths = [path for pattern in ("skills/**/*.md", "docs/**/*.md", "docs/**/*.html", "shared/genres/*.md")
                  for path in ROOT.glob(pattern)]

@@ -108,7 +108,7 @@ Ví dụ đã có thực đo — `commentary.md` §5:
 - `core` · Trích kinh điển (Mác–Lênin–HCM–Văn kiện) **trong thân bài**: đo `counters.G4.canonical_citations`
   sau khi loại phần danh mục tham khảo. Mốc: người viết chuyên nghiệp 15 lượt ≈ 3,8/1000 âm tiết;
   ngưỡng "thiếu" = <0,25/1000 trong thân bài.
-- `minor` · Có liên hệ chủ trương/chính sách cụ thể (số hiệu văn bản): `counters.G3.legal_ids` ≥2.
+- `minor` · Có liên hệ thực tiễn ở địa phương, ngành hoặc cơ quan của tác giả với số liệu cụ thể.
 
 ⚠️ G4 đo **mức am hiểu thể loại**, không đo nguồn gốc — người viết yếu/viết vội cũng thiếu đúng thứ đó
 (`references/08` bước D). Vì vậy G4 cao bắt buộc sinh **câu hỏi vấn đáp chuyên môn** trong báo cáo,
