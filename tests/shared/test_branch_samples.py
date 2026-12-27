@@ -78,5 +78,14 @@ class AuthorOnlyDraftTests(unittest.TestCase):
         self.assertEqual(errors("draft", samples.DRAFT_SAMPLE), [])
 
 
+class NovelSourceCheckTests(unittest.TestCase):
+    def test_source_check_finding_is_recordable(self):
+        sample = branch("critique-novel-source-check.json")
+        self.assertEqual(errors("critique", sample), [])
+        finding = sample["findings"][0]
+        self.assertEqual((finding["lens"], finding["severity"]), ("source_check", "high"))
+        self.assertIn("source_check", sample["lenses_run"])
+
+
 if __name__ == "__main__":
     unittest.main()

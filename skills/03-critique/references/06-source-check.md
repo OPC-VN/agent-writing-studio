@@ -11,11 +11,12 @@ với luật *không gán nhận định cho nguồn* của trục 2
 
 1. Liệt kê **mọi** câu gán cho một nguồn: "Theo X…", "X cho biết…", mọi ngoặc kép có chủ thể.
 2. Đối chiếu từng câu với tư liệu bài dựa vào.
-3. Câu nào không tìm thấy trong tư liệu → một `finding` riêng:
+3. Câu nào không tìm thấy trong tư liệu → một `finding` riêng, `lens` ghi `claim_check` nếu thể loại bật, không
+   thì ghi `source_check` và thêm vào `lenses_run[]`:
    - **trích nguyên văn câu đó**;
    - nêu đích danh nguồn bị gán;
    - nói rõ tư liệu không có ý ấy;
-   - xếp **mức thiệt hại cao nhất** nếu bài sẽ đăng công khai.
+   - `severity: high` nếu bài sẽ đăng công khai.
 
    Đây là thứ đối chiếu được, nên nó là bằng chứng đủ theo luật *không có bằng chứng thì không có
    finding*.
@@ -24,7 +25,7 @@ với luật *không gán nhận định cho nguồn* của trục 2
 ## Kết quả phải nói ra
 
 Kết quả rà dẫn nguồn **được nói ra** trong `critique.json`: hoặc một `finding` cho mỗi câu gán sai,
-hoặc một câu khẳng định đã rà hết và không thấy câu nào lệch tư liệu — **im lặng không tính là đã
+hoặc một câu trong `limitations[]` khẳng định đã rà hết và không thấy câu nào lệch tư liệu — **im lặng không tính là đã
 rà**.
 
 ## Ví dụ

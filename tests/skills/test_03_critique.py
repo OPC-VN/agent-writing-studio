@@ -5,6 +5,7 @@ thể loại rò vào SKILL.md, hoặc một hồ sơ thể loại tự bịa ra
 và không có gì khác trong repo phát hiện được.
 """
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -46,6 +47,10 @@ KNOWN_LENSES = {
     "retention",
 }
 
+# Tên ghi được vào lenses_run[] mà không phải lăng kính: bước rà dẫn nguồn bắt buộc.
+PROCESS_LENSES = {"source_check"}
+BRANCH_SAMPLE = ROOT / "tests/shared/branch_samples/critique-novel-source-check.json"
+
 HEADING = re.compile(r"(?m)^##\s+(\d)\.\s+(.+?)\s*$")
 YAML_BLOCK = re.compile(r"(?ms)^```yaml\r?\n(.*?)^```\s*$")
 
@@ -59,6 +64,10 @@ def documented_lenses():
     text = LENS_DOC.read_text(encoding="utf-8")
     headings = re.findall(r"(?m)^##\s+\d+\.\s+`([a-z][a-z0-9_]+)`", text)
     return set(headings)
+
+
+def unknown_lenses(lenses_run):
+    return set(lenses_run) - KNOWN_LENSES - PROCESS_LENSES
 
 
 def lens_section(name):
@@ -162,6 +171,24 @@ class LensCatalogueTests(unittest.TestCase):
                     unknown,
                     f"{name} §3 bật lăng kính không có trong 01-lenses.md: {sorted(unknown)}",
                 )
+
+    def test_source_check_is_the_only_extra_name_a_result_may_record(self):
+        sample = json.loads(BRANCH_SAMPLE.read_text(encoding="utf-8"))
+        self.assertEqual(unknown_lenses(sample["lenses_run"]), set())
+        self.assertEqual(unknown_lenses(sample["lenses_run"] + ["fact_check"]), {"fact_check"})
+        self.assertEqual(PROCESS_LENSES, {"source_check"})
+        self.assertNotIn("source_check", documented_lenses())
+
+    def test_source_check_has_a_name_and_a_place(self):
+        source = (REFERENCES / "06-source-check.md").read_text(encoding="utf-8")
+        flat = " ".join(source.split())
+        for needle in ("`source_check`", "`lenses_run[]`", "`severity: high`",
+                       "một câu trong `limitations[]` khẳng định đã rà hết"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, flat)
+        self.assertIn("cộng `source_check`", " ".join(skill_text().split()))
+        schema = json.loads((ROOT / "shared/schemas/critique.schema.json").read_text(encoding="utf-8"))
+        self.assertIn("cộng `source_check`", schema["properties"]["lenses_run"]["description"])
 
     def test_retention_stays_advisory_and_never_reaches_must_fix(self):
         """Quyết định cổng Phase 2 (30/08): `retention` là lăng kính tư vấn.

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "genre": "novel",
+  "blind_referee": true,
+  "criteria_scores": [
+    {"id": "character_consistency", "score": 60, "evidence": "Nhân vật giữ một động cơ suốt chương.", "question": "Có quyết định nào bị truyện loại trừ trước đó không? Chưa thấy."}
+  ],
+  "lenses_run": ["plot_consistency", "character_consistency", "pacing_curve", "three_chapter_selfcheck", "source_check"],
+  "findings": [
+    {
+      "id": "F01",
+      "criterion_id": "character_consistency",
+      "lens": "source_check",
+      "location": {"section": "Chương 1", "paragraph_index": 0, "sentence_id": "s0001"},
+      "quoted_text": "Theo sổ làng, con đập vỡ hai lần.",
+      "severity": "high",
+      "evidence": "Tư liệu được cấp không có câu nào nói con đập vỡ hai lần.",
+      "counterevidence": "Sổ làng có thể là sổ hư cấu do truyện dựng ra.",
+      "suggested_fix": "Bỏ phần gán cho sổ làng, hoặc dẫn đúng trang có ghi.",
+      "verification_question": "Sổ làng này là tư liệu thật hay do bạn đặt ra?"
+    }
+  ],
+  "must_fix": [],
+  "limitations": ["Chỉ được cấp một chương."]
+}

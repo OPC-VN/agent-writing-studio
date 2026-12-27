@@ -133,7 +133,7 @@
     "lenses_run": {
       "type": "array",
       "minItems": 1,
-      "description": "Đúng các lăng kính mà lenses[] của §3 bật. Chạy thừa hay thiếu đều phải ghi ở limitations.",
+      "description": "Các lăng kính mà lenses[] của §3 bật, cộng `source_check` khi rà dẫn nguồn chạy ở thể loại không bật `claim_check`. Chạy thừa hay thiếu đều phải ghi ở limitations.",
       "items": { "type": "string", "minLength": 1 }
     },
     "findings": {
