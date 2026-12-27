@@ -455,6 +455,19 @@ class AntiTemplateReferenceTests(unittest.TestCase):
     def test_reference_says_the_genre_profile_is_the_real_source(self):
         self.assertIn("nguồn thật vẫn là", self.text)
 
+class AuthorOnlyOutlineFieldsTests(unittest.TestCase):
+    """Hai ô dàn ý không áp cho `author-only`; mọi chỗ đòi chúng phải nói vậy."""
+
+    def test_exception_is_stated_where_the_fields_are_required(self):
+        for path, needle in (
+            ("skills/02-cowriter/SKILL.md", "`outline_approved` (`author-only` bỏ hai ô này)"),
+            ("skills/02-cowriter/references/03-provenance-self-declaration.md",
+             "`author-only` không khai `outline_approved` và `structure_id`"),
+        ):
+            with self.subTest(path=path):
+                root = Path(__file__).resolve().parents[2]
+                self.assertIn(needle, " ".join((root / path).read_text(encoding="utf-8").split()))
+
 
 if __name__ == "__main__":
     unittest.main()

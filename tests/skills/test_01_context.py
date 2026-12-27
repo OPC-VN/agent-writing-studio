@@ -617,6 +617,17 @@ class PrivacyTests(unittest.TestCase):
                     f"Hồ sơ người thật bị theo dõi bởi git: {path}",
                 )
 
+class AudienceAndEmptyThesisTests(unittest.TestCase):
+    """SKILL.md phải nói đủ hai nhóm khoá độc giả và ca chưa có luận đề."""
+
+    def test_skill_states_both_audience_groups_and_the_empty_thesis(self):
+        text = " ".join((ROOT / "skills/01-context-architect/SKILL.md").read_text(encoding="utf-8").split())
+        for needle in ("cộng khoá `required` (trừ `id`) của `shared/writers/audience.schema.json`",
+                       "hoặc rỗng khi `unresolved[]` ghi lý do;",
+                       "`audience` đủ cả hai nhóm khoá ở bước 4;"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+
 
 if __name__ == "__main__":
     unittest.main()

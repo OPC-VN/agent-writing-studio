@@ -52,6 +52,7 @@ của người và câu của máy nằm cạnh nhau.
   có tay vào.
 - `outline_approved`, `structure_id`, `profile_used`, `model` khai cùng lúc, không khai sau. Chúng
   trả lời "bản này được sinh ra trong điều kiện nào" — thiếu chúng thì bản tự khai không tái lập được.
+  Riêng `author-only` không khai `outline_approved` và `structure_id`.
 
 ## 3. Ba chỗ dễ quên nhất
 

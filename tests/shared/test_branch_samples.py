@@ -69,8 +69,8 @@ class AuthorOnlyDraftTests(unittest.TestCase):
                     self.assertIn(f"'{field}' is a required property", errors("draft", broken))
 
     def test_unknown_mode_is_rejected(self):
-        self.sample["writing_mode"] = "khac"
-        self.assertTrue(errors("draft", self.sample))
+        # Mẫu đầy đủ hai ô dàn ý: chỉ còn `enum` chặn giá trị lạ.
+        self.assertTrue(errors("draft", dict(samples.DRAFT_SAMPLE, writing_mode="khac")))
 
     def test_old_sample_without_a_mode_stays_valid(self):
         self.assertNotIn("writing_mode", samples.DRAFT_SAMPLE)
