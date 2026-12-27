@@ -15,7 +15,7 @@ Trục này không viết bài. Ghi `writing_mode` (author-only giữ bản gố
    `intent_questions[]`, `audience_fields[]`, `stop_if_missing[]`.
 2. **Phỏng vấn bốn lượt** — nguyên văn đề bài → từng câu trong `intent_questions[]` → lõi một câu
    → ràng buộc. Xem [phỏng vấn bối cảnh](references/01-brief-interview.md).
-3. **Dựng persona người viết.** `writer_profile_ref` trỏ tới `writers/<slug>/profile.yaml` (xem cầu nối),
+3. **Dựng persona người viết.** `writer_profile_ref` ghi slug hoặc đường tương đối (xem cầu nối),
    **không nhúng nội dung**; không có hồ sơ thì `null`. Xem
    [hiệu chỉnh giọng](references/04-voice-calibration.md).
 4. **Dựng chân dung độc giả** theo `audience_fields[]` của `§1` cộng khoá `required` (trừ `id`) của
@@ -27,7 +27,7 @@ Trục này không viết bài. Ghi `writing_mode` (author-only giữ bản gố
 Khi trục 2 đã có dàn ý, trước khi viết prose: chạy [reader testing](references/02-reader-testing.md),
 trả ba câu hỏi độc giả sẽ hỏi.
 
-## Hai chế độ đầu vào
+## Hai chế độ
 
 - **Ý thô → angle:** đề xuất angle (chưa phác đoạn nào); chỗ tự suy gắn `inferred`.
 - **Nâng post → blog:** ghi `constraints[]` giữ giọng gốc; hỏi chỗ cần sâu hơn, nguồn thêm.

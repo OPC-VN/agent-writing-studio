@@ -2,10 +2,8 @@
 
 Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo). Hai nguyên lý nền:
 
-- **Hiệu chỉnh giọng từ 3–6 bài cũ của chính tác giả** trước khi viết. Ba là sàn chứ không phải con
-  số tròn cho đẹp — dưới ba bài thì không tách được thói quen của NGƯỜI ra khỏi đặc thù của BÀI.
-  Trên sáu bài thì lợi ích thêm nhỏ dần, trong khi rủi ro trộn nhiều giai đoạn và nhiều thể loại
-  tăng lên.
+- **Hiệu chỉnh giọng từ ít nhất 3 bài cũ của chính tác giả** trước khi viết. Dưới ba bài thì không
+  tách được thói quen của NGƯỜI ra khỏi đặc thù của BÀI. Không trộn nhiều giai đoạn, nhiều thể loại.
 - **Đọc một bài mẫu theo bốn chiều** — **độ dài câu, cách mở đoạn, dấu câu, cụm lặp** — và luật
   *bài mẫu của người viết thắng mọi luật văn phong*. Mọi ví dụ trong file này là tiếng Việt tự soạn.
 

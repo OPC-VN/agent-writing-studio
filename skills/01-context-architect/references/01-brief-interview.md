@@ -27,7 +27,8 @@ Ba cách lách hay gặp, cả ba đều cấm:
 `intent.task`, không diễn giải. Diễn giải sớm là chỗ mất yêu cầu đầu tiên.
 
 **Lượt 2 — hỏi theo `intent_questions[]`.** Hồ sơ chỉ có `§5`: dùng `§1` của hồ sơ mà
-`write_with` của nó chỉ, ghi vào `constraints[]`. Mỗi câu một mục trong `intent.answers[]`. Hỏi **từng
+`write_with` của nó chỉ, ghi vào `constraints[]`. Mỗi câu một mục trong `intent.answers[]`. Câu nào lời giao
+hoặc tài liệu đã trả lời thì ghi luôn, `source` là `user` hoặc `document`, không hỏi lại. Còn lại hỏi **từng
 câu**, không gộp năm câu vào một tin nhắn: người trả lời gộp sẽ bỏ qua câu khó nhất. Khi `§1` khai
 cách hỏi theo góc nhìn — `research.md` dùng lối này — thì hỏi lần lượt từ từng góc, vì
 người phản biện phương pháp và người dùng kết quả không hỏi cùng một câu. Câu trả lời ghi **kết

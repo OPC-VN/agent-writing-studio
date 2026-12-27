@@ -629,5 +629,24 @@ class AudienceAndEmptyThesisTests(unittest.TestCase):
                 self.assertIn(needle, text)
 
 
+class NoRepeatQuestionTests(unittest.TestCase):
+    def test_interview_skips_what_the_request_already_answered(self):
+        text = " ".join(reference_text("01-brief-interview.md").split())
+        self.assertIn("Câu nào lời giao hoặc tài liệu đã trả lời thì ghi luôn, `source` là `user` hoặc `document`, "
+                      "không hỏi lại.", text)
+        self.assertIn("Còn lại hỏi **từng câu**", text)
+
+    def test_writer_profile_reference_is_a_slug_or_a_relative_path(self):
+        text = " ".join(skill_text().split())
+        self.assertIn("`writer_profile_ref` ghi slug hoặc đường tương đối (xem cầu nối)", text)
+        self.assertNotIn("writers/<slug>/profile.yaml", text)
+
+    def test_voice_calibration_keeps_the_floor_without_an_unsourced_ceiling(self):
+        text = " ".join(reference_text("04-voice-calibration.md").split())
+        self.assertIn("ít nhất 3 bài cũ của chính tác giả", text)
+        self.assertIn("Không trộn nhiều giai đoạn, nhiều thể loại.", text)
+        self.assertNotRegex(text, r"3\s?[–-]\s?6 bài|Trên sáu bài")
+
+
 if __name__ == "__main__":
     unittest.main()
