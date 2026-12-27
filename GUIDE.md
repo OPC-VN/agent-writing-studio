@@ -303,7 +303,7 @@ base (`WRITING_STUDIO_KNOWLEDGE`) it **points** to relevant documents; it never 
 
 > *"Đã có `context.json` ở ca `bai-luan-ai`. Dựng dàn ý rồi viết nháp."*
 
-The agent builds a **three-layer outline** and **waits for your approval**. Revise it as often as you
+The agent builds **an outline to the depth the genre asks for** and **waits for your approval**. Revise it as often as you
 like; prose comes only after you agree. Every machine-written sentence is declared in
 `draft.meta.json` — the provenance self-declaration that follows the text all the way to delivery.
 

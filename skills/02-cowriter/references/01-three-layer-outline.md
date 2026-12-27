@@ -1,4 +1,4 @@
-# Outline ba tầng — duyệt xong tầng ba mới được viết prose
+# Outline theo số tầng của thể loại — duyệt xong tầng cuối mới được viết prose
 
 Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo). Không chép mã, không chép prompt: ở đây chỉ có
 phương pháp.
@@ -76,7 +76,7 @@ và kèm ba câu hỏi họ sẽ hỏi.
 
 Trình dàn ý theo đúng các tầng của thể loại, kèm ba thứ để người duyệt quyết được:
 
-1. chỗ nào ở tầng ba đang trống, và trống thì đoạn nào sẽ phải hạ mức khẳng định;
+1. chỗ nào ở tầng cuối đang trống, và trống thì đoạn nào sẽ phải hạ mức khẳng định;
 2. tổng độ dài dự kiến so với ràng buộc;
 3. mục nào trong `context.json.intent.unresolved[]` vẫn chưa gỡ được.
 
@@ -89,5 +89,5 @@ thăm dò thì `outline_approved: false`, và bản đó **không được nộp
 
 - Không thay `context.json`. Thiếu bối cảnh thì quay lại trục 1.
 - Không chấm chất lượng. Chấm là việc của trục 3, sau khi có bản thảo.
-- Không giữ nguyên tầng ba khi viết. Prose phát hiện bằng chứng không đỡ nổi đoạn thì **sửa outline
+- Không giữ nguyên tầng cuối khi viết. Prose phát hiện bằng chứng không đỡ nổi đoạn thì **sửa outline
   rồi xin duyệt lại phần đã đổi**, chứ không âm thầm viết khác dàn ý đã duyệt.

@@ -504,5 +504,71 @@ class OutlineDepthFollowsTheGenreTests(unittest.TestCase):
         self.assertIn("(`review_limit` của `review-manifest.json`)", text)
 
 
+class OutlineWordingAndGateTests(unittest.TestCase):
+    """Số tầng theo thể loại ở mọi trang giới thiệu; cổng duyệt và câu tự suy giữ nguyên văn."""
+
+    def flat(self, relative):
+        return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+
+    def test_no_page_promises_a_three_layer_outline(self):
+        paths = [ROOT / name for name in ("README.md", "README.vi.md", "GUIDE.md", "GUIDE.vi.md", "skills/README.md")]
+        for pattern in ("docs/**/*.md", "docs/**/*.html", "commands/*.md", "skills/**/*.md"):
+            paths += ROOT.glob(pattern)
+        banned = re.compile(r"(?i)(dàn ý|outline)\W{0,4}ba tầng|ba tầng\W{0,4}(dàn ý|outline|→|->)"
+                            r"|(?<!\d\d-)three[- ](layer|tier|level)s?\W{0,3}outline|outline in three (layers|tiers|levels)")
+        for path in paths:
+            relative = path.relative_to(ROOT).as_posix()
+            with self.subTest(file=relative):
+                self.assertNotRegex(self.flat(relative), banned)
+
+    def test_the_outline_reference_waits_for_the_last_layer(self):
+        text = self.flat("skills/02-cowriter/references/01-three-layer-outline.md")
+        self.assertTrue(text.startswith("# Outline theo số tầng của thể loại — duyệt xong tầng cuối mới được viết prose"))
+        for needle in ("1. chỗ nào ở tầng cuối đang trống, và trống thì đoạn nào sẽ phải hạ mức khẳng định;",
+                       "- Không giữ nguyên tầng cuối khi viết."):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+
+    def test_the_approval_gate_stays_in_the_command_skill_and_reference(self):
+        for relative, sentence in (
+                ("commands/02-draft.md",
+                 "Dàn ý theo số tầng của thể loại (`outline_depth`) phải được **người dùng duyệt** rồi mới viết văn "
+                 "xuôi. Đây là cổng của chính trục 2, không phải nghi thức: trình dàn ý, chờ trả lời, rồi mới viết."),
+                ("skills/02-cowriter/SKILL.md",
+                 "3. **Dừng, trình outline, chờ duyệt.** Cổng cứng, không phải lời mời góp ý."),
+                ("skills/02-cowriter/SKILL.md",
+                 "- **Không viết prose trước khi outline được duyệt.** Chưa duyệt mà vẫn cần bản thăm dò thì "
+                 "`outline_approved: false`, và bản đó không được nộp."),
+                ("skills/02-cowriter/references/01-three-layer-outline.md",
+                 "Trục 2 **dừng lại và chờ người dùng** sau khi trình đủ `outline_depth` tầng. Không có ngoại lệ "
+                 "\"viết thử một đoạn cho dễ hình dung\"")):
+            with self.subTest(file=relative, sentence=sentence[:50]):
+                self.assertIn(sentence, self.flat(relative))
+
+    def test_readers_are_tried_before_the_outline_is_shown(self):
+        text = self.flat("skills/02-cowriter/references/01-three-layer-outline.md")
+        check = ("Trước khi trình, chạy [đọc thử bằng mắt độc giả](../../01-context-architect/references/"
+                 "02-reader-testing.md) và kèm ba câu hỏi họ sẽ hỏi.")
+        self.assertIn(check, text)
+        self.assertLess(text.index(check), text.index("Trình dàn ý theo đúng các tầng của thể loại"))
+
+    def test_an_inferred_answer_still_has_to_be_confirmed(self):
+        for relative, sentence in (
+                ("skills/01-context-architect/SKILL.md",
+                 "- **Không tự trả lời hộ.** Suy ra đáp án thì `answers[].source` ghi `inferred` và phải được người "
+                 "dùng xác nhận trước khi trục 2 dùng."),
+                ("skills/01-context-architect/SKILL.md", "chỗ tự suy gắn `inferred`."),
+                ("skills/01-context-architect/references/01-brief-interview.md",
+                 "Nếu buộc phải suy, mục `answers[].source` phải ghi `inferred`, và người dùng phải xác nhận trước "
+                 "khi trục 2 chạy."),
+                ("skills/01-context-architect/references/01-brief-interview.md",
+                 "Câu nào lời giao hoặc tài liệu đã trả lời thì ghi luôn, `source` là `user` hoặc `document`, không "
+                 "hỏi lại."),
+                ("skills/01-context-architect/references/01-brief-interview.md",
+                 "- mọi `answers[].source: inferred` đã được xác nhận;")):
+            with self.subTest(file=relative, sentence=sentence[:50]):
+                self.assertIn(sentence, self.flat(relative))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -317,7 +317,7 @@ có trong tay. Nó đọc mục §1 của hồ sơ thể loại (`shared/genres/
 
 > *"Đã có `context.json` ở ca `bai-luan-ai`. Dựng dàn ý rồi viết nháp."*
 
-Agent dựng **dàn ý ba tầng** và **chờ bạn duyệt**. Bạn sửa dàn ý bao nhiêu lần tuỳ ý; chỉ khi bạn đồng
+Agent dựng **dàn ý theo số tầng của thể loại** và **chờ bạn duyệt**. Bạn sửa dàn ý bao nhiêu lần tuỳ ý; chỉ khi bạn đồng
 ý nó mới viết văn xuôi. Mọi câu máy viết được khai trong `draft.meta.json` — đó là bản tự khai nguồn
 gốc, sẽ đi theo bài tới tận bản giao.
 

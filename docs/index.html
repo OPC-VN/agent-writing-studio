@@ -487,7 +487,7 @@
         <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
         <span class="yt">Y2</span>
         <h3>Đồng viết</h3>
-        <p>Dàn ý ba tầng → chờ duyệt → viết → tự khai câu nào máy viết.</p>
+        <p>Dàn ý theo số tầng của thể loại → chờ duyệt → viết → tự khai câu nào máy viết.</p>
         <span class="reads">đọc §2 Khung viết</span>
       </article>
       <article class="axis reveal" style="--d:140ms">
@@ -554,7 +554,7 @@
         <article class="step reveal" style="--d:70ms">
           <span class="dot">Y2</span>
           <h4>Đồng viết</h4>
-          <p>Dàn ý ba tầng, duyệt xong mới viết văn xuôi.</p>
+          <p>Dàn ý theo số tầng của thể loại, duyệt xong mới viết văn xuôi.</p>
           <span class="out"><span><b>→</b> draft.md</span><span><b>→</b> draft.meta.json</span></span>
         </article>
         <article class="step reveal" style="--d:140ms">
@@ -745,7 +745,7 @@
         <thead><tr><th>Lệnh</th><th>Trục</th><th>Làm gì</th><th>Cần đầu vào</th><th>Ra file</th></tr></thead>
         <tbody>
           <tr><td class="rule"><code>01-context</code></td><td class="lbl">Y1</td><td>Phỏng vấn ý đồ, luận đề, độc giả, ràng buộc</td><td>— (bước đầu)</td><td><code>context.json</code></td></tr>
-          <tr><td class="rule"><code>02-draft</code></td><td class="lbl">Y2</td><td>Dàn ý ba tầng → chờ duyệt → viết văn xuôi</td><td><code>context.json</code></td><td><code>draft.md</code> · <code>draft.meta.json</code> · <code>sentences.json</code></td></tr>
+          <tr><td class="rule"><code>02-draft</code></td><td class="lbl">Y2</td><td>Dàn ý theo số tầng của thể loại → chờ duyệt → viết văn xuôi</td><td><code>context.json</code></td><td><code>draft.md</code> · <code>draft.meta.json</code> · <code>sentences.json</code></td></tr>
           <tr><td class="rule"><code>03-critique</code></td><td class="lbl">Y3</td><td>Chấm từng tiêu chí theo barem thể loại</td><td><code>draft.md</code> · <code>sentences.json</code></td><td><code>critique.json</code></td></tr>
           <tr><td class="rule"><code>04-humanize</code></td><td class="lbl m">Y4</td><td>Sửa về phía giọng tác giả, ba chế độ đầu ra</td><td><code>draft.md</code> · <code>sentences.json</code></td><td><code>polished.md</code> · <code>polish.diff.json</code> · sidecar khi có bản tự khai</td></tr>
           <tr><td class="rule"><code>05-audit</code></td><td class="lbl m">Y5</td><td>Đọc mù → S/C → báo cáo; <code>audit</code> khi đủ hai file, còn lại <code>blind</code></td><td>văn bản · <code>sentences.json</code></td><td><code>evidence.json</code> · <code>report.md</code></td></tr>

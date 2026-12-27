@@ -7,7 +7,7 @@ là **một giai đoạn** của việc viết, và agent tự nạp khi gặp �
 | Thư mục | Trục | Làm gì |
 |---|---|---|
 | `01-context-architect/` | Y1 | Hỏi cho ra đề bài, luận đề, ai đọc, ai chấm. Chưa rõ thì **dừng, không viết**. |
-| `02-cowriter/` | Y2 | Dàn ý ba tầng → chờ bạn duyệt → viết văn xuôi, kèm bản tự khai câu nào máy viết. |
+| `02-cowriter/` | Y2 | Dàn ý theo số tầng của thể loại → chờ bạn duyệt → viết văn xuôi, kèm bản tự khai câu nào máy viết. |
 | `03-critique/` | Y3 | Chấm từng tiêu chí theo barem thể loại, có câu trích làm bằng. Không có điểm tổng. |
 | `04-humanizer/` | Y4 | Sửa văn về phía giọng tác giả. Cấm đụng số liệu, cấm đổi mức mạnh của khẳng định. |
 | `05-forensics/` | Y5 | Đọc bài, chỉ chỗ có dấu hiệu máy viết, kèm phản chứng và câu hỏi xác minh. |

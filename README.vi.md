@@ -54,7 +54,7 @@ Viết một bài tử tế có năm việc, và bốn trong năm việc đó **
 | Giai đoạn | Tên trong repo | Việc thật sự làm |
 |---|---|---|
 | **1. Bối cảnh** | `01-context-architect` | Hỏi cho ra đề bài, luận đề, ai đọc, ai chấm, bằng chứng đang có trong tay. Chưa gỡ hết thì **dừng, không viết**. |
-| **2. Viết nháp** | `02-cowriter` | Dựng dàn ý ba tầng, **chờ bạn duyệt**, rồi mới viết văn xuôi — kèm bản tự khai câu nào do máy viết. |
+| **2. Viết nháp** | `02-cowriter` | Dựng dàn ý theo số tầng của thể loại, **chờ bạn duyệt**, rồi mới viết văn xuôi — kèm bản tự khai câu nào do máy viết. |
 | **3. Phản biện** | `03-critique` | Chấm từng tiêu chí riêng theo barem của thể loại, soi ngụy biện và chỗ khẳng định không có gì đỡ. **Không có điểm tổng** — điểm tổng che mất chỗ yếu. |
 | **4. Biên tập** | `04-humanizer` | Sửa văn về phía giọng của chính tác giả. Cấm thêm hay bớt số liệu, cấm đổi mức mạnh của khẳng định. |
 | **5. Giám định** | `05-forensics` | Đọc bài, chỉ ra chỗ có dấu hiệu do AI viết, kèm phản chứng và câu hỏi để xác minh. |
@@ -209,7 +209,7 @@ bước**: thiếu sản phẩm của bước trước thì nó nói rõ thiếu
 | Lệnh | Trục | Làm gì | Cần đầu vào | Ra file |
 |---|---|---|---|---|
 | `/agent-writing-studio:01-context` | Y1 | phỏng vấn ý đồ, luận đề, độc giả, ràng buộc | — (bước đầu) | `context.json` |
-| `/agent-writing-studio:02-draft` | Y2 | dàn ý ba tầng → chờ duyệt → viết văn xuôi | `context.json` | `draft.md` · `draft.meta.json` · `sentences.json` |
+| `/agent-writing-studio:02-draft` | Y2 | dàn ý theo số tầng của thể loại → chờ duyệt → viết văn xuôi | `context.json` | `draft.md` · `draft.meta.json` · `sentences.json` |
 | `/agent-writing-studio:03-critique` | Y3 | chấm từng tiêu chí theo barem thể loại | `draft.md` · `sentences.json` | `critique.json` |
 | `/agent-writing-studio:04-humanize` | Y4 | sửa về phía giọng tác giả, 3 chế độ đầu ra | `draft.md` · `sentences.json` | `polished.md` · `polish.diff.json` · sidecar provenance khi có bản tự khai |
 | `/agent-writing-studio:05-audit` | Y5 | đọc mù → S/C → báo cáo; `audit` khi đủ hai file, còn lại `blind` | văn bản · `sentences.json` | `evidence.json` · `report.md` |
@@ -362,7 +362,7 @@ agent-writing-studio/
 │
 ├─ skills/                      NĂM THƯ MỤC, CHÍN SKILL — nguồn duy nhất, plugin nạp từ đây
 │  ├─ 01-context-architect/       Y1 · phỏng vấn bối cảnh, chân dung người viết và độc giả
-│  ├─ 02-cowriter/                Y2 · dàn ý ba tầng → duyệt → viết → tự khai nguồn gốc
+│  ├─ 02-cowriter/                Y2 · dàn ý theo số tầng của thể loại → duyệt → viết → tự khai nguồn gốc
 │  ├─ 03-critique/                Y3 · chấm từng tiêu chí, 13 lăng kính, 13 loại ngụy biện
 │  ├─ 04-humanizer/               Y4 · biên tập về phía giọng tác giả, có vùng cấm sửa
 │  └─ 05-forensics/               Y5 · router giám định + tài liệu chống báo oan

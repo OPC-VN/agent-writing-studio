@@ -55,7 +55,7 @@ Writing a decent piece takes five jobs, and four of them are **not typing**:
 | Stage | Name in the repo | What actually happens |
 |---|---|---|
 | **1. Context** | `01-context-architect` | Interview until the brief, thesis, reader, grader and evidence are real. Anything still open → **stop, do not write**. |
-| **2. Draft** | `02-cowriter` | Three-layer outline, **wait for your approval**, then prose — with a machine-written self-declaration of which sentences the machine wrote. |
+| **2. Draft** | `02-cowriter` | An outline to the depth the genre asks for, **wait for your approval**, then prose — with a machine-written self-declaration of which sentences the machine wrote. |
 | **3. Critique** | `03-critique` | Score each criterion separately against the genre rubric, look for fallacies and unsupported claims. **No total score** — a total hides the weak spot. |
 | **4. Humanize** | `04-humanizer` | Edit toward the author's own voice. Never add or drop a fact, never change how strong a claim is. |
 | **5. Audit** | `05-forensics` | Read the text, point at passages with signs of AI writing, each with a counter-explanation and a question to verify. |
