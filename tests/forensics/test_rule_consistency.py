@@ -13,6 +13,9 @@ UNDECLARED = ("Câu chưa khai: `co-writing`, `author-only`: bản tự khai coi
               "`ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận», không kết luận «khớp». Không ghi "
               "`writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác giả», không "
               "kết luận «khớp». Cả ba đều không suy ra máy viết.")
+# 05c và mẫu báo cáo nói thêm câu hỏi đó dùng để làm gì.
+UNDECLARED_REPORT = UNDECLARED.replace("xác nhận»", "xác nhận» (hỏi để bổ sung bản tự khai, không phải vì điểm)").replace(
+    "hỏi tác giả»", "hỏi tác giả» (hỏi để bổ sung bản tự khai, không phải vì điểm)")
 # mỗi nơi phải giữ nguyên câu nêu điều kiện CẢ HAI file
 TWO_FILES = {
     "skills/05-forensics/SKILL.md": [
@@ -259,7 +262,8 @@ class ModeRuleTests(unittest.TestCase):
                          "skills/05-forensics/05c-reporting/SKILL.md",
                          "skills/05-forensics/references/10-report-template-and-fixes.md"):
             with self.subTest(file=relative):
-                self.assertIn(UNDECLARED, flat(relative))
+                wanted = UNDECLARED_REPORT if "05c" in relative or "10-report" in relative else UNDECLARED
+                self.assertIn(wanted, flat(relative))
                 self.assertNotIn("mặc định đọc là người viết", flat(relative))
 
 
@@ -509,7 +513,7 @@ class ReportingRuleTests(unittest.TestCase):
                 self.assertLess(text.index("Đối chiếu bản tự khai"), text.index(score))
                 for needle in ("«chưa khai»", "«chưa đối chiếu được»", "liệt kê từng câu",
                                "còn câu chưa đối chiếu thì không kết luận «khớp»", "sổ sửa có thể thiếu",
-                               UNDECLARED, "«có thể khai thiếu, cần tác giả xác nhận»",
+                               UNDECLARED_REPORT, "«có thể khai thiếu, cần tác giả xác nhận»",
                                "không dùng để phán xét"):
                     self.assertIn(needle, text)
 
@@ -536,9 +540,9 @@ AUDIT_05C = (
     "trích không khớp; số câu «chưa khai» và «chưa đối chiếu được» (kèm «sổ sửa có thể thiếu»), liệt kê từng câu "
     "của cả hai loại; còn câu chưa đối chiếu thì không kết luận «khớp». ID không có hoặc trùng, hay trích không "
     "khớp, cũng không kết luận «khớp». Câu chưa khai: `co-writing`, `author-only`: bản tự khai coi câu đó do "
-    "người viết, liệt kê trung tính. `ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận», không kết luận "
-    "«khớp». Không ghi `writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác "
-    "giả», không kết luận «khớp». Cả ba đều không suy ra máy viết. S/C mù ghi sau, nói rõ không dùng để phán xét."
+    "người viết, liệt kê trung tính. `ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận» (hỏi để bổ sung bản tự khai, không "
+    "phải vì điểm), không kết luận «khớp». Không ghi `writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác "
+    "giả» (hỏi để bổ sung bản tự khai, không phải vì điểm), không kết luận «khớp». Cả ba đều không suy ra máy viết. S/C mù ghi sau, nói rõ không dùng để phán xét."
 )
 AUDIT_TEMPLATE = (
     "Chế độ `audit` giữ mục đối chiếu ở đầu, kể cả khi báo cáo do `report.py` dựng: còn câu chưa đối chiếu thì "
@@ -550,7 +554,7 @@ BY_LEVEL_LINES = {
         "- hỏi về nhận xét đứng vững: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững;",
     ],
     "skills/05-forensics/05c-reporting/SKILL.md": [
-        "6. Câu hỏi vấn đáp lấy từ findings mạnh nhất: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững.",
+        "6. Câu hỏi về findings mạnh nhất (chỉ `priority_check`, `verified_fabrication` gửi tác giả; mức khác để tự kiểm): tối đa 5 câu, 0 câu khi không có nhận xét đứng vững.",
     ],
     "skills/05-forensics/references/10-report-template-and-fixes.md": [
         "**Nhãn:** `worth_reviewing` · **Khuyến nghị:** đọc lại các đoạn F02, F04 trong ngữ cảnh; chưa thông báo "
@@ -572,7 +576,8 @@ BY_LEVEL_LINES = {
     ],
     "skills/05-forensics/references/11-language-calibration.md": [
         "- Đo false positive trước: rule có precision dưới 50 % (đo trên tập có cả bài người và bài AI, số lượng "
-        "bằng nhau) thì tắt hoặc chuyển vào hồ sơ thể loại.",
+        "bằng nhau) thì tắt hoặc chuyển vào hồ sơ thể loại. Luôn ghi kèm tỷ lệ bài người bị cờ đó gắn; cờ gắn bài "
+        "người bằng hoặc nhiều hơn bài AI thì cũng tắt hoặc chuyển.",
     ],
 }
 EVEN_SET = ("Đo trên số bài người và bài AI bằng nhau; luôn ghi kèm tỷ lệ bài người bị cờ đó gắn. Cờ gắn bài người "
@@ -646,6 +651,61 @@ class ReportingWordingTests(unittest.TestCase):
                         template.index("| S — điểm dấu hiệu |"))
         self.assertIn("- S/C ghi sau mục này là điểm mù, không dùng để phán xét.", template)
         self.assertNotIn("3. {câu hỏi về quá trình tạo bản nháp} 4.", template)
+
+
+ROUND_TWO = {
+    "skills/05-forensics/05c-reporting/SKILL.md": [
+        "Tra bảng lỗi → cách khắc phục ở mục 3 của mẫu báo cáo. Không làm phẳng cả bài; không chèn câu chung chung cho "
+        "đủ mục, chỉ bổ sung bằng chứng có thật.",
+        "6. Câu hỏi về findings mạnh nhất (chỉ `priority_check`, `verified_fabrication` gửi tác giả; mức khác để tự "
+        "kiểm): tối đa 5 câu, 0 câu khi không có nhận xét đứng vững.",
+        "với `insufficient_calibration`, ghi `S=null`, `C=null`, lý do và không tạo action band.",
+        "Nếu người dùng chỉ yêu cầu review, không tự viết lại toàn văn.",
+        "`verified_fabrication` chỉ dùng sau khi con người kiểm nguồn.",
+        "Với bài ngôn ngữ khác, giữ nguyên câu trích và thêm diễn giải tiếng Việt; không dịch câu rồi dùng bản dịch "
+        "làm bằng chứng ngôn ngữ.",
+    ],
+    "skills/05-forensics/references/10-report-template-and-fixes.md": [
+        "| Thiếu chuẩn thể loại | Thêm câu chung chung cho đủ mục | Bổ sung bằng chứng/chi tiết **có thật** mà người "
+        "trong nghề thực sự cần |",
+        "## Đối chiếu bản tự khai (chỉ chế độ `audit`; S/C mù ghi sau, không dùng để phán xét)",
+    ],
+    "skills/05-forensics/references/11-language-calibration.md": [
+        "thì tắt hoặc chuyển vào hồ sơ thể loại. Luôn ghi kèm tỷ lệ bài người bị cờ đó gắn; cờ gắn bài người bằng "
+        "hoặc nhiều hơn bài AI thì cũng tắt hoặc chuyển.",
+    ],
+    "skills/05-forensics/05d-calibration/SKILL.md": [
+        "3. Chỉ chỉnh trên dev; test ẩn chạy một lần sau khi đóng băng.",
+    ],
+    "skills/05-forensics/SKILL.md": [
+        "`insufficient_calibration` và không tạo action band;",
+    ],
+    "docs/SCORING.md": [
+        "| FPR `priority_check` trên human | Bao nhiêu bài người bị đẩy lên kiểm tra ưu tiên? |",
+        '*"X% câu hợp lệ mang dấu hiệu đo được"*. Cấm viết "X% bài này do AI viết" hoặc gọi C là xác suất.',
+        '- C viết là "X% câu hợp lệ mang dấu hiệu đo được", không viết "X% bài do AI viết".',
+        "## Đối chiếu bản tự khai (chỉ chế độ `audit`; đứng trước S/C)",
+        "`verified_fabrication` chỉ dùng sau khi con người kiểm chứng nguồn cụ thể.",
+    ],
+}
+ASK_FOR_THE_DECLARATION = "hỏi để bổ sung bản tự khai, không phải vì điểm"
+
+
+class ReportingPinsTests(unittest.TestCase):
+    def test_constraint_sentences_of_the_reporting_axis_stay(self):
+        for relative, sentences in ROUND_TWO.items():
+            text = flat(relative)
+            for sentence in sentences:
+                with self.subTest(file=relative, sentence=sentence):
+                    self.assertIn(sentence, text)
+
+    def test_a_question_from_the_audit_is_for_the_declaration_not_the_score(self):
+        for relative in ("skills/05-forensics/05c-reporting/SKILL.md",
+                         "skills/05-forensics/references/10-report-template-and-fixes.md"):
+            text = flat(relative)
+            for quoted in ("«có thể khai thiếu, cần tác giả xác nhận»", "«chưa rõ cách viết, cần hỏi tác giả»"):
+                with self.subTest(file=relative, quoted=quoted):
+                    self.assertIn(f"{quoted} ({ASK_FOR_THE_DECLARATION}), không kết luận «khớp».", text)
 
 
 if __name__ == "__main__":

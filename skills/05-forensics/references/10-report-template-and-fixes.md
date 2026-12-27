@@ -28,8 +28,8 @@ Số câu «chưa đối chiếu được»: ... (liệt kê từng câu; sổ s
 
 Chế độ `audit` giữ mục đối chiếu ở đầu, kể cả khi báo cáo do `report.py` dựng: còn câu chưa đối chiếu thì không
 kết luận «khớp». ID không có hoặc trùng, hay trích không khớp, cũng không kết luận «khớp». Câu chưa khai: `co-writing`, `author-only`: bản tự khai coi câu đó do người viết,
-liệt kê trung tính. `ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận», không kết luận «khớp». Không ghi
-`writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác giả», không kết luận «khớp».
+liệt kê trung tính. `ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận» (hỏi để bổ sung bản tự khai, không phải vì điểm), không kết luận «khớp». Không ghi
+`writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác giả» (hỏi để bổ sung bản tự khai, không phải vì điểm), không kết luận «khớp».
 Cả ba đều không suy ra máy viết.
 
 Luôn ghi công thức đếm C ngay dưới bảng, ví dụ: `6 FLAG + 9 NOTE / 55 câu hợp lệ`.
@@ -58,7 +58,7 @@ Mỗi finding phải đứng độc lập: người đọc nhìn hàng đó ph�
 | Số liệu không nguồn | Làm tròn hoặc xóa đơn vị | Trưng nguồn; nếu không có, bỏ con số hoặc chuyển thành nhận định định tính rõ giới hạn |
 | Đoạn quá cân đối | Cố chèn câu ngắn ngẫu nhiên | Tổ chức theo độ quan trọng thật; cho mỗi ý độ dài đúng với lượng bằng chứng |
 | Giọng đổi giữa các phần | Làm phẳng cả bài thành một giọng “chuẩn” | Chọn baseline của tác giả, sửa riêng các khối lệch giọng |
-| Thiếu chuẩn thể loại | Thêm câu chung chung cho đủ mục | Bổ sung bằng chứng/chi tiết mà người trong nghề thực sự cần |
+| Thiếu chuẩn thể loại | Thêm câu chung chung cho đủ mục | Bổ sung bằng chứng/chi tiết **có thật** mà người trong nghề thực sự cần |
 | Kết luận recap máy móc | Dùng cụm “Tóm lại” khác | Chốt một hệ quả, quyết định hoặc câu hỏi còn mở; nếu không có gì mới thì cắt |
 
 ## 4. Mẫu finding chi tiết

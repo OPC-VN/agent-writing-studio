@@ -15,8 +15,8 @@ sau bằng chứng có vị trí, không đứng một mình.
 Chế độ `audit`: mở đầu bằng mục “Đối chiếu bản tự khai”: số câu, số câu đã khai, ID không có hoặc trùng,
 trích không khớp; số câu «chưa khai» và «chưa đối chiếu được» (kèm «sổ sửa có thể thiếu»), liệt kê từng câu
 của cả hai loại; còn câu chưa đối chiếu thì không kết luận «khớp». ID không có hoặc trùng, hay trích không khớp, cũng không kết luận «khớp». Câu chưa khai: `co-writing`, `author-only`: bản tự khai coi câu đó do người viết,
-liệt kê trung tính. `ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận», không kết luận «khớp». Không ghi
-`writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác giả», không kết luận «khớp».
+liệt kê trung tính. `ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận» (hỏi để bổ sung bản tự khai, không phải vì điểm), không kết luận «khớp». Không ghi
+`writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác giả» (hỏi để bổ sung bản tự khai, không phải vì điểm), không kết luận «khớp».
 Cả ba đều không suy ra máy viết. S/C mù ghi sau, nói rõ
 không dùng để phán xét.
 
@@ -26,7 +26,7 @@ không dùng để phán xét.
 3. Findings theo mức độ rồi theo vị trí.
 4. Dấu hiệu ngược lại, có lợi cho tác giả.
 5. Số liệu/nguồn cần trưng ra.
-6. Câu hỏi vấn đáp lấy từ findings mạnh nhất: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững.
+6. Câu hỏi về findings mạnh nhất (chỉ `priority_check`, `verified_fabrication` gửi tác giả; mức khác để tự kiểm): tối đa 5 câu, 0 câu khi không có nhận xét đứng vững.
 7. Giới hạn và hành động rẻ, đảo ngược được.
 
 Dùng [mẫu báo cáo](../references/10-report-template-and-fixes.md).
@@ -44,7 +44,7 @@ Câu hỏi: “Đơn vị nào đã làm việc gì và đo kết quả ra sao?�
 
 ## Cách sửa
 
-Tra bảng lỗi → cách khắc phục ở mục 3 của mẫu báo cáo. Không làm phẳng cả bài; không chèn câu chung chung cho đủ mục.
+Tra bảng lỗi → cách khắc phục ở mục 3 của mẫu báo cáo. Không làm phẳng cả bài; không chèn câu chung chung cho đủ mục, chỉ bổ sung bằng chứng có thật.
 
 Nếu người dùng chỉ yêu cầu review, không tự viết lại toàn văn.
 
