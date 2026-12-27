@@ -58,7 +58,7 @@ Không có file `.md` nào để giao thì dừng và nói rõ thiếu gì cùng
 lại bài** để có cái mà xuất.
 
 Bản kiểm tra thiếu hồ sơ sẽ dừng. Chuyển định dạng riêng để xem trước có thể xuất với cảnh báo.
-Bản xem trước không cần xác nhận của tác giả và không kèm hồ sơ khai 100% câu do người viết. Ghi rõ bản chưa kiểm.
+Bản xem trước không cần xác nhận của tác giả. Lệnh bỏ hồ sơ `author-only` hoặc có `origin.human_pct` là số `100`, chuỗi `"100"` hay `"100%"`. Bỏ `--provenance` để chỉ xuất Word xem trước. Ghi rõ bản chưa kiểm.
 
 ## Đích giao — chỗ hay làm sai nhất
 

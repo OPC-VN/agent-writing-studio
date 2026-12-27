@@ -34,9 +34,10 @@ THIRD_PARTY_MARKS = (
 )
 COPYRIGHT_PREFIX = re.compile(
     r"(?i)(?:copyright\s*(?:\(c\)|©)?\s*\d{4}(?:\s*[-–]\s*\d{4})?|©\s*\d{4}(?:\s*[-–]\s*\d{4})?"
-    r"|©(?!\s*\d{4}))\s*,?\s*(?P<holder>\S[^\r\n]*)"
+    r"|©(?!\s*\d{4}))\s*,?\s*"
 )
 COPYRIGHT_SUFFIX = re.compile(r"(?:\.(?=\s|$)|[`*]|</|\s+[–—]\s+)")
+COPYRIGHT_JOINER = re.compile(r"(?:[,;–—-]|\s+(?:and|và))\s*$", re.IGNORECASE)
 # Ô giấy phép khác MIT trong file dữ liệu: JSON ở bất kỳ đâu, hoặc dòng `license:` của YAML/CFF.
 OTHER_LICENSE = (
     re.compile(r'"license"\s*:\s*(?!"MIT")\S'),
@@ -81,8 +82,18 @@ def tracked_files(root: Path):
 
 
 def copyright_holders(text: str):
-    for match in COPYRIGHT_PREFIX.finditer(text):
-        yield " ".join(match["holder"].split())
+    notices = list(COPYRIGHT_PREFIX.finditer(text))
+    for index, notice in enumerate(notices):
+        next_notice = notices[index + 1] if index + 1 < len(notices) else None
+        end = next_notice.start() if next_notice else len(text)
+        lines = text[notice.end():end].splitlines()
+        if not lines:
+            continue
+        holder = lines[0].strip()
+        if next_notice and len(lines) == 1:
+            holder = COPYRIGHT_JOINER.sub("", holder)
+        if holder.strip():
+            yield " ".join(holder.split())
 
 
 def has_mark(path: Path, owners: set[str]) -> bool:
@@ -91,12 +102,17 @@ def has_mark(path: Path, owners: set[str]) -> bool:
     except UnicodeDecodeError:
         return False
     flattened = " ".join(text.split())
-    return any(mark.search(flattened) for mark in THIRD_PARTY_MARKS) or any(
-        not any(holder == owner or (
-            holder.startswith(owner) and COPYRIGHT_SUFFIX.match(holder[len(owner):])
-        ) for owner in owners)
-        for holder in copyright_holders(text)
-    )
+    if any(mark.search(flattened) for mark in THIRD_PARTY_MARKS):
+        return True
+    if any(not any(holder == owner or (
+        holder.startswith(owner) and COPYRIGHT_SUFFIX.match(holder[len(owner):])
+    ) for owner in owners) for holder in copyright_holders(text)):
+        return True
+
+    # Giữ phép dò cũ trên chữ đã gộp khoảng trắng, kể cả trường hợp có dấu phẩy hoặc dải năm.
+    names = "|".join(re.escape(owner) for owner in sorted(owners))
+    ignore_owners = f"(?!{names})" if names else ""
+    return re.search(COPYRIGHT_PREFIX.pattern + ignore_owners + r"\S", flattened) is not None
 
 
 def other_license(root: Path, name) -> bool:
@@ -302,6 +318,47 @@ class CopyrightHolderTests(unittest.TestCase):
                 "có dấu của bên thứ ba mà chưa khai: d.md",
             })
 
+
+    def test_review_two_checks_each_notice_and_preserves_the_legacy_matches(self):
+        owner = "Đơn vị mẫu"
+        # Biểu thức trước khi đổi cách đọc tên chủ bản quyền, dùng tên mẫu thay tên trong repo.
+        legacy = re.compile(
+            r"(?i)(?:copyright\s*(?:\(c\)|©)?\s*\d{4}(?:\s*[-–]\s*\d{4})?|©\s*\d{4}(?:\s*[-–]\s*\d{4})?"
+            rf"|©(?!\s*\d{{4}}))\s*,?\s*(?!{re.escape(owner)})\S"
+        )
+        separators = (". ", ", ", "; ", " and ", " và ", " - ", " — ", "\n")
+        notices = ("©", "Copyright", "Copyright ©", "Copyright (c)")
+        mixed = [
+            separator.join(pair)
+            for separator in separators
+            for first in notices
+            for second in notices
+            for pair in ((f"{first} 2026 {owner}", f"{second} 2025 Example Co."),
+                         (f"{first} 2025 Example Co.", f"{second} 2026 {owner}"))
+        ]
+        other = (
+            "© Example Co.", "© 2020–2025 Example Co.", "Copyright (c) 2025, Example Co.",
+            "Copyright (c) 2025\nExample Co.", f"© 2025 {owner} khác",
+            f"Copyright © 2025 Example Co.\n© 2026 {owner}",
+            f"© 2020–2025 {owner}", f"© 2025, {owner}", "© 2026 © 2025 Example Co.",
+        )
+        own = (f"© 2026 {owner}.", f"Copyright (c) 2026 {owner} — giấy phép MIT", f"© 2026 {owner}\n")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "notice.md"
+            for text in (*mixed, *other, *own):
+                with self.subTest(text=text):
+                    path.write_text(text, encoding="utf-8")
+                    old_detected = bool(legacy.search(" ".join(text.split())))
+                    detected = has_mark(path, {owner})
+                    if old_detected or text in mixed or text in other:
+                        self.assertTrue(detected)
+                    elif text in own:
+                        self.assertFalse(detected)
+            for separator in separators:
+                with self.subTest(separator=separator):
+                    text = f"© 2026 {owner}{separator}Copyright 2025 Example Co."
+                    first_holder = f"{owner}." if separator == ". " else owner
+                    self.assertEqual([first_holder, "Example Co."], list(copyright_holders(text)))
 
 class UndeclaredDataTests(unittest.TestCase):
     """Quên khai thì đỏ, thử trên một kho git tạm."""

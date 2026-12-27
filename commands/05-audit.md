@@ -58,7 +58,7 @@ không có bản tự khai (bài của studio thì `/agent-writing-studio:02-dra
 
 ## Đầu ra
 
-Với bản chuẩn bị giao, chấm lại ở phiên mới và khóa phiếu đọc độc lập theo [hướng dẫn đọc bản cuối](../skills/05-forensics/references/06-final-reading.md) trước bước 05. `critique.json` và `reading.json` ghi mã nội dung của đúng bản cuối.
+Với bản chuẩn bị giao, chấm lại ở phiên mới và khóa phiếu đọc độc lập theo [hướng dẫn đọc bản cuối](../skills/05-forensics/references/06-final-reading.md) trước bước 05. `critique.json` và `reading.json` ghi mã nội dung của đúng bản cuối. Bước 05 ghi nhãn câu vào `forensic-reading.json` và không ghi đè `reading.json`.
 
 `<thư-mục-ca>/evidence.json` (theo `skills/05-forensics/assets/result.schema.json`) và `report.md`.
 Mọi finding phải có vị trí, trích dẫn, **phản chứng** và cách kiểm tra. Không đầu ra nào đủ để kỷ

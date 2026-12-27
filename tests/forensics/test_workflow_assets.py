@@ -281,5 +281,24 @@ class TrimmedForensicsTests(unittest.TestCase):
                 self.assertIn(label, text)
 
 
+class ReadingArtifactTests(unittest.TestCase):
+    def test_review_two_reserves_the_delivery_reading_and_keeps_forensic_input(self):
+        def content(relative):
+            return (ROOT / relative).read_text(encoding="utf-8")
+
+        folder = "skills/05-forensics/"
+        reading = content(folder + "05a-reading/SKILL.md")
+        scoring = content(folder + "05b-scoring/SKILL.md")
+        command = content("commands/05-audit.md")
+        delivery = content(folder + "references/06-final-reading.md")
+        self.assertIn("Ghi `forensic-reading.json`", reading)
+        self.assertNotIn("Ghi `reading.json`", reading)
+        self.assertIn("`sentences[]`", reading)
+        self.assertIn("`forensic-reading.json`", scoring)
+        self.assertIn("`group_scores`", scoring)
+        self.assertIn("không ghi đè `reading.json`", command)
+        self.assertIn("Không ghi đè phiếu đã khóa", delivery)
+        self.assertIn("`forensic-reading.json`", delivery)
+
 if __name__ == "__main__":
     unittest.main()

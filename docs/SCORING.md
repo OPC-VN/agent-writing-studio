@@ -37,7 +37,7 @@ nên không gộp.
 
 ## 0. Ba luật đứng trên mọi con số
 
-1. **Tất định:** cùng một `reading.json` đã khóa + cùng thể loại + cùng rules ⇒ cùng điểm.
+1. **Tất định:** cùng một `forensic-reading.json` đã khóa + cùng thể loại + cùng rules ⇒ cùng điểm.
    Agent **không được cộng/trừ điểm ngoài bảng**. Việc của agent là gán nhãn câu, ghi finding và
    xác định thể loại; script tùy chọn chỉ tính lại phép cộng.
 2. **Không số trần trụi:** mọi S và C xuất ra phải kèm khoảng bất định theo §5. `report.py` từ chối
@@ -50,7 +50,7 @@ nên không gộp.
 
 ## 1. Bảng ánh xạ tất định: số đo → điểm
 
-Input: `counters.json` (script) + `genre` + nhãn câu từ bản đọc mù của agent (`reading.json`).
+Input: `counters.json` (script) + `genre` + nhãn câu từ bản đọc mù của agent (`forensic-reading.json`).
 Mọi ngưỡng dưới đây rút từ mốc thực đo trong `references/02` (n=1÷3 văn bản) — chúng là **phiên bản
 0 của bảng**, sẽ được thay bằng phân vị của fixtures theo phần II, nhưng từ hôm nay agent hết quyền bịa.
 
@@ -161,7 +161,7 @@ cả tử và mẫu số — bài học GLTR: đầu bảng toàn tiêu đề l�
 
 ### 3.2 Trọng số câu từ bản đọc mù
 
-`reading.json` được khóa trước mọi số đếm. Script không tự gán hoặc nâng nhãn câu:
+`forensic-reading.json` được khóa trước mọi số đếm. Phiếu đọc độc lập để giao vẫn ở `reading.json`. Script không tự gán hoặc nâng nhãn câu:
 
 | Nhãn | w |
 |---|---|

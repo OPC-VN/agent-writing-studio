@@ -26,9 +26,9 @@ GIAO CHỈ VÀO HAI CHỖ (0.5.0). Có `--out` → thư mục dự án đó: doc
 không đặt trạm thì `workspaces/out/` trong repo). Đích nằm trong trạm mà ngoài `out/` (xưởng `work/`,
 `corpus/`…) hoặc nằm trong cây source của repo → **từ chối trước khi ghi bất cứ thứ gì**. Riêng
 Ô `dev_cases` (vùng UAT/QA của sprint) được nhận như một thư mục dự án thử.
-`--provenance` chép sidecar tự khai nguồn gốc sang **cạnh** file docx, đúng luật "provenance đi theo
-bản giao" (`docs/ARCHITECTURE.md` §2.5 mục 5). Không có sidecar thì bản giao không tự chứng minh được
-nguồn gốc — script chỉ cảnh báo, không tự bịa ra một file tự khai.
+`--provenance` chỉ định hồ sơ nguồn gốc. Chế độ giao đủ hồ sơ đặt biên nhận cạnh Word.
+Khi xem trước, lệnh bỏ hồ sơ khai `author-only` hoặc có `origin.human_pct` là số `100`,
+chuỗi `"100"` hoặc `"100%"`. Bỏ `--provenance` nếu chỉ muốn xuất Word xem trước.
 
 PHẦN MARKDOWN ĐƯỢC HIỂU (parser tự viết, không thêm phụ thuộc): frontmatter YAML (bỏ qua), heading
 `#`…`###` (sâu hơn quy về mức 3), đoạn văn, danh sách gạch đầu dòng và danh sách đánh số, trích dẫn
@@ -497,7 +497,7 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
 
 
 def _provenance_xem_truoc(provenance):
-    """Giữ hồ sơ đã cung cấp, trừ lời khai toàn bộ câu do tác giả viết."""
+    """Bỏ hồ sơ xem trước có chế độ author-only hoặc tỷ lệ người viết dạng 100, "100", "100%"."""
     if not provenance:
         return None
     data = Path(provenance).read_bytes()
@@ -551,7 +551,8 @@ def main(argv=None):
     bo_doc.add_argument(
         "--provenance",
         default=None,
-        help="sidecar tự khai nguồn gốc, sẽ được chép sang cạnh file docx",
+        help="hồ sơ nguồn gốc; bản xem trước bỏ hồ sơ author-only hoặc có human_pct là 100, "
+             '"100" hay "100%%"',
     )
     bo_doc.add_argument("--review", help="review-manifest.json cho bản đã kiểm")
     bo_doc.add_argument("--original", help="bản gốc khi tác giả tự viết")

@@ -5,7 +5,7 @@ description: Use when a document must be reviewed for possible AI-written or AI-
 
 # Forensics
 
-Đọc trước, đếm sau. [Khóa bản đọc](references/06-final-reading.md) thành `reading.json` cho đúng bản giao. Không dùng kết quả để kết tội.
+Đọc trước, đếm sau. Tách `forensic-reading.json` khỏi [phiếu `reading.json`](references/06-final-reading.md) cho đúng bản giao. Không dùng kết quả để kết tội.
 
 ## Định tuyến
 
