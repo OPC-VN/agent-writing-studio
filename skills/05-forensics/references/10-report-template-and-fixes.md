@@ -1,5 +1,8 @@
 # Mẫu báo cáo và cách sửa
 
+Đã có `evidence.json`: chạy `python "<gốc_plugin>/skills/05-forensics/scripts/report.py" <ca>/evidence.json --out <ca>/report.md`
+(cần `jsonschema`), rồi bổ sung phần còn thiếu ở mục 5. Không chạy được thì viết theo mẫu dưới.
+
 ## 1. Khối kết quả đầu báo cáo
 
 ```markdown
