@@ -300,6 +300,27 @@ class DeliveryTests(Case):
         with self.assertRaisesRegex(ValueError, "Chế độ viết trong bản tự khai khác kế hoạch giao"):
             checked.check_origin(self.home, self.plan, self.prov)
 
+    def test_context_mode_differs_from_delivery_plan(self):
+        checked = load(ROOT / "shared/scripts/checked_delivery.py")
+        context = self.home / "context.json"
+        for same in ({"genre": "essay"}, {"writing_mode": "ai-drafting"}):
+            with self.subTest(context=same):
+                dump(context, same)
+                checked.check_origin(self.home, self.plan, self.prov)
+        dump(context, {"writing_mode": "co-writing"})
+        with self.assertRaisesRegex(ValueError, "Chế độ viết trong context.json khác kế hoạch giao"):
+            checked.check_origin(self.home, self.plan, self.prov)
+
+    def test_author_only_needs_the_authors_confirmation(self):
+        for relative, needle in (
+                ("skills/02-cowriter/references/06-continuity.md",
+                 "Chỉ khai vậy khi tác giả xác nhận không câu nào do máy viết hay sửa; có câu máy thì dùng "
+                 "`co-writing` hoặc `ai-drafting`; chưa rõ thì hỏi."),
+                ("skills/01-context-architect/references/06-authorship.md",
+                 "chỉ chọn `author-only` khi tác giả xác nhận không câu nào do máy viết hay sửa")):
+            with self.subTest(file=relative):
+                self.assertIn(needle, (ROOT / relative).read_text(encoding="utf-8"))
+
     def test_holds_and_conflicts(self):
         for override in ({"open_issues": ["Nguồn"]}, {"rounds_used": 4}, {"review_limit": 0},
                          {"policy": "unknown"}, {"policy": "required"}, {"policy": "wrong"},
