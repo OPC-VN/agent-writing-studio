@@ -44,5 +44,39 @@ class UnresolvedContextTests(unittest.TestCase):
         self.assertEqual(errors("context", samples.CONTEXT_SAMPLE), [])
 
 
+class AuthorOnlyDraftTests(unittest.TestCase):
+    def setUp(self):
+        self.sample = branch("draft-author-only.json")
+
+    def test_author_only_needs_no_outline_claims(self):
+        self.assertNotIn("structure_id", self.sample)
+        self.assertNotIn("outline_approved", self.sample)
+        self.assertEqual(errors("draft", self.sample), [])
+
+    def test_author_only_rejects_machine_sentences(self):
+        self.sample["machine_written_spans"] = [{"sentence_id": "s0001", "origin": "machine"}]
+        self.assertTrue(errors("draft", self.sample))
+
+    def test_other_modes_still_need_the_outline_claims(self):
+        full = dict(deepcopy(samples.DRAFT_SAMPLE), writing_mode="co-writing")
+        self.assertEqual(errors("draft", full), [])
+        for field in ("structure_id", "outline_approved"):
+            for mode in ("co-writing", "ai-drafting", None):
+                with self.subTest(field=field, mode=mode):
+                    broken = {k: v for k, v in full.items() if k not in (field, "writing_mode")}
+                    if mode:
+                        broken["writing_mode"] = mode
+                    self.assertIn(f"'{field}' is a required property", errors("draft", broken))
+
+    def test_unknown_mode_is_rejected(self):
+        self.sample["writing_mode"] = "khac"
+        self.assertTrue(errors("draft", self.sample))
+
+    def test_old_sample_without_a_mode_stays_valid(self):
+        self.assertNotIn("writing_mode", samples.DRAFT_SAMPLE)
+        self.assertTrue(samples.DRAFT_SAMPLE["machine_written_spans"])
+        self.assertEqual(errors("draft", samples.DRAFT_SAMPLE), [])
+
+
 if __name__ == "__main__":
     unittest.main()

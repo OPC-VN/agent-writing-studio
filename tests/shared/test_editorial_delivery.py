@@ -276,6 +276,30 @@ class DeliveryTests(Case):
             self.assertIn(token, text)
         self.assertFalse(self.receipt()["stylometric_polish"])
 
+    def test_author_only_record_needs_no_outline_claims(self):
+        original = self.home / "original.md"
+        original.write_bytes(self.src.read_bytes())
+        self.plan.update(writing_mode="author-only", original_sha256=digest(original.read_bytes()))
+        self.plan["contributions"]["drafting"] = "author"
+        dump(self.meta, {"schema_version": "1.0", "genre": "essay", "writing_mode": "author-only",
+                         "machine_written_spans": [], "model": {"name": "Test writer"}, "profile_used": None})
+        self.origin["origin"].update(machine_pct=0, human_pct=100)
+        self.origin.update(writing_mode="author-only", stylometric_polish=False,
+                           draft_meta_sha256=digest(self.meta.read_bytes()))
+        dump(self.prov, self.origin)
+        self.plan["provenance_sha256"] = digest(self.prov.read_bytes())
+        self.assertEqual(0, self.deliver("author-original", "--original", original), self.message)
+
+    def test_record_mode_differs_from_delivery_plan(self):
+        dump(self.meta, {"schema_version": "1.0", "genre": "essay", "writing_mode": "author-only",
+                         "machine_written_spans": [], "model": {"name": "Test writer"}, "profile_used": None})
+        self.origin["draft_meta_sha256"] = digest(self.meta.read_bytes())
+        dump(self.prov, self.origin)
+        self.plan["provenance_sha256"] = digest(self.prov.read_bytes())
+        checked = load(ROOT / "shared/scripts/checked_delivery.py")
+        with self.assertRaisesRegex(ValueError, "Chế độ viết trong bản tự khai khác kế hoạch giao"):
+            checked.check_origin(self.home, self.plan, self.prov)
+
     def test_holds_and_conflicts(self):
         for override in ({"open_issues": ["Nguồn"]}, {"rounds_used": 4}, {"review_limit": 0},
                          {"policy": "unknown"}, {"policy": "required"}, {"policy": "wrong"},

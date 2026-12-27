@@ -75,6 +75,8 @@ def check_origin(folder: Path, plan: dict, provenance: Path) -> dict:
             or record.get("source_sha256", plan["source_sha256"]) != plan["source_sha256"]
             or record.get("contributions", plan["contributions"]) != plan["contributions"]):
         raise ValueError("Hồ sơ đóng góp không khớp")
+    if meta.get("writing_mode", plan["writing_mode"]) != plan["writing_mode"]:
+        raise ValueError("Chế độ viết trong bản tự khai khác kế hoạch giao")
     if plan["writing_mode"] != "author-only" and not meta["outline_approved"]:
         raise ValueError("Chưa duyệt dàn ý")
     origin = record["origin"]

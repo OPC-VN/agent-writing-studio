@@ -8,8 +8,6 @@
   "required": [
     "schema_version",
     "genre",
-    "structure_id",
-    "outline_approved",
     "machine_written_spans",
     "model",
     "profile_used"
@@ -22,10 +20,11 @@
       "description": "Đường dẫn tới context.json đã dùng. Trục 2 từ chối viết nếu không có."
     },
     "genre": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "writing_mode": { "enum": ["author-only", "co-writing", "ai-drafting"] },
     "structure_id": {
       "type": "string",
       "minLength": 1,
-      "description": "id của khung đã dùng, phải có trong structures[] ở §2 của hồ sơ thể loại."
+      "description": "id của khung đã dùng, phải có trong structures[] ở §2 của hồ sơ thể loại, hoặc của hồ sơ mà `write_with` chỉ."
     },
     "outline_approved": {
       "type": "boolean",
@@ -97,6 +96,14 @@
         "properties": { "outline_depth_reached": { "minimum": 1 } },
         "required": ["outline_depth_reached"]
       }
+    },
+    {
+      "if": {
+        "properties": { "writing_mode": { "const": "author-only" } },
+        "required": ["writing_mode"]
+      },
+      "then": { "properties": { "machine_written_spans": { "maxItems": 0 } } },
+      "else": { "required": ["structure_id", "outline_approved"] }
     }
   ]
 }
