@@ -1,16 +1,11 @@
 # Reader testing — giả lập độc giả đọc dàn ý
 
-Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo). Nguyên lý nền: *thử tài liệu bằng cách đọc nó
-bằng mắt người nhận trước khi gửi*. Ở đây ý đó có một hình dạng kiểm được: dựng độc giả từ
-`shared/writers/audience.schema.json`, cho họ đọc dàn ý, thu về **đúng ba câu hỏi họ sẽ hỏi**.
+Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo).
+
+Dựng độc giả từ `shared/writers/audience.schema.json`, cho họ đọc dàn ý, thu về **đúng ba câu hỏi họ sẽ hỏi**.
 
 Chạy khi đã có `context.json` và một dàn ý (trục 2 sinh tầng 1–2). Chạy **trước** khi viết prose:
 sửa dàn ý tốn vài phút, sửa bài đã viết tốn cả buổi.
-
-## Vì sao ba câu
-
-Ba là con số ép chọn. Một câu thì chỉ ra được lỗ hổng dễ thấy nhất; mười câu thì thành danh sách
-mong muốn và không ai xử lý hết. Ba câu buộc phải xếp hạng, và thứ hạng chính là thông tin.
 
 ## Cách chạy
 
@@ -40,13 +35,6 @@ trong dàn ý. Đây là phần kiểm được, không phải cảm nhận.
 biểu ("phải giải thích X trước khi dùng", "phải có số có nguồn trong ba đoạn đầu"), hoặc vào
 `intent.unresolved[]` nếu chúng cho thấy bối cảnh còn thiếu. Reader testing **không sửa dàn ý** — nó
 chỉ báo cáo; sửa là việc của người viết cùng trục 2.
-
-## Hai độc giả, hai bài
-
-Phép thử của chính cơ chế này: lấy một đề bài, dựng hai chân dung khác nhau, chạy reader testing hai
-lần. Nếu ba câu hỏi thu về giống nhau thì hoặc hai chân dung chưa đủ khác, hoặc chân dung chưa được
-dùng thật. Trường tạo khác biệt mạnh nhất theo thứ tự: `evidence_bar`, `already_knows`,
-`drop_off_triggers`, `time_budget_minutes`.
 
 ## Cấm
 

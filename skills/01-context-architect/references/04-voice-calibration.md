@@ -1,6 +1,8 @@
 # Hiệu chỉnh giọng — dựng writer profile
 
-Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo). Hai nguyên lý nền:
+Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo).
+
+Hai nguyên lý nền:
 
 - **Hiệu chỉnh giọng từ ít nhất 3 bài cũ của chính tác giả** trước khi viết. Dưới ba bài thì không
   tách được thói quen của NGƯỜI ra khỏi đặc thù của BÀI. Không trộn nhiều giai đoạn, nhiều thể loại.
@@ -79,6 +81,3 @@ minh *bài này có giống baseline của chính người này không*. Không 
 giọng, không được dùng để kết luận **có phải AI viết không** — hai việc khác nhau, và cái sau không
 phải bài toán mà stylometry trả lời được với vài bài mẫu. Kết quả đo, nếu có, là bằng chứng phụ ghi
 vào `limitations[]`, không phải điểm số.
-
-Repo này **không cài** thư viện nào cho việc đó ở đợt hiện tại; mục này ghi ranh giới trước để lần
-sau không ai vượt qua mà không nhận ra.

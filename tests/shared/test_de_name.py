@@ -130,6 +130,61 @@ def public_files():
     return seen
 
 
+# Mỗi tài liệu phương pháp giữ đúng một dòng ghi nguồn, ngay dưới tiêu đề. Việc rút gọn nào chạm tài
+# liệu nào thì thêm vào đây.
+SOURCE_LINE = "Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo)."
+METHOD_FILES = (
+    "skills/01-context-architect/references/01-brief-interview.md",
+    "skills/01-context-architect/references/02-reader-testing.md",
+    "skills/01-context-architect/references/04-voice-calibration.md",
+)
+
+# Skill đã rút gọn thì không còn lời kể lịch sử của xưởng.
+NARRATIVE_FREE_DIRS = ("skills/01-context-architect",)
+HISTORY_NARRATIVE = re.compile(r"Phase \d|lượt vá|cổng cũ|\b[Cc]a 20\d\d-", re.IGNORECASE)
+
+
+class TrimmedSkillTests(unittest.TestCase):
+    def test_every_method_file_keeps_its_source_line(self):
+        for relative in METHOD_FILES:
+            with self.subTest(path=relative):
+                text = (ROOT / relative).read_text(encoding="utf-8")
+                self.assertIn("bộ luật của studio", text)
+                self.assertIn("sổ xưởng", text)
+                self.assertEqual(text.splitlines()[1:3], ["", SOURCE_LINE])
+                self.assertEqual(text.count("bộ luật của studio"), 1, "chỉ một dòng nguồn mỗi file")
+                self.assertEqual(text.count("sổ xưởng"), 1, "chỉ một dòng nguồn mỗi file")
+
+    def test_rules_inside_the_trimmed_passages_survive(self):
+        """Đoạn vừa rút gọn còn chở luật: ghim nguyên câu, không ghim cụm rời."""
+        kept = {
+            "01-brief-interview.md": (
+                "Câu hỏi **không do skill nghĩ ra**. Skill đọc `intent_questions[]` ở `§1` của hồ sơ thể loại "
+                "và hỏi đúng từng câu ở đó."
+            ),
+            "02-reader-testing.md": "cho họ đọc dàn ý, thu về **đúng ba câu hỏi họ sẽ hỏi**.",
+            "03-knowledge-bridge.md": (
+                "Schema không chặn ba đường dưới đây, nên tự giữ:",
+                "**Trích dẫn này có tên người, số tiền, số điện thoại, địa chỉ, mã số nào không?** Có thì cắt.",
+            ),
+        }
+        for name, sentences in kept.items():
+            path = ROOT / "skills/01-context-architect/references" / name
+            flat = " ".join(path.read_text(encoding="utf-8").split())
+            for sentence in (sentences,) if isinstance(sentences, str) else sentences:
+                with self.subTest(path=name, sentence=sentence[:40]):
+                    self.assertIn(sentence, flat)
+
+    def test_trimmed_skills_tell_no_history(self):
+        for folder in NARRATIVE_FREE_DIRS:
+            paths = sorted((ROOT / folder).rglob("*.md"))
+            self.assertTrue(paths, f"{folder} quét rỗng")
+            for path in paths:
+                with self.subTest(path=path.relative_to(ROOT).as_posix()):
+                    found = HISTORY_NARRATIVE.findall(path.read_text(encoding="utf-8"))
+                    self.assertEqual(found, [])
+
+
 class DeNameFenceTests(unittest.TestCase):
     def test_the_fence_actually_scans_something(self):
         """Hàng rào quét rỗng thì luôn xanh — và xanh vì lý do sai."""

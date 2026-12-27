@@ -1,11 +1,9 @@
 # Phỏng vấn bối cảnh
 
-Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo). Hai nguyên lý nền: *thu thập bối cảnh là một
-pha riêng, đứng trước pha viết* và *người viết cùng phải hỏi trước khi gõ chữ đầu tiên*.
+Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo).
 
-Nguyên lý ấy trong studio này có một hình dạng cụ thể: câu hỏi **không do skill nghĩ ra**. Skill đọc
-`intent_questions[]` ở `§1` của hồ sơ thể loại và hỏi đúng từng câu ở đó. Thêm thể loại là thêm một
-file trong `shared/genres/`, không sửa skill.
+Câu hỏi **không do skill nghĩ ra**. Skill đọc `intent_questions[]` ở `§1` của hồ sơ thể loại và hỏi đúng
+từng câu ở đó.
 
 ## Luật số một: không viết gì trước khi đủ
 
