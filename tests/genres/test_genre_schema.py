@@ -95,6 +95,18 @@ def split_sections(text):
 
 
 class GenreSchemaTests(unittest.TestCase):
+    def test_administrative_intake_and_sources_require_evidence_for_proposals(self):
+        text = (GENRES_DIR / "administrative.md").read_text(encoding="utf-8")
+        sections = split_sections(text)
+        intake = yaml.safe_load(YAML_BLOCK.findall(sections[1][1])[0])
+        questions = "\n".join(intake["intent_questions"])
+        self.assertIn("Tài liệu nào xác nhận từng căn cứ và đề nghị?", questions)
+        self.assertIn("căn cứ nào cho thẩm quyền ban hành?", questions)
+        criteria = yaml.safe_load(YAML_BLOCK.findall(sections[3][1])[0])["criteria"]
+        sources = next(item for item in criteria if item["id"] == "sources")
+        self.assertEqual(sources["evidence"], "Nguồn của từng dữ kiện chính, từng căn cứ, từng đề nghị, quyền ký và thẩm quyền ban hành của quyết định")
+        self.assertEqual(sources["question"], "Dữ kiện, căn cứ, đề nghị hay quyền ký nào thiếu nguồn, căn cứ nào chưa kiểm hiệu lực? Với quyết định, đã xác nhận thẩm quyền ban hành chưa?")
+
     def test_schema_doc_exists_and_lists_five_sections(self):
         self.assertTrue(SCHEMA_DOC.is_file(), "Thiếu shared/genres/_schema.md")
         doc = SCHEMA_DOC.read_text(encoding="utf-8")

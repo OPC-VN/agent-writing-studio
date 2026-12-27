@@ -140,8 +140,8 @@ criteria:
     question: "Người đọc biết chính xác phải xử lý hay xác nhận việc gì?"
   - id: sources
     name: "Dữ kiện và căn cứ có nguồn"
-    evidence: "Nguồn của từng dữ kiện chính, từng căn cứ, quyền ký và thẩm quyền ban hành của quyết định"
-    question: "Dữ kiện, căn cứ hay quyền ký nào thiếu nguồn, căn cứ nào chưa kiểm hiệu lực? Với quyết định, đã xác nhận thẩm quyền ban hành chưa?"
+    evidence: "Nguồn của từng dữ kiện chính, từng căn cứ, từng đề nghị, quyền ký và thẩm quyền ban hành của quyết định"
+    question: "Dữ kiện, căn cứ, đề nghị hay quyền ký nào thiếu nguồn, căn cứ nào chưa kiểm hiệu lực? Với quyết định, đã xác nhận thẩm quyền ban hành chưa?"
   - id: structure
     name: "Đúng phần và ranh giới"
     evidence: "Dòng mở, dòng kết, thứ tự các phần trong thân bài và vị trí thành phần khung nếu có"
