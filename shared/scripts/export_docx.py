@@ -577,7 +577,8 @@ def main(argv=None):
     else:
         print(
             "⚠️  Không có sidecar provenance đi kèm. Bản giao của studio phải mang theo bản tự khai "
-            "nguồn gốc — chạy lại với `--provenance` khi bài đã qua trục 2 hoặc trục 4."
+            "nguồn gốc — chạy lại với `--provenance` khi bài đã qua trục 2 hoặc trục 4. Bài ngoài không có "
+            "`draft.meta.json` thì không tạo file này; hãy nói rõ bài đã qua biên tập máy."
         )
     return EXIT_OK
 

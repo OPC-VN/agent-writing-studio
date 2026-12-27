@@ -386,7 +386,7 @@ def load_provenance(after_path, text_after, explicit=None):
     return None, None
 
 
-def check_provenance(after_path, text_after, explicit=None):
+def check_provenance(after_path, text_after, explicit=None, declared_how=None):
     """Cảnh báo (mã thoát 1) khi bản giao đi ra mà không mang bản tự khai theo."""
     data, source = load_provenance(after_path, text_after, explicit)
     if data is None:
@@ -398,8 +398,13 @@ def check_provenance(after_path, text_after, explicit=None):
             "file này, hãy nói điều đó cho người dùng.".format(provenance_path_for(after_path).name)
         ]
     warnings = []
+    if declared_how == "user_declared":
+        warnings.append(
+            f"Bài khai `user_declared` mà vẫn có bản tự khai ({source}): bài ngoài không có "
+            "`draft.meta.json` thì không phát bản đó, hãy gỡ nó và nói cho người dùng."
+        )
     if not data:
-        return ["Footer provenance có mặt nhưng không đọc được JSON bên trong."]
+        return warnings + ["Footer provenance có mặt nhưng không đọc được JSON bên trong."]
     missing = [key for key in PROVENANCE_REQUIRED if key not in data]
     if missing:
         warnings.append(
@@ -577,6 +582,11 @@ def main(argv=None):
     normal_signals = genre_normal_signals(args.genre)
     rows = counter_rows(before, after, baseline, baseline_from_signals(normal_signals))
 
+    declared_how = None
+    if args.diff and Path(args.diff).is_file():
+        declared = json.loads(Path(args.diff).read_text(encoding="utf-8")).get("source_declared") or {}
+        declared_how = declared.get("how")
+
     warnings = (
         check_burstiness(
             before,
@@ -586,7 +596,7 @@ def main(argv=None):
         )
         + check_new_tokens(text_before, text_after)
         + check_flags(after)
-        + check_provenance(args.after, text_after, args.provenance)
+        + check_provenance(args.after, text_after, args.provenance, declared_how)
     )
     problems = []
 

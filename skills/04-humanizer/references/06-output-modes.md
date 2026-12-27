@@ -41,13 +41,17 @@ câu** để người dùng tra được. Không tự đếm câu.
 - Chỉ khi có `draft.meta.json`: bản tự khai tên `<tên file đích>.provenance.json` (bài `a.polished.md` →
   `a.polished.provenance.json`) ghi **cạnh** file đích, không chèn vào trong nó. Trường hợp không được phép
   tạo file phụ: chèn provenance dưới dạng HTML-comment `<!-- provenance: {…} -->` ở cuối file.
+  Bài do studio viết (thư mục ca có `context.json`) mà thiếu `draft.meta.json` thì dừng, cùng tác giả dựng
+  lại bản tự khai, không đoán; không coi là bài ngoài.
 - `polish.diff.json`, meta và bản trung gian ở lại thư mục ca: `<slug>/` dưới đường từ
   `python "<gốc_plugin>/scripts/station_resolve.py" slot work`, hoặc `./workspaces/<slug>/` ở chế độ mặc định.
 - Ghi đè file gốc chỉ khi người dùng nói rõ. Mặc định ghi sang `<tên>.polished.<đuôi>`.
 - **Bản giao** ghi **chính xác vào thư mục người dùng đang làm việc hoặc đã chỉ định**. Chưa có thư mục nào
   được chỉ định thì hỏi một câu, đừng tự chọn hộ. Sửa tiếp thì sửa từ ca rồi giao lại, không biến bản
   chép thành nguồn thứ hai.
-- Bản cuối cho người đọc mặc định là `.docx`: chuyển sang lệnh `deliver-docx`, trục 4 không tự xuất.
+- Bản cuối cho người đọc mặc định là `.docx`, trừ khi người dùng nói rõ muốn nhận `.md`: chuyển sang lệnh
+  `deliver-docx`, trục 4 không tự xuất. Có bản tự khai thì nó đi cùng bản giao (`--provenance`), không bỏ lại ở
+  thư mục ca.
 
 ---
 
@@ -60,7 +64,7 @@ một chuỗi văn bản để đưa sang bước sau; mọi câu thừa của t
 
 `polish.diff.json` **vẫn phải sinh** — ghi ra file hoặc trả về trong trường dữ liệu mà bên gọi quy
 định, không in vào phần văn bản. Im lặng ở đây là im lặng với người đọc cuối, không phải im lặng với
-sổ ghi.
+sổ ghi. Bài ngoài: trả câu cảnh báo cho bên gọi trong trường dữ liệu, không bỏ qua.
 
 Fail-closed vẫn nguyên: `facts_added`/`facts_removed` khác rỗng thì **trả bản gốc** và trả kèm một
 dòng lỗi, chứ không trả bản sửa. Bên gọi thà nhận bản gốc còn hơn nhận một bản đã lệch sự kiện mà

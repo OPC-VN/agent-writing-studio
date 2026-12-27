@@ -417,8 +417,48 @@ class ExternalTextTests(unittest.TestCase):
             with self.subTest(needle=needle):
                 self.assertIn(needle, command)
         self.assertIn("không xuất bản tự khai, không bịa mã băm", self.flat("skills/04-humanizer/SKILL.md"))
-        self.assertIn("**bản xem trước**, không `--review`, và nói rõ bài đã qua biên tập máy",
+        self.assertIn("**bản xem trước**, không `--review`, không `--provenance`, và nói rõ bài đã qua biên tập máy",
                       self.flat("commands/deliver-docx.md"))
+
+    def test_recipient_and_caller_are_told(self):
+        for path in ("commands/04-humanize.md", "commands/deliver-docx.md"):
+            with self.subTest(path=path):
+                self.assertIn("Đề nghị người dùng báo lại điều này cho người nhận.", self.flat(path))
+        modes = self.flat("skills/04-humanizer/references/06-output-modes.md")
+        for needle in ("Bài ngoài: trả câu cảnh báo cho bên gọi trong trường dữ liệu, không bỏ qua.",
+                       "Bài do studio viết (thư mục ca có `context.json`) mà thiếu `draft.meta.json` thì dừng, "
+                       "cùng tác giả dựng lại bản tự khai, không đoán; không coi là bài ngoài.",
+                       "trừ khi người dùng nói rõ muốn nhận `.md`",
+                       "Có bản tự khai thì nó đi cùng bản giao (`--provenance`), không bỏ lại ở thư mục ca."):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, modes)
+        self.assertIn("không `--review`, không `--provenance`", self.flat("commands/deliver-docx.md"))
+
+    def test_guides_follow_the_same_rule(self):
+        vi, en = self.flat("GUIDE.vi.md"), self.flat("GUIDE.md")
+        self.assertNotIn("diff cạnh nó", vi)
+        self.assertNotIn("diff beside it", en)
+        self.assertIn("diff ở thư mục ca", vi)
+        self.assertIn("diff in the case folder", en)
+        self.assertIn("`polished.provenance.json` (chỉ khi có `draft.meta.json`", vi)
+        self.assertIn("`polished.provenance.json` (only when there is a `draft.meta.json`", en)
+
+    def test_user_declared_text_with_a_record_exits_one(self):
+        module = load_polish_check()
+        fixture = ROOT / "tests/shared/branch_samples/polish-external.json"
+        record = {"schema_version": "1.0", "genre": "essay", "stylometric_polish": True,
+                  "origin": {"sentences_total": 1, "machine_pct": 100, "machine_edited_pct": 0, "human_pct": 0},
+                  "model": {"name": "test"}, "draft_meta_sha256": "0" * 64}
+        with tempfile.TemporaryDirectory() as tmp:
+            text = Path(tmp) / "bai.md"
+            text.write_text("Một câu đủ dài để không ai nhầm nó với mảnh cụt.", encoding="utf-8")
+            module.provenance_path_for(text).write_text(json.dumps(record), encoding="utf-8")
+            diff = Path(tmp) / "polish.diff.json"
+            diff.write_bytes(fixture.read_bytes())
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = module.main(["--before", str(text), "--after", str(text), "--diff", str(diff)])
+            self.assertEqual(code, 1)
+            self.assertIn("user_declared", str(json.loads(diff.read_text(encoding="utf-8"))["warnings"]))
 
     def test_each_record_goes_to_its_own_file(self):
         for path in ("skills/04-humanizer/SKILL.md", "commands/04-humanize.md"):

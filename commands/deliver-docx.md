@@ -47,8 +47,8 @@ vào đường trả về. Chế độ mặc định của xưởng dùng `./wor
   (đường đó đòi hồ sơ khai `stylometric_polish: true`), và **nói rõ đang giao bản chưa biên tập**, kèm lệnh
   `/agent-writing-studio:04-humanize <slug>`. Không khai `true` cho bản chưa qua trục 4. Riêng `author-only`
   giao bản gốc bằng `--review` và `--original`, hồ sơ khai `stylometric_polish: false`. Bài ngoài không có
-  `polished.provenance.json` cũng chỉ xuất **bản xem trước**, không `--review`, và nói rõ bài đã qua biên tập máy
-  mà không có bản tự khai;
+  `polished.provenance.json` cũng chỉ xuất **bản xem trước**, không `--review`, không `--provenance`, và nói rõ bài
+  đã qua biên tập máy mà không có bản tự khai. Đề nghị người dùng báo lại điều này cho người nhận.
 - `polished.provenance.json` — sidecar tự khai nguồn gốc.
 
 Không có file `.md` nào để giao thì dừng và nói rõ thiếu gì cùng lệnh sinh ra nó. **Không tự viết

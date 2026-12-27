@@ -339,9 +339,9 @@ bạn sửa, hay trục 4 sửa.
 
 Agent sửa văn về phía **giọng của chính bạn** (theo hồ sơ giọng nếu có), trong khi cấm thêm hay bớt dữ
 kiện và cấm đổi mức mạnh của khẳng định. Ba chế độ đầu ra: dán-text (in tín hiệu → bản sửa → diff), file
-(ghi file đích + diff cạnh nó), nhúng-trong-task. **Cổng:** lỡ thêm hay bớt một dữ kiện → trả lại bản gốc.
+(ghi file đích; diff ở thư mục ca), nhúng-trong-task. **Cổng:** lỡ thêm hay bớt một dữ kiện → trả lại bản gốc.
 
-**Ra:** `polished.md`, `polish.diff.json` (từng nhát sửa), `polished.provenance.json` (đi kèm bản giao).
+**Ra:** `polished.md`, `polish.diff.json` (từng nhát sửa), `polished.provenance.json` (chỉ khi có `draft.meta.json`; đi kèm bản giao).
 
 ## 5. Giao bản Word — `deliver-docx`
 

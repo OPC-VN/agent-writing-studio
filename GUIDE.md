@@ -325,10 +325,10 @@ what — you, or axis 4.
 
 The agent edits toward **your own voice** (your voice profile if you have one) and is forbidden to add
 or drop facts or change claim strength. Three output modes: pasted text (signals → edited text → diff),
-file (target file + diff beside it), embedded in a task. **Gate:** a fact added or dropped → the original
+file (target file; diff in the case folder), embedded in a task. **Gate:** a fact added or dropped → the original
 is returned.
 
-**Writes:** `polished.md`, `polish.diff.json`, `polished.provenance.json` (travels with the delivery).
+**Writes:** `polished.md`, `polish.diff.json`, `polished.provenance.json` (only when there is a `draft.meta.json`; travels with the delivery).
 
 ## 5. Deliver as Word — `deliver-docx`
 

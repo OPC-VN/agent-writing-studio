@@ -38,7 +38,7 @@ chưa có danh sách việc phải sửa của trục 3 (`/agent-writing-studio:
 `draft.meta.json` mà bài đến từ ngoài studio: vẫn sửa được, nhưng không phát `polished.provenance.json`,
 cả dạng file lẫn chú thích cuối bài; không bịa mã băm hay tỷ lệ. Ghi vào `warnings[]` của
 `polish.diff.json` câu «Bài không có `draft.meta.json`: không có bản tự khai đi kèm; bài đã qua biên tập
-máy.» và nói lại câu đó cho người dùng. Trục 4 **không phải dịch vụ né máy chấm AI**.
+máy.» và nói lại câu đó cho người dùng. Đề nghị người dùng báo lại điều này cho người nhận. Trục 4 **không phải dịch vụ né máy chấm AI**.
 
 ## Cổng fail-closed
 

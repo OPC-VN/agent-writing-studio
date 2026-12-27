@@ -13,6 +13,8 @@ Tầng 2 `skipUnless` khi thiếu `python-docx` — thư viện là **tuỳ ch�
 môi trường thiếu thư viện là test nói dối về code.
 """
 
+import contextlib
+import io
 import importlib.util
 import tempfile
 import unittest
@@ -190,6 +192,17 @@ class ChayThatTests(unittest.TestCase):
                 (dich.parent / "polished.provenance.json").is_file(),
                 "sidecar provenance phải nằm CẠNH bản giao, không ở lại thư mục ca",
             )
+
+    def test_loi_nhac_thieu_sidecar_khong_xui_tao_file_cho_bai_ngoai(self):
+        with tempfile.TemporaryDirectory() as tam:
+            tam = Path(tam)
+            nguon = tam / "bai.md"
+            nguon.write_text(MAU, encoding="utf-8")
+            ra = io.StringIO()
+            with contextlib.redirect_stdout(ra):
+                self.assertEqual(0, XD.main([str(nguon), "--out", str(tam / "giao" / "bai.docx")]))
+            self.assertIn("Bài ngoài không có `draft.meta.json` thì không tạo file này; "
+                          "hãy nói rõ bài đã qua biên tập máy.", ra.getvalue())
 
 
 if __name__ == "__main__":
