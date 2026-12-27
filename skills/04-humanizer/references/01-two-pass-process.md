@@ -71,15 +71,14 @@ Cách làm trong một đoạn:
 
 Ví dụ (tự soạn):
 
-> **Trước:** "Việc ứng dụng công nghệ số trong quản lý đóng vai trò quan trọng, góp phần nâng cao
-> hiệu quả công tác điều hành của nhà trường trong bối cảnh hiện nay."
+> **Trước:** "Việc nhà trường đưa phần mềm vào duyệt đơn nghỉ học từ tháng 3/2026 đóng vai trò quan
+> trọng, giúp thời gian duyệt một đơn giảm từ hai ngày xuống nửa ngày."
 > **Câu-đoạn-để-làm-gì:** nói phần mềm mới rút ngắn thời gian duyệt đơn.
-> **Sau:** "Từ tháng 3/2026, nhà trường duyệt đơn nghỉ học trên phần mềm thay vì trên giấy. Thời gian
-> duyệt một đơn giảm từ hai ngày xuống nửa ngày."
+> **Sau:** "Từ tháng 3/2026, nhà trường duyệt đơn nghỉ học bằng phần mềm. Nhờ đó, thời gian duyệt một đơn
+> giảm từ hai ngày xuống nửa ngày."
 
-Chú ý: bản sau **không thêm fact**. Con số "hai ngày xuống nửa ngày" chỉ được viết nếu tác giả đã nói
-ở chỗ khác trong bài hoặc trong ngữ cảnh. Nếu tác giả chưa có số, bản sau dừng ở câu thứ nhất và phần
-còn lại vào danh sách "chỗ cần tác giả bổ sung".
+Mọi mốc và con số ở bản sau đều có ở bản trước. Bản trước không có thì bản sau **không thêm fact**: phần
+còn thiếu vào danh sách "chỗ cần tác giả bổ sung".
 
 ---
 
@@ -130,7 +129,7 @@ câu ngắn ngẫu nhiên cho "tự nhiên hơn" — đó là bơm burstiness gi
 
 `voice_priority: [writer_profile, genre_default]` ở `§4` mọi thể loại không phải trang trí.
 
-Khi có writer profile (`shared/writers/<slug>/`) hoặc người dùng đưa 1–3 bài cũ của chính họ: **bài
+Khi có writer profile `status: ready` (dựng từ ≥3 bài chính chủ): **bài
 mẫu thắng**. Người viết hay mở câu bằng "Thật ra", hay dùng câu 40 âm tiết, hay lặp một cụm làm nhịp,
 hay gọi "học sinh" chứ không gọi "người học" — giữ nguyên, kể cả khi một mục trong `vi-ai-tells.json`
 nói ngược lại. Danh mục tell là mặc định khi chưa biết gì về người viết; biết rồi thì nó nhường.

@@ -175,10 +175,57 @@ class ProtectedZoneTests(unittest.TestCase):
         for zone in ("Số liệu", "Trích dẫn nguyên văn", "Tên riêng", "frontmatter"):
             self.assertIn(zone, text, f"Thiếu vùng bảo vệ mặc định: {zone}")
 
-    def test_reference_scopes_the_fiction_exception_to_the_genre_profile(self):
+    def test_fiction_gets_no_exception_to_the_no_new_facts_rule(self):
+        """Truyện hư cấu không phải cửa thêm dữ kiện: `facts_added` rỗng ở mọi thể loại."""
         text = reference_text("02-protected-zones.md")
         self.assertIn("hư cấu", text)
         self.assertIn("không tự suy ra ngoại lệ", text)
+        flat = " ".join(text.split())
+        self.assertIn("không thêm, đổi hay xoá tình tiết nào", flat)
+        self.assertIn("`facts_added`/`facts_removed` vẫn phải rỗng", flat)
+        self.assertIn("Kể cả truyện.", skill_text())
+        schema = json.loads((ROOT / "shared/schemas/polish.schema.json").read_text(encoding="utf-8"))
+        for key in ("facts_added", "facts_removed"):
+            self.assertEqual(schema["properties"][key]["maxItems"], 0)
+        docs = [SKILL, ROOT / "shared/schemas/polish.schema.json", *sorted(REFERENCES.glob("*.md"))]
+        for path in docs:
+            with self.subTest(path=path.name):
+                self.assertNotIn("ngoại lệ hư cấu", path.read_text(encoding="utf-8").casefold())
+
+
+class ExampleAndPointerTests(unittest.TestCase):
+    """Ví dụ trong hướng dẫn theo đúng luật của hướng dẫn; chỗ trỏ phải tới được."""
+
+    def test_every_after_example_adds_no_number_or_date(self):
+        quantity = re.compile(r"\d+(?:[.,/]\d+)*%?|\b(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|nửa)\s+(?:ngày|tuần|tháng|giờ)\b")
+        examples = []
+        for path in [SKILL, *sorted(REFERENCES.glob("*.md"))]:
+            examples += re.findall(
+                r'\*\*Trước:\*\*\s*"(.*?)".*?\*\*Sau:\*\*\s*"(.*?)"',
+                re.sub(r"\n>\s?", " ", path.read_text(encoding="utf-8")),
+                re.S,
+            )
+        self.assertTrue(examples, "không còn ví dụ Trước/Sau nào để kiểm")
+        for before, after in examples:
+            with self.subTest(after=after[:40]):
+                self.assertEqual(set(quantity.findall(after)) - set(quantity.findall(before)), set())
+
+    def test_self_check_question_is_about_the_reader_not_the_tell_list(self):
+        text = skill_text()
+        self.assertIn("*còn câu nào làm người đọc khựng hay lệch giọng tác giả?*", text)
+        self.assertNotIn("còn câu nào khớp tell", text)
+
+    def test_the_forensics_axis_reads_blind_first_then_compares(self):
+        text = " ".join(skill_text().split())
+        self.assertIn("rục 5 đọc mù trước, đối chiếu bản tự khai sau.", text)
+        self.assertNotIn("phải chạy mù", text)
+
+    def test_only_a_ready_profile_beats_every_rule(self):
+        flat = " ".join(reference_text("01-two-pass-process.md").split())
+        self.assertIn("Khi có writer profile `status: ready` (dựng từ ≥3 bài chính chủ): **bài mẫu thắng**.", flat)
+        self.assertNotIn("đưa 1–3 bài cũ", flat)
+
+
 
 
 class ErrorMapTests(unittest.TestCase):

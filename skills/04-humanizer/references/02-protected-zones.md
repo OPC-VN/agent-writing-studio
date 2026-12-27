@@ -65,13 +65,11 @@ khai là bình thường, và ghi vào `warnings[]` đang dùng `§4` của hồ
 
 ---
 
-## 3. Ngoại lệ hư cấu
+## 3. Truyện hư cấu
 
-Luật "không thêm fact" có đúng một ngoại lệ: **hư cấu**. Trong tiểu thuyết và truyện, bịa chi tiết là
-việc của thể loại, không phải lỗi liêm chính.
-
-Ngoại lệ này chỉ có hiệu lực khi `§4` của hồ sơ thể loại khai nó ra (`novel.md`, Phase 1b). Cho tới
-khi hồ sơ đó tồn tại, trục 4 **không tự suy ra ngoại lệ** từ việc người dùng nói "đây là truyện".
+Trong tiểu thuyết, chi tiết hư cấu không phải lỗi liêm chính, nhưng hư cấu là việc của **tác giả**. Trục
+4 vẫn không thêm, đổi hay xoá tình tiết nào (`novel.md` §4), và `facts_added`/`facts_removed` vẫn phải
+rỗng. Trục 4 **không tự suy ra ngoại lệ** từ việc người dùng nói "đây là truyện".
 
 Ngay trong hư cấu, ba thứ vẫn được bảo vệ:
 

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://agent-writing-studio/shared/schemas/polish.schema.json",
   "title": "polish.diff.json — sổ ghi từng nhát sửa của trục 4 (04-humanizer)",
-  "description": "Trục 4 là con dao hai lưỡi, nên nó phải để lại vết. Mỗi sửa đổi ghi trước/sau và LÝ DO. Hai mảng facts_added và facts_removed BẮT BUỘC RỖNG: biên tập không được thêm hay bớt sự kiện, tên, số, ngày, trích dẫn. Ngoại lệ hư cấu ghi ở §4 của hồ sơ thể loại, không ghi ở đây.",
+  "description": "Trục 4 là con dao hai lưỡi, nên nó phải để lại vết. Mỗi sửa đổi ghi trước/sau và LÝ DO. Hai mảng facts_added và facts_removed BẮT BUỘC RỖNG: biên tập không được thêm hay bớt sự kiện, tên, số, ngày, trích dẫn. Luật áp cả cho truyện.",
   "type": "object",
   "additionalProperties": false,
   "required": [

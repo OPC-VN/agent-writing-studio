@@ -28,7 +28,7 @@ Không né máy chấm. Với `author-only` chỉ góp ý riêng.
 2. **[Lượt một](references/01-two-pass-process.md) — viết lại theo nghĩa:** gộp, tách, đổi thứ
    tự câu; **sửa cụm dày trước, tell lẻ để lượt hai.** Viết được "đoạn này để làm gì" thì sửa,
    không thì đoạn rỗng — báo, đừng vá.
-3. **Hai câu kiểm, trả lời bằng liệt kê:** *còn câu nào khớp tell G1–G4 hay lệch `fingerprint`?*
+3. **Hai câu kiểm, trả lời bằng liệt kê:** *còn câu nào làm người đọc khựng hay lệch giọng tác giả?*
    và *tôi thêm/bớt sự kiện, tên, số, ngày, trích dẫn nào?*
 4. **Lượt hai — sửa nhỏ,** không mở lại cấu trúc.
 5. **Cổng 0-token:** ghi `polish.diff.json` (`shared/schemas/polish.schema.json`), rồi chạy
@@ -40,7 +40,7 @@ Không né máy chấm. Với `author-only` chỉ góp ý riêng.
 ## Luật không được đảo
 
 - **`facts_added` và `facts_removed` phải rỗng.** Khác rỗng là fail-closed: dừng, trả bản gốc, báo
-  người dùng. Ngoại lệ hư cấu do `§4` khai.
+  người dùng. Kể cả truyện.
 - **[Vùng bảo vệ](references/02-protected-zones.md) đứng trên mọi phép sửa:** số liệu, trích dẫn, nguồn,
   tên riêng, thuật ngữ, code, luận điểm.
 - **Không đổi mức mạnh của khẳng định,** kể cả khi `must_fix` đòi hạ — đó là đổi điều được nói,
@@ -56,6 +56,6 @@ Không né máy chấm. Với `author-only` chỉ góp ý riêng.
 ## Bàn giao
 
 Trả `polished.md` + `polish.diff.json` + `polished.provenance.json`. Thiếu `draft.meta.json`: nói rõ,
-ghi `warnings[]`, không xuất bản tự khai, không bịa mã băm; trục 5 chạy sau phải chạy mù.
+ghi `warnings[]`, không xuất bản tự khai, không bịa mã băm. Trục 5 đọc mù trước, đối chiếu bản tự khai sau.
 `assets/idioms.json` chỉ dùng khi thành ngữ thay được cả câu giải thích;
 [chính tả](references/05-spelling.md) là phụ thuộc tuỳ chọn, tự cài.
