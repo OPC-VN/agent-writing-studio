@@ -1,7 +1,8 @@
 # Mẫu báo cáo và cách sửa
 
 Đã có `evidence.json`: chạy `python "<gốc_plugin>/skills/05-forensics/scripts/report.py" <ca>/evidence.json --out <ca>/report.md`
-(cần `jsonschema`), rồi bổ sung phần còn thiếu ở mục 5. Không chạy được thì viết theo mẫu dưới.
+(cần `jsonschema`), rồi bổ sung phần còn thiếu ở mục 5. Không chạy được thì viết theo mẫu dưới. Ở `audit`, chèn mục
+đối chiếu lên đầu và ghi ngay cạnh S/C: điểm mù, không dùng để phán xét.
 
 ## 1. Khối kết quả đầu báo cáo
 
@@ -25,7 +26,7 @@ Số câu «chưa đối chiếu được»: ... (liệt kê từng câu; sổ s
 ```
 
 Chế độ `audit` giữ mục đối chiếu ở đầu, kể cả khi báo cáo do `report.py` dựng: còn câu chưa đối chiếu thì không
-kết luận «khớp». Câu chưa khai: `co-writing`, `author-only`: bản tự khai coi câu đó do người viết,
+kết luận «khớp». ID không có hoặc trùng, hay trích không khớp, cũng không kết luận «khớp». Câu chưa khai: `co-writing`, `author-only`: bản tự khai coi câu đó do người viết,
 liệt kê trung tính. `ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận», không kết luận «khớp». Không ghi
 `writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác giả», không kết luận «khớp».
 Cả ba đều không suy ra máy viết.
@@ -33,6 +34,8 @@ Cả ba đều không suy ra máy viết.
 Luôn ghi công thức đếm C ngay dưới bảng, ví dụ: `6 FLAG + 9 NOTE / 55 câu hợp lệ`.
 
 `insufficient_calibration`: bỏ bảng S/C, dòng đếm và khuyến nghị; ghi lý do chưa tính.
+
+`insufficient_evidence`: không điểm, không nhận xét, 0 câu hỏi.
 
 ## 2. Bảng finding bắt buộc
 
@@ -74,8 +77,8 @@ Mỗi finding phải đứng độc lập: người đọc nhìn hàng đó ph�
 
 Luôn có:
 
-1. Câu hỏi vấn đáp lấy từ findings mạnh nhất: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững.
+1. Câu hỏi về nhận xét mạnh nhất: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững. Chỉ `priority_check`, `verified_fabrication` hỏi tác giả; mức khác là câu tự kiểm, chưa gửi tác giả.
 2. Danh sách số liệu/nguồn cần trưng ra.
 3. Dấu hiệu ngược lại, có lợi cho tác giả.
 4. Giới hạn: thể loại, OCR, thiếu writer profile, chưa có fixtures, xung đột model nếu có.
-5. Khuyến nghị theo hành động rẻ và đảo ngược được trước: hỏi, kiểm nguồn, xem bản nháp; không kết tội.
+5. Khuyến nghị theo mức, hành động rẻ và đảo ngược được trước: `priority_check`, `verified_fabrication` thì hỏi tác giả, kiểm nguồn, xem bản nháp; `low_signal`, `worth_reviewing` chỉ đọc lại trong ngữ cảnh, chưa thông báo tác giả, `low_signal` không lưu hồ sơ nghi vấn; `insufficient_evidence`, `insufficient_calibration` không yêu cầu hỏi tác giả; không kết tội.

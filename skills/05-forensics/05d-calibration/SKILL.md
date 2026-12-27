@@ -25,7 +25,7 @@ Khi dùng trạm, lấy đường bộ mẫu bằng
 3. Chỉ chỉnh trên dev; test ẩn chạy một lần sau khi đóng băng.
 4. Đo FPR người thật, recall AI, precision từng finding, span overlap của mixed, abstention và độ ổn
    định qua ba lượt đọc.
-5. Rule có precision dưới 50% (đo trên tập có cả bài người và bài AI) bị tắt hoặc chuyển vào profile thể loại.
+5. Rule có precision dưới 50% (đo trên tập có cả bài người và bài AI) bị tắt hoặc chuyển vào profile thể loại. Đo trên số bài người và bài AI bằng nhau; luôn ghi kèm tỷ lệ bài người bị cờ đó gắn. Cờ gắn bài người bằng hoặc nhiều hơn bài AI thì cũng tắt hoặc chuyển.
 6. Chạy paraphrase, công cụ máy-làm-mượt, homoglyph, lỗi chính tả, đổi khoảng trắng và chèn đoạn người.
 7. Xuất số liệu kèm cỡ mẫu và khoảng; không công bố “X% chính xác” trần trụi.
 

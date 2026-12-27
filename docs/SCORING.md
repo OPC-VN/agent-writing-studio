@@ -206,7 +206,8 @@ Dải band khớp với `report.py` hiện hành (0/30/60) và thang hành độ
 
 **Luật hành động bất đối xứng** (mấu chốt, ăn theo triết lý "thà bỏ lọt còn hơn bắt oan"):
 
-- Hành động **rẻ và đảo ngược được** (đọc kỹ lại, hỏi tác giả, xin nguồn) → theo **S danh nghĩa**.
+- Hành động **rẻ và đảo ngược được** → theo **S danh nghĩa**: đọc kỹ lại; hỏi tác giả, xin nguồn chỉ khi nhãn là
+  `priority_check` hoặc `verified_fabrication`.
 - Hành động **đắt hoặc không đảo ngược được** (lưu hồ sơ nghi vấn, báo hội đồng, ghi vào học bạ)
   → theo **CẬN DƯỚI của khoảng bất định**. Khoảng [39–89] thì được mời trao đổi (danh nghĩa 64 🔴)
   nhưng **không được lưu hồ sơ** (cận dưới 39 < 60).
@@ -228,7 +229,8 @@ duy nhất quyết định "được phép nói gì"; phần II mô tả cách g
 
 Cách render: `S = 64/100 (khoảng 39–89, chưa hiệu chuẩn)` · `C = 13% câu hợp lệ (khoảng 3–23%)`.
 Precision của từng loại cờ đo trên tập **có cả bài người và bài AI**; cờ nào dưới 50 % thì tắt hoặc chuyển vào hồ sơ thể loại ở
-bản kế tiếp (quy trình sửa bảng: đo → sửa tài liệu này → tăng version `scoring.py`, không sửa nóng). Số này đo được
+bản kế tiếp (quy trình sửa bảng: đo → sửa tài liệu này → tăng version `scoring.py`, không sửa nóng). Đo trên số bài người và bài AI bằng nhau; luôn ghi kèm tỷ lệ bài người bị cờ đó
+gắn. Cờ gắn bài người bằng hoặc nhiều hơn bài AI thì cũng tắt hoặc chuyển. Số này đo được
 ngay từ bậc ≥10+10 và là con số quyết định ε.
 
 ---
@@ -284,6 +286,8 @@ Cùng một thang với §5, nhìn từ phía corpus:
 1. Chạy baseline chưa sửa.
 2. Chỉnh rule/trọng số chỉ trên dev.
 3. Rule có precision dưới 50 % (đo trên tập có cả bài người và bài AI) thì tắt hoặc chuyển vào hồ sơ thể loại.
+   Đo trên số bài người và bài AI bằng nhau; luôn ghi kèm tỷ lệ bài người bị cờ đó gắn. Cờ gắn bài người bằng hoặc
+   nhiều hơn bài AI thì cũng tắt hoặc chuyển.
 4. Đóng băng version rules.
 5. Chạy hidden test đúng một lần.
 6. Công bố cỡ mẫu, slices, FPR, recall, abstention và failure modes.
@@ -336,10 +340,16 @@ Báo cáo bắt buộc có:
 # BÁO CÁO RÀ SOÁT DẤU HIỆU AI TRONG VĂN BẢN
 
 > Đây không phải kết luận về tác giả và không phải xác suất AI. Các chỉ số chỉ giúp
-> xếp thứ tự phần cần đọc lại, hỏi nguồn hoặc vấn đáp.
+> xếp thứ tự phần cần đọc lại; chỉ `priority_check`, `verified_fabrication` mới hỏi nguồn hoặc vấn đáp.
 
 **Tài liệu:** {tên hoặc hash} · **Ngôn ngữ:** {language} · **Thể loại:** {genre}
 **Phạm vi:** {toàn văn/phần đọc được} · **Hiệu chỉnh:** {trạng thái corpus}
+
+## Đối chiếu bản tự khai (chỉ chế độ `audit`; đứng trước S/C)
+
+- Số câu, số câu đã khai, ID không có hoặc trùng, trích không khớp.
+- Số câu «chưa khai» và «chưa đối chiếu được», liệt kê từng câu.
+- S/C ghi sau mục này là điểm mù, không dùng để phán xét.
 
 | Chỉ số | Kết quả | Khoảng vận hành | Cách đọc |
 |---|---:|---:|---|
@@ -348,6 +358,8 @@ Báo cáo bắt buộc có:
 
 **Phép đếm C:** {FLAG} FLAG + 0,4 × {NOTE} NOTE / {eligible} câu hợp lệ
 **Nhãn:** `{label}` · **Độ tin cậy:** `{confidence}`
+
+Nếu là `verified_fabrication`: «Nguồn không tồn tại là lỗi dẫn chứng, không nói ai viết.»
 
 ## Điểm theo nhóm
 
@@ -380,6 +392,10 @@ Báo cáo bắt buộc có:
 
 ## Câu hỏi trao đổi với tác giả
 
+{chỉ `priority_check` và `verified_fabrication` dùng tiêu đề này; `low_signal`, `worth_reviewing`,
+`insufficient_calibration` đổi thành «Câu hỏi để tự kiểm khi đọc lại (chưa gửi tác giả)»; tối đa 5 câu, 0 câu khi
+không có nhận xét đứng vững, lúc đó bỏ cả mục}
+
 1. {câu hỏi rút từ finding mạnh nhất}
 2. {câu hỏi kiểm nguồn hoặc quyết định lập luận}
 3. {câu hỏi về quá trình tạo bản nháp}
@@ -391,7 +407,10 @@ Báo cáo bắt buộc có:
 
 ## Khuyến nghị
 
-{đọc lại trong ngữ cảnh → xin nguồn/bản nháp → vấn đáp; không dùng báo cáo làm căn cứ kỷ luật độc lập}
+{`priority_check`, `verified_fabrication`: đọc lại trong ngữ cảnh → xin nguồn/bản nháp → vấn đáp; `low_signal`,
+`worth_reviewing`: «đọc lại trong ngữ cảnh, chưa thông báo tác giả», `low_signal` thêm «không lưu hồ sơ nghi vấn»;
+`insufficient_evidence`, `insufficient_calibration`: không yêu cầu hỏi tác giả; mức nào cũng không dùng báo cáo
+làm căn cứ kỷ luật độc lập}
 ```
 
 ## 15. Quy tắc trình bày S/C khi render
@@ -412,8 +431,8 @@ Một finding `high` không được dựa trên một cụm từ sáo rỗng đ
 
 ## 17. Hành động
 
-Ưu tiên hành động rẻ và đảo ngược được: hỏi tác giả, xin nguồn, xem bản nháp, đối chiếu lịch sử chỉnh
-sửa. Không lưu hồ sơ nghi vấn hoặc đưa ra quyết định bất lợi chỉ từ S/C. `verified_fabrication` chỉ
+Ưu tiên hành động rẻ và đảo ngược được: đọc lại trong ngữ cảnh; ở `priority_check` hoặc
+`verified_fabrication` thì hỏi tác giả, xin nguồn, xem bản nháp, đối chiếu lịch sử chỉnh sửa. Không lưu hồ sơ nghi vấn hoặc đưa ra quyết định bất lợi chỉ từ S/C. `verified_fabrication` chỉ
 dùng sau khi con người kiểm chứng nguồn cụ thể.
 
 Renderer tùy chọn: `python skills/05-forensics/scripts/report.py evidence.json --out report.md`.

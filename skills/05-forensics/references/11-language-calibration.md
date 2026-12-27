@@ -34,7 +34,7 @@ Danh sách “AI words” ngoại ngữ không đạt cổng này.
 - Tách corpus theo **ngôn ngữ × thể loại × bối cảnh người viết**, không gộp thành một mốc chung.
 - Human fixture phải có bằng chứng nguồn gốc; AI fixture phải ghi model/prompt; mixed fixture phải có
   thao tác biên tập và span.
-- Đo false positive trước: nếu rule thường xuyên gắn cờ văn người thật, hạ trọng số hoặc loại rule.
+- Đo false positive trước: rule có precision dưới 50 % (đo trên tập có cả bài người và bài AI, số lượng bằng nhau) thì tắt hoặc chuyển vào hồ sơ thể loại.
 - Chỉ thu hẹp khoảng S/C theo [giao thức đánh giá](../../../docs/SCORING.md), không theo cảm giác.
 
 ## 4. Ranh giới ngôn ngữ báo cáo

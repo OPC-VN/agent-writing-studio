@@ -500,5 +500,121 @@ class ReportingRuleTests(unittest.TestCase):
         self.assertIn("Trước khi đo, kiểm `sentence_id` khớp giữa các bước bằng `shared/scripts/check_spans.py`", log)
 
 
+AUDIT_05C = (
+    "Chế độ `audit`: mở đầu bằng mục “Đối chiếu bản tự khai”: số câu, số câu đã khai, ID không có hoặc trùng, "
+    "trích không khớp; số câu «chưa khai» và «chưa đối chiếu được» (kèm «sổ sửa có thể thiếu»), liệt kê từng câu "
+    "của cả hai loại; còn câu chưa đối chiếu thì không kết luận «khớp». ID không có hoặc trùng, hay trích không "
+    "khớp, cũng không kết luận «khớp». Câu chưa khai: `co-writing`, `author-only`: bản tự khai coi câu đó do "
+    "người viết, liệt kê trung tính. `ai-drafting`: ghi «có thể khai thiếu, cần tác giả xác nhận», không kết luận "
+    "«khớp». Không ghi `writing_mode`: xem `context.json`; vẫn không có thì ghi «chưa rõ cách viết, cần hỏi tác "
+    "giả», không kết luận «khớp». Cả ba đều không suy ra máy viết. S/C mù ghi sau, nói rõ không dùng để phán xét."
+)
+AUDIT_TEMPLATE = (
+    "Chế độ `audit` giữ mục đối chiếu ở đầu, kể cả khi báo cáo do `report.py` dựng: còn câu chưa đối chiếu thì "
+    "không kết luận «khớp». ID không có hoặc trùng, hay trích không khớp, cũng không kết luận «khớp». "
+    + AUDIT_05C[AUDIT_05C.index("Câu chưa khai:"):AUDIT_05C.index(" S/C mù ghi sau")]
+)
+BY_LEVEL_LINES = {
+    "skills/05-forensics/SKILL.md": [
+        "- hỏi về nhận xét đứng vững: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững;",
+    ],
+    "skills/05-forensics/05c-reporting/SKILL.md": [
+        "6. Câu hỏi vấn đáp lấy từ findings mạnh nhất: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững.",
+    ],
+    "skills/05-forensics/references/10-report-template-and-fixes.md": [
+        "**Nhãn:** `worth_reviewing` · **Khuyến nghị:** đọc lại các đoạn F02, F04 trong ngữ cảnh; chưa thông báo "
+        "tác giả.",
+        "`insufficient_calibration`: bỏ bảng S/C, dòng đếm và khuyến nghị; ghi lý do chưa tính.",
+        "`insufficient_evidence`: không điểm, không nhận xét, 0 câu hỏi.",
+        "1. Câu hỏi về nhận xét mạnh nhất: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững. Chỉ "
+        "`priority_check`, `verified_fabrication` hỏi tác giả; mức khác là câu tự kiểm, chưa gửi tác giả.",
+        "5. Khuyến nghị theo mức, hành động rẻ và đảo ngược được trước: `priority_check`, `verified_fabrication` "
+        "thì hỏi tác giả, kiểm nguồn, xem bản nháp; `low_signal`, `worth_reviewing` chỉ đọc lại trong ngữ cảnh, "
+        "chưa thông báo tác giả, `low_signal` không lưu hồ sơ nghi vấn; `insufficient_evidence`, "
+        "`insufficient_calibration` không yêu cầu hỏi tác giả; không kết tội.",
+    ],
+    "skills/05-forensics/05d-calibration/SKILL.md": [
+        "4. Đo FPR người thật, recall AI, precision từng finding, span overlap của mixed, abstention và độ ổn",
+        "5. Rule có precision dưới 50% (đo trên tập có cả bài người và bài AI) bị tắt hoặc chuyển vào profile thể "
+        "loại. Đo trên số bài người và bài AI bằng nhau; luôn ghi kèm tỷ lệ bài người bị cờ đó gắn. Cờ gắn bài "
+        "người bằng hoặc nhiều hơn bài AI thì cũng tắt hoặc chuyển.",
+    ],
+    "skills/05-forensics/references/11-language-calibration.md": [
+        "- Đo false positive trước: rule có precision dưới 50 % (đo trên tập có cả bài người và bài AI, số lượng "
+        "bằng nhau) thì tắt hoặc chuyển vào hồ sơ thể loại.",
+    ],
+}
+EVEN_SET = ("Đo trên số bài người và bài AI bằng nhau; luôn ghi kèm tỷ lệ bài người bị cờ đó gắn. Cờ gắn bài người "
+            "bằng hoặc nhiều hơn bài AI thì cũng tắt hoặc chuyển.")
+BY_LEVEL_SENTENCES = {
+    "docs/SCORING.md": [
+        "Precision của từng loại cờ đo trên tập **có cả bài người và bài AI**; cờ nào dưới 50 % thì tắt hoặc chuyển "
+        "vào hồ sơ thể loại ở bản kế tiếp (quy trình sửa bảng: đo → sửa tài liệu này → tăng version `scoring.py`, "
+        "không sửa nóng). " + EVEN_SET,
+        "3. Rule có precision dưới 50 % (đo trên tập có cả bài người và bài AI) thì tắt hoặc chuyển vào hồ sơ thể "
+        "loại. " + EVEN_SET,
+        "- Hành động **rẻ và đảo ngược được** → theo **S danh nghĩa**: đọc kỹ lại; hỏi tác giả, xin nguồn chỉ khi "
+        "nhãn là `priority_check` hoặc `verified_fabrication`.",
+        "xếp thứ tự phần cần đọc lại; chỉ `priority_check`, `verified_fabrication` mới hỏi nguồn hoặc vấn đáp.",
+        "{chỉ `priority_check` và `verified_fabrication` dùng tiêu đề này; `low_signal`, `worth_reviewing`, "
+        "`insufficient_calibration` đổi thành «Câu hỏi để tự kiểm khi đọc lại (chưa gửi tác giả)»; tối đa 5 câu, "
+        "0 câu khi không có nhận xét đứng vững, lúc đó bỏ cả mục}",
+        "{`priority_check`, `verified_fabrication`: đọc lại trong ngữ cảnh → xin nguồn/bản nháp → vấn đáp; "
+        "`low_signal`, `worth_reviewing`: «đọc lại trong ngữ cảnh, chưa thông báo tác giả», `low_signal` thêm "
+        "«không lưu hồ sơ nghi vấn»; `insufficient_evidence`, `insufficient_calibration`: không yêu cầu hỏi tác "
+        "giả; mức nào cũng không dùng báo cáo làm căn cứ kỷ luật độc lập}",
+        "Nếu là `verified_fabrication`: «Nguồn không tồn tại là lỗi dẫn chứng, không nói ai viết.»",
+        "Ưu tiên hành động rẻ và đảo ngược được: đọc lại trong ngữ cảnh; ở `priority_check` hoặc "
+        "`verified_fabrication` thì hỏi tác giả, xin nguồn, xem bản nháp, đối chiếu lịch sử chỉnh sửa. Không lưu "
+        "hồ sơ nghi vấn hoặc đưa ra quyết định bất lợi chỉ từ S/C.",
+    ],
+    "skills/05-forensics/references/10-report-template-and-fixes.md": [
+        "Không chạy được thì viết theo mẫu dưới. Ở `audit`, chèn mục đối chiếu lên đầu và ghi ngay cạnh S/C: điểm "
+        "mù, không dùng để phán xét.",
+    ],
+    "skills/05-forensics/05c-reporting/SKILL.md": [
+        "Không viết “AI đã viết”. Viết “đoạn này mang các dấu hiệu…, nhưng cũng có thể do…; nên xác minh bằng…”.",
+    ],
+    "skills/05-forensics/references/08-sentence-reading-protocol.md": [
+        "Nếu không có `FLAG` đứng vững, xuất 0 câu hỏi; không bịa nghi vấn để đủ số lượng.",
+    ],
+    "skills/05-forensics/05d-calibration/references/01-corpus-log.md": [
+        "4. Kết quả kỳ vọng để ra quyết định, chỉ áp cho ứng viên ở đợt tối thiểu (n = 5):",
+    ],
+}
+
+
+class ReportingWordingTests(unittest.TestCase):
+    def paragraph(self, relative, opening):
+        text = (ROOT / relative).read_text(encoding="utf-8")
+        return " ".join(next(block for block in text.split("\n\n") if block.startswith(opening)).split())
+
+    def test_the_audit_paragraphs_are_kept_word_for_word(self):
+        self.assertEqual(AUDIT_05C, self.paragraph("skills/05-forensics/05c-reporting/SKILL.md", "Chế độ `audit`:"))
+        self.assertEqual(AUDIT_TEMPLATE, self.paragraph(
+            "skills/05-forensics/references/10-report-template-and-fixes.md", "Chế độ `audit` giữ"))
+
+    def test_advice_by_level_and_precision_lines_are_kept_word_for_word(self):
+        for relative, expected in BY_LEVEL_LINES.items():
+            lines = (ROOT / relative).read_text(encoding="utf-8").splitlines()
+            for line in expected:
+                with self.subTest(file=relative, line=line):
+                    self.assertIn(line, lines)
+
+    def test_advice_and_prohibitions_are_kept_word_for_word(self):
+        for relative, expected in BY_LEVEL_SENTENCES.items():
+            text = flat(relative)
+            for sentence in expected:
+                with self.subTest(file=relative, sentence=sentence):
+                    self.assertIn(sentence, text)
+
+    def test_the_scoring_template_reconciles_before_any_score(self):
+        template = flat("docs/SCORING.md").split("## 14. Khung Markdown", 1)[1]
+        self.assertLess(template.index("## Đối chiếu bản tự khai (chỉ chế độ `audit`; đứng trước S/C)"),
+                        template.index("| S — điểm dấu hiệu |"))
+        self.assertIn("- S/C ghi sau mục này là điểm mù, không dùng để phán xét.", template)
+        self.assertNotIn("3. {câu hỏi về quá trình tạo bản nháp} 4.", template)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -305,5 +305,98 @@ class CalibrationProfileGateTests(unittest.TestCase):
             self.assertNotIn(severity, rendered)
 
 
+class ActionByLevelTests(unittest.TestCase):
+    """Chỉ `priority_check` và `verified_fabrication` khuyên trao đổi với tác giả."""
+
+    SELF_CHECK = "## Câu hỏi để tự kiểm khi đọc lại (chưa gửi tác giả)"
+    TO_AUTHOR = "## Câu hỏi trao đổi với tác giả"
+    INTRO = ("> **Đây không phải kết luận về tác giả và không phải xác suất AI.** "
+             "Các chỉ số chỉ giúp xếp thứ tự phần cần đọc lại")
+    CLOSING = "*Không dùng báo cáo này làm căn cứ kỷ luật độc lập. "
+    FABRICATED = "Nguồn không tồn tại là lỗi dẫn chứng, không nói ai viết."
+
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_report_module()
+
+    def evidence(self, label, findings=6):
+        evidence = json.loads(
+            (ROOT / "tests/shared/branch_samples/evidence-insufficient-calibration.json")
+            .read_text(encoding="utf-8")
+        )
+        sample = evidence["findings"][0]
+        evidence["findings"] = [
+            dict(sample, id=f"F{number:02d}", verification_question=f"Số đo thứ {number} lấy ở đâu?")
+            for number in range(1, findings + 1)
+        ]
+        evidence["unsourced_numbers"] = [{"value": "42%", "sentence_id": "s0001", "context": "tăng 42%"}]
+        if label != "insufficient_calibration":
+            score = {"low_signal": 9, "worth_reviewing": 40, "priority_check": 70}.get(label, 40)
+            evidence["document"].update(language="vi", genre="essay")
+            evidence["verdict"].update(
+                label=label,
+                review_priority=score,
+                review_priority_range={"low": 0, "high": 100, "calibrated": False},
+            )
+            evidence["verdict"]["ai_signal_coverage"].update(percent=8, low=0, high=18)
+            evidence["sentences"][0]["review_priority"] = score
+        if label == "insufficient_evidence":
+            evidence["findings"] = []
+        return evidence
+
+    def lines(self, label, findings=6):
+        return self.module.render(self.evidence(label, findings)).split("\n")
+
+    def assert_nobody_is_told_to_ask_the_author(self, lines):
+        text = "\n".join(lines).lower()
+        for phrase in ("vấn đáp", "trao đổi", "hỏi tác giả", "đề nghị tác giả", "xin nguồn", "trưng nguồn",
+                       self.TO_AUTHOR.lower()):
+            with self.subTest(phrase=phrase):
+                self.assertNotIn(phrase, text)
+
+    def test_low_and_middle_levels_only_reread(self):
+        closing = self.CLOSING + "Bước tiếp theo: đọc lại trong ngữ cảnh, chưa thông báo tác giả."
+        for label, last in (("low_signal", closing + " Không lưu hồ sơ nghi vấn.*"),
+                            ("worth_reviewing", closing + "*")):
+            with self.subTest(label=label):
+                lines = self.lines(label)
+                for line in (self.INTRO + ".", self.SELF_CHECK, "Danh sách để đọc lại, không phải cáo buộc.", last):
+                    self.assertIn(line, lines)
+                self.assertEqual(last, lines[-1])
+                self.assertNotIn(self.FABRICATED, lines)
+                self.assert_nobody_is_told_to_ask_the_author(lines)
+
+    def test_only_the_top_levels_send_questions_to_the_author(self):
+        closing = self.CLOSING + ("Bước tiếp theo phù hợp là đọc lại trong ngữ cảnh, xin nguồn/bản nháp và "
+                                  "trao đổi với tác giả.*")
+        for label in ("priority_check", "verified_fabrication"):
+            with self.subTest(label=label):
+                lines = self.lines(label)
+                for line in (self.INTRO + ", hỏi nguồn hoặc vấn đáp.", self.TO_AUTHOR,
+                             "Đề nghị tác giả trưng nguồn; đây là bước xác minh, không phải cáo buộc.", closing):
+                    self.assertIn(line, lines)
+                self.assertEqual(closing, lines[-1])
+                self.assertNotIn(self.SELF_CHECK, lines)
+                self.assertEqual(label == "verified_fabrication", self.FABRICATED in lines)
+
+    def test_levels_without_calibration_or_evidence_never_ask_the_author(self):
+        for label in ("insufficient_evidence", "insufficient_calibration"):
+            with self.subTest(label=label):
+                self.assert_nobody_is_told_to_ask_the_author(self.lines(label))
+        self.assertIn(self.SELF_CHECK, self.lines("insufficient_calibration"))
+        self.assertIn("*Không dùng báo cáo này để kết luận nguồn gốc, yêu cầu giải trình hay kỷ luật.*",
+                      self.lines("insufficient_calibration"))
+
+    def test_six_findings_give_five_questions_and_none_gives_no_question_section(self):
+        for label, heading in (("worth_reviewing", self.SELF_CHECK), ("priority_check", self.TO_AUTHOR),
+                               ("insufficient_calibration", self.SELF_CHECK)):
+            with self.subTest(label=label):
+                lines = self.lines(label)
+                start = lines.index(heading) + 2
+                block = lines[start:lines.index("", start)]
+                self.assertEqual([f"- Số đo thứ {number} lấy ở đâu?" for number in range(1, 6)], block)
+                self.assertFalse([line for line in self.lines(label, 0) if line.startswith("## Câu hỏi")])
+
+
 if __name__ == "__main__":
     unittest.main()

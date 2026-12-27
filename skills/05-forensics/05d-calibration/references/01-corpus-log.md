@@ -122,7 +122,7 @@ cho A1/A2/A4/A5/A6; A3 là `prompt_family` riêng (`bare-prompt`) — chia split
 2. Khoá phiên bản `vi-ai-tells.json` + `counters.py` trước khi chạy A1–A6; 3 ứng viên tell ở §1.1 đưa
    vào dưới trạng thái `candidate`, **không** tạo finding.
 3. Chạy `ai` trước, `human` sau, cùng một tuần; ghi mỗi datum ngay sau khi chấm.
-4. Kết quả kỳ vọng để ra quyết định: tell nào NOTE ≥ 2/5 bài máy **và** 0/5 bài người → ứng viên corpus
+4. Kết quả kỳ vọng để ra quyết định, chỉ áp cho ứng viên ở đợt tối thiểu (n = 5): tell nào NOTE ≥ 2/5 bài máy **và** 0/5 bài người → ứng viên corpus
    thật (≥ 30 + 30 theo `docs/SCORING.md` §8); tell nào NOTE bài người → tắt hoặc chuyển vào
    `genre_baseline`. Ở n=5 không kết luận gì về FPR.
 

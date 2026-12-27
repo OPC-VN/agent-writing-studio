@@ -43,12 +43,12 @@ phán xét — dùng `audit`.
 - Mỗi finding phải có vị trí, trích dẫn, bằng chứng, phản chứng và cách kiểm tra.
 - S là mức ưu tiên xem lại; C là độ phủ dấu hiệu quan sát được. Cả hai không phải xác suất tác giả
   đã dùng AI.
-- Ngôn ngữ chưa hiệu chỉnh: vẫn phân tích định tính, nhưng không áp ngưỡng tiếng Việt.
+- Ngôn ngữ chưa hiệu chỉnh: vẫn phân tích định tính, không áp ngưỡng tiếng Việt.
 
 ## Chế độ script
 
 Ngoài `extract.py`, script là tùy chọn **sau** bản đọc mù: đếm lặp, tính lại điểm cho tái lập. Số mâu thuẫn
-với nhận định thì đọc lại ngữ cảnh rồi hạ/rút finding — không lấy số đè lên nghĩa.
+với nhận định thì đọc lại ngữ cảnh rồi hạ/rút finding; không lấy số đè lên nghĩa.
 
 ## Kết quả tối thiểu
 
@@ -56,5 +56,5 @@ với nhận định thì đọc lại ngữ cảnh rồi hạ/rút finding — 
   `insufficient_calibration` và không tạo action band;
 - findings có vị trí và phản chứng;
 - dấu hiệu ngược lại, có lợi cho tác giả;
-- câu hỏi xác minh: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững;
+- hỏi về nhận xét đứng vững: tối đa 5 câu, 0 câu khi không có nhận xét đứng vững;
 - cách sửa tối thiểu, không làm phẳng giọng tác giả.

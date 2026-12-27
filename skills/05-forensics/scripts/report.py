@@ -214,6 +214,8 @@ def render(evidence: dict[str, Any]) -> str:
     no_score = label == "insufficient_evidence" or (
         label == "verified_fabrication" and not _calibration(evidence)[2]
     )
+    # Chỉ hai nhãn này được khuyên trao đổi với tác giả.
+    asks_author = label in {"priority_check", "verified_fabrication"}
 
     add("# Báo cáo rà soát dấu hiệu AI trong văn bản\n")
     add(
@@ -223,6 +225,8 @@ def render(evidence: dict[str, Any]) -> str:
             "có thể là nét bình thường của ngôn ngữ hoặc thể loại.\n"
             if unscored
             else "Các chỉ số chỉ giúp xếp thứ tự phần cần đọc lại, hỏi nguồn hoặc vấn đáp.\n"
+            if asks_author
+            else "Các chỉ số chỉ giúp xếp thứ tự phần cần đọc lại.\n"
         )
     )
     add(
@@ -255,6 +259,8 @@ def render(evidence: dict[str, Any]) -> str:
         f"- **Nhãn:** `{_inline(verdict.get('label', '?'))}` · "
         f"**độ tin cậy:** `{_inline(verdict.get('confidence', '?'))}`\n"
     )
+    if label == "verified_fabrication":
+        add("Nguồn không tồn tại là lỗi dẫn chứng, không nói ai viết.\n")
 
     if verdict.get("label") == "insufficient_evidence":
         add("## Dừng đánh giá\n")
@@ -297,7 +303,11 @@ def render(evidence: dict[str, Any]) -> str:
 
         questions = [item.get("verification_question") for item in findings]
         questions = [question for question in questions if question][:5]
-        add("## Câu hỏi trao đổi với tác giả\n")
+        add(
+            "## Câu hỏi trao đổi với tác giả\n"
+            if asks_author
+            else "## Câu hỏi để tự kiểm khi đọc lại (chưa gửi tác giả)\n"
+        )
         for question in questions:
             add(f"- {_inline(question)}")
         add("")
@@ -305,9 +315,9 @@ def render(evidence: dict[str, Any]) -> str:
     if evidence.get("unsourced_numbers"):
         add("## Con số chưa có nguồn\n")
         add(
-            "Danh sách để đọc lại, không phải cáo buộc.\n"
-            if unscored
-            else "Đề nghị tác giả trưng nguồn; đây là bước xác minh, không phải cáo buộc.\n"
+            "Đề nghị tác giả trưng nguồn; đây là bước xác minh, không phải cáo buộc.\n"
+            if asks_author
+            else "Danh sách để đọc lại, không phải cáo buộc.\n"
         )
         for item in evidence["unsourced_numbers"][:25]:
             add(
@@ -320,12 +330,19 @@ def render(evidence: dict[str, Any]) -> str:
     for limitation in limitations:
         add(f"- {_inline(limitation)}")
     add("\n---\n")
-    add(
-        "*Không dùng báo cáo này để kết luận nguồn gốc, yêu cầu giải trình hay kỷ luật.*"
-        if unscored
-        else "*Không dùng báo cáo này làm căn cứ kỷ luật độc lập. Bước tiếp theo phù hợp là "
-        "đọc lại trong ngữ cảnh, xin nguồn/bản nháp và trao đổi với tác giả.*"
-    )
+    if unscored:
+        add("*Không dùng báo cáo này để kết luận nguồn gốc, yêu cầu giải trình hay kỷ luật.*")
+    elif asks_author:
+        add(
+            "*Không dùng báo cáo này làm căn cứ kỷ luật độc lập. Bước tiếp theo phù hợp là "
+            "đọc lại trong ngữ cảnh, xin nguồn/bản nháp và trao đổi với tác giả.*"
+        )
+    else:
+        add(
+            "*Không dùng báo cáo này làm căn cứ kỷ luật độc lập. Bước tiếp theo: "
+            "đọc lại trong ngữ cảnh, chưa thông báo tác giả."
+            + (" Không lưu hồ sơ nghi vấn.*" if label == "low_signal" else "*")
+        )
     return "\n".join(lines)
 
 
