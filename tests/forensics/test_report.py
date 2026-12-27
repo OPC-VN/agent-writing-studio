@@ -210,6 +210,31 @@ class CalibrationProfileGateTests(unittest.TestCase):
         self.assertIn("9/100", self.module.render(self.scored("low_signal", 9)))
         self.assertIn("chưa tính", self.module.render(self.unscored("vi", "chinh_luan")))
 
+    def test_spelling_of_vietnamese_codes_does_not_dodge_the_profile_check(self):
+        for language in ("vie", " vi", "VI", "vi-VN", "vi_VN"):
+            with self.subTest(language=language):
+                with self.assertRaisesRegex(SystemExit, "thể loại này đã có hồ sơ"):
+                    self.module.render(self.unscored(language))
+                self.assertIn("9/100", self.module.render(self.scored("low_signal", 9, language=language)))
+                with self.assertRaisesRegex(SystemExit, "chưa có hồ sơ hiệu chỉnh"):
+                    self.module.render(
+                        self.scored("low_signal", 9, language=language, genre="chinh_luan", calibrated=True)
+                    )
+
+    def test_language_that_is_not_a_code_is_refused(self):
+        for language in ("Vietnamese", "tiếng Việt", "", "vi VN"):
+            for evidence in (self.unscored(language), self.scored("low_signal", 9, language, calibrated=True)):
+                with self.subTest(language=language, label=evidence["verdict"]["label"]):
+                    with self.assertRaisesRegex(SystemExit, "language phải là mã như vi, en, ja"):
+                        self.module.render(evidence)
+
+    def test_spelling_of_the_genre_does_not_dodge_the_profile_check(self):
+        for genre in ("Essay", "essay "):
+            with self.subTest(genre=genre):
+                with self.assertRaisesRegex(SystemExit, "thể loại này đã có hồ sơ"):
+                    self.module.render(self.unscored("vi", genre))
+                self.assertIn("9/100", self.module.render(self.scored("low_signal", 9, genre=genre)))
+
     def test_unscored_report_only_suggests_rereading(self):
         evidence = self.unscored()
         evidence["unsourced_numbers"] = [{"value": "42%", "sentence_id": "s0001", "context": "x"}]

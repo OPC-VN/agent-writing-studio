@@ -19,7 +19,7 @@ tính sau khi `05a-reading` đã khóa bản đọc mù.
 - số đếm tùy chọn, chỉ dùng sau đọc mù.
 
 Thiếu nội dung, dưới 300 âm tiết hoặc OCR hỏng: trả `insufficient_evidence`. Chưa có profile cho tổ
-hợp ngôn ngữ × thể loại: trả `insufficient_calibration`, `S=null`, `C=null`, không action band, không gọi `score_evidence`; vẫn giao findings định tính.
+hợp ngôn ngữ × thể loại: trả `insufficient_calibration`, `S=null`, `C=null`, `confidence=low`, không action band, không gọi `score_evidence`; vẫn giao findings định tính.
 Khoảng ±25/±10 chỉ áp dụng khi profile phù hợp đã có nhưng corpus chưa đủ để thu hẹp khoảng.
 
 ## Luật cụm — cổng vào của G1/G2

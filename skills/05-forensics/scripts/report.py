@@ -100,10 +100,13 @@ def _check_calibration_profile(evidence: dict[str, Any]) -> None:
     verdict = evidence["verdict"]
     document = evidence["document"]
     label = verdict.get("label")
-    vietnamese = re.split(r"[-_]", document["language"].lower())[0] == "vi"
+    language = document["language"].strip().lower()
+    if not re.fullmatch(r"[a-z]{2,3}([-_][a-z0-9]+)*", language):
+        raise SystemExit("TỪ CHỐI RENDER: language phải là mã như vi, en, ja.")
+    vietnamese = re.split(r"[-_]", language)[0] in ("vi", "vie")
     # So với tên file có sẵn, không ghép `genre` vào đường dẫn.
     slugs = {path.stem for path in GENRES_DIR.glob("*.md")} - {"_schema"}
-    has_profile = document["genre"] in slugs
+    has_profile = document["genre"].strip().lower() in slugs
     if label == "insufficient_calibration" and vietnamese and has_profile:
         raise SystemExit(
             "TỪ CHỐI RENDER: thể loại này đã có hồ sơ, phải chấm hoặc trả insufficient_evidence."
