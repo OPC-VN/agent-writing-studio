@@ -33,7 +33,7 @@ về liêm chính*. Đây không phải một dòng thủ tục. Ba hệ quả c
 của người và câu của máy nằm cạnh nhau.
 
 ```json
-{ "sentence_id": "s0042", "origin": "machine",
+{ "sentence_id": "s0042", "origin": "machine", "quote": "Nhưng con số ấy chỉ đúng",
   "note": "Câu chuyển đoạn, máy viết theo quan hệ đối lập đã khai ở tầng hai outline" }
 ```
 
@@ -59,8 +59,9 @@ của người và câu của máy nằm cạnh nhau.
 
 1. **Sửa sau khi đã ghi meta.** Người dùng đọc bản thảo, xin đổi hai đoạn, trục 2 viết lại — và
    `sentence_id` từ chỗ sửa trở đi **dịch hết**. Bản tự khai vẫn hợp lệ theo schema, vẫn trỏ đúng
-   định dạng, và trỏ sai câu. Luật: **mỗi lần `draft.md` đổi, chạy lại extract và soát lại mảng**;
-   không đủ thời gian soát thì ghi `outline_approved` và mảng theo bản mới, đừng bê mảng cũ sang.
+   định dạng, và trỏ sai câu. Luật: **mỗi lần `draft.md` đổi, chạy lại extract và soát lại mảng**,
+   rồi chạy `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta draft.meta.json --text draft.md`.
+   Đừng bê mảng cũ sang.
 2. **Câu máy viết rồi người sửa nhẹ.** Người dùng đổi hai từ, và câu đó rất dễ bị bỏ khỏi mảng vì
    "người có sửa mà". Sai: giá trị đúng là `machine_edited_by_human`, và nó vẫn nằm trong mảng.
    Người chạm sau cùng không xoá được việc máy viết câu ấy đầu tiên.

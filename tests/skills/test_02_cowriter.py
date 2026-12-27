@@ -321,6 +321,33 @@ class SelfDeclarationReferenceTests(unittest.TestCase):
         self.assertIn("Trục 5 chạy mù", text)
 
 
+class SentenceIndexLifecycleTests(unittest.TestCase):
+    """`sentences.json` sinh ở bước 2, sinh lại khi bản văn đổi, bước sau đọc lại hoặc sinh khi thiếu."""
+
+    def read(self, relative):
+        return normalise((ROOT / relative).read_text(encoding="utf-8"))
+
+    def test_cowriter_lists_the_index_as_an_output(self):
+        self.assertIn("`sentences.json` sinh từ `draft.md` cuối", normalise(SKILL.read_text(encoding="utf-8")))
+
+    def test_draft_command_regenerates_the_index_when_the_draft_changes(self):
+        text = self.read("commands/02-draft.md")
+        self.assertNotIn("sinh **một lần**", text)
+        self.assertIn("**sinh lại mỗi khi `draft.md` đổi**", text)
+
+    def test_declaration_example_carries_a_quote_and_fits_the_schema(self):
+        text = reference_text("03-provenance-self-declaration.md")
+        example = json.loads(re.search(r'(?s)\{ "sentence_id".*?\}', text).group(0))
+        self.assertIn("quote", example)
+        schema = json.loads(DRAFT_SCHEMA.read_text(encoding="utf-8"))
+        Draft202012Validator(schema["properties"]["machine_written_spans"]["items"]).validate(example)
+
+    def test_declaration_rechecks_ids_and_has_no_way_around_the_review(self):
+        text = self.read("skills/02-cowriter/references/03-provenance-self-declaration.md")
+        self.assertIn('check_spans.py" --meta draft.meta.json --text draft.md', text)
+        self.assertIn("Đừng bê mảng cũ sang", text)
+        self.assertNotIn("không đủ thời gian soát", text)
+
 class AntiTemplateReferenceTests(unittest.TestCase):
     """`anti_llm_defaults[]` phải được gom đủ, không được rơi mục nào."""
 

@@ -50,6 +50,7 @@ Thiếu `context.json` hợp lệ hoặc còn `intent.unresolved[]` thì từ ch
 - `draft.md` bám dàn ý đã duyệt, trong ràng buộc số từ;
 - `draft.meta.json` hợp lệ: `structure_id` có trong `structures[]`, `outline_approved`,
   `machine_written_spans[]`, `model`, `profile_used`, `self_checks[]` ghi các vòng đã chạy;
+- `sentences.json` sinh từ `draft.md` cuối;
 - danh sách chỗ cần tác giả bổ sung, nếu tầng bằng chứng còn trống.
 
 ## Bàn giao

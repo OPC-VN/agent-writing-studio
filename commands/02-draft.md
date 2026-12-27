@@ -36,7 +36,7 @@ không phải nghi thức: trình dàn ý, chờ trả lời, rồi mới viết
   `shared/schemas/draft.schema.json`
 - `<thư-mục-ca>/sentences.json` — hệ đánh số câu dùng chung cho cả chuỗi
 
-`sentences.json` sinh **một lần** ở đây. Các trục sau đọc lại, **không trục nào được tự đếm câu**.
+`sentences.json` sinh ở đây từ `draft.md` cuối và **sinh lại mỗi khi `draft.md` đổi**. Các trục sau đọc lại, **không trục nào được tự đếm câu**.
 
 ## Chỉ làm đúng bước này
 
