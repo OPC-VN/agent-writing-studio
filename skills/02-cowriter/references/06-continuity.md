@@ -10,4 +10,4 @@ Mỗi mục có một câu mô tả điều độc giả hiểu thêm. Gộp nh�
 
 Nếu đổi nghĩa, chuyển lại vòng viết rồi kiểm đúng phiên bản trong số lượt phản biện đã duyệt (`review_limit` của `review-manifest.json`). Giữ lượt cuối cho bản giao. Hết lượt mà còn lỗi thì ghi rõ bản chưa kiểm.
 
-Ví dụ giả định phải ghi là giả định và gọi người theo vai («người phụ trách»); không đặt tên riêng, số liệu hay nguồn ngoài chất liệu.
+Ví dụ giả định phải ghi là giả định và gọi người theo vai («người phụ trách»); không đặt tên riêng hay nguồn ngoài chất liệu; con số giả định phải có nhãn ngay cạnh. Hư cấu theo `§4` của hồ sơ thể loại.

@@ -677,8 +677,8 @@ class OutlinePinsTests(unittest.TestCase):
 class HypotheticalExampleTests(unittest.TestCase):
     def test_the_mandatory_reading_forbids_invented_names_in_examples(self):
         self.assertIn(
-            "Ví dụ giả định phải ghi là giả định và gọi người theo vai («"
-            "người phụ trách»); không đặt tên riêng, số liệu hay nguồn ngoài chất liệu.",
+            "Ví dụ giả định phải ghi là giả định và gọi người theo vai («người phụ trách»); không đặt t"
+            "ên riêng hay nguồn ngoài chất liệu; con số giả định phải có nhãn ngay cạnh. Hư cấu theo `§4` của hồ sơ thể loại.",
             " ".join(reference_text("06-continuity.md").split()),
         )
         self.assertIn("Đọc [chế độ viết và mạch bài](references/06-continuity.md).", skill_text())

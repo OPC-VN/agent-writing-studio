@@ -222,8 +222,8 @@ class ModeRuleTests(unittest.TestCase):
         protocol = flat("skills/05-forensics/references/08-sentence-reading-protocol.md")
         for sentence in ("Trước bước A, chép mọi mục `must_have` của thể loại.",
                          "Thể loại lấy từ người dùng, hoặc nhờ lệnh chỉ in ô `genre` của `context.json`; không xem "
-                         "`writing_mode` và không mở `draft.meta.json` trước khi khoá bản đọc; chưa rõ thì hỏi.",
-                         "Lệnh lỗi hoặc thiếu ô `genre` cũng hỏi người dùng, không mở file."):
+                         "`writing_mode` và không mở `draft.meta.json` trước khi khoá bản đọc.",
+                         "Chưa rõ, lệnh lỗi hoặc thiếu ô `genre` thì không mở file và không dừng hỏi: chọn tạm thể loại theo tên tệp và tiêu đề, không đọc thân bài, ghi «thể loại tạm, chưa xác nhận» vào giới hạn của báo cáo rồi làm tiếp."):
             with self.subTest(sentence=sentence):
                 self.assertIn(sentence, protocol)
         for relative in ("skills/05-forensics/SKILL.md", "skills/05-forensics/05a-reading/SKILL.md"):
@@ -233,6 +233,14 @@ class ModeRuleTests(unittest.TestCase):
         self.assertNotIn("context.json", flat("commands/05-audit.md").replace(UNDECLARED, ""))
         self.assertIn("là thiếu một yêu cầu; không nói ai viết",
                       " ".join(flat("skills/05-forensics/scripts/counters.py").split('"')))
+
+    def test_an_unclear_genre_never_stops_the_forensic_run(self):
+        reading = flat("skills/05-forensics/05a-reading/SKILL.md")
+        self.assertIn("Thiếu thể loại: chọn tạm, không dừng hỏi.", reading)
+        self.assertLess(reading.index("chọn tạm, không dừng hỏi"), reading.index("**Đọc trôi toàn bài.**"))
+        protocol = flat("skills/05-forensics/references/08-sentence-reading-protocol.md")
+        for asking in ("chưa rõ thì hỏi", "cũng hỏi người dùng"):
+            self.assertNotIn(asking, protocol)
 
     def test_the_genre_command_prints_nothing_but_the_genre(self):
         protocol = flat("skills/05-forensics/references/08-sentence-reading-protocol.md")
@@ -471,9 +479,9 @@ class AuditReportsTheCommandTests(unittest.TestCase):
     def test_audit_report_names_the_command_and_its_real_exit_code(self):
         for relative, sentence in (
             ("commands/05-audit.md",
-             "Báo cáo nêu từng lệnh `check_spans.py` đã chạy và mã thoát thật của nó; lệnh chưa chạy thì ghi là chưa chạy."),
+             "Báo cáo nêu từng lệnh `check_spans.py` đã chạy và mã thoát thật của nó; lệnh chưa chạy thì ghi là chưa chạy. Mã khác 0 mà không in bảng đối chiếu là lệnh hỏng, không phải bản khai lệch."),
             ("skills/05-forensics/05c-reporting/SKILL.md",
-             "Mục này nêu từng lệnh `check_spans.py` đã chạy và mã thoát thật của nó; lệnh chưa chạy thì ghi là chưa chạy."),
+             "Mục này nêu từng lệnh `check_spans.py` đã chạy và mã thoát thật của nó; lệnh chưa chạy thì ghi là chưa chạy. Mã khác 0 mà không in bảng đối chiếu là lệnh hỏng, không phải bản khai lệch."),
         ):
             with self.subTest(path=relative):
                 self.assertIn(sentence, flat(relative))
