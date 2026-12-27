@@ -162,7 +162,7 @@ schema đặt tại `shared/schemas/`:
 ├─ critique.json               Y3 → điểm barem + danh sách lỗi + việc phải sửa
 │                                   (shared/schemas/critique.schema.json)
 ├─ polished.md                 Y4 → bản đã biên tập
-├─ polished.provenance.json    Y4 → sidecar tự khai ĐI KÈM bản giao
+├─ polished.provenance.json    Y4 → sidecar tự khai ĐI KÈM bản giao (khi có bản tự khai)
 │                                   (shared/schemas/provenance.schema.json)
 ├─ polish.diff.json            Y4 → từng sửa đổi: vị trí, tín hiệu nào, trước/sau
 │                                   (shared/schemas/polish.schema.json)

@@ -252,7 +252,7 @@ mặc định là `workspaces/<tên-ca>/` ngay trong thư mục đang làm việ
 ├─ sentences.json               hệ đánh số câu dùng chung cho cả chuỗi (Y3/Y4/Y5 không tự đếm câu)
 ├─ critique.json                Y3 → điểm từng tiêu chí + danh sách việc phải sửa
 ├─ polished.md                  Y4 → bản đã biên tập
-├─ polished.provenance.json     Y4 → bản tự khai nguồn gốc ĐI KÈM bản giao (xem mục 5)
+├─ polished.provenance.json     Y4 → bản tự khai nguồn gốc ĐI KÈM bản giao khi có bản tự khai (xem mục 5)
 ├─ polish.diff.json             Y4 → từng nhát sửa: vị trí, lý do, trước và sau
 ├─ evidence.json                Y5 → gói bằng chứng giám định
 └─ report.md                    báo cáo cho người đọc

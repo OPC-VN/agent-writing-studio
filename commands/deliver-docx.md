@@ -86,6 +86,6 @@ lại, không tự chạy lại chuỗi để "cho chắc".
 ## Tóm tắt cho `/agent-writing-studio:list`
 
 - **Trục:** giao hàng (sau Y4)
-- **Làm gì:** md → docx đúng quy cách Việt, đặt vào thư mục người dùng, kèm sidecar provenance
+- **Làm gì:** md → docx đúng quy cách Việt, đặt vào thư mục người dùng, kèm sidecar provenance (khi có bản tự khai)
 - **Cần đầu vào:** `polished.md` (nên có `polished.provenance.json` khi có bản tự khai)
-- **Ra file:** `<tên>.docx` + `<tên>.provenance.json` trong thư mục dự án (`--out`) + dòng `DELIVERY` trong `PROJECT.md`; không `--out` → ô `exports` của trạm (`workspaces/out/` ở chế độ mặc định)
+- **Ra file:** `<tên>.docx` + `<tên>.provenance.json` (khi có bản tự khai) trong thư mục dự án (`--out`) + dòng `DELIVERY` trong `PROJECT.md`; không `--out` → ô `exports` của trạm (`workspaces/out/` ở chế độ mặc định)

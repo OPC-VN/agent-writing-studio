@@ -411,7 +411,9 @@ class ExternalTextTests(unittest.TestCase):
     def test_skill_and_command_tie_the_record_to_draft_meta(self):
         command = self.flat("commands/04-humanize.md")
         self.assertIn("Chỉ khi có `draft.meta.json`", self.flat("skills/04-humanizer/references/06-output-modes.md"))
-        self.assertIn("(chỉ khi có `draft.meta.json`)", command)
+        self.assertEqual(command.count("(chỉ khi có `draft.meta.json`)"), 2)
+        self.assertIn("và, khi có `draft.meta.json`, bản tự khai trước", command)
+        self.assertEqual(self.flat("commands/deliver-docx.md").count("(khi có bản tự khai)"), 2)
         self.assertIn(self.WARNING, command)
         for needle in ("không phát `polished.provenance.json`", "chú thích cuối bài", "không bịa mã băm"):
             with self.subTest(needle=needle):
@@ -426,8 +428,10 @@ class ExternalTextTests(unittest.TestCase):
                 self.assertIn("Đề nghị người dùng báo lại điều này cho người nhận.", self.flat(path))
         modes = self.flat("skills/04-humanizer/references/06-output-modes.md")
         for needle in ("Bài ngoài: trả câu cảnh báo cho bên gọi trong trường dữ liệu, không bỏ qua.",
-                       "Bài do studio viết (thư mục ca có `context.json`) mà thiếu `draft.meta.json` thì dừng, "
-                       "cùng tác giả dựng lại bản tự khai, không đoán; không coi là bài ngoài.",
+                       "Thiếu `draft.meta.json` mà thư mục ca có `context.json` hoặc `draft.md`: hỏi người dùng bài "
+                       "do studio viết hay đưa từ ngoài vào.",
+                       "Do studio viết thì dừng, cùng tác giả dựng lại bản tự khai, không đoán, không coi là bài ngoài.",
+                       "Từ ngoài thì theo luật bài ngoài, ghi lời khai vào `source_declared.user_statement`.",
                        "trừ khi người dùng nói rõ muốn nhận `.md`",
                        "Có bản tự khai thì nó đi cùng bản giao (`--provenance`), không bỏ lại ở thư mục ca."):
             with self.subTest(needle=needle):
@@ -458,7 +462,10 @@ class ExternalTextTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 code = module.main(["--before", str(text), "--after", str(text), "--diff", str(diff)])
             self.assertEqual(code, 1)
-            self.assertIn("user_declared", str(json.loads(diff.read_text(encoding="utf-8"))["warnings"]))
+            warnings = str(json.loads(diff.read_text(encoding="utf-8"))["warnings"])
+            self.assertIn("user_declared", warnings)
+            self.assertIn("ca có `draft.meta.json` thì sửa `source_declared.how` thành `draft_meta` và giữ bản "
+                          "tự khai; không có thì gỡ bản đó và nói cho người dùng.", warnings)
 
     def test_each_record_goes_to_its_own_file(self):
         for path in ("skills/04-humanizer/SKILL.md", "commands/04-humanize.md"):

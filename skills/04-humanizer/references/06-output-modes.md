@@ -41,8 +41,9 @@ câu** để người dùng tra được. Không tự đếm câu.
 - Chỉ khi có `draft.meta.json`: bản tự khai tên `<tên file đích>.provenance.json` (bài `a.polished.md` →
   `a.polished.provenance.json`) ghi **cạnh** file đích, không chèn vào trong nó. Trường hợp không được phép
   tạo file phụ: chèn provenance dưới dạng HTML-comment `<!-- provenance: {…} -->` ở cuối file.
-  Bài do studio viết (thư mục ca có `context.json`) mà thiếu `draft.meta.json` thì dừng, cùng tác giả dựng
-  lại bản tự khai, không đoán; không coi là bài ngoài.
+  Thiếu `draft.meta.json` mà thư mục ca có `context.json` hoặc `draft.md`: hỏi người dùng bài do studio viết
+  hay đưa từ ngoài vào. Do studio viết thì dừng, cùng tác giả dựng lại bản tự khai, không đoán, không coi là
+  bài ngoài. Từ ngoài thì theo luật bài ngoài, ghi lời khai vào `source_declared.user_statement`.
 - `polish.diff.json`, meta và bản trung gian ở lại thư mục ca: `<slug>/` dưới đường từ
   `python "<gốc_plugin>/scripts/station_resolve.py" slot work`, hoặc `./workspaces/<slug>/` ở chế độ mặc định.
 - Ghi đè file gốc chỉ khi người dùng nói rõ. Mặc định ghi sang `<tên>.polished.<đuôi>`.

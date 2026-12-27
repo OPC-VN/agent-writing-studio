@@ -400,8 +400,9 @@ def check_provenance(after_path, text_after, explicit=None, declared_how=None):
     warnings = []
     if declared_how == "user_declared":
         warnings.append(
-            f"Bài khai `user_declared` mà vẫn có bản tự khai ({source}): bài ngoài không có "
-            "`draft.meta.json` thì không phát bản đó, hãy gỡ nó và nói cho người dùng."
+            f"Bài khai `user_declared` mà vẫn có bản tự khai ({source}): ca có `draft.meta.json` thì sửa "
+            "`source_declared.how` thành `draft_meta` và giữ bản tự khai; không có thì gỡ bản đó và nói cho "
+            "người dùng."
         )
     if not data:
         return warnings + ["Footer provenance có mặt nhưng không đọc được JSON bên trong."]
