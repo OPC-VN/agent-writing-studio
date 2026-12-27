@@ -20,6 +20,8 @@
 
 Luôn ghi công thức đếm C ngay dưới bảng, ví dụ: `6 FLAG + 9 NOTE / 55 câu hợp lệ`.
 
+`insufficient_calibration`: bỏ bảng S/C, dòng đếm và khuyến nghị; ghi lý do chưa tính.
+
 ## 2. Bảng finding bắt buộc
 
 | ID | Vị trí + trích dẫn | Nhóm | Mức | Vì sao đáng nghi | Phản chứng | Cách sửa |

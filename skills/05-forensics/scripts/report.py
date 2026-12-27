@@ -52,6 +52,8 @@ REQUIRED_FINDING_FIELDS = {
     "genre_basis",
 }
 REQUIRED_LOCATION_FIELDS = {"section", "paragraph_index", "sentence_id", "quote_anchor"}
+SCORED_LABELS = {"low_signal", "worth_reviewing", "priority_check"}
+GENRES_DIR = Path(__file__).resolve().parents[3] / "shared/genres"
 
 
 def band(score: float) -> str:
@@ -93,6 +95,31 @@ RESULT_SCHEMA = json.loads(RESULT_SCHEMA_PATH.read_text(encoding="utf-8"))
 RESULT_VALIDATOR = Draft202012Validator(RESULT_SCHEMA)
 
 
+def _check_calibration_profile(evidence: dict[str, Any]) -> None:
+    """Tiếng Việt: có hồ sơ trong shared/genres/. Ngôn ngữ khác: khoảng điểm đã hiệu chỉnh."""
+    verdict = evidence["verdict"]
+    document = evidence["document"]
+    label = verdict.get("label")
+    vietnamese = re.split(r"[-_]", document["language"].lower())[0] == "vi"
+    # So với tên file có sẵn, không ghép `genre` vào đường dẫn.
+    slugs = {path.stem for path in GENRES_DIR.glob("*.md")} - {"_schema"}
+    has_profile = document["genre"] in slugs
+    if label == "insufficient_calibration" and vietnamese and has_profile:
+        raise SystemExit(
+            "TỪ CHỐI RENDER: thể loại này đã có hồ sơ, phải chấm hoặc trả insufficient_evidence."
+        )
+    if label not in SCORED_LABELS:
+        return
+    if vietnamese:
+        calibrated = has_profile
+    else:
+        calibrated = verdict["review_priority_range"].get("calibrated") is True
+    if not calibrated:
+        raise SystemExit(
+            "TỪ CHỐI RENDER: chưa có hồ sơ hiệu chỉnh, dùng insufficient_calibration."
+        )
+
+
 def _validate_render_contract(evidence: dict[str, Any]) -> None:
     verdict = evidence.get("verdict") or {}
     if verdict.get("label") == "insufficient_evidence" and evidence.get("findings"):
@@ -105,6 +132,7 @@ def _validate_render_contract(evidence: dict[str, Any]) -> None:
         error = schema_errors[0]
         path = ".".join(str(part) for part in error.absolute_path) or "$"
         raise SystemExit(f"TỪ CHỐI RENDER: schema lỗi tại {path}: {error.message}")
+    _check_calibration_profile(evidence)
     missing_verdict = sorted(REQUIRED_VERDICT_FIELDS - verdict.keys())
     if missing_verdict:
         raise SystemExit(
@@ -139,13 +167,17 @@ def _validate_render_contract(evidence: dict[str, Any]) -> None:
             )
 
 
-def _render_finding(lines: list[str], finding: dict[str, Any]) -> None:
+def _render_finding(
+    lines: list[str], finding: dict[str, Any], with_severity: bool = True
+) -> None:
     location = finding.get("location", {})
     section = location.get("section", "?")
     paragraph = location.get("paragraph_index", "?")
     lines.append(
         f"### {_inline(finding.get('id', '?'))} · §{_inline(section)} · đoạn {_inline(paragraph)} · "
-        f"{_inline(finding.get('group', '?'))} · `{_inline(finding.get('severity', '?'))}`\n"
+        f"{_inline(finding.get('group', '?'))}"
+        + (f" · `{_inline(finding.get('severity', '?'))}`" if with_severity else "")
+        + "\n"
     )
     lines.append(_blockquote(finding.get("quoted_text", "")) + "\n")
     lines.append(f"- **Dấu hiệu:** {_inline(finding.get('evidence', ''))}")
@@ -173,7 +205,12 @@ def render(evidence: dict[str, Any]) -> str:
     add("# Báo cáo rà soát dấu hiệu AI trong văn bản\n")
     add(
         "> **Đây không phải kết luận về tác giả và không phải xác suất AI.** "
-        "Các chỉ số chỉ giúp xếp thứ tự phần cần đọc lại, hỏi nguồn hoặc vấn đáp.\n"
+        + (
+            "Chưa có mốc so sánh cho loại bài này: nhận xét dưới đây chỉ là gợi ý đọc lại, "
+            "có thể là nét bình thường của ngôn ngữ hoặc thể loại.\n"
+            if unscored
+            else "Các chỉ số chỉ giúp xếp thứ tự phần cần đọc lại, hỏi nguồn hoặc vấn đáp.\n"
+        )
     )
     add(
         f"- **Tài liệu:** `{_inline(str(document.get('sha256', '?'))[:16])}…` · "
@@ -224,7 +261,7 @@ def render(evidence: dict[str, Any]) -> str:
     findings = sorted(
         evidence.get("findings") or [],
         key=lambda item: (
-            SEVERITY_ORDER.get(item.get("severity"), 9),
+            0 if unscored else SEVERITY_ORDER.get(item.get("severity"), 9),
             item.get("location", {}).get("paragraph_index", 10**9),
         ),
     )
@@ -232,7 +269,7 @@ def render(evidence: dict[str, Any]) -> str:
     if not findings:
         add("_Không có finding đủ hợp đồng bằng chứng._\n")
     for finding in findings:
-        _render_finding(lines, finding)
+        _render_finding(lines, finding, with_severity=not unscored)
 
     if findings:
         add("## Dấu hiệu ngược lại cần giữ trong quyết định\n")
@@ -252,7 +289,11 @@ def render(evidence: dict[str, Any]) -> str:
 
     if evidence.get("unsourced_numbers"):
         add("## Con số chưa có nguồn\n")
-        add("Đề nghị tác giả trưng nguồn; đây là bước xác minh, không phải cáo buộc.\n")
+        add(
+            "Danh sách để đọc lại, không phải cáo buộc.\n"
+            if unscored
+            else "Đề nghị tác giả trưng nguồn; đây là bước xác minh, không phải cáo buộc.\n"
+        )
         for item in evidence["unsourced_numbers"][:25]:
             add(
                 f"- `{_inline(item.get('value', ''))}` tại "
@@ -265,7 +306,9 @@ def render(evidence: dict[str, Any]) -> str:
         add(f"- {_inline(limitation)}")
     add("\n---\n")
     add(
-        "*Không dùng báo cáo này làm căn cứ kỷ luật độc lập. Bước tiếp theo phù hợp là "
+        "*Không dùng báo cáo này để kết luận nguồn gốc, yêu cầu giải trình hay kỷ luật.*"
+        if unscored
+        else "*Không dùng báo cáo này làm căn cứ kỷ luật độc lập. Bước tiếp theo phù hợp là "
         "đọc lại trong ngữ cảnh, xin nguồn/bản nháp và trao đổi với tác giả.*"
     )
     return "\n".join(lines)

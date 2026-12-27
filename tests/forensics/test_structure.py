@@ -90,5 +90,21 @@ class SkillStructureTests(unittest.TestCase):
         self.assertIn("FLAG", reading)
 
 
+class UncalibratedGuidanceTests(unittest.TestCase):
+    def read(self, relative):
+        return " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+
+    def test_counters_wait_for_the_sealed_reading(self):
+        self.assertIn(
+            "Chỉ sau đó mới được đo bổ trợ.", self.read("skills/05-forensics/05a-reading/SKILL.md")
+        )
+
+    def test_report_template_drops_scores_for_the_uncalibrated_label(self):
+        self.assertIn(
+            "`insufficient_calibration`: bỏ bảng S/C, dòng đếm và khuyến nghị; ghi lý do chưa tính.",
+            self.read("skills/05-forensics/references/10-report-template-and-fixes.md"),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

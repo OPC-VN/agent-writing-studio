@@ -155,5 +155,93 @@ class InsufficientCalibrationReportTests(unittest.TestCase):
                 self.assertIn(present, rendered)
 
 
+class CalibrationProfileGateTests(unittest.TestCase):
+    """Nhãn phải khớp chuyện có hay chưa có hồ sơ cho ngôn ngữ và thể loại."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_report_module()
+
+    def unscored(self, language="ja", genre="essay"):
+        evidence = json.loads(
+            (ROOT / "tests/shared/branch_samples/evidence-insufficient-calibration.json")
+            .read_text(encoding="utf-8")
+        )
+        evidence["document"].update(language=language, genre=genre)
+        return evidence
+
+    def scored(self, label, score, language="vi", genre="essay", calibrated=False):
+        evidence = self.unscored(language, genre)
+        evidence["verdict"].update(
+            label=label,
+            review_priority=score,
+            review_priority_range={"low": 0, "high": 100, "calibrated": calibrated},
+        )
+        evidence["verdict"]["ai_signal_coverage"].update(percent=8, low=0, high=18)
+        evidence["sentences"][0]["review_priority"] = score
+        return evidence
+
+    LABELS = (("low_signal", 9), ("worth_reviewing", 40), ("priority_check", 70))
+
+    def test_vietnamese_genre_with_a_profile_cannot_skip_scoring(self):
+        for genre in ("essay", "commentary", "thesis-proposal"):
+            with self.subTest(genre=genre):
+                with self.assertRaisesRegex(SystemExit, "thể loại này đã có hồ sơ"):
+                    self.module.render(self.unscored("vi", genre))
+
+    def test_vietnamese_genre_without_a_profile_cannot_be_scored(self):
+        for genre in ("chinh_luan", "_schema", "../genres/essay"):
+            for label, score in self.LABELS:
+                with self.subTest(genre=genre, label=label):
+                    with self.assertRaisesRegex(SystemExit, "chưa có hồ sơ hiệu chỉnh"):
+                        self.module.render(self.scored(label, score, genre=genre))
+
+    def test_other_language_needs_calibration_to_be_scored(self):
+        for label, score in self.LABELS:
+            with self.subTest(label=label):
+                with self.assertRaisesRegex(SystemExit, "chưa có hồ sơ hiệu chỉnh"):
+                    self.module.render(self.scored(label, score, language="ja"))
+                rendered = self.module.render(
+                    self.scored(label, score, language="ja", calibrated=True)
+                )
+                self.assertIn(f"{score}/100", rendered)
+
+    def test_vietnamese_genre_with_a_profile_is_scored_and_missing_one_is_not(self):
+        self.assertIn("9/100", self.module.render(self.scored("low_signal", 9)))
+        self.assertIn("chưa tính", self.module.render(self.unscored("vi", "chinh_luan")))
+
+    def test_unscored_report_only_suggests_rereading(self):
+        evidence = self.unscored()
+        evidence["unsourced_numbers"] = [{"value": "42%", "sentence_id": "s0001", "context": "x"}]
+        rendered = self.module.render(evidence)
+        plain = rendered.replace("*", "")
+        self.assertIn(
+            "Đây không phải kết luận về tác giả và không phải xác suất AI. Chưa có mốc so sánh cho "
+            "loại bài này: nhận xét dưới đây chỉ là gợi ý đọc lại, có thể là nét bình thường của "
+            "ngôn ngữ hoặc thể loại.",
+            plain,
+        )
+        self.assertTrue(plain.endswith(
+            "Không dùng báo cáo này để kết luận nguồn gốc, yêu cầu giải trình hay kỷ luật."
+        ))
+        for absent in ("xin nguồn", "bản nháp", "vấn đáp", "trưng nguồn", "Các chỉ số", "medium"):
+            with self.subTest(absent=absent):
+                self.assertNotIn(absent, rendered)
+        for present in ("Phản chứng", "Câu hỏi xác minh", "42%"):
+            with self.subTest(present=present):
+                self.assertIn(present, rendered)
+
+    def test_unscored_findings_follow_their_position_not_their_severity(self):
+        evidence = self.unscored()
+        later = json.loads(json.dumps(evidence["findings"][0]))
+        later.update(id="F02", severity="high")
+        later["location"]["paragraph_index"] = 9
+        evidence["findings"].insert(0, later)
+        rendered = self.module.render(evidence)
+        self.assertLess(rendered.index("### F01"), rendered.index("### F02"))
+        for severity in ("high", "medium"):
+            self.assertNotIn(severity, rendered)
+
+
 if __name__ == "__main__":
     unittest.main()

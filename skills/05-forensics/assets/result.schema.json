@@ -81,8 +81,8 @@
         "genre": {
           "type": "string",
           "description": "BẮT BUỘC. Mọi ngưỡng đều phụ thuộc thể loại.",
-          "examples": ["chinh_luan", "de_cuong_nghien_cuu", "bao_cao_thuc_tap",
-                       "sang_kien_kinh_nghiem", "bai_luan_hoc_vien", "blog"]
+          "examples": ["commentary", "thesis-proposal", "internship-report",
+                       "teaching-initiative", "essay", "blog"]
         },
         "ocr": { "type": "boolean" },
         "extraction_warnings": { "type": "array", "items": { "type": "string" } }
@@ -355,11 +355,23 @@
                   "high": { "type": "null" }
                 }
               },
-              "group_scores": false
+              "group_scores": false,
+              "confidence": { "const": "low" },
+              "action_band": false,
+              "S": false,
+              "C": false
             }
           },
           "sentences": {
-            "items": { "properties": { "review_priority": { "type": "null" }, "label": false } }
+            "items": {
+              "properties": {
+                "review_priority": { "type": "null" },
+                "label": false,
+                "signals": {
+                  "properties": { "agent": { "items": { "properties": { "strength": false } } } }
+                }
+              }
+            }
           }
         }
       },

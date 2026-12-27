@@ -32,7 +32,7 @@ của một người hiểu điều mình đang viết, đồng thời chủ đ�
    [`shared/rules/vi-ai-tells.json`](../../../shared/rules/vi-ai-tells.json) **chỉ để đọc**
    `vi_counterexample` và `genre_baseline`; mục `candidate` không bao giờ được tạo finding. Với mỗi
    `FLAG`, viết lời giải thích vô tội mạnh nhất; không đứng vững thì hạ `NOTE` hoặc bỏ.
-7. **Khóa bản đọc.** Ghi `reading.json` với `sealed_before_counters: true`, `sentences[]` (mỗi câu có `label`), `limitations`; bản sắp giao thêm khoá ở [đọc bản giao](../references/06-final-reading.md). Sau đó mới đo bổ trợ.
+7. **Khóa bản đọc.** Ghi `reading.json` với `sealed_before_counters: true`, `sentences[]` (mỗi câu có `label`), `limitations`; bản sắp giao thêm khoá ở [đọc bản giao](../references/06-final-reading.md). Chỉ sau đó mới được đo bổ trợ.
 
 Đọc chi tiết tại [giao thức từng câu](../references/08-sentence-reading-protocol.md),
 [rubric](../references/01-rubric-5-axes.md) và

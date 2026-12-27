@@ -196,5 +196,41 @@ class InsufficientCalibrationTests(unittest.TestCase):
         self.assertFalse(self.valid(broken))
 
 
+class UnscoredVerdictLimitTests(unittest.TestCase):
+    def setUp(self):
+        self.schema = json.loads(
+            (ROOT / "skills/05-forensics/assets/result.schema.json").read_text(encoding="utf-8")
+        )
+        self.validator = Draft202012Validator(self.schema)
+        self.bundle = json.loads(
+            (ROOT / "tests/shared/branch_samples/evidence-insufficient-calibration.json")
+            .read_text(encoding="utf-8")
+        )
+
+    def test_confidence_is_low(self):
+        for confidence in ("medium", "high"):
+            with self.subTest(confidence=confidence):
+                bundle = deepcopy(self.bundle)
+                bundle["verdict"]["confidence"] = confidence
+                self.assertTrue(list(self.validator.iter_errors(bundle)))
+
+    def test_no_score_under_another_name(self):
+        for key in ("action_band", "S", "C"):
+            with self.subTest(key=key):
+                bundle = deepcopy(self.bundle)
+                bundle["verdict"][key] = 9
+                self.assertTrue(list(self.validator.iter_errors(bundle)))
+        bundle = deepcopy(self.bundle)
+        bundle["sentences"][0]["signals"] = {"agent": [
+            {"code": "G2", "evidence": "e", "counterevidence": "c", "strength": 0.9}
+        ]}
+        self.assertTrue(list(self.validator.iter_errors(bundle)))
+
+    def test_genre_examples_are_real_profile_slugs(self):
+        examples = self.schema["properties"]["document"]["properties"]["genre"]["examples"]
+        slugs = {path.stem for path in (ROOT / "shared/genres").glob("*.md")} - {"_schema"}
+        self.assertEqual(set(examples) - slugs, set())
+
+
 if __name__ == "__main__":
     unittest.main()
