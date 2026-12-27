@@ -16,6 +16,10 @@ def load_report_module():
     return module
 
 
+# Nguồn đã được người tra tay: điều kiện để báo cáo mang nhãn `verified_fabrication` in được.
+HUMAN_CHECKED = {"raw": "Nguồn X", "status": "verified_fabrication", "checked_by_human": True}
+
+
 class ReportTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -179,6 +183,8 @@ class CalibrationProfileGateTests(unittest.TestCase):
         )
         evidence["verdict"]["ai_signal_coverage"].update(percent=8, low=0, high=18)
         evidence["sentences"][0]["review_priority"] = score
+        if label == "verified_fabrication":
+            evidence["citations"] = [dict(HUMAN_CHECKED)]
         return evidence
 
     LABELS = (("low_signal", 9), ("worth_reviewing", 40), ("priority_check", 70))
@@ -305,6 +311,63 @@ class CalibrationProfileGateTests(unittest.TestCase):
             self.assertNotIn(severity, rendered)
 
 
+class FabricationNeedsAHumanCheckTests(unittest.TestCase):
+    """Nhãn «bịa nguồn đã xác minh» chỉ in được khi có một mục nguồn đã người tra tay."""
+
+    REFUSAL = (r"TỪ CHỐI RENDER: nhãn verified_fabrication cần ít nhất một mục `citations\[\]` có "
+               r"`status: verified_fabrication` và `checked_by_human: true`\. Nhờ người tra nguồn rồi ghi vào "
+               r"`citations\[\]`, hoặc hạ nhãn\.")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_report_module()
+
+    def evidence(self, label="verified_fabrication", **extra):
+        evidence = json.loads(
+            (ROOT / "tests/shared/branch_samples/evidence-insufficient-calibration.json")
+            .read_text(encoding="utf-8")
+        )
+        evidence["document"].update(language="vi", genre="essay")
+        evidence["verdict"].update(label=label, review_priority=40,
+                                   review_priority_range={"low": 0, "high": 100, "calibrated": False})
+        evidence["verdict"]["ai_signal_coverage"].update(percent=8, low=0, high=18)
+        evidence["sentences"][0]["review_priority"] = 40
+        evidence.update(extra)
+        return evidence
+
+    def test_no_human_checked_source_is_refused_in_plain_words(self):
+        unchecked = {"raw": "Nguồn X", "status": "verified_fabrication"}
+        cases = {
+            "không có citations": {},
+            "citations rỗng": {"citations": []},
+            "thiếu checked_by_human": {"citations": [unchecked]},
+            "false": {"citations": [dict(unchecked, checked_by_human=False)]},
+            "chuỗi true": {"citations": [dict(unchecked, checked_by_human="true")]},
+            "số 1": {"citations": [dict(unchecked, checked_by_human=1)]},
+            "người kiểm nhưng trạng thái khác": {
+                "citations": [{"raw": "Nguồn X", "status": "not_found", "checked_by_human": True}]},
+            "citations không phải mảng": {"citations": "Nguồn X"},
+            "citations là số": {"citations": 1},
+        }
+        for name, extra in cases.items():
+            with self.subTest(case=name):
+                with self.assertRaisesRegex(SystemExit, self.REFUSAL):
+                    self.module.render(self.evidence(**extra))
+
+    def test_a_human_checked_source_lets_the_report_print(self):
+        other = {"raw": "Nguồn Y", "status": "not_found"}
+        rendered = self.module.render(self.evidence(citations=[other, dict(HUMAN_CHECKED)]))
+        self.assertIn("verified\\_fabrication", rendered)
+
+    def test_one_checked_source_does_not_excuse_an_unchecked_one(self):
+        unchecked = {"raw": "Nguồn Y", "status": "verified_fabrication"}
+        with self.assertRaisesRegex(SystemExit, "schema lỗi tại citations"):
+            self.module.render(self.evidence(citations=[dict(HUMAN_CHECKED), unchecked]))
+
+    def test_other_labels_are_not_affected(self):
+        self.assertIn("worth\\_reviewing", self.module.render(self.evidence("worth_reviewing")))
+
+
 class ActionByLevelTests(unittest.TestCase):
     """Chỉ `priority_check` và `verified_fabrication` khuyên trao đổi với tác giả."""
 
@@ -342,6 +405,8 @@ class ActionByLevelTests(unittest.TestCase):
             evidence["sentences"][0]["review_priority"] = score
         if label == "insufficient_evidence":
             evidence["findings"] = []
+        if label == "verified_fabrication":
+            evidence["citations"] = [dict(HUMAN_CHECKED)]
         return evidence
 
     def lines(self, label, findings=6):

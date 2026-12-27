@@ -204,6 +204,8 @@ Dải band khớp với `report.py` hiện hành (0/30/60) và thang hành độ
 | bất kỳ | `insufficient_calibration` | — | chưa có profile (hồ sơ hiệu chỉnh) cho ngôn ngữ × thể loại → không điểm, không mức hành động, chỉ giao nhận xét định tính; bài tiếng Việt đã có profile mà corpus chưa đủ thì vẫn cho điểm với ±25/±10; ngôn ngữ khác phải qua `05d` trước |
 | bất kỳ | `verified_fabrication` | — | Chỉ sau khi NGƯỜI tra tay nguồn bịa → quy trình liêm chính đầy đủ |
 
+`report.py` chỉ in nhãn `verified_fabrication` khi `citations[]` có ít nhất một mục `status: verified_fabrication` kèm `checked_by_human: true`.
+
 **Luật hành động bất đối xứng** (mấu chốt, ăn theo triết lý "thà bỏ lọt còn hơn bắt oan"):
 
 - Hành động **rẻ và đảo ngược được** → theo **S danh nghĩa**: đọc kỹ lại; hỏi tác giả, xin nguồn chỉ khi nhãn là

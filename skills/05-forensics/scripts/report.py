@@ -128,10 +128,30 @@ def _check_calibration_profile(evidence: dict[str, Any]) -> None:
         )
 
 
+def _check_fabrication_evidence(evidence: dict[str, Any]) -> None:
+    """Nhãn bịa nguồn đã xác minh chỉ in được khi có nguồn đã người tra tay. Schema không buộc điều này."""
+    if (evidence.get("verdict") or {}).get("label") != "verified_fabrication":
+        return
+    citations = evidence.get("citations")
+    for citation in citations if isinstance(citations, list) else []:
+        if (
+            isinstance(citation, dict)
+            and citation.get("status") == "verified_fabrication"
+            and citation.get("checked_by_human") is True
+        ):
+            return
+    raise SystemExit(
+        "TỪ CHỐI RENDER: nhãn verified_fabrication cần ít nhất một mục `citations[]` có "
+        "`status: verified_fabrication` và `checked_by_human: true`. Nhờ người tra nguồn rồi ghi vào "
+        "`citations[]`, hoặc hạ nhãn."
+    )
+
+
 def _validate_render_contract(evidence: dict[str, Any]) -> None:
     verdict = evidence.get("verdict") or {}
     if verdict.get("label") == "insufficient_evidence" and evidence.get("findings"):
         raise SystemExit("TỪ CHỐI RENDER: insufficient_evidence không được đi kèm findings.")
+    _check_fabrication_evidence(evidence)
     schema_errors = sorted(
         RESULT_VALIDATOR.iter_errors(evidence),
         key=lambda error: [str(part) for part in error.absolute_path],
