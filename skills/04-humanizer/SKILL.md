@@ -29,11 +29,11 @@ Không né máy chấm. Với `author-only` chỉ góp ý riêng.
 3. **Hai câu kiểm, trả lời bằng liệt kê:** *còn câu nào khớp tell G1–G4 hay lệch `fingerprint`?*
    và *tôi thêm/bớt sự kiện, tên, số, ngày, trích dẫn nào?*
 4. **Lượt hai — sửa nhỏ,** không mở lại cấu trúc.
-5. **Cổng 0-token:** `scripts/polish_check.py --before … --after … --genre … --diff …`, rồi
-   **xuất** `polish.diff.json` theo `shared/schemas/polish.schema.json`.
+5. **Cổng 0-token:** ghi `polish.diff.json` (`shared/schemas/polish.schema.json`), rồi chạy
+   `python "<gốc_plugin>/skills/04-humanizer/scripts/polish_check.py" --before … --after … --genre … --diff …`.
+   Mã 2: trả bản gốc; 1: người xem.
 6. **Chốt chế độ trả từ đầu lượt** —
-   [dán-text · file · nhúng-trong-task](references/06-output-modes.md); cả ba đều sinh diff, và ở đó
-   có luật bài mẫu ad-hoc khi chưa có profile.
+   [dán-text · file · nhúng-trong-task](references/06-output-modes.md); cả ba đều sinh diff.
 
 ## Luật không được đảo
 
