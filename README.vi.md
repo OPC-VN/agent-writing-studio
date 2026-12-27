@@ -213,7 +213,7 @@ bước**: thiếu sản phẩm của bước trước thì nó nói rõ thiếu
 | `/agent-writing-studio:03-critique` | Y3 | chấm từng tiêu chí theo barem thể loại | `draft.md` · `sentences.json` | `critique.json` |
 | `/agent-writing-studio:04-humanize` | Y4 | sửa về phía giọng tác giả, 3 chế độ đầu ra | `draft.md` · `sentences.json` | `polished.md` · `polish.diff.json` · sidecar provenance khi có bản tự khai |
 | `/agent-writing-studio:05-audit` | Y5 | đọc mù → S/C → báo cáo; `audit` khi đủ hai file, còn lại `blind` | văn bản · `sentences.json` | `evidence.json` · `report.md` |
-| `/agent-writing-studio:deliver-docx` | giao hàng | md → docx đúng quy cách Việt, đặt vào thư mục bạn chọn | `polished.md` | `<tên>.docx` + sidecar khi có bản tự khai |
+| `/agent-writing-studio:deliver-docx` | giao hàng | md → docx đúng quy cách Việt, đặt vào thư mục bạn chọn. Cột đầu ra mô tả chế độ giao đủ hồ sơ. Bản xem trước chỉ kèm hồ sơ đủ điều kiện. | `polished.md` | `<tên>.docx` + sidecar khi có bản tự khai |
 | `/agent-writing-studio:list` | — | in chính bảng này, đọc động từ các file lệnh | — | — |
 
 Bảng trên là bản chép cho người đọc README. **Nguồn thật là bảy file trong `commands/`** — lệnh
@@ -227,7 +227,7 @@ viên nhận bài bằng Word. Bảo agent *"giao bản docx vào thư mục D:/
 
 Quy cách mặc định là chuẩn văn bản Việt phổ thông: **Times New Roman 13pt · giãn dòng 1,5 · lề trên
 và dưới 2cm, trái 3cm, phải 2cm · heading đậm cỡ 14–16**. Bản tự khai nguồn gốc được chép sang **cạnh**
-file docx khi có bản tự khai, đúng luật "provenance đi theo bản giao".
+file docx khi có bản tự khai và chế độ giao cho phép. Bản xem trước chỉ kèm hồ sơ đủ điều kiện.
 
 Bước này cần thư viện `python-docx` ([mục 9](#9-thư-viện-phụ-trợ-và-chạy-test)); thiếu thì script báo
 đúng câu lệnh cần chạy chứ không lặng lẽ giao bản khác. Giới hạn đã biết: **bảng Markdown không được
@@ -252,7 +252,7 @@ mặc định là `workspaces/<tên-ca>/` ngay trong thư mục đang làm việ
 ├─ sentences.json               hệ đánh số câu dùng chung cho cả chuỗi (Y3/Y4/Y5 không tự đếm câu)
 ├─ critique.json                Y3 → điểm từng tiêu chí + danh sách việc phải sửa
 ├─ polished.md                  Y4 → bản đã biên tập
-├─ polished.provenance.json     Y4 → bản tự khai nguồn gốc ĐI KÈM bản giao khi có bản tự khai (xem mục 5)
+├─ polished.provenance.json     Y4 → bản tự khai nguồn gốc lưu trong ca để giao đủ hồ sơ (xem mục 5)
 ├─ polish.diff.json             Y4 → từng nhát sửa: vị trí, lý do, trước và sau
 ├─ evidence.json                Y5 → gói bằng chứng giám định
 └─ report.md                    báo cáo cho người đọc

@@ -51,8 +51,8 @@ câu** để người dùng tra được. Không tự đếm câu.
   được chỉ định thì hỏi một câu, đừng tự chọn hộ. Sửa tiếp thì sửa từ ca rồi giao lại, không biến bản
   chép thành nguồn thứ hai.
 - Bản cuối cho người đọc mặc định là `.docx`, trừ khi người dùng nói rõ muốn nhận `.md`: chuyển sang lệnh
-  `deliver-docx`, trục 4 không tự xuất. Có bản tự khai thì nó đi cùng bản giao (`--provenance`), không bỏ lại ở
-  thư mục ca.
+  `deliver-docx`, trục 4 không tự xuất. Khi giao đủ hồ sơ: Có bản tự khai thì nó đi cùng bản giao (`--provenance`), không bỏ lại ở
+  thư mục ca. Bản xem trước chỉ kèm hồ sơ đủ điều kiện.
 
 ---
 

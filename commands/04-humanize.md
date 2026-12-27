@@ -49,14 +49,14 @@ Phát hiện mình đã thêm hoặc bớt một dữ kiện (`facts_added` / `f
 
 - `<thư-mục-ca>/polished.md`
 - `<thư-mục-ca>/polish.diff.json` — từng nhát sửa: vị trí, lý do, trước/sau
-- `polished.provenance.json` (chỉ khi có `draft.meta.json`) lưu trong ca, mặc định giao kèm. `inventory` ghi vào `review-manifest.json`; `sentence_id`, `meaning` ghi vào `polish.diff.json`. Nếu chọn `author-only`, không chạy sửa văn bản.
+- `polished.provenance.json` (chỉ khi có `draft.meta.json`) lưu trong ca để dùng khi giao đủ hồ sơ. `inventory` ghi vào `review-manifest.json`; `sentence_id`, `meaning` ghi vào `polish.diff.json`. Nếu chọn `author-only`, không chạy sửa văn bản.
 
 Ghi `polish.diff.json` và, khi có `draft.meta.json`, bản tự khai trước, rồi chạy `python "<gốc_plugin>/skills/04-humanizer/scripts/polish_check.py" --before <bản gốc> --after <bản sửa> --genre <slug> --diff <ca>/polish.diff.json`. Mã 2: trả bản gốc. Mã 1: nêu mọi cảnh báo cho người dùng.
 
 ## Chỉ làm đúng bước này
 
 Không tự giám định, không tự xuất docx. Giao thành phẩm là `/agent-writing-studio:deliver-docx`
-— bước xuất bản đó nhận `--out <thư mục dự án>` (bản giao + sidecar + dòng `DELIVERY` trong
+— bước xuất bản đó nhận `--out <thư mục dự án>` (Word, hồ sơ nếu đủ điều kiện kèm theo và dòng `DELIVERY` trong
 `PROJECT.md`); không có `--out` thì vào ô `exports` của trạm (`workspaces/out/` ở chế độ mặc định). Không bao giờ ghi bản giao ra chỗ khác.
 
 ## Tóm tắt cho `/agent-writing-studio:list`

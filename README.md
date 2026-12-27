@@ -162,7 +162,7 @@ missing it says which command produces it instead of re-running the chain.
 | `03-critique` | Y3 | `draft.md` · `sentences.json` | `critique.json` |
 | `04-humanize` | Y4 | `draft.md` · `sentences.json` | `polished.md` · `polish.diff.json` · provenance sidecar when there is a self-declaration |
 | `05-audit` | Y5 | text · `sentences.json` | `evidence.json` · `report.md` |
-| `deliver-docx` | delivery | `polished.md` | `<name>.docx` + sidecar when there is a self-declaration |
+| `deliver-docx` | delivery | `polished.md` | `<name>.docx` + sidecar when allowed by the delivery mode |
 | `list` | — | — | prints this table, read live from `commands/` |
 
 Three hard gates: Y1 with open questions → stop and ask; Y2 without an approved outline → no prose;

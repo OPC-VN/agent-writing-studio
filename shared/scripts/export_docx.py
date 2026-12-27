@@ -540,6 +540,11 @@ def _provenance_xem_truoc(provenance, *, thong_bao=None):
         return None
     try:
         data = Path(provenance).read_bytes()
+    except OSError as loi:
+        if loi.filename is None:
+            loi.filename = str(provenance)
+        raise
+    try:
         record = json.loads(
             data.decode("utf-8-sig"),
             object_pairs_hook=_ho_so_khong_lap_khoa,
@@ -547,8 +552,6 @@ def _provenance_xem_truoc(provenance, *, thong_bao=None):
             parse_int=Decimal,
             parse_float=Decimal,
         )
-    except OSError:
-        ly_do = "Bản xem trước bỏ hồ sơ vì không đọc được tệp."
     except _LoiJsonProvenance as error:
         ly_do = f"Bản xem trước bỏ hồ sơ vì {error}."
     except (ValueError, InvalidOperation, RecursionError):
@@ -612,18 +615,21 @@ def main(argv=None):
     if not nguon.is_file():
         print(f"Không thấy file nguồn: {nguon}", file=sys.stderr)
         return EXIT_LOI
-    if tham_so.provenance and not Path(tham_so.provenance).is_file():
-        print(f"Không thấy sidecar provenance: {tham_so.provenance}", file=sys.stderr)
-        return EXIT_LOI
-
     try:
+        if tham_so.provenance and not Path(tham_so.provenance).is_file():
+            print(f"Không thấy sidecar provenance: {tham_so.provenance}", file=sys.stderr)
+            return EXIT_LOI
         dich, dong = giao(nguon, tham_so.out, tham_so.provenance, review=tham_so.review,
                           delivery=tham_so.delivery, original=tham_so.original, thong_bao=print)
     except (TuChoi, STATION.StationError) as loi:
         print(f"Từ chối: {loi}.", file=sys.stderr)
         return EXIT_TU_CHOI
     except (RuntimeError, ValueError, OSError, KeyError, TypeError, AttributeError, ImportError) as loi:
-        print(str(loi), file=sys.stderr)
+        if (isinstance(loi, OSError) and loi.filename and tham_so.provenance
+                and Path(loi.filename) == Path(tham_so.provenance)):
+            print(f"Không đọc được hồ sơ nguồn gốc: {tham_so.provenance}", file=sys.stderr)
+        else:
+            print(str(loi), file=sys.stderr)
         return EXIT_LOI
 
     print(f"Đã xuất: {dich.resolve()}")

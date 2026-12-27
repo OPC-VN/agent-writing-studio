@@ -29,7 +29,7 @@ python "<gốc_plugin>/shared/scripts/export_docx.py" <file.md> --out "<thư-m�
 `--out` nhận thư mục (tên file lấy theo file nguồn) hoặc đường dẫn `.docx` cụ thể. Khi `--out` là
 **thư mục dự án** — đã có `PROJECT.md`, hoặc nằm trong cây trạm chung của hệ sinh thái, hoặc trong
 ô `dev_cases` — script nối **một dòng `DELIVERY`** vào `PROJECT.md` (chưa có thì tạo). Thư mục riêng
-khác chỉ nhận docx + sidecar, không bị thêm `PROJECT.md`:
+khác nhận Word và hồ sơ nếu đủ điều kiện kèm theo, không bị thêm `PROJECT.md`:
 
 ```
 - DELIVERY; studio=agent-writing-studio; date=<YYYY-MM-DD>; file=<tên>.docx; sha256=<băm file>; code=<NN.MM hoặc ->
@@ -58,7 +58,7 @@ Không có file `.md` nào để giao thì dừng và nói rõ thiếu gì cùng
 lại bài** để có cái mà xuất.
 
 Bản kiểm tra thiếu hồ sơ sẽ dừng. Chuyển định dạng riêng để xem trước có thể xuất với cảnh báo.
-Bản xem trước không cần xác nhận của tác giả. Lệnh vẫn xuất Word và nêu lý do bỏ hồ sơ khi hồ sơ khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ. Hồ sơ JSON không khai tỷ lệ vẫn được chép nguyên byte. Bỏ `--provenance` để chỉ xuất Word xem trước. Ghi rõ bản chưa kiểm.
+Bản xem trước không cần xác nhận của tác giả. Lệnh vẫn xuất Word và nêu lý do bỏ hồ sơ khi hồ sơ khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ. Hồ sơ JSON không khai tỷ lệ vẫn được chép nguyên byte. Chỉ định `--provenance` thì tệp hồ sơ phải tồn tại và đọc được trước khi xuất Word. Bỏ tùy chọn này để chỉ xuất Word xem trước. Ghi rõ bản chưa kiểm.
 
 ## Đích giao — chỗ hay làm sai nhất
 
@@ -89,6 +89,6 @@ lại, không tự chạy lại chuỗi để "cho chắc".
 ## Tóm tắt cho `/agent-writing-studio:list`
 
 - **Trục:** giao hàng (sau Y4)
-- **Làm gì:** md → docx đúng quy cách Việt, đặt vào thư mục người dùng, kèm sidecar provenance (khi có bản tự khai)
+- **Làm gì:** md → docx đúng quy cách Việt, đặt vào thư mục người dùng. Chế độ giao đủ hồ sơ kèm sidecar (khi có bản tự khai). Bản xem trước chỉ kèm hồ sơ đủ điều kiện.
 - **Cần đầu vào:** `polished.md` (nên có `polished.provenance.json` khi có bản tự khai)
-- **Ra file:** `<tên>.docx` + `<tên>.provenance.json` (khi có bản tự khai) trong thư mục dự án (`--out`) + dòng `DELIVERY` trong `PROJECT.md`; không `--out` → ô `exports` của trạm (`workspaces/out/` ở chế độ mặc định)
+- **Ra file:** `<tên>.docx`. Chế độ giao đủ hồ sơ tạo thêm `<tên>.provenance.json` (khi có bản tự khai). Ghi dòng `DELIVERY` nếu `--out` là thư mục dự án. Không có `--out` thì dùng ô `exports` (`workspaces/out/` ở chế độ mặc định).

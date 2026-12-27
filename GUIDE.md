@@ -4,7 +4,7 @@
 
 Install python-docx and jsonschema for this path. Choose `author-only`, `co-writing` or `ai-drafting`. Preserve the author’s original text and separate comments in author-only mode. After humanizing, have a fresh session critique the final revision and lock a separate independent reading of that same text. Both records must carry its content hash. During the audit, lock the blind reading in `forensic-reading.json` and keep the locked delivery record `reading.json` intact. Open a new session for every new critique round. Then attach the contribution statement and follow the [manifest instructions](GUIDE.vi.md#kiểm-tra-bản-giao). Run `shared/scripts/export_docx.py` with `--review` and `--provenance` on the final text. Without review the script only converts a file.
 
-For `author-only` delivery, ask the author to confirm that AI wrote or edited none of the sentences in the final text. Record `author_confirmation` with `no_machine_written_or_edited_sentences: true` and the final text’s `source_sha256`. The agent cannot confirm on the author’s behalf. Ask again if the text changes. Previews need no confirmation. The Word preview still exports when its provenance declares fully human authorship, cannot be read as JSON or has invalid shares. The CLI explains why it omitted the provenance. Valid JSON records with no declared shares are copied byte for byte. Leave out `--provenance` for a Word-only preview.
+For `author-only` delivery, ask the author to confirm that AI wrote or edited none of the sentences in the final text. Record `author_confirmation` with `no_machine_written_or_edited_sentences: true` and the final text’s `source_sha256`. The agent cannot confirm on the author’s behalf. Ask again if the text changes. Previews need no confirmation. The Word preview still exports when its provenance declares fully human authorship, cannot be read as JSON or has invalid shares. The CLI explains why it omitted the provenance. Valid JSON records with no declared shares are copied byte for byte. A file passed with `--provenance` must exist and be readable. Leave out this option for a Word-only preview.
 
 The default `--delivery full` includes a provenance receipt. On explicit request, use `document-only` when permitted, or `author-original --original original.md` in author-only mode. Both retain an internal receipt. Required disclosure must appear as its own paragraph. Choose a new filename for each delivery. Older examples below describe the default packaging.
 
@@ -330,7 +330,7 @@ or drop facts or change claim strength. Three output modes: pasted text (signals
 file (target file; diff in the case folder), embedded in a task. **Gate:** a fact added or dropped → the original
 is returned.
 
-**Writes:** `polished.md`, `polish.diff.json`, `polished.provenance.json` (only when there is a `draft.meta.json`; travels with the delivery).
+**Writes:** `polished.md`, `polish.diff.json`, `polished.provenance.json` (only when there is a `draft.meta.json`; kept in the case for full delivery).
 
 ## 5. Check the final revision and audit — `05-audit` (axis Y5)
 
@@ -347,7 +347,7 @@ question. **No output is enough to accuse anyone**; the reasoning is in [README.
 > *"Giao bản docx của ca `bai-luan-ai` vào thư mục D:/bai-nop."*
 
 The default delivery is `.docx` in standard Vietnamese document format (Times New Roman 13, 1.5 spacing,
-margins 2/2/3/2 cm), written **exactly to the folder you name**, with the provenance file beside it when there is a self-declaration.
+margins 2/2/3/2 cm), written **exactly to the folder you name**. A full delivery puts the provenance file beside it when there is a self-declaration. A preview copies only eligible provenance.
 Needs `python-docx`; if missing, the agent prints the install command. Markdown tables are not yet
 converted to Word tables.
 

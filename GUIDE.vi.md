@@ -32,7 +32,7 @@ python shared/scripts/export_docx.py case/final.md --review case/review-manifest
 
 Chế độ full lưu biên nhận theo mã tệp tại `case/deliveries/` và giao kèm một bản. Chỉ khi có yêu cầu phù hợp mới dùng `document-only` hoặc `author-original --original case/original.md` để giao riêng Word và giữ biên nhận trong ca. Chế độ tác giả tự viết giữ cả ký hiệu Markdown theo dòng. Các chế độ còn lại hiển thị bảng và chú thích dưới dạng văn bản. Xem lại bố cục trước khi phát hành. Không thay hồ sơ hay xóa công bố theo tùy chọn đóng gói. Dùng tên mới mỗi lần giao.
 
-Không có `--review` chỉ là chuyển định dạng xem trước, không cần tác giả xác nhận. Lệnh vẫn xuất Word và nêu lý do bỏ hồ sơ nếu hồ sơ khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ. Hồ sơ JSON không khai tỷ lệ vẫn được chép nguyên byte. Bỏ `--provenance` nếu chỉ muốn xuất Word xem trước. Lệnh không tự xác minh nội dung bài báo, danh tính người chấm hoặc nguồn gốc trước khi nhận văn bản. Chương trình chỉ kiểm sự nhất quán của dữ liệu khai, nên người phản biện phải đọc đủ bản cuối.
+Không có `--review` chỉ là chuyển định dạng xem trước, không cần tác giả xác nhận. Lệnh vẫn xuất Word và nêu lý do bỏ hồ sơ nếu hồ sơ khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ. Hồ sơ JSON không khai tỷ lệ vẫn được chép nguyên byte. Tệp chỉ định qua `--provenance` phải tồn tại và đọc được. Bỏ tùy chọn này nếu chỉ muốn xuất Word xem trước. Lệnh không tự xác minh nội dung bài báo, danh tính người chấm hoặc nguồn gốc trước khi nhận văn bản. Chương trình chỉ kiểm sự nhất quán của dữ liệu khai, nên người phản biện phải đọc đủ bản cuối.
 
 [English](GUIDE.md) · **Tiếng Việt**
 
@@ -342,7 +342,7 @@ Agent sửa văn về phía **giọng của chính bạn** (theo hồ sơ giọn
 kiện và cấm đổi mức mạnh của khẳng định. Ba chế độ đầu ra: dán-text (in tín hiệu → bản sửa → diff), file
 (ghi file đích; diff ở thư mục ca), nhúng-trong-task. **Cổng:** lỡ thêm hay bớt một dữ kiện → trả lại bản gốc.
 
-**Ra:** `polished.md`, `polish.diff.json` (từng nhát sửa), `polished.provenance.json` (chỉ khi có `draft.meta.json`; đi kèm bản giao).
+**Ra:** `polished.md`, `polish.diff.json` (từng nhát sửa), `polished.provenance.json` (chỉ khi có `draft.meta.json`; lưu trong ca để giao đủ hồ sơ).
 
 ## 5. Kiểm bản cuối và giám định — `05-audit` (trục Y5)
 
@@ -359,7 +359,7 @@ nào đủ để kết tội ai**; lý do ở [README mục 5](README.vi.md#5-ra
 > *"Giao bản docx của ca `bai-luan-ai` vào thư mục D:/bai-nop."*
 
 Bản giao mặc định là `.docx` theo quy cách văn bản Việt (Times New Roman 13, giãn dòng 1,5, lề 2/2/3/2
-cm), ghi **đúng vào thư mục bạn chỉ**, kèm file provenance đặt cạnh khi có bản tự khai. Cần `python-docx`; thiếu thì agent
+cm), ghi **đúng vào thư mục bạn chỉ**. Giao đủ hồ sơ thì đặt biên nhận cạnh Word. Bản xem trước chỉ kèm hồ sơ đủ điều kiện theo [phần kiểm tra bản giao](#kiểm-tra-bản-giao). Cần `python-docx`; thiếu thì agent
 báo đúng câu lệnh cài. Bảng Markdown chưa dựng thành bảng Word — bài có bảng thì dựng trong Word sau.
 
 ## Mẹo và giới hạn

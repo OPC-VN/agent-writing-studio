@@ -164,7 +164,7 @@ schema đặt tại `shared/schemas/`:
 ├─ critique.json               Y3 → điểm barem + danh sách lỗi + việc phải sửa
 │                                   (shared/schemas/critique.schema.json)
 ├─ polished.md                 Y4 → bản đã biên tập
-├─ polished.provenance.json    Y4 → sidecar tự khai ĐI KÈM bản giao (khi có bản tự khai)
+├─ polished.provenance.json    Y4 → sidecar tự khai lưu trong ca để giao đủ hồ sơ
 │                                   (shared/schemas/provenance.schema.json)
 ├─ polish.diff.json            Y4 → từng sửa đổi: vị trí, tín hiệu nào, trước/sau
 │                                   (shared/schemas/polish.schema.json)
@@ -298,7 +298,7 @@ agent-writing-studio/
 │  │  ├─ draft.schema.json            # ✅ (có `quote` tuỳ chọn để đối chiếu nội dung, không chỉ ID)
 │  │  ├─ critique.schema.json         # ✅ (`must_fix[].owner` enum: 02-cowriter / 04-humanizer / author)
 │  │  ├─ polish.schema.json           # ✅ (`warnings[]` nhận object có `route_to`)
-│  │  └─ provenance.schema.json       # ✅ sidecar đi theo bản giao
+│  │  └─ provenance.schema.json       # ✅ sidecar đi theo bản giao đủ hồ sơ
 │  ├─ genres/                         # ✅ 9 hồ sơ + _schema.md
 │  │  ├─ blog.md · essay.md · research.md · journalism.md · novel.md          (full)
 │  │  └─ commentary.md · thesis-proposal.md · internship-report.md

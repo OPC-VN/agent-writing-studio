@@ -14,12 +14,14 @@ môi trường thiếu thư viện là test nói dối về code.
 """
 
 import contextlib
+import errno
 import io
 import importlib.util
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -314,6 +316,40 @@ class PreviewProvenanceTests(unittest.TestCase):
                 self.assertIn("Không thấy sidecar provenance", error.getvalue())
                 self.assertFalse(target.parent.exists())
 
+
+
+    @unittest.skipUnless(CO_DOCX, "cần python-docx để phát hiện đường xuất nhầm")
+    def test_missing_provenance_aborts_xuat_and_giao_before_writing(self):
+        source = self.folder / "mau.md"
+        source.write_text("# Mẫu", encoding="utf-8")
+        for exporter in (XD.xuat, XD.giao):
+            with self.subTest(exporter=exporter.__name__):
+                target = self.folder / exporter.__name__ / "mau.docx"
+                with self.assertRaises(FileNotFoundError):
+                    exporter(source, target, provenance=self.sidecar)
+                self.assertFalse(target.parent.exists())
+
+    @unittest.skipUnless(CO_DOCX, "cần python-docx để phát hiện đường xuất nhầm")
+    def test_cli_unreadable_provenance_refuses_before_writing(self):
+        source = self.folder / "mau.md"
+        source.write_text("# Mẫu", encoding="utf-8")
+        self.sidecar.write_text("{}", encoding="utf-8")
+        target = self.folder / "preview" / "mau.docx"
+        read_bytes = Path.read_bytes
+
+        def read(file):
+            if file == self.sidecar:
+                raise PermissionError(errno.EACCES, "Permission denied")
+            return read_bytes(file)
+
+        error = io.StringIO()
+        with patch.object(Path, "read_bytes", read):
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(error):
+                result = XD.main([str(source), "--out", str(target), "--provenance", str(self.sidecar)])
+        self.assertEqual(XD.EXIT_LOI, result, error.getvalue())
+        self.assertIn("Không đọc được hồ sơ nguồn gốc", error.getvalue())
+        self.assertEqual(1, len(error.getvalue().splitlines()))
+        self.assertFalse(target.parent.exists())
 
 if __name__ == "__main__":
     unittest.main()
