@@ -383,6 +383,11 @@ class SentenceIndexLifecycleTests(unittest.TestCase):
         text = self.read("skills/05-forensics/05b-scoring/SKILL.md")
         self.assertIn("kèm hai tham số `genre=<slug>` và `rules=` nội dung `shared/rules/forensics-scoring-v3.json`", text)
 
+    def test_public_docs_say_the_index_follows_the_latest_text(self):
+        for relative in ("README.vi.md", "docs/ARCHITECTURE.md"):
+            with self.subTest(file=relative):
+                self.assertIn("sinh từ bản văn cuối, sinh lại khi bản văn đổi", self.read(relative))
+
 
 class AntiTemplateReferenceTests(unittest.TestCase):
     """`anti_llm_defaults[]` phải được gom đủ, không được rơi mục nào."""

@@ -175,7 +175,7 @@ Các schema trong `shared/schemas/` (`context` · `draft` · `critique` · `poli
 những schema có **từ hai consumer trở lên**. `result.schema.json` vẫn nằm ở `skills/05-forensics/assets/`
 vì tới giờ chỉ trục 5 đọc nó; chuyển sang `shared/` khi có consumer thứ hai, không chuyển trước.
 
-**`sentence_id` là hợp đồng, không phải tiện ích.** `sentences.json` do studio sinh một lần; Y3, Y4,
+**`sentence_id` là hợp đồng, không phải tiện ích.** `sentences.json` do studio sinh từ bản văn cuối, sinh lại khi bản văn đổi; Y3, Y4,
 Y5 **không được tự đếm câu**. Ca `ca-mau-01` đã trả giá cho luật này: ba hệ đánh số khác nhau (43 / 45 /
 46 câu) khiến bản tự khai phải map bằng trích dẫn thay vì bằng ID. `check_spans.py` là cổng kiểm.
 
