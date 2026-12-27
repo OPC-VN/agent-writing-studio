@@ -467,6 +467,18 @@ class FlagNeedsAClusterTests(unittest.TestCase):
                     self.assertIn(sentence, text)
 
 
+class AuditReportsTheCommandTests(unittest.TestCase):
+    def test_audit_report_names_the_command_and_its_real_exit_code(self):
+        for relative, sentence in (
+            ("commands/05-audit.md",
+             "Báo cáo nêu từng lệnh `check_spans.py` đã chạy và mã thoát thật của nó; lệnh chưa chạy thì ghi là chưa chạy."),
+            ("skills/05-forensics/05c-reporting/SKILL.md",
+             "Mục này nêu từng lệnh `check_spans.py` đã chạy và mã thoát thật của nó; lệnh chưa chạy thì ghi là chưa chạy."),
+        ):
+            with self.subTest(path=relative):
+                self.assertIn(sentence, flat(relative))
+
+
 class CalibrationProfileTextTests(unittest.TestCase):
     def test_label_table_says_when_there_is_no_score(self):
         self.assertIn(

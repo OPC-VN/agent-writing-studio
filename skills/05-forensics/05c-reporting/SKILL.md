@@ -20,6 +20,8 @@ liệt kê trung tính. `ai-drafting`: ghi «có thể khai thiếu, cần tác 
 Cả ba đều không suy ra máy viết. S/C mù ghi sau, nói rõ
 không dùng để phán xét.
 
+Mục này nêu từng lệnh `check_spans.py` đã chạy và mã thoát thật của nó; lệnh chưa chạy thì ghi là chưa chạy.
+
 1. Phạm vi: tài liệu, ngôn ngữ, thể loại, phần không đọc được, trạng thái hiệu chỉnh.
 2. Bảng S/C: điểm, khoảng vận hành, nhãn và cách đọc trung thực; với `insufficient_calibration`, ghi
    `S=null`, `C=null`, lý do và không tạo action band.
