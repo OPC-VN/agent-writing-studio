@@ -320,7 +320,7 @@ có trong tay. Nó đọc mục §1 của hồ sơ thể loại (`shared/genres/
 
 Agent dựng **dàn ý theo số tầng của thể loại** và **chờ bạn duyệt**. Bạn sửa dàn ý bao nhiêu lần tuỳ ý; chỉ khi bạn đồng
 ý nó mới viết văn xuôi. Mọi câu máy viết được khai trong `draft.meta.json` — đó là bản tự khai nguồn
-gốc, sẽ đi theo bài tới tận bản giao.
+gốc dùng để đối chiếu với bản nháp. Khi giao có kiểm, biên nhận được lưu trong ca. Chỉ chế độ `full` đặt thêm một bản cạnh Word.
 
 **Ra:** `draft.md`, `draft.meta.json`, `sentences.json` (hệ đánh số câu dùng chung cho các bước sau).
 

@@ -455,10 +455,11 @@ Vậy nên hai luật:
 > **Trên văn đã đi qua studio này, `low_signal` khi chấm mù là KẾT QUẢ KỲ VỌNG, không phải bằng chứng.**
 > Ai đọc điểm thấp thành "bài này do người viết" là đọc sai.
 
-> **Liêm chính đến từ provenance đi theo sản phẩm — `draft.meta.json` và sidecar
-> `polished.provenance.json` — chứ không đến từ điểm của máy giám định.**
-> *Provenance* = bản tự khai nguồn gốc: câu nào máy viết, câu nào người viết, bài đã qua biên tập máy
-> hay chưa. *Sidecar* = file đi kèm bản giao, nằm cạnh nó, không phải thứ ở lại trong máy người viết.
+> **Liêm chính dựa vào bản tự khai nguồn gốc** (`draft.meta.json` và `polished.provenance.json`), chứ không dựa vào điểm của máy giám định.
+> Bản tự khai (*provenance*) ghi câu nào máy viết, câu nào người viết và bài đã qua biên tập máy hay chưa.
+> Khi giao có kiểm, chỉ chế độ `full` bắt buộc đặt một bản hồ sơ (*sidecar*) cạnh Word. Thiếu bản này ở chế độ `full` là khiếm khuyết quy trình.
+> Với `document-only` và `author-original`, giao riêng Word và lưu hồ sơ trong ca là đúng quy trình.
+> Trong mọi trường hợp, việc thiếu hồ sơ cạnh bản Word không phải bằng chứng về nguồn gốc.
 
 Vì thế trục 5 có **hai chế độ**, và chọn nhầm chế độ là đọc nhầm kết quả. Chế độ không do người
 dùng nhớ mà do thư mục ca quyết: có **cả** `draft.meta.json` lẫn `sentences.json` thì lệnh `05-audit`
@@ -509,7 +510,7 @@ Cả repo này được thiết kế xung quanh hai con số đó.
 | **`candidate` / `calibrated`** | trạng thái của một tell. `candidate` = đã có ví dụ và phản chứng, dùng được cho trục 4 nhưng **cấm** dùng để tạo nghi vấn ở trục 5. `calibrated` = đã đo trên bộ bài có nguồn gốc biết trước |
 | **lăng kính** | một cách đọc bài có tên, có câu hỏi và có bằng chứng bắt buộc phải trưng ra. 13 lăng kính, ví dụ `fallacy_scan` (soi ngụy biện), `pacing_curve` (nhịp truyện), `balance_check` (đã hỏi đủ các bên chưa) |
 | **`genre_baseline`** | danh sách tín hiệu **bình thường ở thể loại này**. Nó chỉ dùng để **hạ** nghi vấn, không bao giờ để tạo thêm. Đây là hàng rào chống báo oan quan trọng nhất trong repo |
-| **provenance** | bản tự khai nguồn gốc đi theo bản giao: câu nào máy viết, có qua biên tập máy không |
+| **provenance** | bản tự khai nguồn gốc ghi câu nào máy viết và bài đã qua biên tập máy hay chưa. Khi giao có kiểm, hồ sơ được lưu trong ca và chỉ đi kèm Word ở chế độ `full`. |
 | **`sentence_id`** | mã câu (`s0001`, `s0002`…) do studio ghi vào `sentences.json`, sinh từ bản văn cuối, sinh lại khi bản văn đổi. Cả ba giai đoạn sau dùng chung mã đó; **tự đếm câu lại là sai** — ba hệ đánh số khác nhau đã từng làm hỏng một lần đối chiếu |
 | **chấm mù** | người chấm không được xem bản tự khai và không được nhận câu hỏi mớm, cho tới khi đã khoá kết quả |
 

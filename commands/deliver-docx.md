@@ -90,5 +90,5 @@ lại, không tự chạy lại chuỗi để "cho chắc".
 
 - **Trục:** giao hàng (sau Y4)
 - **Làm gì:** md → docx đúng quy cách Việt, đặt vào thư mục người dùng. Chế độ giao đủ hồ sơ kèm sidecar (khi có bản tự khai). Bản xem trước chỉ kèm hồ sơ đủ điều kiện.
-- **Cần đầu vào:** `polished.md` (nên có `polished.provenance.json` khi có bản tự khai)
+- **Cần đầu vào:** `polished.md`. Hồ sơ nguồn gốc (`polished.provenance.json`) bắt buộc khi giao có kiểm, tuỳ chọn khi xem trước.
 - **Ra file:** `<tên>.docx`. Chế độ giao đủ hồ sơ tạo thêm `<tên>.provenance.json` (khi có bản tự khai). Ghi dòng `DELIVERY` nếu `--out` là thư mục dự án. Không có `--out` thì dùng ô `exports` (`workspaces/out/` ở chế độ mặc định).

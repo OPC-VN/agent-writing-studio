@@ -307,7 +307,7 @@ base (`WRITING_STUDIO_KNOWLEDGE`) it **points** to relevant documents; it never 
 
 The agent builds **an outline to the depth the genre asks for** and **waits for your approval**. Revise it as often as you
 like; prose comes only after you agree. Every machine-written sentence is declared in
-`draft.meta.json` — the provenance self-declaration that follows the text all the way to delivery.
+`draft.meta.json` — the provenance self-declaration used to check the draft. Every reviewed delivery keeps a receipt in the case. Only `full` also puts a copy beside the Word document.
 
 **Writes:** `draft.md`, `draft.meta.json`, `sentences.json` (the shared sentence numbering).
 
