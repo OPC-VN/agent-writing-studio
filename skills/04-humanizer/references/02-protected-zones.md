@@ -59,7 +59,9 @@ Cách đọc: mỗi khoá trong `preserve[]` là một danh mục; gặp một c
   số**, điều kiện và giới hạn của kết luận, tên bộ dữ liệu. Sửa một chữ trong mô tả phương pháp có
   thể làm nghiên cứu không lặp lại được nữa — đây là vùng bảo vệ nghiêm nhất trong repo.
 
-Thể loại chưa có hồ sơ: dùng tầng mặc định và ghi vào `warnings[]` rằng chưa có `§4` để đọc.
+Hồ sơ chỉ có `§5`: đọc `§4` của hồ sơ mà `write_with` chỉ, để nguyên họ tell mà `genre_baseline` của chính thể loại
+khai là bình thường, và ghi vào `warnings[]` đang dùng `§4` của hồ sơ nào. Thể loại chưa có hồ sơ: dùng tầng mặc
+định và ghi vào `warnings[]` rằng chưa có `§4` để đọc.
 
 ---
 
