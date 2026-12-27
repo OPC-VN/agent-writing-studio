@@ -58,7 +58,7 @@ Không có file `.md` nào để giao thì dừng và nói rõ thiếu gì cùng
 lại bài** để có cái mà xuất.
 
 Bản kiểm tra thiếu hồ sơ sẽ dừng. Chuyển định dạng riêng để xem trước có thể xuất với cảnh báo.
-Bản xem trước không cần xác nhận của tác giả. Lệnh vẫn xuất Word và nêu lý do bỏ hồ sơ khi hồ sơ khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ. Hồ sơ JSON không khai tỷ lệ vẫn được chép nguyên byte. Chỉ định `--provenance` thì tệp hồ sơ phải tồn tại và đọc được trước khi xuất Word. Bỏ tùy chọn này để chỉ xuất Word xem trước. Ghi rõ bản chưa kiểm.
+Bản xem trước không cần xác nhận của tác giả. Lệnh vẫn xuất Word và nêu lý do bỏ hồ sơ khi hồ sơ khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ. Bỏ hồ sơ `author-only` kể cả khi không khai tỷ lệ. Hồ sơ khác không khai tỷ lệ được chép nguyên byte khi là đối tượng JSON hợp lệ và phần `origin`, nếu có, là đối tượng. Chỉ định `--provenance` thì tệp hồ sơ phải tồn tại và đọc được trước khi xuất Word. Bỏ tùy chọn này để chỉ xuất Word xem trước. Ghi rõ bản chưa kiểm.
 
 ## Đích giao — chỗ hay làm sai nhất
 

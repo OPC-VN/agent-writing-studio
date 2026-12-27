@@ -28,7 +28,9 @@ không đặt trạm thì `workspaces/out/` trong repo). Đích nằm trong tr�
 Ô `dev_cases` (vùng UAT/QA của sprint) được nhận như một thư mục dự án thử.
 `--provenance` chỉ định hồ sơ nguồn gốc. Chế độ giao đủ hồ sơ đặt biên nhận cạnh Word.
 Bản xem trước bỏ hồ sơ khai toàn bộ do người viết, hồ sơ JSON không đọc được hoặc có tỷ lệ
-không hợp lệ. Hồ sơ JSON không khai tỷ lệ vẫn được chép nguyên byte.
+không hợp lệ. Bỏ hồ sơ `author-only` kể cả khi không khai tỷ lệ.
+Hồ sơ khác không khai tỷ lệ được chép nguyên byte khi là đối tượng JSON hợp lệ
+và phần `origin`, nếu có, là đối tượng.
 
 PHẦN MARKDOWN ĐƯỢC HIỂU (parser tự viết, không thêm phụ thuộc): frontmatter YAML (bỏ qua), heading
 `#`…`###` (sâu hơn quy về mức 3), đoạn văn, danh sách gạch đầu dòng và danh sách đánh số, trích dẫn
