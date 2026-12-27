@@ -29,8 +29,8 @@ ranh giới ấy để **xếp thứ tự việc**, vì cùng một lý do: cụ
 
 | Dòng ở `references/10` §3 | `tell_id` | Ghi chú riêng của trục 4 |
 |---|---|---|
-| Câu đệm / rỗng | `T03`, `T23`, `T24` | `T23` có `genre_baseline` cho `commentary`, `teaching-initiative` — ở đó chỉ sửa khi cụm đệm thay cho một phép đối lập thật |
-| Danh từ hoá dày | `T13` | Trùng counter `NOMINAL`. Có baseline ở 4 thể loại hành chính–học thuật; đọc mục 5 của `03-anti-overcorrection.md` trước khi coi là lỗi |
+| Câu đệm / rỗng | `T03`, `T23`, `T24` | Ở thể loại mà `genre_baseline` của `T23` kê tên, chỉ sửa khi cụm đệm thay cho một phép đối lập thật |
+| Danh từ hoá dày | `T13` | Trùng counter `NOMINAL`. Có `genre_baseline`; đọc mục 5 của `03-anti-overcorrection.md` trước khi coi là lỗi |
 | Khuôn `không chỉ X mà còn Y` lặp | `T09` | Trùng counter `TEMPLATES`. Giữ một lần có tác dụng, các lần sau viết quan hệ trực tiếp |
 | Gloss tiếng Anh dày | *(không có tell riêng)* | Counter `G2.english_gloss`. Giữ lần đầu của thuật ngữ cần thiết; bỏ chú giải lặp |
 | Nguồn mơ hồ | `T05`, `T02` | `T02` là khoe tên báo thay cho nguồn. **Tuyệt đối không bịa nguồn cho vừa câu** — chuyển sang danh sách "khẳng định chưa có nguồn" |
@@ -40,9 +40,7 @@ ranh giới ấy để **xếp thứ tự việc**, vì cùng một lý do: cụ
 | Thiếu chuẩn thể loại | `T06`, `T25` | Đây là lỗ hổng **nội dung**, không phải lỗi văn phong. Giữ khung, bơm nội dung; không thêm câu chung chung cho đủ mục |
 | Kết luận recap máy móc | `T29`, `T31`, `T25`, `T32` | `T31` là chỗ dễ sửa oan nhất: câu Link của PEEL là cấu trúc bắt buộc, xem `03-anti-overcorrection.md` mục 2.4 |
 
-Ba họ tell còn lại không có dòng tương ứng ở `references/10` vì chúng là lỗi lắp ráp hoặc lỗi giọng,
-không phải lỗi đo được: `T20` rác chatbot (xoá thẳng, không cần cân nhắc), `T22` nịnh người hỏi,
-`T33` mở giả-thẳng-thắn.
+Họ tell không có trong bảng: đọc thẳng cột `fix` của nó trong `shared/rules/vi-ai-tells.json`.
 
 **Luật ghi `tell_id`:** chỉ ghi khi nhát sửa thật sự thuộc họ đó. Sửa vì lý do văn phong thuần tuý thì
 ghi `null` — `polish.schema.json` nói rõ `null` là hợp lệ và trung thực hơn gán bừa một tell. Đừng

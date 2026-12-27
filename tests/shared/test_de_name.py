@@ -147,12 +147,16 @@ METHOD_FILES = {
         "Chỉ tên 13 loại là thuật ngữ chung của logic học; định nghĩa, ví dụ và phản chứng tự biên bằng tiếng Việt.",
     ),
     "skills/03-critique/references/03-blind-referee.md": (),
+    "skills/04-humanizer/references/01-two-pass-process.md": (),
+    "skills/04-humanizer/references/03-anti-overcorrection.md": (),
 }
 
 # Skill đã rút gọn thì không còn lời kể lịch sử của xưởng.
-NARRATIVE_FREE_DIRS = ("skills/01-context-architect", "skills/02-cowriter", "skills/03-critique")
+NARRATIVE_FREE_DIRS = ("skills/01-context-architect", "skills/02-cowriter", "skills/03-critique",
+                       "skills/04-humanizer")
 HISTORY_NARRATIVE = re.compile(
-    r"Phase \d|lượt vá|cổng cũ|\b[Cc]a 20\d\d-|plan\.md|lượt tìm trên|\(rà \d\d/\d\d/\d{4}\)", re.IGNORECASE
+    r"Phase \d|lượt vá|cổng cũ|\b[Cc]a 20\d\d-|plan\.md|lượt tìm trên|\(rà \d\d/\d\d/\d{4}\)"
+    r"|ca-mau-|đợt xây|ca thật ngày|nhật ký cổng", re.IGNORECASE
 )
 
 
@@ -215,6 +219,40 @@ class TrimmedSkillTests(unittest.TestCase):
                 "văn điều khoản.",
                 "Chưa đối chiếu nguồn gốc thì không xoá các dòng này và không tự ghi số điểm.",
                 "với luận văn, khoá luận và đồ án, **hỏi phiếu chấm trước**.",
+            ),
+        })
+        humanizer = "skills/04-humanizer/references/"
+        kept.update({
+            humanizer + "01-two-pass-process.md": (
+                "Điều kiện nguồn gốc, thứ tự nạp và luật không xem điểm trục 5: theo `SKILL.md`.",
+                "Ghi vào `source_declared.how` của `polish.diff.json` là `draft_meta` hay `user_declared` (người dùng "
+                "nói bài tự viết, nhờ mô hình viết rồi sửa, hay của học viên và họ được phép biên tập). Không có khai "
+                "báo thì dừng và hỏi.",
+            ),
+            humanizer + "02-protected-zones.md": (
+                "**Vì sao:** ở ranh này \"tốt cho người đọc\" và \"ít bị máy chấm để ý\" trùng nhau, "
+                "`polish.diff.json` không tách được. Vòng viết lại có outline, `context.json` và người duyệt; "
+                "biên tập câu chữ thì không."
+            ),
+            humanizer + "03-anti-overcorrection.md": (
+                "Không sửa câu nào vì các mẫu này.",
+                "Không dịch danh sách tiếng Anh sang để điền. **Không ai được điền vào ô đó bằng trực giác.**",
+                "(c) Không rơi vào (a) lẫn (b) → **giữ** và ghi vào `warnings[]` cho tác giả tự quyết.",
+                "rơi vào (a) — giữ.",
+            ),
+            humanizer + "04-error-fix-map.md": (
+                "| Câu đệm / rỗng | `T03`, `T23`, `T24` | Ở thể loại mà `genre_baseline` của `T23` kê tên, chỉ sửa khi "
+                "cụm đệm thay cho một phép đối lập thật |",
+                "| Danh từ hoá dày | `T13` | Trùng counter `NOMINAL`. Có `genre_baseline`; đọc mục 5 của "
+                "`03-anti-overcorrection.md` trước khi coi là lỗi |",
+            ),
+            humanizer + "05-spelling.md": (
+                "Từ điển hunspell tiếng Việt đã kiểm mang điều khoản **GPLv2**, đưa vào sẽ kéo nghĩa vụ cấp phép "
+                "sang cả repo. Vì vậy không vendor một dòng nào, không rút danh sách từ, không sinh file dẫn xuất "
+                "từ nó.",
+                "Muốn kiểm chính tả thì người dùng tự cài trên máy mình",
+                "Trục 4 **không tự cài gì**, không tải từ điển về, và không nhắc lại đề nghị này nếu người dùng đã "
+                "từ chối một lần.",
             ),
         })
         for name, sentences in kept.items():

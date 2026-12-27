@@ -1,25 +1,15 @@
 # Quy trình hai lượt
 
-Phương pháp trong file này thuộc bộ luật của studio; nguồn gốc tri thức ghi ở sổ xưởng (không nằm trong repo). Mọi ví dụ dưới đây tự soạn bằng tiếng Việt.
+Nguồn phương pháp: bộ luật của studio; sổ xưởng (ngoài repo).
 
 ---
 
 ## 0. Trước khi sửa: điều kiện khởi động
 
-Trục 4 **không chạy trên một văn bản không rõ nguồn gốc**. Phải có một trong hai:
-
-- `draft.meta.json` do trục 2 sinh, có `machine_written_spans[]`; hoặc
-- người dùng tự khai bằng lời: bài này tôi viết, bài này tôi nhờ mô hình viết rồi sửa, bài này của
-  học viên và tôi được phép biên tập.
-
-Ghi vào `source_declared.how` của `polish.diff.json` là `draft_meta` hay `user_declared`. Không có
-khai báo thì dừng và hỏi — biên tập một bài không biết của ai là chỉnh sửa bài người khác.
-
-Đọc thêm, theo đúng thứ tự: `§4` của hồ sơ thể loại (`shared/genres/<genre>.md`) → writer profile nếu
-có → cột `fix` của những `tell_families` mà `§4` bật trong `shared/rules/vi-ai-tells.json`.
-
-**Không mở điểm trục 5 của chính bài đang sửa.** Xem điểm rồi sửa cho điểm đẹp lên là tối ưu theo
-thước đo, không phải biên tập. Trường `metadata.forensics_score_seen` phải là `false`.
+Điều kiện nguồn gốc, thứ tự nạp và luật không xem điểm trục 5: theo `SKILL.md`. Ghi vào
+`source_declared.how` của `polish.diff.json` là `draft_meta` hay `user_declared` (người dùng nói bài tự
+viết, nhờ mô hình viết rồi sửa, hay của học viên và họ được phép biên tập). Không có khai báo thì dừng
+và hỏi.
 
 ---
 
@@ -141,17 +131,3 @@ Chưa có profile nhưng người dùng đưa được **1–2 bài mẫu ngay t
 `status: draft` — chỉ gợi ý về giọng, không ép `fingerprint`, và `polish.diff.json` khai
 `profile_used: "ad-hoc (n bài, chưa xác nhận chính chủ)"`. Ba ràng buộc đầy đủ ở
 [chế độ đầu ra](06-output-modes.md) mục 4.
-
----
-
-## 5. Ba chế độ trả kết quả
-
-| Chế độ | Trả gì | Dùng khi |
-|---|---|---|
-| **Dán-text** | Danh sách tín hiệu theo `sentence_id` → bản đã sửa → `polish.diff.json` | Người dùng dán văn bản thẳng vào lượt |
-| **File** | Chỉ ghi bản cuối vào file đích; sổ ghi để cạnh, không chèn vào trong | Người dùng đưa đường dẫn |
-| **Nhúng-trong-task** | Chỉ bản cuối, không một câu diễn giải nào | Trục 4 là một bước của quy trình lớn hơn |
-
-Hợp đồng đầy đủ của từng chế độ — cái gì được in, cái gì tuyệt đối không được đụng — ở
-[chế độ đầu ra](06-output-modes.md). Cả ba chế độ đều **bắt buộc** sinh `polish.diff.json` với
-`metadata.stylometric_polish: true`; chế độ nhúng ghi nó ra ngoài phần văn bản chứ không bỏ.

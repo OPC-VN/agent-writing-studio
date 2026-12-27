@@ -271,6 +271,20 @@ class ExampleAndPointerTests(unittest.TestCase):
 
 
 class ErrorMapTests(unittest.TestCase):
+    def test_every_family_outside_the_map_has_a_fix_in_the_registry(self):
+        text = reference_text("04-error-fix-map.md")
+        self.assertIn("Họ tell không có trong bảng: đọc thẳng cột `fix` của nó trong `shared/rules/vi-ai-tells.json`.",
+                      " ".join(text.split()))
+        mapped = set()
+        for line in text.splitlines():
+            if line.startswith("|"):
+                mapped |= set(re.findall(r"`(T\d{2})`", line))
+        outside = [e for e in json.loads(TELLS.read_text(encoding="utf-8"))["entries"] if e["id"] not in mapped]
+        self.assertTrue(outside)
+        for entry in outside:
+            with self.subTest(tell=entry["id"]):
+                self.assertTrue(entry["fix"].strip() or entry["status"] == "needs_corpus")
+
     def test_error_map_points_at_the_existing_table_instead_of_copying_it(self):
         text = reference_text("04-error-fix-map.md")
         self.assertIn("10-report-template-and-fixes.md", text)
@@ -457,6 +471,36 @@ class IdiomAssetTests(unittest.TestCase):
         self.assertIn("THAY THẾ", rules)
         self.assertIn("research", rules)
         self.assertIn("Writer profile thắng", rules)
+
+
+class ExcludedPatternTests(unittest.TestCase):
+    """Lý do loại chỉ ở dữ liệu; tài liệu nêu tên năm mẫu và điều cấm, không chép lại bảng."""
+
+    def test_the_registry_holds_all_five_with_a_reason(self):
+        excluded = json.loads(TELLS.read_text(encoding="utf-8"))["excluded_patterns"]
+        self.assertEqual(
+            {item["source"]: item["name"] for item in excluded},
+            {
+                "studio:catalog#14": "em dash / en dash",
+                "studio:catalog#15": "in đậm quá tay",
+                "studio:catalog#17": "Title Case",
+                "studio:catalog#19": "ngoặc kép cong",
+                "studio:catalog#26": "cặp gạch nối",
+            },
+        )
+        for item in excluded:
+            with self.subTest(name=item["name"]):
+                self.assertTrue(item["why"].strip())
+
+    def test_the_reference_only_names_them_and_forbids_editing_for_them(self):
+        flat = " ".join(reference_text("03-anti-overcorrection.md").split())
+        self.assertIn(
+            "Danh mục tell đã loại năm mẫu, lý do ở `excluded_patterns[]` của `shared/rules/vi-ai-tells.json`: "
+            "**Em dash / en dash**, **Ngoặc kép cong**, **Title Case**, **mật độ in đậm**, **cặp gạch nối**. "
+            "Không sửa câu nào vì các mẫu này.",
+            flat,
+        )
+        self.assertNotIn("Vì sao loại", flat)
 
 
 class TellRegistryTests(unittest.TestCase):
