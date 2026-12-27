@@ -43,6 +43,7 @@
     "tests/shared/branch_samples/draft-author-only.json",
     "tests/shared/branch_samples/evidence-insufficient-calibration.json",
     "tests/shared/branch_samples/polish-external.json",
+    "tests/shared/fixtures/text_format/expected.json",
     "workspace.station.json"
   ],
   "runtime_optional": [
