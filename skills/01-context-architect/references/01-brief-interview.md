@@ -26,7 +26,8 @@ Ba cách lách hay gặp, cả ba đều cấm:
 **Lượt 1 — lấy nguyên văn.** Đề bài, yêu cầu, hạn nộp, giới hạn từ: chép đúng lời người dùng vào
 `intent.task`, không diễn giải. Diễn giải sớm là chỗ mất yêu cầu đầu tiên.
 
-**Lượt 2 — hỏi theo `intent_questions[]`.** Mỗi câu một mục trong `intent.answers[]`. Hỏi **từng
+**Lượt 2 — hỏi theo `intent_questions[]`.** Hồ sơ chỉ có `§5`: dùng `§1` của hồ sơ mà
+`write_with` của nó chỉ, ghi vào `constraints[]`. Mỗi câu một mục trong `intent.answers[]`. Hỏi **từng
 câu**, không gộp năm câu vào một tin nhắn: người trả lời gộp sẽ bỏ qua câu khó nhất. Khi `§1` khai
 cách hỏi theo góc nhìn — `research.md` dùng lối này — thì hỏi lần lượt từ từng góc, vì
 người phản biện phương pháp và người dùng kết quả không hỏi cùng một câu. Câu trả lời ghi **kết
@@ -36,7 +37,7 @@ trong `brain_pointers[]`, không nằm trong `answer` — xem [cầu kho tri th�
 **Lượt 3 — lõi một câu.** Viết `intent.thesis_one_sentence`. Phép thử **do `§1` của hồ sơ thể loại
 khai, không do skill đặt ra** — hỏi sai phép thử là ép bài vào khuôn của một thể loại khác:
 
-- **Thể loại lập luận** (`essay`, `research`, `commentary`): một câu **có thể bị phản bác**. Nói được
+- **Thể loại lập luận** (`essay`, `research`): một câu **có thể bị phản bác**. Nói được
   câu ngược lại mà vẫn là một phát biểu nghiêm túc thì đạt. "Bài này bàn về AI trong giáo dục" không
   đạt — câu ngược lại vô nghĩa.
 - **Truyện** (`novel.md` `§1`): một câu gồm **nhân vật chính muốn gì – cái gì cản – mất gì nếu thua**.
