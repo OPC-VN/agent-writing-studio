@@ -290,6 +290,8 @@ def _normalise_part(part):
         head = _GROUPED_RX.fullmatch(whole)
         if not head or head.group(1) == marks[-1]:
             return part  # `20.11.2017`, `1.2.3`: không phải một số
+        if len(fraction) == 3:
+            return part  # `1.500,000`: phần lẻ hay thêm một nhóm nghìn? Đọc được hai cách, giữ nguyên.
         whole = re.sub(r"[.,]", "", whole)
     if marks[-1] == "," or len(marks) > 1:
         # Một dấu chấm đơn thì giữ số 0 cuối: `1.10` có thể là ngày, phiên bản hay số mục, khác `1.1`.
@@ -308,6 +310,11 @@ def _normalise_number(token):
     bằng chấm đổi sang phẩy (`1.5` → `1,5`); `1.500` theo lối Anh (một phẩy năm) đổi thành `1500`,
     vì lối Việt đọc đó là một nghìn năm trăm. So theo tập số, nên `1,5` → `15` vẫn lọt nếu `15` đã
     có ở chỗ khác trong bản trước.
+
+    Mới im vì luật `1,50` = `1,5`: `1,10` → `1,1`, `7,30` → `7,3`, `1.1` → `1,10`.
+
+    Im từ trước: nghìn cách bằng khoảng trắng (`5 000 000` → `5 000`); mất số 0 đầu (`5` → `,5`
+    hay `.5`); đảo khoảng và giờ (`1-2` → `2-1`, `7:30` → `30:7`); mất số mũ (`10^6` → `10`).
     """
     token = token.rstrip(".,")
     percent = "%" if token.endswith("%") else ""
