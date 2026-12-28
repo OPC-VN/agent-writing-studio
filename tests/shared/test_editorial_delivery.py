@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -753,10 +754,20 @@ class FramedDeliveryTests(FramedCase):
         dump(self.manifest, self.plan)
 
         forensic_path = self.home / "forensic-reading.json"
-        dump(forensic_path, {"sealed_before_counters": True, "sentences": [{"id": "s0001", "label": "PLAIN"}],
-                             "group_scores": dict(G1=0, G2=0, G3=0, G4=0), "limitations": ["Dữ liệu mẫu."]})
+        forensic_reading = {"sealed_before_counters": True, "sentences": [{"id": "s0001", "label": "PLAIN"}],
+                            "group_scores": dict(G1=0, G2=0, G3=0, G4=0), "limitations": ["Dữ liệu mẫu."]}
+        dump(forensic_path, forensic_reading)
+        self.assertTrue(forensic_path.is_file(), "Thiếu phiếu giám định trước khi giao")
+        saved_reading = json.loads(forensic_path.read_bytes())
+        self.assertEqual(saved_reading, forensic_reading)
         rules = json.loads((ROOT / "shared/rules/forensics-scoring-v3.json").read_bytes())
-        score_evidence(json.loads(forensic_path.read_bytes()), genre=context["genre"], rules=rules)
+        score = score_evidence(saved_reading, genre=context["genre"], rules=rules)
+        self.assertIsNotNone(score, "Thiếu kết quả chấm trước khi giao")
+        self.assertEqual(score["genre"], "administrative")
+        self.assertEqual(score["label"], "low_signal")
+        self.assertEqual(score["review_priority"], 0)
+        self.assertEqual(score["ai_signal_coverage"]["eligible_sentence_count"], 1)
+        self.assertEqual(score["ai_signal_coverage"]["percent"], 0)
         self.assertEqual(original_reading.read_bytes(), locked)
 
         with contextlib.redirect_stdout(io.StringIO()):
@@ -767,6 +778,33 @@ class FramedDeliveryTests(FramedCase):
         self.assertEqual(receipt["layout"], {"name": "nd30", "data_sha256": frame_hash})
         self.assertEqual(original_reading.read_bytes(), locked)
         self.assertEqual(self.frame.read_bytes(), frame_bytes)
+
+    def test_documented_frame_json_validates_and_exports_preview(self):
+        guide = ROOT / "skills/05-forensics/references/06-final-reading.md"
+        sample_json, = re.findall(r"(?ms)^```json\n(.*?)^```$", guide.read_text(encoding="utf-8"))
+        data = json.loads(sample_json)
+        word.CHECKED.validate_schema("layout-data", data)
+        self.assertEqual(data["document_type"], "cong-van")
+        self.assertEqual(data["number"], "05")
+        self.assertEqual(data["date"], "")
+        frame = self.home / "layout-data.json"
+        frame.write_text(sample_json, encoding="utf-8")
+        title = data["signer_title"]
+        for body, status, feedback in (
+            ("Mời cử đại diện dự buổi sinh hoạt.", 0, "Đã xuất:"),
+            (f"{title}\nchịu trách nhiệm tổ chức buổi sinh hoạt.", 0, "Nhắc: dòng 1"),
+            (f"{title}\n\nMời cử đại diện dự buổi sinh hoạt.", 2, "dòng 1 trùng ô"),
+        ):
+            with self.subTest(body=body):
+                self.src.write_text(body, encoding="utf-8")
+                preview = self.home / f"preview-{len(body)}.docx"
+                message = io.StringIO()
+                with contextlib.redirect_stdout(message), contextlib.redirect_stderr(message):
+                    result = word.main([str(self.src), "--out", str(preview), "--layout", "nd30",
+                                        "--layout-data", str(frame)])
+                self.assertEqual(result, status, message.getvalue())
+                self.assertIn(feedback, message.getvalue())
+                self.assertEqual(preview.is_file(), status == 0)
 
     def test_four_framed_deliveries_match_receipts_and_keep_one_empty_tail(self):
         from docx import Document

@@ -1023,7 +1023,7 @@ class NumberEditTests(unittest.TestCase):
     def setUpClass(cls):
         cls.module = load_polish_check()
 
-    def run_check(self, before, after, edits=None):
+    def run_check(self, before, after, edits=None, *, diff_overrides=None):
         # Giữ độ dài bài ổn định để các phép đo khác không ảnh hưởng ca so số.
         tail = " Các kho đều được kiểm tra và bàn giao đầy đủ mỗi ngày." * 32
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
@@ -1047,6 +1047,7 @@ class NumberEditTests(unittest.TestCase):
                     "facts_added": [], "facts_removed": [],
                     "metadata": {"stylometric_polish": True, "forensics_score_seen": False},
                     "source_declared": {"how": "draft_meta"},
+                    **(diff_overrides or {}),
                 }), encoding="utf-8")
                 args.extend(["--diff", str(diff)])
             buffer = io.StringIO()
@@ -1130,6 +1131,63 @@ class NumberEditTests(unittest.TestCase):
         self.assertEqual(output.count("[CẢNH BÁO]"), 1, output)
         self.assertIn("Bản sau có 1 token SỐ không có ở bản trước: 15.", output)
         self.assertIn("Nhát 1 (S1) có số mới: 15.", output)
+
+    def test_malformed_edits_warn_without_masking_fact_errors(self):
+        old, new = "Kho thứ nhất còn 12 tấn hàng.", "Kho thứ nhất còn 15 tấn hàng."
+        valid = {"location": {"sentence_id": "S1"}, "before": old, "after": new}
+        for edit in (dict(valid, location="P1"), "không phải đối tượng",
+                     dict(valid, before=12), dict(valid, after=15)):
+            for field in (None, "facts_added", "facts_removed"):
+                with self.subTest(edit=edit, field=field):
+                    diff = {"edits": [edit]}
+                    if field:
+                        diff[field] = ["Dữ kiện đổi."]
+                    code, output = self.run_check(old, new, [], diff_overrides=diff)
+                    self.assertEqual(code, 2 if field else 1, output)
+                    if field:
+                        self.assertIn(f"[FAIL-CLOSED] `{field}` khác rỗng", output)
+                    self.assertIn("[CẢNH BÁO] Nhát 1 không so được", output)
+                    self.assertIn("Chưa so số theo nhát vì sổ hỏng.", output)
+                    self.assertNotIn("Đã so số theo sổ nhát sửa.", output)
+
+    def test_partly_malformed_log_keeps_indices_and_compares_valid_edits(self):
+        old, new = "Kho thứ nhất còn 12 tấn hàng.", "Kho thứ nhất còn 15 tấn hàng."
+        edits = [None, {"location": {"sentence_id": "S2"}, "before": old, "after": new}]
+        code, output = self.run_check(old, new, [], diff_overrides={"edits": edits})
+        self.assertEqual(code, 1, output)
+        self.assertIn("[CẢNH BÁO] Nhát 1 không so được", output)
+        self.assertIn("Nhát 2 (S2) có số mới: 15.", output)
+        self.assertIn("Đã so số theo sổ nhát sửa. Đã so 1/2 nhát.", output)
+
+    def test_empty_or_invalid_edit_list_reports_no_edit_comparison(self):
+        text = "Kho thứ nhất còn 15 tấn hàng."
+        for edits, state, status in (([], "rỗng", 0), (None, "hỏng", 1), ({}, "hỏng", 1)):
+            with self.subTest(edits=edits):
+                code, output = self.run_check(text, text, [], diff_overrides={"edits": edits})
+                self.assertEqual(code, status, output)
+                self.assertIn(f"Chưa so số theo nhát vì sổ {state}.", output)
+                self.assertNotIn("Đã so số theo sổ nhát sửa.", output)
+
+    def test_offsetting_count_changes_within_logged_edits_stay_quiet(self):
+        before = "1,5 và 15. Có 15 xe."
+        after = "15 và 15. Có xe."
+        edits = [
+            {"location": {"sentence_id": "S1"}, "before": "1,5 và 15.", "after": "15 và 15."},
+            {"location": {"sentence_id": "S2"}, "before": "Có 15 xe.", "after": "Có xe."},
+        ]
+        self.assertEqual(self.module.check_new_tokens(before, after, edits), [])
+        limit = ("Số đã có trong một nhát có thể tăng lần mà không bị báo nếu nhát khác "
+                 "bớt đi cùng số và số lần trong cả bài không tăng.")
+        for text in (self.module._normalise_number.__doc__, reference_text("01-two-pass-process.md")):
+            self.assertIn(limit, " ".join(text.split()))
+
+    def test_punctuation_and_spacing_limits_of_number_comparison(self):
+        for before, after, warns in (("15 %", "15", False), ("15 %", "15%", True),
+                                      ("15/10/2026", "15-10-2026", True),
+                                      ("2.500,75", "2 500,75", True)):
+            with self.subTest(before=before, after=after):
+                warnings = self.module.check_new_tokens(f"Có giá trị {before}.", f"Có giá trị {after}.")
+                self.assertEqual(bool(warnings), warns, warnings)
 
 
 class BanSentencePinTests(unittest.TestCase):

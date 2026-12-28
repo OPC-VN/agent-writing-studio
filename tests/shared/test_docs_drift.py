@@ -148,6 +148,7 @@ class FramedWorkflowDocsTests(unittest.TestCase):
             with self.subTest(term=term):
                 self.assertIn(term, before)
         self.assert_link(self.reading, "shared/genres/administrative.md", "câu-hỏi--ô-khung")
+        self.assert_link(self.reading, "shared/schemas/layout-data.schema.json")
         for term in ("`layout_data_sha256`", "`review-manifest.json`", "byte gốc", "Không ghi đè phiếu đã khóa"):
             with self.subTest(term=term):
                 self.assertIn(term, text)
@@ -159,6 +160,16 @@ class FramedWorkflowDocsTests(unittest.TestCase):
             with self.subTest(term=term):
                 self.assertIn(term, text)
         self.assertNotIn("Bản giao có khung đang chờ nối phép kiểm", text)
+
+    def test_final_reader_receives_the_frame_file(self):
+        self.assertIn("Đưa cả bản cuối và tệp khung cho người đọc.", read(self.reading))
+
+    def test_frame_changes_require_a_new_reading_and_version(self):
+        text = " ".join(read(self.reading).split())
+        self.assertIn("Đổi khung sau khi khóa thì đọc duyệt lại và lập hồ sơ phiên bản mới.", text)
+
+    def test_forensic_audit_recommends_a_session_separate_from_writing(self):
+        self.assertIn("Nên giám định ở phiên khác phiên viết bài.", read("commands/05-audit.md"))
 
 
 class LanguagePairTests(unittest.TestCase):

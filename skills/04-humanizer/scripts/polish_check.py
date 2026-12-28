@@ -291,6 +291,12 @@ def _normalise_number(token, *, comparison_key=False):
     bằng chấm đổi sang phẩy (`1.5` → `1,5`); `1.500` theo lối Anh (một phẩy năm) đổi thành `1500`,
     vì lối Việt đọc đó là một nghìn năm trăm. Hai số đổi chỗ trong cùng một nhát, hoặc đổi chỗ mà
     không ghi sổ, vẫn lọt vì tập số và số lần không đổi.
+    Số đã có trong một nhát có thể tăng lần mà không bị báo nếu nhát khác bớt đi cùng số và số lần
+    trong cả bài không tăng.
+
+    Mất dấu `%` có khoảng trắng đứng trước (`15 %` → `15`) vẫn lọt. Đổi khoảng trắng trước `%`
+    (`15 %` → `15%`), đổi `/` thành `-` trong ngày (`15/10/2026` → `15-10-2026`), hoặc đổi dấu
+    nghìn thành khoảng trắng (`2.500,75` → `2 500,75`) có thể báo nhầm.
 
     Mới im vì luật `1,50` = `1,5`: `1,10` → `1,1`, `7,30` → `7,3`, `1.1` → `1,10`.
 
@@ -364,6 +370,8 @@ def new_tokens(text_before, text_after):
 def _edit_number_warnings(edits, new_keys):
     warnings, notes_on_new_numbers = [], []
     for index, edit in enumerate(edits, start=1):
+        if edit is None:
+            continue  # Giữ vị trí của nhát đã báo sai kiểu.
         before = number_tokens(edit.get("before", ""))
         after = number_tokens(edit.get("after", ""))
         added = after.keys() - before.keys()
@@ -509,6 +517,39 @@ def check_facts(diff):
     return problems
 
 
+def _check_edits(edits):
+    """Giữ chỉ số ban đầu của nhát so được và kiểm đổi nghĩa theo phần dữ liệu còn đọc được."""
+    if not isinstance(edits, list):
+        return [], [], ["Sổ nhát sửa hỏng: `edits` phải là danh sách."]
+
+    number_edits = [None] * len(edits)
+    problems, warnings = [], []
+    for index, edit in enumerate(edits):
+        prefix = f"Nhát {index + 1} không so được"
+        if not isinstance(edit, dict):
+            warnings.append(f"{prefix}: nhát sửa phải là đối tượng JSON.")
+            continue
+        before, after = edit.get("before"), edit.get("after")
+        location = edit.get("location", {})
+        fields = (("before", before, str), ("after", after, str), ("location", location, dict))
+        invalid = [f"`{name}`" for name, value, expected in fields if not isinstance(value, expected)]
+        if invalid:
+            warnings.append(f"{prefix}: sai kiểu ở {', '.join(invalid)}.")
+        else:
+            number_edits[index] = edit
+
+        route = EDITORIAL.meaning_route(
+            before if isinstance(before, str) else "", after if isinstance(after, str) else "",
+            edit.get("meaning", "unchanged"),
+        )
+        if route:
+            sentence = location.get("sentence_id", "?") if isinstance(location, dict) else "?"
+            message = f"{sentence} thay đổi nghĩa hoặc mức chắc chắn, giữ bản gốc"
+            problems.append(f"{route} — {message}")
+            warnings.append({"message": message, "route_to": route, "sentence_id": sentence})
+    return number_edits, problems, warnings
+
+
 def short_sentence_ratio(module, text):
     """Tỷ lệ câu dưới SHORT_SENTENCE_SYLLABLES âm tiết. None khi văn bản không có câu nào."""
     sentences = module.sentences(text)
@@ -648,13 +689,17 @@ def main(argv=None):
     normal_signals = genre_normal_signals(args.genre)
     rows = counter_rows(before, after, baseline, baseline_from_signals(normal_signals))
 
-    diff, edits, declared_how = None, [], None
+    diff, declared_how = None, None
+    edits, number_edits, problems, edit_warnings = [], [], [], []
     if args.diff:
         diff_path = Path(args.diff)
         if not diff_path.is_file():
             raise FileNotFoundError(f"Không tìm thấy polish.diff.json: {diff_path}")
         diff = json.loads(diff_path.read_text(encoding="utf-8"))
-        edits = diff.get("edits", [])
+        problems = check_facts(diff)
+        edits = diff.get("edits")
+        number_edits, meaning_problems, edit_warnings = _check_edits(edits)
+        problems += meaning_problems
         declared_how = (diff.get("source_declared") or {}).get("how")
 
     warnings = (
@@ -664,23 +709,13 @@ def main(argv=None):
             short_sentence_ratio(counters, text_before),
             short_sentence_ratio(counters, text_after),
         )
-        + check_new_tokens(text_before, text_after, edits)
+        + check_new_tokens(text_before, text_after, number_edits)
         + check_flags(after)
         + check_provenance(args.after, text_after, args.provenance, declared_how)
+        + edit_warnings
     )
-    problems = []
 
     if diff is not None:
-        problems += check_facts(diff)
-        for edit in edits:
-            route = EDITORIAL.meaning_route(
-                edit.get("before", ""), edit.get("after", ""), edit.get("meaning", "unchanged")
-            )
-            if route:
-                sentence = edit.get("location", {}).get("sentence_id", "?")
-                message = f"{sentence} thay đổi nghĩa hoặc mức chắc chắn, giữ bản gốc"
-                problems.append(f"{route} — {message}")
-                warnings.append({"message": message, "route_to": route, "sentence_id": sentence})
         warnings += check_metadata(diff)
         diff["counters_before"] = before
         diff["counters_after"] = after
@@ -703,7 +738,14 @@ def main(argv=None):
         sys.stdout.reconfigure(encoding="utf-8")
     print(render(rows, normal_signals, warnings, problems))
     if args.diff:
-        print("Đã so số theo sổ nhát sửa.")
+        compared = sum(edit is not None for edit in number_edits)
+        if not compared:
+            state = "rỗng" if edits == [] else "hỏng"
+            print(f"Chưa so số theo nhát vì sổ {state}.")
+        elif compared < len(number_edits):
+            print(f"Đã so số theo sổ nhát sửa. Đã so {compared}/{len(number_edits)} nhát.")
+        else:
+            print("Đã so số theo sổ nhát sửa.")
         print(f"\n-> counters_before/after đã ghi vào {args.out or args.diff}")
     else:
         print("Chưa so số theo nhát vì không kèm --diff.")

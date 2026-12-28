@@ -115,7 +115,12 @@ câu ngắn ngẫu nhiên cho "tự nhiên hơn" — đó là bơm burstiness gi
 
 Cổng báo số mới trong từng nhát đã ghi và số cũ xuất hiện nhiều lần hơn trong cả bài. Thiếu sổ, cổng
 vẫn so số lần. Hai số đổi chỗ trong cùng một nhát, hoặc đổi chỗ mà không ghi sổ, vẫn lọt vì tập số
-và số lần không đổi. Đối chiếu từng số với câu gốc.
+và số lần không đổi. Số đã có trong một nhát có thể tăng lần mà không bị báo nếu nhát khác bớt đi
+cùng số và số lần trong cả bài không tăng.
+
+Mất dấu `%` có khoảng trắng đứng trước (`15 %` → `15`) vẫn lọt. Ba kiểu đổi có thể báo nhầm:
+`15 %` → `15%`, `15/10/2026` → `15-10-2026` và `2.500,75` → `2 500,75`. Đối chiếu từng số
+với câu gốc.
 
 ---
 

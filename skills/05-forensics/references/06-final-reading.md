@@ -7,11 +7,36 @@ Chỉ làm bước này với thể loại `administrative` khi bản giao cần
 Chỉ dùng câu trả lời có nguồn từ người dùng hoặc tài liệu họ đưa. Câu trả lời có `source: inferred`
 hoặc không khai `source` thì hỏi lại. Thiếu dữ kiện thì hỏi, không tự điền.
 
-Chạy `export_docx.py` với `--layout nd30 --layout-data <tệp.json>` để xuất bản xem trước, chưa dùng
-`--review`. Sửa lỗi khung trước khi mời người đọc. Nếu thân bài lặp thông tin do khung in, lệnh sẽ
-dừng và chỉ dòng trùng, kể cả khi xem trước.
+Theo [khuôn dữ liệu khung](../../../shared/schemas/layout-data.schema.json). Ghi số và ngày bằng chuỗi.
+Số dưới 10 có số 0 đứng trước, như `"05"`. Ngày dùng dạng `YYYY-MM-DD`. Nếu số hoặc ngày còn chờ cấp,
+ghi `""` ở ô đó. Đây là mẫu công văn với dữ liệu giả:
 
-Đưa người đọc bản cuối cùng với tệp khung. Khi khóa, ghi cùng một `layout_data_sha256` vào
+```json
+{
+  "document_type": "cong-van",
+  "applies": "mandatory",
+  "parent_org": null,
+  "org": "Trung tâm Đồi Sim",
+  "number": "05",
+  "symbol": "ĐS-VT",
+  "place": "An Bình",
+  "date": "",
+  "subject": "Lịch sinh hoạt",
+  "signer_roles": [],
+  "signer_title": "Giám đốc",
+  "signer_name": "Lâm Trúc An",
+  "addressees": ["Ban Cây Xanh"],
+  "recipients": ["Như trên", "Lưu: VT, HC (02)"]
+}
+```
+
+Chạy `export_docx.py` với `--layout nd30 --layout-data <tệp.json>` để xuất bản xem trước, chưa dùng
+`--review`. Đặt tên bản xem trước khác tên bản giao vì lệnh giao không ghi đè. Nếu dòng trong
+thân bài trùng chắc chắn với khung, lệnh dừng và chỉ số dòng. Nếu dòng giống khung nằm trong một
+câu của thân bài, lệnh chỉ nhắc và vẫn xuất. Người đọc phải xem lại dòng được nhắc. Sửa lỗi khung
+trước khi mời người đọc.
+
+Đưa cả bản cuối và tệp khung cho người đọc. Khi khóa, ghi cùng một `layout_data_sha256` vào
 `reading.json` và `review-manifest.json`. Tính mã SHA-256 trên byte gốc của tệp khung. Đổi khung
 sau khi khóa thì đọc duyệt lại và lập hồ sơ phiên bản mới.
 
