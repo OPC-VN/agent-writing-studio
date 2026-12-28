@@ -267,20 +267,16 @@ def dinh_dang_word(doc) -> list[bytes]:
 def _dau_dong_goc(line):
     """Nhận vị trí ký hiệu từ chữ nguồn, không dùng phân loại của bộ đọc."""
     text = line.lstrip()
+    hashes = len(text) - len(text.lstrip("#"))
+    if 1 <= hashes <= 6 and text[hashes:hashes + 1].isspace():
+        return "heading", 0, "#" * hashes
     start = len(text) - len(text.lstrip("*"))
     if not 1 <= start <= 2 or text[start:start + 1].isspace():
         start = 0
     body = text[start:]
-    hashes = len(body) - len(body.lstrip("#"))
-    if 1 <= hashes <= 6 and body[hashes:hashes + 1].isspace():
-        return "heading", start, "#" * hashes
     words = body.split(maxsplit=1)
     if words:
         token = words[0]
-        if token == "Điều" and len(words) == 2:
-            so, dau, _ = words[1].partition(".")
-            if dau and so.strip().isdecimal():
-                return "dieu", start, ""
         stars = len(token) - len(token.rstrip("*"))
         marker = token[:-stars] if 1 <= stars <= 2 and token != "*" else token
         if marker in ("-", "*", "+") and body[len(token):len(token) + 1].isspace():
@@ -291,6 +287,11 @@ def _dau_dong_goc(line):
             "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzĐđ"
         ):
             return "diem", start, marker
+    words = text.replace("*", "").split(maxsplit=2)
+    if len(words) >= 2 and words[0] == "Điều":
+        so, dau, _ = words[1].partition(".")
+        if dau and so.isdecimal():
+            return "dieu", 0, ""
     return "doan", 0, ""
 
 
@@ -308,12 +309,9 @@ def _co_the_nhan_goc(chu, dau, cuoi, *, mo):
     close_chars = (")", "]", "}", "»", "”", "’")
     stops = (".", ",", ";", ":", "!", "?", "…")
     quotes = ('"', "'")
-    single = cuoi - dau == 1
     if mo:
         if left and not left.isspace() and left not in open_chars + quotes:
             return False
-        if single:
-            return right.isalnum() or right in open_chars
         if right in quotes:
             return not left or left.isspace()
         return bool(right and not right.isspace() and right not in close_chars + stops)
@@ -321,18 +319,9 @@ def _co_the_nhan_goc(chu, dau, cuoi, *, mo):
         return False
     if not left or left.isspace() or left in open_chars:
         return False
-    if single:
-        return left.isalnum() or category(left).startswith("P")
     if left in quotes:
         return not right or right.isspace() or right in stops + close_chars
     return True
-
-
-def _la_phep_nhan_goc(chu, dau, cuoi):
-    before = next((chu[i] for i in range(dau - 1, -1, -1) if not chu[i].isspace()), "")
-    after = next((chu[i] for i in range(cuoi, len(chu)) if not chu[i].isspace()), "")
-    operators = set("+-−*/×÷=^%±·")
-    return (before.isdigit() or before in operators) and (after.isdigit() or after in operators)
 
 
 def _so_doan_word(nguon, lines, word, flags, sau_ky_hieu, bo_dau_nhan, tu_choi):
@@ -367,16 +356,16 @@ def _so_doan_word(nguon, lines, word, flags, sau_ky_hieu, bo_dau_nhan, tu_choi):
         so_phan(i, start)
         end = _cum_sao_goc(nguon, start)
         width = end - start
-        closing = nguon.find("*", end) if width <= 3 else -1
+        closing = nguon.find("*", end) if 2 <= width <= 3 else -1
         close_end = _cum_sao_goc(nguon, closing) if closing >= 0 else -1
-        opens = width <= 3 and _co_the_nhan_goc(nguon, start, end, mo=True)
+        opens = 2 <= width <= 3 and _co_the_nhan_goc(nguon, start, end, mo=True)
         if opens and closing >= 0 and close_end - closing == width and _co_the_nhan_goc(
             nguon, closing, close_end, mo=False
         ):
-            if word[j:j + width] == nguon[start:end] or (width == 1 and _la_phep_nhan_goc(nguon, start, close_end)):
+            if word[j:j + width] == nguon[start:end]:
                 so_phan(start, close_end)
             else:
-                so_phan(end, closing, (2, 1, 3)[width - 1])
+                so_phan(end, closing, 1 if width == 2 else 3)
             i = close_end
         else:
             if 2 <= width <= 3 and (opens or _co_the_nhan_goc(nguon, start, end, mo=False)):
@@ -422,10 +411,17 @@ def kiem_chu_word(text: str, actual: list[str], line_ranges: list[tuple[int | No
         return len(value) >= 3 and value[0] in ky_tu_ke and len(set(value)) == 1
 
     def kiem_dong(number):
-        value = lines[number - 1].strip()
+        value = lines[number - 1].lstrip()
+        stars = len(value) - len(value.lstrip("*"))
+        if 1 <= stars <= 2:
+            after_stars = value[stars:]
+            hashes = len(after_stars) - len(after_stars.lstrip("#"))
+            if 1 <= hashes <= 6 and after_stars[hashes:hashes + 1].isspace():
+                raise TuChoi(f"dấu sao trước tiêu đề tại dòng {number}. "
+                             "Hãy bỏ dấu sao trước # hoặc viết # **Tên mục**")
         if value.startswith(("~~~", "\x60\x60\x60")):
             raise TuChoi(f"hàng rào mã tại dòng {number}. Hãy bỏ hàng rào và viết mã thành chữ nguyên văn")
-        return value
+        return value.rstrip()
 
     def kiem_khoang_trong(stop):
         for number in range(next_line, stop):
@@ -445,9 +441,8 @@ def kiem_chu_word(text: str, actual: list[str], line_ranges: list[tuple[int | No
         for number in range(first + 1, last + 1):
             value = kiem_dong(number)
             if (kind == "heading" or not value or ke_ngang(value) or _dau_dong_goc(value)[0] != "doan"
-                    or (kind in ("gach", "khoan", "diem", "dieu") and value in (
-                        "QUYẾT ĐỊNH:", "*QUYẾT ĐỊNH:*", "**QUYẾT ĐỊNH:**"
-                    ))):
+                    or (kind in ("gach", "khoan", "diem", "dieu")
+                        and value.replace("*", "").split() == ["QUYẾT", "ĐỊNH:"])):
                 tu_choi(number)
         sau_ky_hieu = -1
         if kind == "heading" and bo_dau_tieu_de:
@@ -475,7 +470,7 @@ def kiem_chu_word(text: str, actual: list[str], line_ranges: list[tuple[int | No
 
 def publish(source: Path, destination: Path, provenance: str | None, manifest: str,
             mode: str, original: str | None, render: Callable, parse: Callable, *,
-            layout: str = "default") -> None:
+            layout: str = "default", bao_sao_don: Callable[[str, bool], None] | None = None) -> None:
     if mode not in {"full", "document-only", "author-original"}:
         raise ValueError("Chế độ giao không hợp lệ")
     if not provenance:
@@ -496,16 +491,18 @@ def publish(source: Path, destination: Path, provenance: str | None, manifest: s
     from docx import Document
 
     # Giữ cả ký hiệu, tiêu đề, địa chỉ liên kết và chú thích ở chế độ nguyên văn.
-    if plan["writing_mode"] == "author-only":
+    giu_nguyen = plan["writing_mode"] == "author-only"
+    layout_args = {} if layout == "default" else {"layout": layout}
+    if giu_nguyen:
         blocks = [{"loai": "literal", "chu": line} for line in text.split("\n")]
     else:
-        blocks = co_dinh_doan(parse(text, layout=layout))
+        blocks = co_dinh_doan(parse(text, **layout_args))
     expected = chu_than_bai(blocks, layout)
-    kiem_nguon = layout == "nd30" and plan["writing_mode"] != "author-only"
+    kiem_nguon = layout == "nd30" and not giu_nguyen
     co_noi_dung = any(line.strip() for line in expected)
     if not kiem_nguon and not co_noi_dung:
         raise ValueError("Không có nội dung để giao")
-    doc = render(blocks, layout=layout)
+    doc = render(blocks, **layout_args)
     doc.core_properties.author = plan["author"].strip()
     if expected:
         doc.core_properties.title = expected[0][:255]
@@ -559,3 +556,5 @@ def publish(source: Path, destination: Path, provenance: str | None, manifest: s
         for path in reversed(created):
             path.unlink(missing_ok=True)
         raise
+    if layout == "nd30" and bao_sao_don is not None:
+        bao_sao_don(text, giu_nguyen)

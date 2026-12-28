@@ -209,7 +209,7 @@ class DeliveryTests(Case):
             self.plan["reviews"][key] = digest(path.read_bytes())
 
     def test_nd30_bang_dap_an_va_tu_choi_khi_giao(self):
-        from tests.shared.test_export_docx import MAU_ND30, MAU_ND30_TU_CHOI, chu_va_nhan_word
+        from tests.shared.test_export_docx import MAU_ND30, MAU_ND30_TU_CHOI, MAU_SAO_TRUOC_TIEU_DE, chu_va_nhan_word
 
         for i, (bai, want) in enumerate(MAU_ND30):
             with self.subTest(bai=bai):
@@ -225,8 +225,45 @@ class DeliveryTests(Case):
                 self.assertEqual(2, self.deliver("full", "--layout", "nd30"), self.message)
                 self.assertIn(f"dòng {dong}", self.message)
                 self.assertIn("Hãy", self.message)
+                if (bai, dong) in MAU_SAO_TRUOC_TIEU_DE:
+                    self.assertIn("# **Tên mục**", self.message)
                 self.assertFalse(self.target.parent.exists())
                 self.assertEqual(set(self.home.glob("deliveries/*.json")), before)
+
+    def test_giao_bao_sao_don_dung_dong_va_chi_o_nd30(self):
+        from tests.shared.test_export_docx import BAI_BAO_SAO_DON, BAO_SAO_DON
+
+        self.doi_bai_da_duyet(BAI_BAO_SAO_DON)
+        for layout, want in (("nd30", [BAO_SAO_DON]), ("default", [])):
+            with self.subTest(layout=layout):
+                self.target = self.home / f"canh-bao-{layout}" / "paper.docx"
+                self.assertEqual(0, self.deliver("full", "--layout", layout), self.message)
+                self.assertEqual([line for line in self.message.splitlines() if line.startswith("Lưu ý:")], want)
+
+    def test_giao_bat_bo_doc_gia_bo_sao_don_hoac_dau_tieu_de(self):
+        for bai, doan, cuoi, dong, hint in (
+            ("a *b* c", [word.Doan("a "), word.Doan("b", nghieng=True), word.Doan(" c")], 1, 1, "Hãy"),
+            ("*# Mục*", [word.Doan("Mục", nghieng=True)], 1, 1, "# **Tên mục**"),
+            ("A\n*# Mục*", [word.Doan("A Mục", nghieng=True)], 2, 2, "# **Tên mục**"),
+        ):
+            with self.subTest(bai=bai):
+                self.doi_bai_da_duyet(bai)
+                khoi = [{"loai": "doan", "muc": 0, "dong_dau": 1, "dong_cuoi": cuoi, "doan": doan}]
+                with patch.object(word, "chia_khoi_markdown", return_value=khoi):
+                    self.assertEqual(2, self.deliver("full", "--layout", "nd30"), self.message)
+                self.assertIn(f"dòng {dong}", self.message)
+                self.assertIn(hint, self.message)
+                self.assertFalse(self.target.parent.exists())
+                self.assertFalse((self.home / "deliveries").exists())
+
+    def test_publish_default_nhan_ham_python_mot_doi_so(self):
+        self.doi_bai_da_duyet("3. *Khoản ba.*")
+        dump(self.manifest, self.plan)
+        word.CHECKED.publish(self.src, self.target, str(self.prov), str(self.manifest), "full", None,
+                             lambda b: word.dung_tai_lieu(b), lambda t: word.phan_tich_markdown(t))
+        self.assertEqual(["Khoản ba."], [p.text for p in self.read().paragraphs])
+        self.assertTrue(self.read().paragraphs[0].runs[0].italic)
+        self.assertNotIn("layout", self.receipt())
 
     def test_publish_goi_thang_hai_ham_that_o_ca_hai_layout(self):
         for layout in ("default", "nd30"):

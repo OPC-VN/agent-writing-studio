@@ -52,6 +52,7 @@ MAU_NGUYEN_VAN_ND30 = (
     "Giá (*) chưa gồm thuế; (**) theo quý.",
     "0071**889", "0071****889", "2 ** 3", "mật khẩu ****",
     "(2+3)*4*(5+6)", "2*x*3", "10 * 20 * 30", "10 *20* 30",
+    "2 ⋅ *3* ⋅ 4", "10 ＋ *20* ＋ 30", "a *b* c", "SL *ĐG* HS", "x ≤ *y* ≤ z", "*Căn cứ Luật A;*",
     "Khoản [1](không áp dụng cho A).", "[1](<50%)", "HS_01_2026",
     "https://example.invalid/_mau_/HS_01.pdf", "_van_thu_@example.invalid", ">= 50", "______",
     "Giữ \\dấu | và " + chr(96) + "mã" + chr(96) + ".",
@@ -62,7 +63,7 @@ MAU_ND30 = (
     ("Doanh thu năm 2026 **tăng** 15% so với kế hoạch.",
      [("Doanh thu năm 2026 tăng 15% so với kế hoạch.", "tăng", "")]),
     ("(**quan trọng**)", [("(quan trọng)", "quan trọng", "")]),
-    ("*nghiêng*,", [("nghiêng,", "", "nghiêng")]),
+    ("*nghiêng*,", [("*nghiêng*,", "", "")]),
     ("***cả hai***.", [("cả hai.", "cả hai", "cả hai")]),
     ("**Điều 1.** Phạm vi", [("Điều 1. Phạm vi", "Điều 1.", "")]),
     ("**a)** Một\n**b) Hai**", [("a) Một", "a)", ""), ("b) Hai", "b) Hai", "")]),
@@ -81,6 +82,23 @@ MAU_ND30 = (
     ("***≥ 20***", [("≥ 20", "≥ 20", "≥ 20")]),
     ("* Ghi chú", [("- Ghi chú", "", "")]),
     ("1. Nhiệm vụ\n** Ghi chú", [("1. Nhiệm vụ ** Ghi chú", "", "")]),
+    ("# **Mục**", [("Mục", "Mục", "")]),
+    ("*#8*", [("*#8*", "", "")]),
+    ("1. Nội dung\n**QUYẾT ĐỊNH**:\nĐiều 1. A",
+     [("1. Nội dung", "", ""), ("QUYẾT ĐỊNH:", "QUYẾT ĐỊNH", ""), ("Điều 1. A", "", "")]),
+    ("1. Nội dung\n**QUYẾT\u00a0ĐỊNH**:\nĐiều 1. A",
+     [("1. Nội dung", "", ""), ("QUYẾT\u00a0ĐỊNH:", "QUYẾT\u00a0ĐỊNH", ""), ("Điều 1. A", "", "")]),
+    ("A\nĐiều **2.** Hiệu lực", [("A", "", ""), ("Điều 2. Hiệu lực", "2.", "")]),
+    ("A\n**Điều** 2. Hiệu lực", [("A", "", ""), ("Điều 2. Hiệu lực", "Điều", "")]),
+    ("A\n*Điều 2.* Hiệu lực", [("A", "", ""), ("*Điều 2.* Hiệu lực", "", "")]),
+    ("A\n** Điều 2. Hiệu lực", [("A", "", ""), ("** Điều 2. Hiệu lực", "", "")]),
+    ("A\nĐiều 2 . A", [("A Điều 2 . A", "", "")]),
+    ("A\n* Điều 1. A\n* QUYẾT ĐỊNH:", [("A", "", ""), ("- Điều 1. A", "", ""), ("- QUYẾT ĐỊNH:", "", "")]),
+    ("Căn cứ văn bản.\n**QUYẾT ĐỊNH**:\nLời thường.", [("Căn cứ văn bản. QUYẾT ĐỊNH: Lời thường.", "QUYẾT ĐỊNH", "")]),
+)
+MAU_SAO_TRUOC_TIEU_DE = (
+    ("*# *Mục 1**", 1), ("**# *Nội dung***", 1), ("*# Mục*", 1), ("**# Mục**", 1),
+    ("Lời đầu.\n **######\u00a0Mục", 2),
 )
 MAU_ND30_TU_CHOI = (
     ("Dòng đầu.\n" + chr(96) * 3 + "HS_01" + chr(96) * 3, 2),
@@ -89,7 +107,12 @@ MAU_ND30_TU_CHOI = (
     ("**a *b* c**", 1),
     ('(**"Về việc A"**)', 1),
     ('**"Về việc A"**-', 1),
+    *MAU_SAO_TRUOC_TIEU_DE,
 )
+BAI_BAO_SAO_DON = ("---\ntitle: Mẫu *không tính*\n---\n* Gạch\n***\n"
+                   "A *b* và *c*.\nDấu *.\n**Đậm**.\nC *d*.\nD *e*.\nE *f*.\nF *g*.")
+BAO_SAO_DON = ("Lưu ý: 6 dòng có dấu * đơn được in nguyên trong Word (dòng 6, 7, 9, 10, 11, …). "
+               "Kiểu nd30 không đổi *chữ* thành chữ nghiêng.")
 
 
 def chu_va_nhan_word(document):
@@ -370,6 +393,37 @@ class LayoutTests(unittest.TestCase):
                 self.assertEqual(code, 2, message)
                 self.assertIn(f"dòng {dong}", message)
                 self.assertIn("Hãy", message)
+                if (bai, dong) in MAU_SAO_TRUOC_TIEU_DE:
+                    self.assertIn("# **Tên mục**", message)
+                self.assertIsNone(data)
+                self.assertFalse(co_thu_muc)
+
+    def test_xem_truoc_bao_sao_don_dung_dong_va_chi_o_nd30(self):
+        for bai, layout, want in (
+            (BAI_BAO_SAO_DON, "nd30", [BAO_SAO_DON]),
+            (BAI_BAO_SAO_DON, "default", []),
+            ("---\ntitle: *Mẫu*\n---\n* Gạch\n***\n**Đậm**.", "nd30", []),
+            ("a *b* c", "nd30", ["Lưu ý: 1 dòng có dấu * đơn được in nguyên trong Word (dòng 1). "
+                                  "Kiểu nd30 không đổi *chữ* thành chữ nghiêng."]),
+        ):
+            with self.subTest(layout=layout, bai=bai):
+                code, message, _, _ = self.xem_truoc(bai, layout)
+                self.assertEqual(code, 0, message)
+                self.assertEqual([line for line in message.splitlines() if line.startswith("Lưu ý:")], want)
+
+    def test_kiem_word_bat_bo_doc_gia_bo_sao_don_hoac_dau_tieu_de(self):
+        for bai, doan, cuoi, dong, hint in (
+            ("a *b* c", [XD.Doan("a "), XD.Doan("b", nghieng=True), XD.Doan(" c")], 1, 1, "Hãy"),
+            ("*# Mục*", [XD.Doan("Mục", nghieng=True)], 1, 1, "# **Tên mục**"),
+            ("A\n*# Mục*", [XD.Doan("A Mục", nghieng=True)], 2, 2, "# **Tên mục**"),
+        ):
+            with self.subTest(bai=bai):
+                khoi = [{"loai": "doan", "muc": 0, "dong_dau": 1, "dong_cuoi": cuoi, "doan": doan}]
+                with patch.object(XD, "chia_khoi_markdown", return_value=khoi):
+                    code, message, data, co_thu_muc = self.xem_truoc(bai, "nd30")
+                self.assertEqual(code, 2, message)
+                self.assertIn(f"dòng {dong}", message)
+                self.assertIn(hint, message)
                 self.assertIsNone(data)
                 self.assertFalse(co_thu_muc)
 
