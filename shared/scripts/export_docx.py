@@ -80,8 +80,9 @@ QUY_CACH = {
 # ---------------------------------------------------------------- parser
 
 HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
-GACH_DAU_DONG = re.compile(r"^\s*[-*+]\s+(.*)$")
-DANH_SO = re.compile(r"^\s*\d+[.)]\s+(.*)$")
+GACH_DAU_DONG = re.compile(r"^\s*([-*+])\s+(.*)$")
+DANH_SO = re.compile(r"^\s*(\d+[.)])\s+(.*)$")
+DIEM = re.compile(r"^\s*([A-Za-zĐđ]\))\s+(.*)$")
 TRICH_DAN = re.compile(r"^\s*>\s?(.*)$")
 DUONG_KE = re.compile(r"^\s*(-{3,}|_{3,}|\*{3,})\s*$")
 RAO_CODE = re.compile(r"^\s*(```|~~~)")
@@ -155,50 +156,55 @@ def chia_inline(chu, dam=False, nghieng=False, ma=False, sau=0):
     return [doan for doan in ket_qua if doan.chu]
 
 
-def _bo_frontmatter(dong_list):
-    """Frontmatter YAML là metadata cho agent, không phải nội dung bản giao."""
+def _het_frontmatter(dong_list):
+    """Trả chỉ số bắt đầu thân bài, giữ vị trí các dòng của tệp gốc."""
     if dong_list and dong_list[0].strip() == "---":
         for so, dong in enumerate(dong_list[1:], start=1):
             if dong.strip() in ("---", "..."):
-                return dong_list[so + 1:]
-    return dong_list
+                return so + 1
+    return 0
 
 
-def phan_tich_markdown(van_ban):
-    """Markdown ➜ danh sách khối `{"loai": …, "muc": …, "doan": [...]}`.
+def chia_khoi_markdown(van_ban, *, tach_diem=True):
+    """Tách khối Markdown cùng số dòng gốc (từ 1) và ký hiệu danh sách.
 
-    `loai` ∈ {heading, doan, gach_dau_dong, danh_so, trich_dan, code}. Khối `code` giữ nguyên văn
-    trong `chu` và KHÔNG bị diễn giải inline — code là vùng bảo vệ, sửa khéo trong đó là sửa sai.
+    Khối `code` giữ nguyên văn trong `chu`. Kiểu cũ nhập điểm vào đoạn trước khi phân tích inline.
     """
-    dong_list = _bo_frontmatter(van_ban.replace("\r\n", "\n").split("\n"))
+    dong_list = van_ban.replace("\r\n", "\n").split("\n")
+    bat_dau = _het_frontmatter(dong_list)
     khoi = []
     dem_doan = []
-    trong_code = False
+    dau_doan = cuoi_doan = 0
+    dau_code = None
     dem_code = []
+
+    def them_khoi(loai, dau, cuoi, **noi_dung):
+        khoi.append({"loai": loai, "muc": 0, "dong_dau": dau, "dong_cuoi": cuoi, **noi_dung})
 
     def chot_doan():
         if dem_doan:
-            khoi.append({"loai": "doan", "muc": 0, "doan": chia_inline(" ".join(dem_doan))})
+            them_khoi("doan", dau_doan, cuoi_doan, doan=chia_inline(" ".join(dem_doan)))
             dem_doan.clear()
 
-    for dong in dong_list:
+    mau_danh_sach = [("gach_dau_dong", GACH_DAU_DONG), ("danh_so", DANH_SO)]
+    if tach_diem:
+        mau_danh_sach.append(("diem", DIEM))
+
+    for so, dong in enumerate(dong_list[bat_dau:], start=bat_dau + 1):
         if RAO_CODE.match(dong):
-            if trong_code:
-                khoi.append({"loai": "code", "muc": 0, "chu": "\n".join(dem_code)})
-                dem_code = []
-                trong_code = False
+            if dau_code is not None:
+                them_khoi("code", dau_code, so, chu="\n".join(dem_code))
+                dem_code.clear()
+                dau_code = None
             else:
                 chot_doan()
-                trong_code = True
+                dau_code = so
             continue
-        if trong_code:
+        if dau_code is not None:
             dem_code.append(dong)
             continue
 
-        if not dong.strip():
-            chot_doan()
-            continue
-        if DUONG_KE.match(dong):
+        if not dong.strip() or DUONG_KE.match(dong):
             chot_doan()
             continue
 
@@ -206,35 +212,38 @@ def phan_tich_markdown(van_ban):
         if khop:
             chot_doan()
             muc = min(len(khop.group(1)), 3)
-            khoi.append({"loai": "heading", "muc": muc, "doan": chia_inline(khop.group(2).strip())})
+            them_khoi("heading", so, so, muc=muc, doan=chia_inline(khop.group(2).strip()))
             continue
 
         khop = TRICH_DAN.match(dong)
         if khop:
             chot_doan()
-            khoi.append({"loai": "trich_dan", "muc": 0, "doan": chia_inline(khop.group(1).strip())})
+            them_khoi("trich_dan", so, so, doan=chia_inline(khop.group(1).strip()))
             continue
 
-        khop = GACH_DAU_DONG.match(dong)
-        if khop:
-            chot_doan()
-            khoi.append(
-                {"loai": "gach_dau_dong", "muc": 0, "doan": chia_inline(khop.group(1).strip())}
-            )
-            continue
+        for loai, mau in mau_danh_sach:
+            if khop := mau.match(dong):
+                chot_doan()
+                them_khoi(loai, so, so, ky_hieu=khop.group(1), doan=chia_inline(khop.group(2).strip()))
+                break
+        else:
+            if not dem_doan:
+                dau_doan = so
+            cuoi_doan = so
+            dem_doan.append(dong.strip())
 
-        khop = DANH_SO.match(dong)
-        if khop:
-            chot_doan()
-            khoi.append({"loai": "danh_so", "muc": 0, "doan": chia_inline(khop.group(1).strip())})
-            continue
-
-        dem_doan.append(dong.strip())
-
-    if trong_code and dem_code:
-        khoi.append({"loai": "code", "muc": 0, "chu": "\n".join(dem_code)})
+    if dau_code is not None and dem_code:
+        cuoi_code = len(dong_list) - (dong_list[-1] == "")
+        them_khoi("code", dau_code, cuoi_code, chu="\n".join(dem_code))
     chot_doan()
     return khoi
+
+
+def phan_tich_markdown(van_ban):
+    """Giữ cấu trúc và cách ghép đoạn của bộ phân tích mặc định."""
+    khoi = chia_khoi_markdown(van_ban, tach_diem=False)
+    return [{ten: gia_tri for ten, gia_tri in muc.items() if ten not in ("dong_dau", "dong_cuoi")}
+            for muc in khoi]
 
 
 # ---------------------------------------------------------------- dựng docx

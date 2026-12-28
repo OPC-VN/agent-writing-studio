@@ -114,6 +114,43 @@ class ParserTests(unittest.TestCase):
         self.assertNotIn("docs/ARCHITECTURE.md", " ".join(d.chu for d in doan))
 
 
+class ChiaKhoiTests(unittest.TestCase):
+    def test_dong_goc_va_ky_hieu_goc(self):
+        bai = "---\r\ntitle: Mẫu\r\n...\r\n\r\n03. Khoản\r\na) Một\r\nb) Hai\r\nđ) Ba\r\n\r\n```\r\nmã\r\n```"
+        khoi = XD.chia_khoi_markdown(bai)
+        self.assertEqual([(k["dong_dau"], k["dong_cuoi"], k.get("ky_hieu")) for k in khoi],
+                         [(5, 5, "03."), (6, 6, "a)"), (7, 7, "b)"), (8, 8, "đ)"), (10, 12, None)])
+        self.assertEqual([k["loai"] for k in khoi], ["danh_so", "diem", "diem", "diem", "code"])
+
+    def test_mac_dinh_noi_diem_va_giu_cac_o_cu(self):
+        bai = "Mở đầu **đậm\na) một\nb) hai**\n1. Số\na) ba\nb) bốn"
+        self.assertEqual(XD.phan_tich_markdown(bai), [
+            {"loai": "doan", "muc": 0, "doan": [("Mở đầu ", False, False, False),
+                                                ("đậm a) một b) hai", True, False, False)]},
+            {"loai": "danh_so", "muc": 0, "doan": [("Số", False, False, False)], "ky_hieu": "1."},
+            {"loai": "doan", "muc": 0, "doan": [("a) ba b) bốn", False, False, False)]},
+        ])
+
+    def test_can_cu_xuong_dong_mem(self):
+        khoi = XD.chia_khoi_markdown("Căn cứ văn bản số 1\ncủa đơn vị;\n\nTheo đề nghị của đơn vị.")
+        self.assertEqual([(k["dong_dau"], k["dong_cuoi"]) for k in khoi], [(1, 2), (4, 4)])
+        self.assertEqual(khoi[0]["doan"], [("Căn cứ văn bản số 1 của đơn vị;", False, False, False)])
+
+    def test_quyet_dinh_tach_theo_ranh_gioi_khoi(self):
+        for bai, mong_doi in (
+            ("# Điều 1\nQUYẾT ĐỊNH:", ["Điều 1", "QUYẾT ĐỊNH:"]),
+            ("QUYẾT ĐỊNH:\n# Điều 1", ["QUYẾT ĐỊNH:", "Điều 1"]),
+            ("**QUYẾT ĐỊNH:**\n1. Nội dung", ["QUYẾT ĐỊNH:", "Nội dung"]),
+            ("1. Nội dung\nQUYẾT ĐỊNH:", ["Nội dung", "QUYẾT ĐỊNH:"]),
+            ("QUYẾT ĐỊNH:\nđoạn thường", ["QUYẾT ĐỊNH: đoạn thường"]),
+            ("đoạn thường\n**QUYẾT ĐỊNH:**", ["đoạn thường QUYẾT ĐỊNH:"]),
+            ("## QUYẾT ĐỊNH:\nđoạn thường", ["QUYẾT ĐỊNH:", "đoạn thường"]),
+        ):
+            with self.subTest(bai=bai):
+                khoi = XD.chia_khoi_markdown(bai)
+                self.assertEqual(["".join(d.chu for d in k["doan"]) for k in khoi], mong_doi)
+
+
 class DuongDanDichTests(unittest.TestCase):
     def test_out_la_thu_muc_thi_lay_ten_theo_nguon(self):
         self.assertEqual(
