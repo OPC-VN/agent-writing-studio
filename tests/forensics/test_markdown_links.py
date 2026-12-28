@@ -18,6 +18,10 @@ LINK = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 EXCLUDED_PREFIXES = ("docs/plans/", "docs/results/", "workspaces/", ".work/", ".venv/", "venv/", ".git/",
                      ".pytest_cache/", ".tmp/", "node_modules/")
 
+# Dữ liệu riêng mà `.gitignore` chặn: ca viết ở tên thư mục cũ, bài mẫu của người viết, bài thật trong
+# fixtures, engine tải về, hồ sơ giao việc. README và khuôn của các thư mục đó vẫn được kiểm.
+PRIVATE = re.compile(r"(?:workspace|runtime|fixtures|ho-so|shared/writers/[^/]+)/|tests/fixtures/(?!README\.md$)")
+
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,}).*?(?:^ {0,3}\1[`~]*[ \t]*$|\Z)", re.M | re.S)
 HEADING = re.compile(r"^ {0,3}#{1,6}[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$", re.M)
 HTML_ANCHOR = re.compile(r"<[a-z][^>]*\s(?:id|name)=[\"']([^\"']+)[\"']", re.I)
@@ -49,7 +53,7 @@ def broken_anchors(root):
     checked, broken = 0, []
     for document in sorted(root.rglob("*.md")):
         name = document.relative_to(root).as_posix()
-        if name.startswith((*EXCLUDED_PREFIXES, "ho-so/")):
+        if PRIVATE.match(name) or name.startswith(EXCLUDED_PREFIXES):
             continue
         content = re.sub(r"`[^`\n]*`", "`mã`", FENCE.sub("", document.read_text(encoding="utf-8-sig")))
         for raw_target in LINK.findall(content):
@@ -101,6 +105,9 @@ class MarkdownLinkTests(unittest.TestCase):
                 "[sai](target.md#trong-mã)\n",
                 encoding="utf-8",
             )
+            for private in ("workspace/ca", "shared/writers/an/samples", "tests/fixtures/bai", "ho-so"):
+                (root / private).mkdir(parents=True)
+                (root / private / "bai.md").write_text("[riêng](#không-có)\n", encoding="utf-8")
             self.assertEqual(broken_anchors(root), (5, ["README.md -> target.md#trong-mã"]))
 
 
