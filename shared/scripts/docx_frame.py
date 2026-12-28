@@ -148,7 +148,15 @@ def _clean_list(value, field):
         text = _one_line(item, path)
         # Gọt dấu tách mục, giữ dấu nối gắn liền với chữ.
         text = re.sub(r"^(?:[.;]\s*|-\s+)+", "", text)
-        text = re.sub(r"(?:\s*[.;]|\s+-)+\s*$", "", text)
+        end = len(text.rstrip())
+        cut = end
+        while cut and (text[cut - 1] in ".;" or
+                       (text[cut - 1] == "-" and cut > 1 and text[cut - 2].isspace())):
+            cut -= 1
+            while cut and text[cut - 1].isspace():
+                cut -= 1
+        if cut != end:
+            text = text[:cut]
         if not text:
             raise TuChoi(f"Ô {path} không có chữ. Hãy khai tên nơi nhận hoặc nơi kính gửi")
         result.append(text)

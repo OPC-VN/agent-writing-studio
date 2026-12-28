@@ -874,6 +874,58 @@ class FramedDeliveryTests(FramedCase):
         self.update_origin()
         self.assert_refused("đầu vào đã có layout")
 
+    def test_framed_body_rejects_invisible_characters_before_parse(self):
+        for body, code in (
+            ("Mức \u202e000.01\u202c áp dụng.", "202E"),
+            ("Số: 05/SM-\u200bVT", "200B"),
+            ("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT \u200bNAM", "200B"),
+            ("Một\u2028hai.", "2028"), ("Một\u2029hai.", "2029"), ("Một\x85hai.", "0085"),
+        ):
+            with self.subTest(code=code, body=body):
+                self.prepare(text="\ufeffLời mở.\r\n\r\n" + body)
+                self.assert_refused(f"dòng 3 có ký tự U+{code}")
+                self.assertIn("xóa", self.message)
+
+    def test_checked_json_rejects_duplicate_keys_in_all_five_records(self):
+        cases = (
+            ("review-manifest", "layout_data_sha256"),
+            ("reading", "layout_data_sha256"),
+            ("critique", "summary"),
+            ("polished.provenance", "machine_pct"),
+            ("draft.meta", "sentence_id"),
+        )
+        for name, field in cases:
+            with self.subTest(record=name):
+                self.prepare()
+                path = self.home / f"{name}.json"
+                token = f'"{field}":'.encode("utf-8")
+
+                def duplicate(raw):
+                    self.assertIn(token, raw)
+                    return raw.replace(token, token + b"null, " + token, 1)
+
+                if path == self.manifest:
+                    read_bytes = Path.read_bytes
+
+                    def read(file):
+                        raw = read_bytes(file)
+                        return duplicate(raw) if file == path else raw
+
+                    with patch.object(Path, "read_bytes", read):
+                        self.assert_refused("khóa lặp")
+                else:
+                    raw = duplicate(path.read_bytes())
+                    path.write_bytes(raw)
+                    if path == self.prov:
+                        self.plan["provenance_sha256"] = digest(raw)
+                    elif path == self.meta:
+                        self.origin["draft_meta_sha256"] = digest(raw)
+                        self.update_origin()
+                    else:
+                        self.plan["reviews"][name] = digest(raw)
+                    self.assert_refused("khóa lặp")
+                self.assertIn(field, self.message)
+
     def refuse_rendered(self, change, diagnostic, *, framed=True):
         render = word.dung_tai_lieu
         calls = []
@@ -931,6 +983,157 @@ class FramedDeliveryTests(FramedCase):
 
     def test_unframed_word_rejects_tables(self):
         self.refuse_rendered(lambda doc: doc.add_table(1, 1), "bảng", framed=False)
+
+    def test_unframed_word_rejects_table_in_generic_xml_part(self):
+        from docx.opc.packuri import PackURI
+        from docx.opc.part import Part
+        from docx.oxml.ns import nsdecls
+
+        def change(doc):
+            xml = f'<w:footnotes {nsdecls("w")}><w:footnote><w:tbl/></w:footnote></w:footnotes>'
+            part = Part(PackURI("/word/footnotes.xml"),
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml",
+                        xml.encode("utf-8"), doc.part.package)
+            doc.part.relate_to(part, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes")
+
+        self.refuse_rendered(change, "bảng", framed=False)
+
+    def test_framed_word_rejects_hidden_text_and_numbering_in_active_styles(self):
+        from docx.enum.style import WD_STYLE_TYPE
+        from docx.oxml import OxmlElement
+
+        self.prepare()
+
+        def change(doc, target, tag):
+            styles = doc.styles
+            if target == "defaults":
+                props = styles.element.xpath("./w:docDefaults/w:rPrDefault/w:rPr")[0]
+            else:
+                style = styles[target] if target != "table" else doc.tables[0].style
+                if target == "table":
+                    parent = styles.add_style("Khung gốc", WD_STYLE_TYPE.TABLE)
+                    style.base_style = parent
+                    style = parent
+                props = (style.element.get_or_add_pPr() if tag == "numPr"
+                         else style.element.get_or_add_rPr())
+            props.append(OxmlElement(f"w:{tag}"))
+
+        for target, tag in (("defaults", "vanish"), ("Normal", "numPr"),
+                            ("Header", "webHidden"), ("Footer", "specVanish"), ("table", "vanish")):
+            with self.subTest(target=target, tag=tag):
+                self.refuse_rendered(lambda doc: change(doc, target, tag), tag)
+
+    def test_framed_word_rejects_hidden_or_fixed_height_row(self):
+        from docx.oxml import OxmlElement
+        from docx.oxml.ns import qn
+
+        self.prepare()
+        for tag in ("hidden", "trHeight"):
+            with self.subTest(tag=tag):
+                def change(doc):
+                    prop = OxmlElement(f"w:{tag}")
+                    if tag == "trHeight":
+                        prop.set(qn("w:hRule"), "exact")
+                        prop.set(qn("w:val"), "20")
+                    doc.tables[1].rows[0]._tr.trPr.append(prop)
+
+                self.refuse_rendered(change, f"bảng cuối, hàng 1")
+
+    def test_framed_word_rejects_locked_page_or_even_odd_headers(self):
+        from docx.oxml.ns import qn
+
+        self.prepare()
+
+        def locked_page(doc):
+            hdr = doc.sections[0].header._element
+            hdr.xpath(".//w:fldChar")[0].set(qn("w:fldLock"), "true")
+            hdr.xpath(".//w:t")[0].text = "999"
+
+        for change, diagnostic in (
+            (locked_page, "PAGE"),
+            (lambda doc: setattr(doc.settings, "odd_and_even_pages_header_footer", True), "evenAndOddHeaders"),
+        ):
+            with self.subTest(diagnostic=diagnostic):
+                self.refuse_rendered(change, diagnostic)
+
+    def test_close_failure_leaves_no_word_or_receipts(self):
+        self.prepare()
+        open_path = Path.open
+        written_sizes = []
+
+        class FailingClose:
+            def __init__(self, stream):
+                self.stream = stream
+
+            def __enter__(self):
+                return self.stream
+
+            def __exit__(self, *_error):
+                written_sizes.append(self.stream.tell())
+                self.stream.close()
+                raise OSError("Lỗi đóng Word mô phỏng")
+
+        def open_with_close_error(path, mode="r", *args, **kwargs):
+            stream = open_path(path, mode, *args, **kwargs)
+            return FailingClose(stream) if path == self.target and mode == "xb" else stream
+
+        with patch.object(Path, "open", open_with_close_error):
+            self.assertEqual(1, self.framed(), self.message)
+        self.assertEqual(1, len(written_sizes))
+        self.assertGreater(written_sizes[0], 0)
+        self.assertIn("Lỗi đóng Word mô phỏng", self.message)
+        self.assertFalse(self.target.exists())
+        self.assertFalse(self.target.with_suffix(".provenance.json").exists())
+        self.assertEqual([], list((self.home / "deliveries").iterdir()))
+
+    def test_project_write_failure_reports_delivered_paths_and_manual_line(self):
+        self.prepare()
+        self.target.parent.mkdir()
+        project = self.target.parent / "PROJECT.md"
+        project.write_bytes(b"# Project\n")
+        with patch.object(word, "REPO_ROOT", self.home / "source"), patch.object(
+            word, "ghi_delivery", side_effect=OSError("Lỗi ghi mô phỏng")
+        ):
+            self.assertEqual(1, self.framed(), self.message)
+        key = digest(self.target.read_bytes())
+        internal = self.home / "deliveries" / f"{key}.json"
+        sidecar = self.target.with_suffix(".provenance.json")
+        self.assertEqual(internal.read_bytes(), sidecar.read_bytes())
+        self.assertEqual(b"# Project\n", project.read_bytes())
+        for path in (self.target, internal, sidecar, project):
+            self.assertIn(str(path), self.message)
+        self.assertIn("Chỉ thiếu dòng DELIVERY", self.message)
+        day = datetime.date.today().isoformat()
+        self.assertIn(word.dong_delivery(self.target.name, key, day, None), self.message)
+
+    def test_framed_word_rejects_one_space_changed_during_render(self):
+        self.prepare(text="Họp vào sáng thứ Hai.")
+        self.refuse_rendered(lambda doc: setattr(doc.paragraphs[0], "text", "Họp  vào sáng thứ Hai."),
+                             "Word khác nội dung dự kiến")
+
+    def test_framed_word_rejects_title_changed_during_save(self):
+        from docx.document import Document
+
+        self.prepare()
+        save = Document.save
+
+        def change_title(doc, target):
+            doc.core_properties.title += "?"
+            return save(doc, target)
+
+        with patch.object(Document, "save", change_title):
+            self.assert_refused("Tiêu đề Word lệch subject")
+
+    def test_frame_text_error_locates_both_tables_without_showing_text(self):
+        self.prepare()
+        for index, location, column in ((0, "đầu", 0), (1, "cuối", 1)):
+            with self.subTest(table=location):
+                def change(doc):
+                    doc.tables[index].cell(0, column).paragraphs[0].text = "Chữ riêng mô phỏng"
+
+                self.refuse_rendered(change, f"bảng {location}, hàng 1, ô {column + 1}")
+                self.assertIn("dựng lại", self.message)
+                self.assertNotIn("Chữ riêng mô phỏng", self.message)
 
     def test_rejects_word_text_outside_approved_stories(self):
         from docx.opc.packuri import PackURI

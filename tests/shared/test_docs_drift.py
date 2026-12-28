@@ -109,6 +109,12 @@ class CommandDriftTests(unittest.TestCase):
 
 
 class LanguagePairTests(unittest.TestCase):
+    def test_guides_state_retained_bom_and_exclude_author_only_frames(self):
+        self.assertIn("giữ BOM nếu có", read("GUIDE.vi.md"))
+        self.assertIn("`author-only` không giao kèm khung", read("GUIDE.vi.md"))
+        self.assertIn("preserving any BOM", read("GUIDE.md"))
+        self.assertIn("`author-only` delivery cannot include a frame", read("GUIDE.md"))
+
     def test_pairs_link_to_each_other(self):
         for first, second in (READMES, GUIDES):
             with self.subTest(pair=first):

@@ -1,8 +1,10 @@
 """Ca hẹp cho dữ liệu khung, chạy độc lập với Word."""
 from codecs import BOM_UTF8
 import json
+import re
 import unittest
 from pathlib import Path
+from time import perf_counter
 from unicodedata import normalize
 
 from shared.scripts import docx_frame as frame, export_docx
@@ -35,6 +37,21 @@ def read(data, *, preview=False):
 
 
 class TestLayoutData(unittest.TestCase):
+    def test_list_suffix_matches_original_and_finishes_long_item(self):
+        items = ["A", "A ; B . ;", "- A -", "A-", "A - - ; ", "A—", "A .-",
+                 "A ; - B ;x", "A\u00a0-\u00a0;.", "A- . ;", "; . - A", "A ; --",
+                 "A ; -; - .", "A - -x", "A . -   "]
+        expected = []
+        for item in items:
+            text = re.sub(r"^(?:[.;]\s*|-\s+)+", "", frame._one_line(item, "recipients"))
+            expected.append(re.sub(r"(?:\s*[.;]|\s+-)+\s*$", "", text))
+        self.assertEqual(expected, frame._clean_list(items, "recipients"))
+
+        long_item = "a" + " ;" * 8192 + " x"
+        start = perf_counter()
+        self.assertEqual([long_item], frame._clean_list([long_item], "recipients"))
+        self.assertLess(perf_counter() - start, 1.0)
+
     def test_raw_json_validation(self):
         for raw, field in ((b'\xff', 'UTF-8'), (b'{', 'JSON'), (b'[]', 'đối tượng'),
                            (b'{"org":"A","org":"B"}', 'org'),

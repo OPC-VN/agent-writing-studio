@@ -1084,7 +1084,7 @@ class FrameWordTests(unittest.TestCase):
                 self.assertEqual(result.code, 2, result.message)
                 self.assertRegex(result.message, diagnostic)
         for bai, printed in (("\ufeff---\ntitle: Mẫu\n  Số: 05/SM-VT\n---\nMột câu.", "Một câu."),
-                             ("\ufeff\ufeffMột câu.", "\ufeffMột câu.")):
+                             ("\ufeffMột câu.", "Một câu.")):
             with self.subTest(bai=bai):
                 result = self.export(bai, data)
                 self.assertEqual(result.code, 0, result.message)
@@ -1092,6 +1092,14 @@ class FrameWordTests(unittest.TestCase):
         code, message, word, _ = LayoutTests().xem_truoc("\ufeffMột câu.", "nd30")
         self.assertEqual(code, 0, message)
         self.assertEqual(_docx.Document(io.BytesIO(word)).paragraphs[0].text, "\ufeffMột câu.")
+
+    def test_preview_rejects_invisible_characters_in_framed_body(self):
+        for char in ("\ufeff", "\u200b", "\u202e", "\u2028", "\u2029", "\x85"):
+            with self.subTest(char=ord(char)):
+                result = self.export("\ufeffSố: 05/SM-" + char + "VT", sample())
+                self.assertEqual(2, result.code, result.message)
+                self.assertIn(f"dòng 1 có ký tự U+{ord(char):04X}", result.message)
+                self.assertIn("xóa", result.message)
 
     def test_duplicate_groups_use_one_key_and_preserve_named_list_members(self):
         data = dict(sample(), signer_name="Trần Thị Mẫu")

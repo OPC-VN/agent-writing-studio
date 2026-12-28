@@ -972,7 +972,21 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
         sha = hashlib.sha256(dich.read_bytes()).hexdigest()
         ngay = hom_nay or datetime.date.today().isoformat()
         dong = dong_delivery(dich.name, sha, ngay, ma_phong(dich.parent, goc_cay_tram()))
-        ghi_delivery(dich.parent, dong)
+        try:
+            ghi_delivery(dich.parent, dong)
+        except (OSError, TuChoi) as error:
+            if not review:
+                raise
+            internal = Path(review).resolve().parent / "deliveries" / f"{sha}.json"
+            receipts = str(internal)
+            if delivery == "full":
+                receipts += f", {dich.with_suffix('.provenance.json').resolve()}"
+            project = dich.parent / "PROJECT.md"
+            raise RuntimeError(
+                f"Đã giao Word ở {dich.resolve()} và biên nhận ở {receipts}.\n"
+                f"Chỉ thiếu dòng DELIVERY trong {project.resolve()}. Hãy kiểm tra tệp rồi chép tay dòng sau.\n"
+                f"{dong}\nLỗi ghi PROJECT.md là {error}"
+            ) from error
     if thong_bao is not None:
         for message in warnings:
             thong_bao(message)
