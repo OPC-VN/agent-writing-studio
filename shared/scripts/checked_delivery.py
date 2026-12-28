@@ -616,11 +616,11 @@ def check_word_stories(buffer, document_part=None):
         types = etree.fromstring(package.read("[Content_Types].xml"), parser)
         xml_parts = {node.get("PartName", "").lstrip("/") for node in types
                      if node.get("ContentType", "").endswith(("+xml", "/xml"))}
-        xml_extensions = {node.get("Extension", "") for node in types
+        xml_extensions = {node.get("Extension", "").casefold() for node in types
                           if node.get("ContentType", "").endswith(("+xml", "/xml"))}
         xml_extensions.add("xml")
         for name in entries:
-            if name not in xml_parts and name.rpartition(".")[2] not in xml_extensions:
+            if name not in xml_parts and name.rpartition(".")[2].casefold() not in xml_extensions:
                 continue
             root = etree.fromstring(package.read(name), parser)
             if root.tag == qn("w:hdr"):
@@ -686,6 +686,11 @@ def check_framed_styles(doc):
         for prop in style.iter():
             if prop.tag in forbidden:
                 raise TuChoi(f"Kiểu Word có thuộc tính {forbidden[prop.tag]}. Hãy dựng lại Word")
+        for row in style.iter(qn("w:trPr")):
+            if row.find(qn("w:hidden")) is not None:
+                raise TuChoi("Kiểu Word có w:hidden trong trPr. Hãy dựng lại Word")
+            if any(height.get(qn("w:hRule")) == "exact" for height in row.findall(qn("w:trHeight"))):
+                raise TuChoi("Kiểu Word có w:trHeight cố định trong trPr. Hãy dựng lại Word")
 
 
 def check_framed_word(doc, buffer, body_expected, frame_expected):

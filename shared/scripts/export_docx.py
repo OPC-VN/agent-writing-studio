@@ -984,7 +984,9 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
             project = dich.parent / "PROJECT.md"
             raise RuntimeError(
                 f"Đã giao Word ở {dich.resolve()} và biên nhận ở {receipts}.\n"
-                f"Chỉ thiếu dòng DELIVERY trong {project.resolve()}. Hãy kiểm tra tệp rồi chép tay dòng sau.\n"
+                f"Chưa xác nhận đã ghi đủ dòng DELIVERY trong {project.resolve()}. Hãy mở tệp. "
+                "Nếu đã có đủ dòng dưới đây thì không cần sửa. Nếu chưa có thì thêm dòng này. "
+                "Nếu có dòng dở thì thay bằng dòng này.\n"
                 f"{dong}\nLỗi ghi PROJECT.md là {error}"
             ) from error
     if thong_bao is not None:

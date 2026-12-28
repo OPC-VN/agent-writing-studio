@@ -998,6 +998,43 @@ class FramedDeliveryTests(FramedCase):
 
         self.refuse_rendered(change, "bảng", framed=False)
 
+    def test_unframed_word_checks_xml_extension_case_insensitively(self):
+        from zipfile import ZipFile
+
+        from docx.document import Document
+        from docx.opc.packuri import PackURI
+        from docx.opc.part import Part
+        from docx.oxml.ns import nsdecls
+        from lxml import etree
+
+        save = Document.save
+        part_name = "/word/footnotes.FNX"
+        content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"
+
+        def add_table(doc):
+            xml = (f'<w:footnotes {nsdecls("w")}><w:footnote><w:tbl><w:tr><w:tc><w:p><w:r>'
+                   '<w:t>Chữ trong bảng</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:footnote></w:footnotes>')
+            part = Part(PackURI(part_name), content_type, xml.encode("utf-8"), doc.part.package)
+            doc.part.relate_to(part, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes")
+
+        def save_with_lowercase_extension(doc, target):
+            buffer = io.BytesIO()
+            save(doc, buffer)
+            with ZipFile(buffer) as original, ZipFile(target, "w") as revised:
+                for name in original.namelist():
+                    data = original.read(name)
+                    if name == "[Content_Types].xml":
+                        root = etree.fromstring(data)
+                        override, = (node for node in root if node.get("PartName") == part_name)
+                        root.remove(override)
+                        namespace = etree.QName(root).namespace
+                        etree.SubElement(root, f"{{{namespace}}}Default", Extension="fnx", ContentType=content_type)
+                        data = etree.tostring(root)
+                    revised.writestr(name, data)
+
+        with patch.object(Document, "save", save_with_lowercase_extension):
+            self.refuse_rendered(add_table, "bảng", framed=False)
+
     def test_framed_word_rejects_hidden_text_and_numbering_in_active_styles(self):
         from docx.enum.style import WD_STYLE_TYPE
         from docx.oxml import OxmlElement
@@ -1038,6 +1075,45 @@ class FramedDeliveryTests(FramedCase):
                     doc.tables[1].rows[0]._tr.trPr.append(prop)
 
                 self.refuse_rendered(change, f"bảng cuối, hàng 1")
+
+    def test_framed_word_checks_only_row_properties_for_style_hidden_and_exact_height(self):
+        from docx.enum.style import WD_STYLE_TYPE
+        from docx.oxml import OxmlElement
+        from docx.oxml.ns import qn
+
+        for tag in ("hidden", "trHeight"):
+            with self.subTest(tag=tag):
+                self.prepare(text=f"Họp theo mẫu {tag}.")
+                self.target = self.home / tag / "paper.docx"
+
+                def change(doc):
+                    style = doc.styles.add_style("Khung đang dùng", WD_STYLE_TYPE.TABLE)
+                    doc.tables[0].style = style
+                    if tag == "trHeight":
+                        parent = doc.styles.add_style("Khung kế thừa", WD_STYLE_TYPE.TABLE)
+                        style.base_style = parent
+                        style = parent
+                    props = OxmlElement("w:trPr")
+                    prop = OxmlElement(f"w:{tag}")
+                    if tag == "trHeight":
+                        prop.set(qn("w:hRule"), "exact")
+                        prop.set(qn("w:val"), "20")
+                    props.append(prop)
+                    style.element.append(props)
+
+                self.refuse_rendered(change, tag)
+
+        self.prepare(text="Họp với kiểu chữ ẩn khỏi danh sách.")
+        self.target = self.home / "style-hidden" / "paper.docx"
+        render = word.dung_tai_lieu
+
+        def hide_style(blocks, *args, **kwargs):
+            doc = render(blocks, *args, **kwargs)
+            doc.styles["Normal"].element.append(OxmlElement("w:hidden"))
+            return doc
+
+        with patch.object(word, "dung_tai_lieu", hide_style):
+            self.assertEqual(0, self.framed(), self.message)
 
     def test_framed_word_rejects_locked_page_or_even_odd_headers(self):
         from docx.oxml.ns import qn
@@ -1102,9 +1178,56 @@ class FramedDeliveryTests(FramedCase):
         self.assertEqual(b"# Project\n", project.read_bytes())
         for path in (self.target, internal, sidecar, project):
             self.assertIn(str(path.resolve()), self.message)
-        self.assertIn("Chỉ thiếu dòng DELIVERY", self.message)
+        self.assertIn("Chưa xác nhận đã ghi đủ dòng DELIVERY", self.message)
         day = datetime.date.today().isoformat()
         self.assertIn(word.dong_delivery(self.target.name, key, day, None), self.message)
+
+    def test_project_close_error_distinguishes_complete_and_partial_delivery_line(self):
+        for complete in (True, False):
+            with self.subTest(complete=complete):
+                self.prepare(text=f"Nội dung ca đóng tệp {complete}.")
+                self.target = self.home / str(complete) / "paper.docx"
+                self.target.parent.mkdir()
+                project = self.target.parent / "PROJECT.md"
+                project.write_bytes(b"# Project\n")
+
+                class FailingClose:
+                    def __init__(self, stream):
+                        self.stream = stream
+
+                    def __enter__(self):
+                        return self
+
+                    def write(self, data):
+                        return self.stream.write(data if complete else data[:len(data) // 2])
+
+                    def __exit__(self, *_error):
+                        self.stream.close()
+                        raise OSError("Lỗi đóng PROJECT.md mô phỏng")
+
+                def open_project(name, mode="r", *args, **kwargs):
+                    stream = open(name, mode, *args, **kwargs)
+                    return FailingClose(stream) if Path(name) == project and mode == "a" else stream
+
+                with patch.object(word, "REPO_ROOT", self.home / "source"), patch.object(
+                    word, "open", open_project, create=True
+                ):
+                    self.assertEqual(1, self.framed(), self.message)
+                key = digest(self.target.read_bytes())
+                internal = self.home / "deliveries" / f"{key}.json"
+                sidecar = self.target.with_suffix(".provenance.json")
+                self.assertEqual(internal.read_bytes(), sidecar.read_bytes())
+                line = word.dong_delivery(self.target.name, key, datetime.date.today().isoformat(), None)
+                payload = line + "\n"
+                appended = project.read_text(encoding="utf-8").removeprefix("# Project\n")
+                self.assertEqual(payload if complete else payload[:len(payload) // 2], appended)
+                for path in (self.target, internal, sidecar, project):
+                    self.assertIn(str(path.resolve()), self.message)
+                self.assertIn("Chưa xác nhận đã ghi đủ dòng DELIVERY", self.message)
+                self.assertIn("Nếu đã có đủ dòng dưới đây thì không cần sửa", self.message)
+                self.assertIn("Nếu chưa có thì thêm dòng này", self.message)
+                self.assertIn("Nếu có dòng dở thì thay bằng dòng này", self.message)
+                self.assertIn(line, self.message)
 
     def test_framed_word_rejects_one_space_changed_during_render(self):
         self.prepare(text="Họp vào sáng thứ Hai.")
