@@ -366,28 +366,18 @@ def _dau_dieu_nd30(chu):
     return ""
 
 
-def _dong_quyet_dinh_nd30(dong_list, i):
-    """Ghi vị trí dòng thể thức để phát hiện dòng bị gộp vào đoạn thường."""
-    moc = set()
-    for so, dong in enumerate(dong_list[i:], i + 1):
-        sach = dong.lstrip()
-        if heading := ND_HEADING.match(sach):
-            sach = heading[2]
-        if _chu_ranh_gioi_nd30(sach) == ND_QUYET_DINH:
-            moc.add(so)
-        _tu_choi_sao_the_thuc_nd30(_dau_dieu_nd30(sach), so)
-    return moc
-
-
-def _danh_dau_quyet_dinh_nd30(khoi, dong_list, moc):
+def _danh_dau_quyet_dinh_nd30(khoi, dong_list):
     for i, (phan, chu) in enumerate(zip(khoi, CHECKED.chu_than_bai(khoi, "nd30"))):
+        if phan.get("ky_hieu") is not None:
+            continue
         dau, cuoi = phan["dong_dau"], phan["dong_cuoi"]
         if "*" in chu and _chu_ranh_gioi_nd30(chu) == ND_QUYET_DINH:
             raise TuChoi(f"Còn dấu sao ở dòng {dau} trong «QUYẾT ĐỊNH:». Hãy bỏ dấu sao hoặc viết **QUYẾT ĐỊNH:**")
         if "*" in _dau_dieu_nd30(chu):
             raise TuChoi(f"Dấu sao ở dòng {dau}. Hãy bỏ dấu sao trong phần đầu Điều để Word tự in đậm")
         if " ".join(chu.split()) != ND_QUYET_DINH:
-            so = next((j for j in range(dau, cuoi + 1) if j in moc), None) if dau != cuoi else None
+            so = next((j for j in range(dau, cuoi + 1)
+                       if _chu_ranh_gioi_nd30(dong_list[j - 1]) == ND_QUYET_DINH), None) if dau != cuoi else None
             if so is not None:
                 raise TuChoi(f"Khối «QUYẾT ĐỊNH:» ở dòng {so} bị gộp vào đoạn thường. "
                              "Hãy thêm dòng trống để tách dòng này thành một đoạn riêng")
@@ -403,15 +393,20 @@ def _danh_dau_quyet_dinh_nd30(khoi, dong_list, moc):
             can_cu["can_cu"] = True
 
 
-def _bao_sao_don_nd30(van_ban, giu_nguyen=False, *, thong_bao):
+def _bao_sao_don_nd30(van_ban, giu_nguyen=False, *, thong_bao, khoi=None):
     dong_list = van_ban.replace("\r\n", "\n").split("\n")
-    bat_dau = 0 if giu_nguyen else CHECKED.dau_than_bai_nd30(dong_list)
+    if khoi is None:
+        bat_dau = 0 if giu_nguyen else CHECKED.dau_than_bai_nd30(dong_list)
+        dong_nguon = enumerate(dong_list[bat_dau:], start=bat_dau + 1)
+    else:
+        dau_muc_sao = {k["dong_dau"] for k in khoi if k.get("ky_hieu") == "*"}
+        dong_nguon = ((so, dong_list[so - 1]) for k in khoi for so in range(k["dong_dau"], k["dong_cuoi"] + 1))
     so_dong = []
-    for so, dong in enumerate(dong_list[bat_dau:], start=bat_dau + 1):
-        if _ngat_nd30(dong):
+    for so, dong in dong_nguon:
+        if khoi is None and _ngat_nd30(dong):
             continue
         sach = dong.lstrip()
-        co_gach = sach.startswith("*") and sach[1:2].isspace()
+        co_gach = so in dau_muc_sao if khoi is not None else sach.startswith("*") and sach[1:2].isspace()
         if any(len(sao[0]) == 1 and (not co_gach or sao.start() != 0) for sao in ND_SAO.finditer(sach)):
             so_dong.append(so)
     if so_dong:
@@ -430,7 +425,10 @@ def _chia_khoi_nd30(van_ban):
         if ND_SAO_TRUOC_TIEU_DE.match(dong_list[so].lstrip()):
             raise TuChoi(f"dấu sao trước tiêu đề tại dòng {so + 1}. "
                          "Hãy bỏ dấu sao trước # hoặc viết # **Tên mục**")
-    moc = _dong_quyet_dinh_nd30(dong_list, i)
+    for so, dong in enumerate(dong_list[i:], i + 1):
+        sach = dong.lstrip()
+        heading = ND_HEADING.match(sach)
+        _tu_choi_sao_the_thuc_nd30(_dau_dieu_nd30(heading[2] if heading else sach), so)
     khoi = []
     while i < len(dong_list):
         dong = dong_list[i]
@@ -452,7 +450,7 @@ def _chia_khoi_nd30(van_ban):
             cac_dong.append(tiep)
             i += 1
         khoi.append(_khoi_noi_dung_nd30(loai, muc, dau + 1, i, cac_dong, ky_hieu))
-    _danh_dau_quyet_dinh_nd30(khoi, dong_list, moc)
+    _danh_dau_quyet_dinh_nd30(khoi, dong_list)
     return khoi
 
 
@@ -1118,7 +1116,7 @@ def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None, layout_d
         sidecar.write_bytes(data)
     _bao_du_lieu_khung(frame, thong_bao, nhac=nhac)
     if layout == "nd30" and thong_bao is not None:
-        _bao_sao_don_nd30(van_ban, thong_bao=thong_bao)
+        _bao_sao_don_nd30(van_ban, thong_bao=thong_bao, khoi=khoi if frame is not None else None)
     return dich
 
 

@@ -1171,6 +1171,55 @@ class FrameWordTests(unittest.TestCase):
                 doc = _docx.Document(io.BytesIO(word))
                 self.assertEqual([p.text for p in doc.paragraphs], [bai.replace("\n", " ")])
 
+    def test_duplicate_scan_uses_published_block_structure_and_strong_error_fallback(self):
+        data = sample()
+        for bai, diagnostic in (
+            ("** GIÁM ĐỐC **\nVăn phòng", "dòng 1.*signer_title"),
+            ("Giám đốc\nchịu trách nhiệm.\n\nKính gửi: A\n\n** Điều 1. ** A", "dòng 4.*addressees"),
+            ("Giám đốc\nchịu trách nhiệm.\n\n1. Kính gửi: A\n\n** Điều 1. ** A", "dòng 4.*addressees"),
+            ("Giám đốc\nchịu trách nhiệm.\n\nNơi nhận như trên\n\n** Điều 1. ** A", "dòng 6.*bỏ dấu sao"),
+            ("---\nTiêu đề: Mẫu\n---\nMột câu.", "phần khai đầu tệp sai tại dòng 2"),
+        ):
+            for review in (False, True):
+                with self.subTest(bai=bai, review=review):
+                    result = self.export(bai, data, review=review)
+                    self.assertEqual(result.code, 2, result.message)
+                    self.assertRegex(result.message, diagnostic)
+                    self.assertNotIn("Nhắc:", result.message)
+        bai = "Đề nghị\n** Giám đốc **\nchịu trách nhiệm."
+        result = self.export(bai, data)
+        self.assertEqual(result.code, 0, result.message)
+        self.assertEqual([line for line in result.message.splitlines() if line.startswith("Nhắc:")], [
+            "Nhắc: dòng 2 của thân bài giống ô signer_title (chức vụ người ký) mà khung đã in. "
+            "Nếu là chép thừa thì bỏ dòng này",
+        ])
+        doc = _docx.Document(io.BytesIO(result.word))
+        self.assertEqual(doc.paragraphs[0].text, bai.replace("\n", " "))
+
+    def test_decision_text_inside_list_is_not_a_merged_heading(self):
+        for marker in ("*", "-", "+", "1."):
+            bai = f"{marker} QUYẾT ĐỊNH:\n  áp dụng từ hôm nay."
+            for framed in (False, True):
+                with self.subTest(marker=marker, framed=framed):
+                    if framed:
+                        result = self.export(bai, sample())
+                        code, message, word = result.code, result.message, result.word
+                    else:
+                        code, message, word, _ = LayoutTests().xem_truoc(bai, "nd30")
+                    self.assertEqual(code, 0, message)
+                    doc = _docx.Document(io.BytesIO(word))
+                    printed_marker = "-" if marker == "*" else marker
+                    self.assertEqual(chu_va_nhan_word(doc)[0], (f"{printed_marker} QUYẾT ĐỊNH: áp dụng từ hôm nay.", "", ""))
+
+    def test_empty_comparison_keys_do_not_match_blank_lines_or_shorten_lists(self):
+        data = dict(sample(), subject="*", addressees=["*", "Ban A", "Ban B"])
+        for bai in ("Nội dung.\n", "Nội dung.\n\n- Ban A;\n- Ban B.",
+                    "Nội dung.\n\n- *\n- Ban A;\n- Ban B."):
+            with self.subTest(bai=bai):
+                result = self.export(bai, data)
+                self.assertEqual(result.code, 0, result.message)
+                self.assertNotIn("Nhắc:", result.message)
+
     def test_framed_chair_keeps_literal_marks_and_tone_placement(self):
         data = dict(sample("bien-ban"), signer_title="#> Chủ toạ*")
         result = self.export("Nội dung.", data)

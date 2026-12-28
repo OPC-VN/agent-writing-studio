@@ -449,9 +449,11 @@ def frame_line_kind(text: str, *, weak_label: bool = True) -> str | None:
 
 def _first_duplicate(rows, exact, number_and_date, *, whole_block=False, lists=(), sentence_lines=frozenset()):
     keys = [_comparison_key(text) for _, text, _ in rows]
-    items = tuple(key.rstrip(" ;.") if row[2] else None for row, key in zip(rows, keys)) if lists else ()
+    items = tuple((key.rstrip(" ;.") or None) if row[2] else None for row, key in zip(rows, keys)) if lists else ()
     notices = []
     for index, ((number, text, is_item), key) in enumerate(zip(rows, keys)):
+        if not key:
+            continue
         for field, expected in lists:
             if items[index:index + len(expected)] == expected:
                 return (number, field), notices
@@ -465,43 +467,52 @@ def _first_duplicate(rows, exact, number_and_date, *, whole_block=False, lists=(
     return None, notices
 
 
-def check_body_duplicates(body: str, data: FrameData, *, blocks=()) -> tuple[str, ...]:
+def check_body_duplicates(body: str, data: FrameData, *, blocks=None) -> tuple[str, ...]:
     """So dòng nguồn và đoạn Word. Chỉ trả lời nhắc khi không có dòng bị từ chối."""
     exact = {_comparison_key(text): "document_type" for text in _DOCUMENT_TYPES.values()}
     number_and_date = {}
     lists = {"addressee": [], "recipient": []}
     for line in _lines(data):
-        if line.field in {"number", "date"} and "[CẦN ĐIỀN" not in line.text:
-            number_and_date[_number_or_date_key(_comparison_key(line.text))] = line.field
+        if line.field in {"number", "date"} and "[CẦN ĐIỀN" not in line.text and (key := _comparison_key(line.text)):
+            number_and_date[_number_or_date_key(key)] = line.field
         if line.field in lists and line.text.startswith("- "):
-            lists[line.field].append(_comparison_key(line.text[2:]).rstrip(" ;."))
+            lists[line.field].append(_comparison_key(line.text[2:]).rstrip(" ;.") or None)
         if line.field in _EXACT_FIELDS and "[CẦN ĐIỀN: " not in line.text:
             text = line.text.removeprefix("V/v ") if line.field == "subject" and data.document_type == "cong-van" else line.text
-            exact.setdefault(_comparison_key(text), line.field)
+            if key := _comparison_key(text):
+                exact.setdefault(key, line.field)
     lists = [(field, tuple(lists[item])) for item, field in (("addressee", "addressees"), ("recipient", "recipients"))
-             if len(lists[item]) >= 2]
+             if len(lists[item]) >= 2 and all(lists[item])]
     lines = body.replace("\r\n", "\n").split("\n")
-    printed, list_lines, sentence_lines = [], set(), set()
+    source, printed, sentence_lines = [], [], set()
+    if blocks is None:
+        exact = {}
+        try:
+            start = CHECKED.dau_than_bai_nd30(lines)
+        except TuChoi:
+            return ()  # Giữ lỗi phân tích phần khai do bộ đọc đã báo.
+        for number, text in enumerate(lines[start:], start + 1):
+            text = text.lstrip()
+            source.append((number, text, False))
+            if marker := ND_LIST_MARKER.match(text):
+                source.append((number, text[marker.end():], False))
+        blocks = ()
     for block, text in zip(blocks, CHECKED.chu_than_bai(blocks, "nd30")):
         start, end = block["dong_dau"], block["dong_cuoi"]
-        is_item = block.get("ky_hieu") is not None
-        if is_item:
-            list_lines.update(range(start, end + 1))
+        marker = block.get("ky_hieu")
+        raw_lines = lines[start - 1:end]
+        if marker is not None:
+            raw_lines[0] = raw_lines[0].partition(marker)[2]
             text = text.partition(" ")[2]
         elif start < end:
-            text_lines = [line.replace("*", "").strip() for line in lines[start - 1:end]]
+            text_lines = [line.replace("*", "").strip() for line in raw_lines]
             for number, (before, after) in enumerate(zip(text_lines, text_lines[1:]), start):
                 if after[:1].islower():
                     sentence_lines.add(number)
                 if not before.endswith((".", "!", "?", "…")):
                     sentence_lines.add(number + 1)
-        printed.append((start, text, is_item))
-    start = CHECKED.dau_than_bai_nd30(lines)
-    source = []
-    for number, line in enumerate(lines[start:], start + 1):
-        text = line.lstrip()
-        marker = ND_LIST_MARKER.match(text)
-        source.append((number, text[marker.end():] if marker else text, bool(marker) or number in list_lines))
+        source.extend((number, line, marker is not None) for number, line in enumerate(raw_lines, start))
+        printed.append((start, text, marker is not None))
     source_match, notices = _first_duplicate(source, exact, number_and_date, sentence_lines=sentence_lines)
     printed_match, _ = _first_duplicate(printed, exact, number_and_date, whole_block=True, lists=lists)
     matches = (source_match, printed_match)

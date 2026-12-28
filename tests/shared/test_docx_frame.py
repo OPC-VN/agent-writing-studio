@@ -85,36 +85,72 @@ class TestLayoutData(unittest.TestCase):
         # Ô lựa chọn, tiền tố ký, số và ngày có quy cách khép kín. Trong bản giao, «Như trên»
         # phải đứng nguyên ở đầu nơi nhận. Dấu đầu mục và ;/. ở biên được kiểm riêng ở ca dấu câu.
         constrained = {"document_type", "applies", "number", "date", "authority"}
-        for kind in ("cong-van", "to-trinh", "quyet-dinh", "bien-ban"):
-            data = dict(sample(kind), signer_roles=[dict(authority="KT.", principal="Trưởng ban")])
+        output_fields = {"symbol": "number", "place": "date", "addressees": "addressee",
+                         "recipients": "recipient", "principal": "signer_roles"}
+
+        def cells(layout):
+            return [list(cell) for table in (layout.header, layout.footer) for row in table for cell in row]
+
+        kinds = ("cong-van", "to-trinh", "quyet-dinh", "bien-ban")
+        for kind, acting in [*((kind, False) for kind in kinds), ("cong-van", True)]:
+            roles = [dict(authority="Q.", principal="Trưởng ban")] if acting else [
+                dict(authority="TM.", principal="Hội đồng"), dict(authority="KT.", principal="Trưởng ban"),
+            ]
+            data = dict(sample(kind), signer_roles=roles)
             if kind == "bien-ban":
                 data["signer_title"] = "Chủ toạ"
             if kind == "to-trinh":
                 data.update(to_superior=True, addressees=["Ban Cây Xanh"], recipients=["Như trên", *data["recipients"]])
-            fields = [(key, value, {}) for key, value in data.items() if isinstance(value, str)]
+            if "addressees" in data:
+                data["addressees"].append("Ban Hoa Đồi")
+            baseline = cells(read(data))
+            fields = [(key, value, None) for key, value in data.items() if isinstance(value, str)]
             for key in ("addressees", "recipients"):
-                fields.extend((key, value, {"index": index}) for index, value in enumerate(data.get(key, ())))
-            fields.extend((key, value, {"role": True}) for key, value in data["signer_roles"][0].items())
-            for key, value, nested in fields:
+                fields.extend((key, value, index) for index, value in enumerate(data.get(key, ())))
+            fields.extend((key, value, index) for index, role in enumerate(roles) for key, value in role.items())
+            for key, value, index in fields:
                 for suffix in "*#_†¹":
                     for preview in (False, True):
-                        with self.subTest(kind=kind, field=key, value=value, suffix=suffix, preview=preview):
+                        with self.subTest(kind=kind, acting=acting, field=key, index=index, suffix=suffix, preview=preview):
                             supplied = value + suffix
-                            if "index" in nested:
+                            if key in {"addressees", "recipients"}:
                                 items = data[key].copy()
-                                items[nested["index"]] = supplied
+                                items[index] = supplied
                                 modified = dict(data, **{key: items})
-                            elif nested.get("role"):
-                                modified = dict(data, signer_roles=[dict(data["signer_roles"][0], **{key: supplied})])
+                            elif key in {"authority", "principal"}:
+                                updated_roles = roles.copy()
+                                updated_roles[index] = dict(roles[index], **{key: supplied})
+                                modified = dict(data, signer_roles=updated_roles)
                             else:
                                 modified = dict(data, **{key: supplied})
                             if key in constrained or (key == "recipients" and value == "Như trên" and not preview):
                                 with self.assertRaisesRegex(frame.TuChoi, key):
                                     read(modified, preview=preview)
-                            else:
-                                lines = frame.expected_lines(read(modified, preview=preview))
-                                self.assertTrue(any(supplied in line or supplied.upper() in line for line in lines),
-                                                f"{supplied!r} không có trong khung")
+                                continue
+                            expected = [cell.copy() for cell in baseline]
+                            hidden_title = acting and key == "signer_title"  # Q. in principal thay chức danh riêng.
+                            if not hidden_title:
+                                field = output_fields.get(key, key)
+                                positions = [(cell, offset) for cell, lines in enumerate(expected)
+                                             for offset, line in enumerate(lines) if line.field == field
+                                             and (value in line.text or value.upper() in line.text)]
+                                self.assertEqual(len(positions), 1, positions)
+                                cell, offset = positions[0]
+                                line = expected[cell][offset].text
+                                printed = line.replace(value, supplied, 1) if value in line else line.replace(value.upper(), supplied.upper(), 1)
+                                expected[cell][offset] = frame.FrameLine(field, printed)
+                                if kind == "bien-ban" and key == "signer_title" and suffix != "*":
+                                    # Các dấu còn lại làm chức danh khác khóa của nhãn chủ tọa mặc định.
+                                    expected[cell][offset] = frame.FrameLine(field, "CHỦ TỌA")
+                                    expected[cell].insert(-1, frame.FrameLine(field, printed))
+                                if key == "recipients" and value == "Như trên":
+                                    expected[cell].insert(offset, frame.FrameLine(field, "[CẦN ĐIỀN: Như trên]"))
+                            layout = read(modified, preview=preview)
+                            self.assertEqual(cells(layout), expected)
+                            lines = frame.expected_lines(layout)
+                            self.assertEqual(lines, [line.text for cell in expected for line in cell])
+                            self.assertEqual(sum(line.count(text) for line in lines for text in {supplied, supplied.upper()}),
+                                             0 if hidden_title else 1)
 
     def test_rejects_xml_noncharacters_and_signing_prefixes(self):
         for preview in (False, True):
@@ -418,18 +454,18 @@ class TestDuplicateLines(unittest.TestCase):
                             ("Lịch sinh hoạt", "subject"),
                             ("Giám đốc Trung tâm Suối Mây", "issuing_authority")):
             with self.subTest(line=line), self.assertRaisesRegex(frame.TuChoi, rf"dòng 4.*{field}"):
-                frame.check_body_duplicates(f"\nMột câu.\r\n\r\n{line}\n", data)
-        frame.check_body_duplicates("# QUYẾT ĐỊNH:\n\nGiám đốc đã ký.\n\n05\n\n2026-02-01", data)
+                self.check_body(f"\nMột câu.\r\n\r\n{line}\n", data)
+        self.check_body("# QUYẾT ĐỊNH:\n\nGiám đốc đã ký.\n\n05\n\n2026-02-01", data)
 
     def test_scan_uses_dn5_physical_lines_and_nfc(self):
         data = read(sample())
         start = "---\r\ntitle: Ví dụ\r\n# Kính gửi: Dữ liệu khai\r\n---\r\nMột câu\u2028tiếp câu.\r\n"
-        frame.check_body_duplicates(start, data)
+        self.check_body(start, data)
         for line, field in (("Kính gửi: các sở, ngành", "addressees"), ("Mai Thanh Trúc", "signer_name")):
             with self.subTest(line=line), self.assertRaisesRegex(frame.TuChoi, rf"dòng 6.*{field}"):
-                frame.check_body_duplicates(start + normalize("NFD", line), data)
-        with self.assertRaisesRegex(frame.TuChoi, "phần khai đầu tệp sai tại dòng 2"):
-            frame.check_body_duplicates("---\nTiêu đề: Mẫu\n---\n", data)
+                self.check_body(start + normalize("NFD", line), data)
+        with self.assertRaisesRegex(export_docx.TuChoi, "phần khai đầu tệp sai tại dòng 2"):
+            self.check_body("---\nTiêu đề: Mẫu\n---\n", data)
 
     def test_scan_whole_lists_only(self):
         data = read(dict(sample(), addressees=["Phòng Kế hoạch", "Phòng Kỹ thuật", "Phòng Điều phối"],
