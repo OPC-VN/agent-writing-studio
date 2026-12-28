@@ -91,19 +91,67 @@ class TestLayoutData(unittest.TestCase):
         def cells(layout):
             return [list(cell) for table in (layout.header, layout.footer) for row in table for cell in row]
 
-        kinds = ("cong-van", "to-trinh", "quyet-dinh", "bien-ban")
-        for kind, acting in [*((kind, False) for kind in kinds), ("cong-van", True)]:
+        def assert_layout(layout, expected):
+            self.assertEqual(cells(layout), expected)
+            lines = frame.expected_lines(layout)
+            self.assertEqual(lines, [line.text for cell in expected for line in cell])
+            return lines
+
+        addresses = (("addressees", "Kính gửi:"), ("addressee", "- Ban Cây Xanh;"), ("addressee", "- Ban Hoa Đồi."))
+        header_tail = {
+            "cong-van": ((("subject", "V/v Lịch sinh hoạt"),), (), addresses),
+            "to-trinh": ((("document_type", "TỜ TRÌNH"), ("subject", "Lịch sinh hoạt")), addresses),
+            "quyet-dinh": ((("document_type", "QUYẾT ĐỊNH"), ("subject", "Lịch sinh hoạt")),
+                           (("issuing_authority", "GIÁM ĐỐC TRUNG TÂM SUỐI MÂY"),)),
+            "bien-ban": ((("document_type", "BIÊN BẢN"), ("subject", "Lịch sinh hoạt")),),
+        }
+        number_lines = {
+            "cong-van": ("Số: 05/SM-VT", "Số: 115/SM-VT"),
+            "to-trinh": ("Số: 05/TTr-SM", "Số: 115/TTr-SM"),
+            "quyet-dinh": ("Số: 05/QĐ-SM", "Số: 115/QĐ-SM"),
+            "bien-ban": ("Số: 05/BB-SM", "Số: 115/BB-SM"),
+        }
+        for kind, acting in [*((kind, False) for kind in header_tail), ("cong-van", True)]:
             roles = [dict(authority="Q.", principal="Trưởng ban")] if acting else [
                 dict(authority="TM.", principal="Hội đồng"), dict(authority="KT.", principal="Trưởng ban"),
             ]
             data = dict(sample(kind), signer_roles=roles)
+            signature = (("signer_roles", "TM. HỘI ĐỒNG"), ("signer_roles", "KT. TRƯỞNG BAN"))
+            name = ("signer_name", "Mai Thanh Trúc")
+            recipients = ("recipients", "Nơi nhận:")
             if kind == "bien-ban":
                 data["signer_title"] = "Chủ toạ"
+                data["recipients"].insert(0, "Ban Cây Xanh")
+                footer = ((("recorder_title", "THƯ KÝ"), ("recorder_name", "Lâm Minh Vân")),
+                          (("signer_title", "CHỦ TOẠ"), *signature, name),
+                          (recipients, ("recipient", "- Ban Cây Xanh;"), ("recipient", "- Lưu: VT, Hồ sơ, HC (02).")))
+            else:
+                first_recipient = "- Như Điều 3;" if kind == "quyet-dinh" else "- Như trên;"
+                signer = (("signer_roles", "Q. TRƯỞNG BAN"), name) if acting else (
+                    *signature, ("signer_title", "GIÁM ĐỐC"), name,
+                )
+                footer = ((recipients, ("recipient", first_recipient), ("recipient", "- Lưu: VT, HC (02).")), signer)
             if kind == "to-trinh":
                 data.update(to_superior=True, addressees=["Ban Cây Xanh"], recipients=["Như trên", *data["recipients"]])
             if "addressees" in data:
                 data["addressees"].append("Ban Hoa Đồi")
-            baseline = cells(read(data))
+            baseline = [[frame.FrameLine(*line) for line in cell] for cell in (
+                (("parent_org", "HỘI ĐỒI SIM"), ("org", "TRUNG TÂM SUỐI MÂY")),
+                (("national_header", "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM"), ("motto", "Độc lập - Tự do - Hạnh phúc")),
+                (("number", number_lines[kind][0]),),
+                () if kind == "bien-ban" else (("date", "Hà Nội, ngày 01 tháng 02 năm 2026"),),
+                *header_tail[kind], *footer,
+            )]
+            alternate = baseline.copy()
+            alternate[2] = [frame.FrameLine("number", number_lines[kind][1])]
+            alternate_data = dict(data, number="115")
+            if kind != "bien-ban":
+                alternate[3] = [frame.FrameLine("date", "Hà Nội, ngày 04 tháng 3 năm 2026")]
+                alternate_data["date"] = "2026-03-04"
+            for values, expected in ((data, baseline), (alternate_data, alternate)):
+                for preview in (False, True):
+                    with self.subTest(kind=kind, acting=acting, number=values["number"], preview=preview):
+                        assert_layout(read(values, preview=preview), expected)
             fields = [(key, value, None) for key, value in data.items() if isinstance(value, str)]
             for key in ("addressees", "recipients"):
                 fields.extend((key, value, index) for index, value in enumerate(data.get(key, ())))
@@ -145,10 +193,7 @@ class TestLayoutData(unittest.TestCase):
                                     expected[cell].insert(-1, frame.FrameLine(field, printed))
                                 if key == "recipients" and value == "Như trên":
                                     expected[cell].insert(offset, frame.FrameLine(field, "[CẦN ĐIỀN: Như trên]"))
-                            layout = read(modified, preview=preview)
-                            self.assertEqual(cells(layout), expected)
-                            lines = frame.expected_lines(layout)
-                            self.assertEqual(lines, [line.text for cell in expected for line in cell])
+                            lines = assert_layout(read(modified, preview=preview), expected)
                             self.assertEqual(sum(line.count(text) for line in lines for text in {supplied, supplied.upper()}),
                                              0 if hidden_title else 1)
 

@@ -421,14 +421,6 @@ def _chia_khoi_nd30(van_ban):
     dong_list = van_ban.replace("\r\n", "\n").split("\n")
     danh_sach = {"danh_so", "diem", "gach_dau_dong"}
     i = CHECKED.dau_than_bai_nd30(dong_list)
-    for so in range(i, len(dong_list)):
-        if ND_SAO_TRUOC_TIEU_DE.match(dong_list[so].lstrip()):
-            raise TuChoi(f"dấu sao trước tiêu đề tại dòng {so + 1}. "
-                         "Hãy bỏ dấu sao trước # hoặc viết # **Tên mục**")
-    for so, dong in enumerate(dong_list[i:], i + 1):
-        sach = dong.lstrip()
-        heading = ND_HEADING.match(sach)
-        _tu_choi_sao_the_thuc_nd30(_dau_dieu_nd30(heading[2] if heading else sach), so)
     khoi = []
     while i < len(dong_list):
         dong = dong_list[i]
@@ -449,6 +441,10 @@ def _chia_khoi_nd30(van_ban):
                 break
             cac_dong.append(tiep)
             i += 1
+        for so in range(dau, i):
+            if ND_SAO_TRUOC_TIEU_DE.match(dong_list[so].lstrip()):
+                raise TuChoi(f"dấu sao trước tiêu đề tại dòng {so + 1}. "
+                             "Hãy bỏ dấu sao trước # hoặc viết # **Tên mục**")
         khoi.append(_khoi_noi_dung_nd30(loai, muc, dau + 1, i, cac_dong, ky_hieu))
     _danh_dau_quyet_dinh_nd30(khoi, dong_list)
     return khoi

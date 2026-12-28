@@ -93,6 +93,7 @@ MAU_ND30 = (
     ("A\nĐiều **2.** Hiệu lực", [("A", "", ""), ("Điều 2. Hiệu lực", "Điều 2.", "")]),
     ("A\n**Điều** 2. Hiệu lực", [("A", "", ""), ("Điều 2. Hiệu lực", "Điều 2.", "")]),
     ("A\nĐiều 2 . A", [("A Điều 2 . A", "", "")]),
+    ("A\n* Điều 1. A\n* QUYẾT ĐỊNH:", [("A", "", ""), ("- Điều 1. A", "", ""), ("- QUYẾT ĐỊNH:", "", "")]),
     ("Điều 1. Mức 2 * 3\n*1.* Giữ ký hiệu", [("Điều 1. Mức 2 * 3", "Điều 1.", ""), ("*1.* Giữ ký hiệu", "", "")]),
 )
 MAU_SAO_TRUOC_TIEU_DE = (
@@ -109,7 +110,6 @@ MAU_ND30_TU_CHOI = (
     ("A\n*Điều 2.* Hiệu lực", 2),
     ("A\n** Điều 2. Hiệu lực", 2),
     ("A\n\n** QUYẾT ĐỊNH: **", 3),
-    ("A\n* Điều 1. A\n* QUYẾT ĐỊNH:", 2),
     ("Căn cứ văn bản.\nQUYẾT ĐỊNH:\nLời thường.", 2),
     ("Căn cứ văn bản.\n**QUYẾT ĐỊNH**:\nLời thường.", 2),
     *MAU_SAO_TRUOC_TIEU_DE,
@@ -1210,6 +1210,31 @@ class FrameWordTests(unittest.TestCase):
                     doc = _docx.Document(io.BytesIO(word))
                     printed_marker = "-" if marker == "*" else marker
                     self.assertEqual(chu_va_nhan_word(doc)[0], (f"{printed_marker} QUYẾT ĐỊNH: áp dụng từ hôm nay.", "", ""))
+
+    def test_article_stars_use_list_structure_before_checking_text(self):
+        for bai, printed, bold in (("* Điều 1. Phạm vi áp dụng", "- Điều 1. Phạm vi áp dụng", ""),
+                                   ("* **Điều 1.** Phạm vi", "- Điều 1. Phạm vi", "Điều 1."),
+                                   ("- Điều 1. Phạm vi", "- Điều 1. Phạm vi", "")):
+            for tail in ("", "\n  áp dụng từ hôm nay."):
+                for framed in (False, True):
+                    with self.subTest(bai=bai, tail=tail, framed=framed):
+                        code, message, word = self.export_nd30_with_optional_frame(bai + tail, framed)
+                        self.assertEqual(code, 0, message)
+                        doc = _docx.Document(io.BytesIO(word))
+                        self.assertEqual(chu_va_nhan_word(doc)[0], (printed + tail.replace("\n  ", " "), bold, ""))
+        for bai in ("*Điều 1.* A", "** Điều 1. ** A", "** QUYẾT ĐỊNH: **",
+                    "# *Điều 1.* A", "## ** Điều 1. ** A", "## ** QUYẾT ĐỊNH: **", "*# Mục*", "**# Mục**"):
+            for framed in (False, True):
+                with self.subTest(bai=bai, framed=framed):
+                    code, message, _ = self.export_nd30_with_optional_frame("Nội dung.\n\n" + bai, framed)
+                    self.assertEqual(code, 2, message)
+                    self.assertIn("dòng 3", message)
+
+    def export_nd30_with_optional_frame(self, bai, framed):
+        if framed:
+            result = self.export(bai, sample())
+            return result.code, result.message, result.word
+        return LayoutTests().xem_truoc(bai, "nd30")[:3]
 
     def test_empty_comparison_keys_do_not_match_blank_lines_or_shorten_lists(self):
         data = dict(sample(), subject="*", addressees=["*", "Ban A", "Ban B"])
