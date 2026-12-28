@@ -1101,7 +1101,7 @@ class FramedDeliveryTests(FramedCase):
         self.assertEqual(internal.read_bytes(), sidecar.read_bytes())
         self.assertEqual(b"# Project\n", project.read_bytes())
         for path in (self.target, internal, sidecar, project):
-            self.assertIn(str(path), self.message)
+            self.assertIn(str(path.resolve()), self.message)
         self.assertIn("Chỉ thiếu dòng DELIVERY", self.message)
         day = datetime.date.today().isoformat()
         self.assertIn(word.dong_delivery(self.target.name, key, day, None), self.message)
