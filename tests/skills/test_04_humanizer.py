@@ -1223,6 +1223,15 @@ class BanSentencePinTests(unittest.TestCase):
             "Hai số đổi chỗ trong cùng một nhát, hoặc đổi chỗ mà không ghi sổ, vẫn lọt vì tập số và số lần không đổi.",
         ))
 
+    def test_process_guide_keeps_the_four_number_comparison_examples(self):
+        self.assert_all(reference_text("01-two-pass-process.md"), (
+            "Mất dấu `%` có khoảng trắng đứng trước (`15 %` → `15`) vẫn lọt.",
+            "Ba kiểu đổi có thể báo nhầm",
+            "`15 %` → `15%`",
+            "`15/10/2026` → `15-10-2026`",
+            "`2.500,75` → `2 500,75`",
+        ))
+
 
 class ScenarioTests(unittest.TestCase):
     def test_formal_human_scenario_protects_the_report_skeleton(self):

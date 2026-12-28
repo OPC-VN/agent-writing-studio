@@ -31,10 +31,18 @@ ghi `""` ở ô đó. Đây là mẫu công văn với dữ liệu giả:
 ```
 
 Chạy `export_docx.py` với `--layout nd30 --layout-data <tệp.json>` để xuất bản xem trước, chưa dùng
-`--review`. Đặt tên bản xem trước khác tên bản giao vì lệnh giao không ghi đè. Nếu dòng trong
-thân bài trùng chắc chắn với khung, lệnh dừng và chỉ số dòng. Nếu dòng giống khung nằm trong một
-câu của thân bài, lệnh chỉ nhắc và vẫn xuất. Người đọc phải xem lại dòng được nhắc. Sửa lỗi khung
-trước khi mời người đọc.
+`--review`. Đặt tên bản xem trước khác tên bản giao vì lệnh giao không ghi đè.
+
+Nếu lệnh xác định dòng trùng với khung, lệnh dừng và chỉ số dòng. Với dòng giống ô khung như chức
+vụ người ký, lệnh chỉ nhắc và vẫn xuất khi nhận ra dòng đó thuộc cùng một câu. Trong một đoạn văn
+thường, lệnh nhận ra điều đó nếu dòng sau bắt đầu bằng chữ thường hoặc nếu dòng trước chưa kết thúc
+bằng `.`, `!`, `?` hay `…`. Người đọc phải xem lại dòng được nhắc.
+
+Ví dụ, viết `Giám đốc` trên một dòng và `chịu trách nhiệm tổ chức buổi sinh hoạt.` ở dòng kế tiếp.
+Lệnh chỉ nhắc vì dòng sau bắt đầu bằng chữ thường. Nếu dòng sau là `Trung tâm Đồi Sim chịu trách nhiệm
+tổ chức buổi sinh hoạt.`, lệnh dừng dù hai dòng cùng câu vì dòng sau bắt đầu bằng tên riêng viết hoa.
+Để xuất, viết liền thành `Giám đốc Trung tâm Đồi Sim chịu trách nhiệm tổ chức buổi sinh hoạt.`
+Sửa lỗi khung trước khi mời người đọc.
 
 Đưa cả bản cuối và tệp khung cho người đọc. Khi khóa, ghi cùng một `layout_data_sha256` vào
 `reading.json` và `review-manifest.json`. Tính mã SHA-256 trên byte gốc của tệp khung. Đổi khung

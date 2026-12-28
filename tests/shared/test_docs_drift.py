@@ -171,6 +171,34 @@ class FramedWorkflowDocsTests(unittest.TestCase):
     def test_forensic_audit_recommends_a_session_separate_from_writing(self):
         self.assertIn("Nên giám định ở phiên khác phiên viết bài.", read("commands/05-audit.md"))
 
+    def test_frame_preview_explains_which_duplicate_lines_stop_export(self):
+        text = " ".join(read(self.reading).split())
+        self.assertIn("Nếu lệnh xác định dòng trùng với khung, lệnh dừng và chỉ số dòng.", text)
+
+    def test_frame_preview_explains_when_a_duplicate_line_only_warns(self):
+        text = " ".join(read(self.reading).split())
+        for clause in (
+            "chỉ nhắc và vẫn xuất khi nhận ra dòng đó thuộc cùng một câu",
+            "dòng sau bắt đầu bằng chữ thường hoặc nếu dòng trước chưa kết thúc bằng `.`, `!`, `?` hay `…`",
+            "`Giám đốc` trên một dòng và `chịu trách nhiệm tổ chức buổi sinh hoạt.` ở dòng kế tiếp",
+            "Lệnh chỉ nhắc vì dòng sau bắt đầu bằng chữ thường.",
+            "Người đọc phải xem lại dòng được nhắc.",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, text)
+
+    def test_frame_preview_explains_uppercase_continuation_and_how_to_fix_it(self):
+        text = " ".join(read(self.reading).split())
+        self.assertIn("Nếu dòng sau là `Trung tâm Đồi Sim chịu trách nhiệm tổ chức buổi sinh hoạt.`, "
+                      "lệnh dừng dù hai dòng cùng câu vì dòng sau bắt đầu bằng tên riêng viết hoa.", text)
+        self.assertIn("Để xuất, viết liền thành `Giám đốc Trung tâm Đồi Sim chịu trách nhiệm tổ chức buổi sinh hoạt.`", text)
+
+    def test_frame_preview_uses_a_different_name_from_delivery(self):
+        self.assertIn("Đặt tên bản xem trước khác tên bản giao vì lệnh giao không ghi đè.", read(self.reading))
+
+    def test_frame_document_numbers_below_ten_need_a_leading_zero(self):
+        self.assertIn('Số dưới 10 có số 0 đứng trước, như `"05"`.', read(self.reading))
+
 
 class LanguagePairTests(unittest.TestCase):
     def test_guides_state_retained_bom_and_exclude_author_only_frames(self):
@@ -178,6 +206,20 @@ class LanguagePairTests(unittest.TestCase):
         self.assertIn("`author-only` không giao kèm khung", read("GUIDE.vi.md"))
         self.assertIn("preserving any BOM", read("GUIDE.md"))
         self.assertIn("`author-only` delivery cannot include a frame", read("GUIDE.md"))
+
+    def test_guides_state_both_preview_provenance_exceptions(self):
+        for guide, sentence in (
+            ("GUIDE.vi.md", "Lệnh xem trước từ chối hồ sơ có trường `layout`."),
+            ("GUIDE.vi.md", "Bản xem trước có khung cũng từ chối hồ sơ có trường `document`."),
+            ("GUIDE.md", "Preview export rejects provenance with a `layout` field."),
+            ("GUIDE.md", "A framed preview also rejects provenance with a `document` field."),
+        ):
+            with self.subTest(guide=guide, sentence=sentence):
+                self.assertIn(sentence, read(guide))
+
+    def test_vietnamese_guide_example_uses_standalone_export_directory(self):
+        text = read("GUIDE.vi.md")
+        self.assertRegex(text, r"(?m)^python shared/scripts/export_docx\.py [^\n]+ --out workspaces/out/bai\.docx ")
 
     def test_pairs_link_to_each_other(self):
         for first, second in (READMES, GUIDES):

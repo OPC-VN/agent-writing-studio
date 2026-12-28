@@ -28,10 +28,11 @@ Xem [bước soạn khung trước khi khóa phiếu đọc](skills/05-forensics
 | `pilot` | Khi đánh giá thí điểm, khai `arms` là các nhóm với giá trị từng yếu tố và `factors` là các yếu tố cần so sánh. Trong `results`, khai independent, cost, updates, evidence và incident (critical, open, clear). `recommendation` là stop nếu nghiêm trọng, advance nếu mọi điều kiện đạt, hold trong phần còn lại. |
 | `policy`, `disclosure` | Chưa rõ dùng unknown và giao đủ. Permitted cho phép chỉ giao Word theo yêu cầu. Required cần lời công bố thành một đoạn riêng trong bài. Nếu nơi nhận cần cả hồ sơ, luôn chọn full. |
 
-Từ thư mục plugin, chạy lệnh dưới với đường dẫn thực của ca và thư mục giao riêng.
+Ví dụ dưới đây chạy từ thư mục plugin khi không dùng trạm. Thay đường dẫn `case/` bằng đường dẫn thực của ca.
+Đích xuất trong ví dụ là `workspaces/out/` của plugin.
 
 ```bash
-python shared/scripts/export_docx.py case/final.md --review case/review-manifest.json --provenance case/polished.provenance.json --out out/bai.docx --delivery full
+python shared/scripts/export_docx.py case/final.md --review case/review-manifest.json --provenance case/polished.provenance.json --out workspaces/out/bai.docx --delivery full
 ```
 
 Chế độ full lưu biên nhận theo mã tệp tại `case/deliveries/` và giao kèm một bản. Chỉ khi có yêu cầu phù hợp mới dùng `document-only` hoặc `author-original --original case/original.md` để giao riêng Word và giữ biên nhận trong ca. Chế độ tác giả tự viết giữ cả ký hiệu Markdown theo dòng. Các chế độ còn lại hiển thị bảng và chú thích dưới dạng văn bản. Xem lại bố cục trước khi phát hành. Không thay hồ sơ hay xóa công bố theo tùy chọn đóng gói. Dùng tên mới mỗi lần giao.

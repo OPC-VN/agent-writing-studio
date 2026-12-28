@@ -790,20 +790,26 @@ class FramedDeliveryTests(FramedCase):
         frame = self.home / "layout-data.json"
         frame.write_text(sample_json, encoding="utf-8")
         title = data["signer_title"]
-        for body, status, feedback in (
+        continuation = f"{data['org']} chịu trách nhiệm tổ chức buổi sinh hoạt."
+        cases = (
             ("Mời cử đại diện dự buổi sinh hoạt.", 0, "Đã xuất:"),
             (f"{title}\nchịu trách nhiệm tổ chức buổi sinh hoạt.", 0, "Nhắc: dòng 1"),
             (f"{title}\n\nMời cử đại diện dự buổi sinh hoạt.", 2, "dòng 1 trùng ô"),
-        ):
+            (f"{title}\n{continuation}", 2, "dòng 1 trùng ô"),
+            (f"{title} {continuation}", 0, "Đã xuất:"),
+        )
+        for index, (body, status, feedback) in enumerate(cases, start=1):
             with self.subTest(body=body):
                 self.src.write_text(body, encoding="utf-8")
-                preview = self.home / f"preview-{len(body)}.docx"
+                preview = self.home / f"preview-{index}.docx"
                 message = io.StringIO()
                 with contextlib.redirect_stdout(message), contextlib.redirect_stderr(message):
                     result = word.main([str(self.src), "--out", str(preview), "--layout", "nd30",
                                         "--layout-data", str(frame)])
                 self.assertEqual(result, status, message.getvalue())
                 self.assertIn(feedback, message.getvalue())
+                if feedback == "Đã xuất:":
+                    self.assertNotIn("Nhắc: dòng 1", message.getvalue())
                 self.assertEqual(preview.is_file(), status == 0)
 
     def test_four_framed_deliveries_match_receipts_and_keep_one_empty_tail(self):
