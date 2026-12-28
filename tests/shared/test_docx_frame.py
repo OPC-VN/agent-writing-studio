@@ -67,8 +67,54 @@ class TestLayoutData(unittest.TestCase):
         for value in ("Chủ tọa ", "CHỦ TOẠ", spaced("Chủ toạ")):
             with self.subTest(value=value):
                 lines = frame.expected_lines(read(dict(sample("bien-ban"), signer_title=value)))
-                self.assertEqual(lines.count("CHỦ TỌA"), 1)
-                self.assertNotIn("CHỦ TOẠ", lines)
+                self.assertEqual([line for line in lines if line in {"CHỦ TỌA", "CHỦ TOẠ"}],
+                                 [" ".join(normalize("NFC", value).upper().split())])
+
+    def test_chair_uses_declared_title_without_changing_role_lines(self):
+        roles = [dict(authority="TM.", principal="Hội đồng"), dict(authority="KT.", principal="Trưởng ban")]
+        data = dict(sample("bien-ban"), signer_roles=roles)
+        for title, expected in ((None, ["CHỦ TỌA"]), ("Giám đốc", ["CHỦ TỌA", "GIÁM ĐỐC"]),
+                                ("#> Chủ toạ*", ["#> CHỦ TOẠ*"]), ("Chủ tọa*", ["CHỦ TỌA*"])):
+            with self.subTest(title=title):
+                values = data if title is None else dict(data, signer_title=title)
+                chair = [line.text for line in read(values).footer[0][1]]
+                self.assertEqual(chair, [expected[0], "TM. HỘI ĐỒNG", "KT. TRƯỞNG BAN",
+                                         *expected[1:], "Mai Thanh Trúc"])
+
+    def test_each_text_field_preserves_added_characters_or_reports_its_validation(self):
+        # Ô lựa chọn, tiền tố ký, số và ngày có quy cách khép kín. Trong bản giao, «Như trên»
+        # phải đứng nguyên ở đầu nơi nhận. Dấu đầu mục và ;/. ở biên được kiểm riêng ở ca dấu câu.
+        constrained = {"document_type", "applies", "number", "date", "authority"}
+        for kind in ("cong-van", "to-trinh", "quyet-dinh", "bien-ban"):
+            data = dict(sample(kind), signer_roles=[dict(authority="KT.", principal="Trưởng ban")])
+            if kind == "bien-ban":
+                data["signer_title"] = "Chủ toạ"
+            if kind == "to-trinh":
+                data.update(to_superior=True, addressees=["Ban Cây Xanh"], recipients=["Như trên", *data["recipients"]])
+            fields = [(key, value, {}) for key, value in data.items() if isinstance(value, str)]
+            for key in ("addressees", "recipients"):
+                fields.extend((key, value, {"index": index}) for index, value in enumerate(data.get(key, ())))
+            fields.extend((key, value, {"role": True}) for key, value in data["signer_roles"][0].items())
+            for key, value, nested in fields:
+                for suffix in "*#_†¹":
+                    for preview in (False, True):
+                        with self.subTest(kind=kind, field=key, value=value, suffix=suffix, preview=preview):
+                            supplied = value + suffix
+                            if "index" in nested:
+                                items = data[key].copy()
+                                items[nested["index"]] = supplied
+                                modified = dict(data, **{key: items})
+                            elif nested.get("role"):
+                                modified = dict(data, signer_roles=[dict(data["signer_roles"][0], **{key: supplied})])
+                            else:
+                                modified = dict(data, **{key: supplied})
+                            if key in constrained or (key == "recipients" and value == "Như trên" and not preview):
+                                with self.assertRaisesRegex(frame.TuChoi, key):
+                                    read(modified, preview=preview)
+                            else:
+                                lines = frame.expected_lines(read(modified, preview=preview))
+                                self.assertTrue(any(supplied in line or supplied.upper() in line for line in lines),
+                                                f"{supplied!r} không có trong khung")
 
     def test_rejects_xml_noncharacters_and_signing_prefixes(self):
         for preview in (False, True):
@@ -118,11 +164,10 @@ class TestLayoutData(unittest.TestCase):
         lines = "\n".join(frame.expected_lines(read(data, preview=True))).casefold()
         kind = data.get("document_type")
         for field, value in data.items():
-            # Hai ô chỉ điều khiển cách dựng. Chức danh Q. do principal in, chủ tọa có nhãn cố định.
+            # Hai ô chỉ điều khiển cách dựng. Chức danh Q. do principal in.
             if field in {"applies", "to_superior"} or value is None:
                 continue
-            if field == "signer_title" and (kind == "bien-ban" and value == "Chủ toạ"
-                                            or any(role["authority"] == "Q." for role in data.get("signer_roles", []))):
+            if field == "signer_title" and any(role["authority"] == "Q." for role in data.get("signer_roles", [])):
                 continue
             if field == "document_type":
                 value = {"cong-van": "V/v", "to-trinh": "Tờ trình", "quyet-dinh": "Quyết định", "bien-ban": "Biên bản"}[value]
@@ -317,6 +362,17 @@ class TestDuplicateLines(unittest.TestCase):
     def check_body(self, text, data):
         blocks = export_docx.phan_tich_markdown(text, layout="nd30")
         frame.check_body_duplicates(text, data, blocks=blocks)
+
+    def test_number_and_date_recognize_dashes_and_skip_unfilled_frame_lines(self):
+        data = read(sample())
+        for dash in "-‐‑‒–—−":
+            for text, field in ((f"Bà Rịa {dash} Vũng Tàu, ngày 01 tháng 02 năm 2026", "date"),
+                                (f"Số: 05/SM{dash}VT", "number"), (f"- Số 05/SM{dash}VT", "number")):
+                with self.subTest(text=text), self.assertRaisesRegex(frame.TuChoi, rf"dòng 1.*{field}"):
+                    self.check_body(text, data)
+        partial = {key: value for key, value in sample().items() if key not in {"place", "symbol"}}
+        self.check_body("Số: 05/[CẦN ĐIỀN: ký hiệu]\n\n[CẦN ĐIỀN: địa danh], ngày 01 tháng 02 năm 2026",
+                        read(partial, preview=True))
 
     def test_each_kind_has_true_and_false_examples(self):
         cases = {

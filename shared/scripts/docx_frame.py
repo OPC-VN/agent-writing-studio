@@ -286,7 +286,7 @@ def _header(data, missing):
     return tuple(rows)
 
 
-def _signature(data, missing):
+def _signature(data, missing, *, chair_title=None):
     roles = data.get("signer_roles", [])
     lines = [FrameLine("signer_roles", f"{role['authority']} {role['principal'].upper()}") for role in roles]
     if "signer_roles" in missing:
@@ -294,9 +294,8 @@ def _signature(data, missing):
     title = data.get("signer_title", "")
     if "signer_title" in missing:
         lines.append(_field_line(data, "signer_title"))
-    elif title and not any(role["authority"] == "Q." for role in roles):
-        if data.get("document_type") != "bien-ban" or _comparison_key(title) != _comparison_key("CHỦ TỌA"):
-            lines.append(_field_line(data, "signer_title", uppercase=True))
+    elif title and title != chair_title and not any(role["authority"] == "Q." for role in roles):
+        lines.append(_field_line(data, "signer_title", uppercase=True))
     lines.append(_field_line(data, "signer_name"))
     return tuple(lines)
 
@@ -310,12 +309,15 @@ def _footer(data, missing, marked):
     recipients.extend(_bullet_lines("recipient", data.get("recipients", [])))
     if "Lưu: VT" in marked:
         recipients.append(FrameLine("recipient", _placeholder("Lưu: VT")))
-    signature = _signature(data, missing)
     if data.get("document_type") == "bien-ban":
         recorder = (FrameLine("recorder_title", "THƯ KÝ"), _field_line(data, "recorder_name"))
-        chair = (FrameLine("signer_title", "CHỦ TỌA"), *signature)
+        label = "CHỦ TỌA"
+        title = data.get("signer_title", "")
+        chair_title = title if _comparison_key(title) == _comparison_key(label) else None
+        chair = (FrameLine("signer_title", (chair_title or label).upper()),
+                 *_signature(data, missing, chair_title=chair_title))
         return ((recorder, chair), (tuple(recipients),))
-    return ((tuple(recipients), signature),)
+    return ((tuple(recipients), _signature(data, missing)),)
 
 
 def load_layout_data(raw: bytes, *, preview: bool = False) -> FrameData:
@@ -374,8 +376,10 @@ def expected_lines(data: FrameData) -> list[str]:
 
 
 _BLANK_SLOT = r"[.…_]+"
+_DASHES = "-‐‑‒–—−"
+_SYMBOL_SEGMENT = rf"[\w.{re.escape(_DASHES)}]+"
 _NUMBER_LINE = re.compile(
-    rf"Số(?:\s*:?\s*(?:(?:[0-9]+|{_BLANK_SLOT})\s*)?/\s*[\w.-]+(?:/[\w.-]+)*|\s*:\s*[0-9]+)",
+    rf"Số(?:\s*:?\s*(?:(?:[0-9]+|{_BLANK_SLOT})\s*)?/\s*{_SYMBOL_SEGMENT}(?:/{_SYMBOL_SEGMENT})*|\s*:\s*[0-9]+)",
     re.IGNORECASE,
 )
 _DATE_LINE = re.compile(
@@ -404,15 +408,19 @@ def _comparison_key(text):
     return _OPEN_TONE.sub(lambda match: _OLD_TONE[match[0][-1]], _visible_text(text).casefold())
 
 
+def _number_or_date_key(key):
+    return re.sub(r"^số\s*:\s*", "số ", key)
+
+
 _NATIONAL_HEADER_KEY = _comparison_key(_NATIONAL_HEADER)
 
 
 def frame_line_kind(text: str, *, weak_label: bool = True) -> str | None:
     """Tên ô mà dòng này trông giống. `weak_label` nhận cả nhãn thiếu dấu hai chấm."""
     key = _comparison_key(text)
-    if _NUMBER_LINE.fullmatch(key):
+    if _NUMBER_LINE.fullmatch(key) and (":" in key or key.rsplit("/", 1)[-1].lstrip()[:1].isalpha()):
         return "number"
-    if re.match(r"lưu\s*:\s*vt\b", key):
+    if re.match(r"lưu\s*:\s*vt", key):
         return "recipients"
     if label := _LABEL_LINE.match(key):
         tail = key[label.end():].lstrip()
@@ -430,7 +438,7 @@ def frame_line_kind(text: str, *, weak_label: bool = True) -> str | None:
         return "subject"
     if _DATE_LINE.fullmatch(key):
         locality = _LOCALITY_PREFIX.sub("", _visible_text(text).partition(",")[0].strip()).split()
-        if locality and all(word[0].isupper() or word.isdecimal() for word in locality):
+        if locality and all(word[0].isupper() or word.isdecimal() or not word.strip(_DASHES) for word in locality):
             return "date"
     if key == _NATIONAL_HEADER_KEY:
         return "national_header"
@@ -439,14 +447,15 @@ def frame_line_kind(text: str, *, weak_label: bool = True) -> str | None:
     return None
 
 
-def _first_duplicate(rows, exact, *, whole_block=False, lists=()):
+def _first_duplicate(rows, exact, number_and_date, *, whole_block=False, lists=()):
     keys = [_comparison_key(text) for _, text, _ in rows]
     items = tuple(key.rstrip(" ;.") if row[2] else None for row, key in zip(rows, keys)) if lists else ()
     for index, ((number, text, is_item), key) in enumerate(zip(rows, keys)):
         for field, expected in lists:
             if items[index:index + len(expected)] == expected:
                 return number, field
-        if field := frame_line_kind(text, weak_label=whole_block and not is_item) or (not is_item and exact.get(key)):
+        field = number_and_date.get(_number_or_date_key(key)) or frame_line_kind(text, weak_label=whole_block and not is_item)
+        if field or (not is_item and (field := exact.get(key))):
             return number, field
     return None
 
@@ -454,8 +463,11 @@ def _first_duplicate(rows, exact, *, whole_block=False, lists=()):
 def check_body_duplicates(body: str, data: FrameData, *, blocks=()) -> None:
     """So từng dòng nguồn và từng đoạn Word, cùng trỏ về số dòng nguồn."""
     exact = {_comparison_key(text): "document_type" for text in _DOCUMENT_TYPES.values()}
+    number_and_date = {}
     lists = {"addressee": [], "recipient": []}
     for line in _lines(data):
+        if line.field in {"number", "date"} and "[CẦN ĐIỀN" not in line.text:
+            number_and_date[_number_or_date_key(_comparison_key(line.text))] = line.field
         if line.field in lists and line.text.startswith("- "):
             lists[line.field].append(_comparison_key(line.text[2:]).rstrip(" ;."))
         if line.field in _EXACT_FIELDS and "[CẦN ĐIỀN: " not in line.text:
@@ -478,7 +490,8 @@ def check_body_duplicates(body: str, data: FrameData, *, blocks=()) -> None:
         text = line.lstrip()
         marker = ND_LIST_MARKER.match(text)
         source.append((number, text[marker.end():] if marker else text, bool(marker) or number in list_lines))
-    matches = (_first_duplicate(source, exact), _first_duplicate(printed, exact, whole_block=True, lists=lists))
+    matches = (_first_duplicate(source, exact, number_and_date),
+               _first_duplicate(printed, exact, number_and_date, whole_block=True, lists=lists))
     first = min((match for match in matches if match is not None), key=lambda match: match[0], default=None)
     if first is not None:
         number, field = first

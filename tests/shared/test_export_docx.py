@@ -1111,6 +1111,39 @@ class FrameWordTests(unittest.TestCase):
                 result = self.export(bai, data)
                 self.assertEqual(result.code, 0, result.message)
 
+    def test_framed_chair_keeps_literal_marks_and_tone_placement(self):
+        data = dict(sample("bien-ban"), signer_title="#> Chủ toạ*")
+        result = self.export("Nội dung.", data)
+        self.assertEqual(result.code, 0, result.message)
+        doc = _docx.Document(io.BytesIO(result.word))
+        self.assertEqual(doc.tables[1].cell(0, 1).text.splitlines()[0], "#> CHỦ TOẠ*")
+
+    def test_number_date_and_archive_distinguish_frame_from_prose(self):
+        data = dict(sample(), place="Bà Rịa - Vũng Tàu", symbol="SM–VT")
+        unusual = dict(data, number="12", symbol="3A", place="Bà Rịa & Vũng Tàu")
+        for bai, khung, field in (
+            ("Bà Rịa - Vũng Tàu, ngày 01 tháng 02 năm 2026", data, "date"),
+            ("Số: 05/SM–VT", data, "number"), ("- Số 05/SM–VT", data, "number"),
+            ("Số 12/3A", unusual, "number"), ("1. Số\n   12/3A", unusual, "number"),
+            ("Bà Rịa & Vũng Tàu, ngày 01 tháng 02 năm 2026", unusual, "date"),
+            ("- Bà Rịa & Vũng Tàu,\n  ngày 01 tháng 02 năm 2026", unusual, "date"),
+            ("Số 05/SM-VT", data, "number"), ("Số: 12/3", data, "number"),
+            ("Số 12/3A/Tổ-1", data, "number"),
+            ("- Lưu: VT02", data, "recipients"), ("Lưu: VTHC", data, "recipients"),
+        ):
+            with self.subTest(bai=bai):
+                result = self.export(bai, khung)
+                self.assertEqual(result.code, 2, result.message)
+                self.assertRegex(result.message, rf"dòng 1.*{field}")
+        for bai in (
+            "Cuộc họp tại Hà Nội, ngày 01 tháng 02 năm 2026 theo kế hoạch.",
+            "Địa điểm họp:\nSố 12/3\nđường Hoa Mai, phường An Bình.", "- Số 12/3", "Số 12/3A",
+            "Số 12/Tổ-1/3A", "Lưu: Vật tư tại kho.",
+        ):
+            with self.subTest(bai=bai):
+                result = self.export(bai, data)
+                self.assertEqual(result.code, 0, result.message)
+
     def test_incorrect_printed_decision_heading_or_article_is_refused(self):
         for bai, line, hint in (("## ** QUYẾT ĐỊNH: **", 1, "**QUYẾT ĐỊNH:**"),
                                 ("QUYẾT ĐỊNH:\n\n** Điều 1. ** Hiệu lực", 3, "bỏ dấu sao")):
