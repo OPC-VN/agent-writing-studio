@@ -700,6 +700,74 @@ class FramedDeliveryTests(FramedCase):
         self.assertFalse(self.target.parent.exists())
         self.assertFalse((self.home / "deliveries").exists())
 
+    def test_context_frame_preview_reading_forensics_and_delivery(self):
+        # Mô phỏng các phiếu người đọc ghi, rồi chạy công cụ xem trước, giám định và giao thật.
+        from shared.scripts.scoring import score_evidence
+
+        form = sample()
+        slots = dict(Q01="applies", Q02="document_type", Q03="org", Q04="parent_org",
+                     Q05="number", Q06="symbol", Q07="place", Q08="date", Q09="subject",
+                     Q11="signer_roles", Q13="signer_title", Q14="signer_name", Q17="addressees",
+                     Q18="recipients")
+        context_path = self.home / "context.json"
+        dump(context_path, {
+            "schema_version": "1.0", "genre": "administrative", "writing_mode": "ai-drafting",
+            "intent": {"task": "Soạn công văn mời dự sinh hoạt.",
+                       "thesis_one_sentence": "Mời cử đại diện dự buổi sinh hoạt.",
+                       "answers": [{"question": question, "answer": json.dumps(form[slot], ensure_ascii=False),
+                                    "source": "user"} for question, slot in slots.items()]},
+            "audience": {"nguoi_doc_chinh": "Ban Cây Xanh"}, "brain_pointers": [], "constraints": [],
+        })
+        context = json.loads(context_path.read_bytes())
+        answers = context["intent"]["answers"]
+        self.assertTrue(all(answer["source"] in ("user", "document") for answer in answers))
+        frame = {slots[item["question"]]: json.loads(item["answer"]) for item in answers}
+        self.assertEqual(frame, form)
+        self.frame = self.home / "layout-data.json"
+        frame_bytes = (json.dumps(frame, ensure_ascii=False, indent=2).replace("\n", "\r\n") + "\r\n").encode("utf-8")
+        self.frame.write_bytes(frame_bytes)
+
+        original_reading = self.home / "reading.json"
+        original_reading.rename(self.home / "draft-reading.json")
+        body = "Mời cử đại diện dự buổi sinh hoạt vào sáng thứ Hai."
+        self.src.write_bytes(body.encode("utf-8"))
+        preview = self.home / "preview.docx"
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(0, word.main([str(self.src), "--out", str(preview),
+                                           "--layout", "nd30", "--layout-data", str(self.frame)]))
+        self.assertTrue(preview.is_file())
+        self.assertFalse(original_reading.exists())
+
+        meta = json.loads(self.meta.read_bytes())
+        dump(self.meta, dict(meta, genre=context["genre"], structure_id=frame["document_type"]))
+        self.origin.update(genre=context["genre"], draft_meta_sha256=digest(self.meta.read_bytes()))
+        self.update_origin()
+        content_hash, frame_hash = self.review().content_hash(body), digest(frame_bytes)
+        self.plan.update(source_sha256=content_hash, layout_data_sha256=frame_hash)
+        critique = json.loads((self.home / "critique.json").read_bytes())
+        self.update_review("critique", dict(critique, source_sha256=content_hash, genre=context["genre"]))
+        self.update_review("reading", {"source_sha256": content_hash, "layout_data_sha256": frame_hash,
+                                       "summary": "Công văn mời dự sinh hoạt.", "open_issues": [], "blind": True,
+                                       "reader_decision": "Cử đại diện dự buổi sinh hoạt."})
+        locked = original_reading.read_bytes()
+        dump(self.manifest, self.plan)
+
+        forensic_path = self.home / "forensic-reading.json"
+        dump(forensic_path, {"sealed_before_counters": True, "sentences": [{"id": "s0001", "label": "PLAIN"}],
+                             "group_scores": dict(G1=0, G2=0, G3=0, G4=0), "limitations": ["Dữ liệu mẫu."]})
+        rules = json.loads((ROOT / "shared/rules/forensics-scoring-v3.json").read_bytes())
+        score_evidence(json.loads(forensic_path.read_bytes()), genre=context["genre"], rules=rules)
+        self.assertEqual(original_reading.read_bytes(), locked)
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(0, word.main([str(self.src), "--out", str(self.target),
+                                           "--review", str(self.manifest), "--provenance", str(self.prov),
+                                           "--layout", "nd30", "--layout-data", str(self.frame)]))
+        receipt = json.loads(self.target.with_suffix(".provenance.json").read_bytes())
+        self.assertEqual(receipt["layout"], {"name": "nd30", "data_sha256": frame_hash})
+        self.assertEqual(original_reading.read_bytes(), locked)
+        self.assertEqual(self.frame.read_bytes(), frame_bytes)
+
     def test_four_framed_deliveries_match_receipts_and_keep_one_empty_tail(self):
         from docx import Document
         from docx.oxml.ns import qn

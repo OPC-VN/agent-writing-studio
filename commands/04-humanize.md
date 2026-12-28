@@ -16,6 +16,7 @@ khi sửa chữ nào** theo `skills/04-humanizer/references/06-output-modes.md`:
 - lệnh này được một quy trình lớn hơn gọi vào → *nhúng-trong-task*.
 
 Quy tắc biên tập của thể loại nằm ở **mục §4** của `shared/genres/<thể-loại>.md`.
+Tự soát chữ theo [hướng dẫn chọn chuẩn](../shared/references/vi-text-format.md).
 
 ## Đầu vào
 
@@ -65,3 +66,5 @@ Không tự giám định, không tự xuất docx. Giao thành phẩm là `/age
 - **Làm gì:** sửa về phía giọng tác giả, có vùng cấm sửa; 3 chế độ đầu ra
 - **Cần đầu vào:** `draft.md` + `sentences.json` (nên có `critique.json`, `draft.meta.json`)
 - **Ra file:** `polished.md` · `polish.diff.json` · `polished.provenance.json` (chỉ khi có `draft.meta.json`)
+
+Với `administrative` cần giao có khung, chuyển sang [bước soạn khung trước khi khóa phiếu đọc](../skills/05-forensics/references/06-final-reading.md#soạn-khung-trước-khi-khóa-phiếu-đọc).

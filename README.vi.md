@@ -226,6 +226,8 @@ Bản giao hoàn chỉnh cho người đọc **mặc định là `.docx`**, khô
 viên nhận bài bằng Word. Bảo agent *"giao bản docx vào thư mục D:/thu-muc-cua-toi"*, hoặc gõ lệnh
 `/agent-writing-studio:deliver-docx` rồi đưa thư mục bạn muốn nhận bài.
 
+Công văn, tờ trình, quyết định cá biệt và biên bản xuất được Word có khung thể thức theo Nghị định 30.
+
 Quy cách mặc định là chuẩn văn bản Việt phổ thông: **Times New Roman 13pt · giãn dòng 1,5 · lề trên
 và dưới 2cm, trái 3cm, phải 2cm · heading đậm cỡ 14–16**. Bản tự khai nguồn gốc được chép sang **cạnh**
 file docx khi có bản tự khai và chế độ giao cho phép. Bản xem trước chỉ kèm hồ sơ đủ điều kiện.

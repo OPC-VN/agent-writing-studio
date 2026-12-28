@@ -168,6 +168,8 @@ missing it says which command produces it instead of re-running the chain.
 Three hard gates: Y1 with open questions → stop and ask; Y2 without an approved outline → no prose;
 Y4 that added or dropped a fact → return the original.
 
+Official letters, submissions, individual decisions, and meeting minutes can be exported to Word with a Decree 30 layout.
+
 ---
 
 ## 5. Integrity, in one paragraph

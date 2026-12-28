@@ -16,6 +16,7 @@ trong thư mục đó**, đúng thứ tự:
 3. `skills/05-forensics/05c-reporting/SKILL.md` — báo cáo, phản chứng, câu hỏi xác minh.
 
 Chuẩn mực thể loại nằm ở **mục §5** của `shared/genres/<thể-loại>.md`.
+Khi đối chiếu cách trình bày, xem [hướng dẫn chọn chuẩn chữ](../shared/references/vi-text-format.md).
 
 ## Chọn chế độ — chọn sai là đọc sai kết quả
 
@@ -59,6 +60,7 @@ không có bản tự khai (bài của studio thì `/agent-writing-studio:02-dra
 ## Đầu ra
 
 Với bản chuẩn bị giao, chấm lại ở phiên mới và khóa phiếu đọc độc lập theo [hướng dẫn đọc bản cuối](../skills/05-forensics/references/06-final-reading.md) trước bước 05. `critique.json` và `reading.json` ghi mã nội dung của đúng bản cuối. Bước 05 ghi nhãn câu vào `forensic-reading.json` và không ghi đè `reading.json`.
+Nếu bản giao cần khung hành chính, xem [bước soạn khung trước khi khóa phiếu đọc](../skills/05-forensics/references/06-final-reading.md#soạn-khung-trước-khi-khóa-phiếu-đọc). Nên giám định ở phiên khác phiên viết bài.
 
 `<thư-mục-ca>/evidence.json` (theo `skills/05-forensics/assets/result.schema.json`) và `report.md`.
 Mọi finding phải có vị trí, trích dẫn, **phản chứng** và cách kiểm tra. Không đầu ra nào đủ để kỷ

@@ -13,6 +13,8 @@ Cài `python-docx` và `jsonschema>=4.23` cho chế độ này. Tên tệp dư�
 
 Khi giao có khung bằng `--layout nd30 --layout-data`, người đọc duyệt cả thân bài và khung. Cả `reading.json` và `review-manifest.json` phải có cùng trường `layout_data_sha256` tính trên byte gốc của tệp dữ liệu khung đã duyệt. Bỏ trường này khi giao không khung. Điền số hoặc ngày vào tệp dữ liệu khung sau khi giao là đổi khung, cần đọc duyệt lại và giao phiên bản mới. Có thể điền tay trên bản in. Mã kiểm phát hiện khung lệch bản đã duyệt nếu hồ sơ duyệt còn nguyên. Chế độ `author-only` không giao kèm khung.
 
+Xem [bước soạn khung trước khi khóa phiếu đọc](skills/05-forensics/references/06-final-reading.md#soạn-khung-trước-khi-khóa-phiếu-đọc). Khi giao, dùng lại đúng tệp khung đã duyệt.
+
 | Trường | Nội dung cần ghi |
 |---|---|
 | `author`, `writing_mode`, `contributions` | Tên tác giả được xác nhận. Vai trò `thesis`, `drafting` (author, mixed hoặc ai), `approval` cùng các đóng góp khác được phép chia sẻ. |

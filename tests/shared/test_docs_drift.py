@@ -108,6 +108,59 @@ class CommandDriftTests(unittest.TestCase):
                     self.assertTrue((ROOT / "commands" / f"{command}.md").is_file())
 
 
+class FramedWorkflowDocsTests(unittest.TestCase):
+    reading = "skills/05-forensics/references/06-final-reading.md"
+    formatting = "shared/references/vi-text-format.md"
+    frame_anchor = "soạn-khung-trước-khi-khóa-phiếu-đọc"
+
+    def assert_link(self, source, target, anchor=""):
+        for url in re.findall(r"\[[^\]]+\]\(([^)]+)\)", read(source)):
+            path, _, fragment = url.partition("#")
+            if fragment == anchor and (ROOT / source).parent.joinpath(path).resolve() == ROOT / target:
+                self.assertTrue((ROOT / target).is_file())
+                if anchor:
+                    headings = re.findall(r"(?m)^#+ (.+)$", read(target))
+                    self.assertIn(anchor, [re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-")
+                                           for heading in headings])
+                return
+        self.fail(f"{source} thiếu liên kết đến {target}#{anchor}")
+
+    def test_skill_and_three_commands_link_to_current_guidance(self):
+        skill = "skills/04-humanizer/SKILL.md"
+        spelling = "skills/04-humanizer/references/05-spelling.md"
+        commands = [f"commands/{name}.md" for name in ("04-humanize", "05-audit", "deliver-docx")]
+        self.assert_link(skill, self.formatting)
+        self.assert_link(spelling, self.formatting)
+        for command in commands:
+            with self.subTest(command=command):
+                self.assert_link(command, self.formatting)
+                self.assert_link(command, self.reading, self.frame_anchor)
+                self.assertNotIn("`source: inferred`", read(command))
+        for path in (skill, spelling, *commands, self.reading, *GUIDES, *READMES):
+            with self.subTest(path=path):
+                self.assertNotIn("text_format" + ".py", read(path))
+
+    def test_frame_preparation_precedes_reading_lock(self):
+        text = read(self.reading)
+        before = text.split("Khóa phiếu `reading.json`", 1)[0]
+        for term in ("`administrative`", "`context.json`", "`layout-data.json`", "`source: inferred`",
+                     "không khai `source`", "hỏi", "không tự điền", "bản xem trước"):
+            with self.subTest(term=term):
+                self.assertIn(term, before)
+        self.assert_link(self.reading, "shared/genres/administrative.md", "câu-hỏi--ô-khung")
+        for term in ("`layout_data_sha256`", "`review-manifest.json`", "byte gốc", "Không ghi đè phiếu đã khóa"):
+            with self.subTest(term=term):
+                self.assertIn(term, text)
+
+    def test_delivery_reuses_locked_frame_and_returns_to_reading_on_mismatch(self):
+        text = " ".join(read("commands/deliver-docx.md").split())
+        for term in ("`--layout nd30 --layout-data", "tệp khung đã khóa", "không soạn hay sửa",
+                     "Thiếu tệp hoặc lệch mã", "`author-only` không giao kèm khung"):
+            with self.subTest(term=term):
+                self.assertIn(term, text)
+        self.assertNotIn("Bản giao có khung đang chờ nối phép kiểm", text)
+
+
 class LanguagePairTests(unittest.TestCase):
     def test_guides_state_retained_bom_and_exclude_author_only_frames(self):
         self.assertIn("giữ BOM nếu có", read("GUIDE.vi.md"))

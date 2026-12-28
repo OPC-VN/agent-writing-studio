@@ -15,6 +15,7 @@ Chế độ `author-original` phải có `--original`, giữ nguyên cả ký hi
 Với `author-only`, hỏi tác giả xác nhận không câu nào do máy viết hay sửa trên đúng bản giao. Sau đó mới ghi
 `author_confirmation` trong `review-manifest.json` với `no_machine_written_or_edited_sentences: true`
 và `source_sha256` của bản giao. Agent không xác nhận thay. Đổi nội dung thì hỏi lại.
+Về quy cách chữ, xem [hướng dẫn chọn chuẩn](../shared/references/vi-text-format.md).
 
 ## Việc của lệnh này
 
@@ -58,9 +59,12 @@ Không có file `.md` nào để giao thì dừng và nói rõ thiếu gì cùng
 lại bài** để có cái mà xuất.
 
 Bản kiểm tra thiếu hồ sơ sẽ dừng. Chuyển định dạng riêng để xem trước có thể xuất với cảnh báo.
-Để xem trước khung thể thức Nghị định 30, dùng `--layout nd30 --layout-data <tệp.json>`.
-Lấy dữ liệu khung từ thông tin người dùng đã cung cấp. Bản giao có khung đang chờ nối phép kiểm
-với `--review`. Bản xem trước có khung in `BẢN XEM TRƯỚC, CHƯA KIỂM` cuối mỗi trang và không ghi
+Bản giao có khung Nghị định 30 dùng `--layout nd30 --layout-data <tệp.json>` với tệp khung đã khóa.
+Ở bước giao không soạn hay sửa tệp này. Thiếu tệp hoặc lệch mã thì quay lại [bước đọc duyệt khung](../skills/05-forensics/references/06-final-reading.md#soạn-khung-trước-khi-khóa-phiếu-đọc).
+Chế độ `author-only` không giao kèm khung.
+
+Nếu chỉ xuất bản xem trước, có thể soạn khung tại chỗ theo hướng dẫn trên. Bản xem trước có khung
+in `BẢN XEM TRƯỚC, CHƯA KIỂM` cuối mỗi trang và không ghi
 `DELIVERY` vào `PROJECT.md`. Nếu chọn `--provenance`, dùng hồ sơ tự khai chưa có ô `document` hay `layout`.
 
 Bản xem trước không cần xác nhận của tác giả. Lệnh vẫn xuất Word và nêu lý do bỏ hồ sơ khi hồ sơ khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ. Bỏ hồ sơ `author-only` kể cả khi không khai tỷ lệ. Hồ sơ khác không khai tỷ lệ được chép nguyên byte khi là đối tượng JSON hợp lệ và phần `origin`, nếu có, là đối tượng. Chỉ định `--provenance` thì tệp hồ sơ phải tồn tại và đọc được trước khi xuất Word. Bỏ tùy chọn này để chỉ xuất Word xem trước. Ghi rõ bản chưa kiểm.
