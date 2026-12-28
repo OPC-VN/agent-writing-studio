@@ -33,6 +33,14 @@
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
       }
     },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "const": "nd30" }
+      }
+    },
     "genre": { "type": "string", "pattern": "^[a-z0-9-]+$" },
     "origin": {
       "type": "object",

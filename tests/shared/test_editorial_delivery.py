@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from shared.scripts import export_docx as word
 
@@ -197,6 +198,96 @@ class DeliveryTests(Case):
         receipt = json.loads(path.read_bytes())
         self.assertEqual(key, receipt["document"]["sha256"])
         return receipt
+
+    def doi_bai_da_duyet(self, text):
+        self.src.write_text(text, encoding="utf-8")
+        source_sha = self.review().content_hash(text)
+        self.plan["source_sha256"] = source_sha
+        for key in ("critique", "reading"):
+            path = self.home / f"{key}.json"
+            dump(path, dict(json.loads(path.read_bytes()), source_sha256=source_sha))
+            self.plan["reviews"][key] = digest(path.read_bytes())
+
+    def test_nd30_giao_co_kiem_giu_khoan_va_bien_nhan(self):
+        self.doi_bai_da_duyet("3. Khoản ba\na) Một\nb) Hai\n8. Khoản tám.")
+        self.assertEqual(0, self.deliver("full", "--layout", "nd30"), self.message)
+        document = self.read()
+        self.assertEqual(["3. Khoản ba", "a) Một", "b) Hai", "8. Khoản tám."],
+                         [p.text for p in document.paragraphs])
+        self.assertEqual(14, document.styles["Normal"].font.size.pt)
+        receipt = self.receipt()
+        self.assertEqual({"name": "nd30"}, receipt["layout"])
+        self.assertEqual(receipt, json.loads(self.target.with_suffix(".provenance.json").read_bytes()))
+
+    def test_default_bien_nhan_cu_khong_co_layout(self):
+        self.assertEqual(0, self.deliver("full", "--layout", "default"), self.message)
+        self.assertNotIn("layout", self.receipt())
+
+    def test_nd30_giao_co_kiem_chuan_hoa_dau_dong_va_giu_so_khoan(self):
+        self.doi_bai_da_duyet("3. Khoản ba\n* Một\n+ Hai\n- Ba\nđ) Điểm.")
+        self.assertEqual(0, self.deliver("full", "--layout", "nd30"), self.message)
+        self.assertEqual(["3. Khoản ba", "- Một", "- Hai", "- Ba", "đ) Điểm."],
+                         [p.text for p in self.read().paragraphs])
+        self.assertEqual({"name": "nd30"}, self.receipt()["layout"])
+
+    def test_khuon_bien_nhan_chi_nhan_layout_nd30_khong_khung(self):
+        from jsonschema import Draft202012Validator
+
+        schema = json.loads((ROOT / "shared/schemas/provenance.schema.json").read_bytes())
+        validator = Draft202012Validator(schema)
+        self.assertTrue(validator.is_valid(self.origin))
+        for layout in ({}, {"name": "default"}, {"name": "nd30", "data_sha256": "0" * 64},
+                       {"name": "nd30", "khong_biet": 1}):
+            with self.subTest(layout=layout):
+                self.assertFalse(validator.is_valid(dict(self.origin, layout=layout)))
+        self.assertTrue(validator.is_valid(dict(self.origin, layout={"name": "nd30"})))
+
+    def test_tu_choi_ho_so_dau_vao_co_layout(self):
+        dump(self.prov, dict(self.origin, layout={"name": "nd30"}))
+        self.plan["provenance_sha256"] = digest(self.prov.read_bytes())
+        self.assertNotEqual(0, self.deliver("full"), self.message)
+        self.assertIn("layout", self.message)
+        self.assertFalse(self.target.parent.exists())
+        self.assertFalse((self.home / "deliveries").exists())
+
+    def test_word_va_chu_du_kien_theo_ham_chia_khoi(self):
+        khoi_gia = [{"loai": "danh_so", "muc": 0, "dong_dau": 1, "dong_cuoi": 1,
+                     "ky_hieu": "7.", "doan": [word.Doan("Đoạn thay thế.")]}]
+        with patch.object(word, "chia_khoi_markdown", return_value=khoi_gia, create=True):
+            self.assertEqual(0, self.deliver("full", "--layout", "nd30"), self.message)
+        self.assertEqual(["7. Đoạn thay thế."], [p.text for p in self.read().paragraphs])
+
+    def test_giao_nd30_tu_choi_khi_word_lam_mat_so_khoan(self):
+        self.doi_bai_da_duyet("3. Khoản ba.")
+        dung_tai_lieu = word.dung_tai_lieu
+
+        def mat_so(khoi, quy_cach):
+            doc = dung_tai_lieu(khoi, quy_cach)
+            doc.paragraphs[0].text = "Khoản ba."
+            return doc
+
+        with patch.object(word, "dung_tai_lieu", mat_so):
+            self.assertNotEqual(0, self.deliver("full", "--layout", "nd30"), self.message)
+        self.assertIn("Word khác nội dung dự kiến", self.message)
+        self.assertFalse(self.target.parent.exists())
+        self.assertFalse((self.home / "deliveries").exists())
+
+    def test_dn5_giao_co_kiem_tu_choi_ma_2_khong_tao_tep(self):
+        for dong in ("Văn bản thường.", "Kính gửi: Sở A", "Số: 05/QĐ-ABC"):
+            with self.subTest(dong=dong):
+                self.doi_bai_da_duyet(f"---\ntitle: Mẫu\n{dong}\nDòng sai sau.\n...\nThân bài.")
+                self.assertEqual(2, self.deliver("full", "--layout", "nd30"), self.message)
+                self.assertIn("dòng 3", self.message)
+                self.assertIn("Hãy", self.message)
+                self.assertFalse(self.target.parent.exists())
+                self.assertFalse((self.home / "deliveries").exists())
+
+    def test_dn5_giao_co_kiem_tu_choi_tieu_de_khong_co_khoa(self):
+        self.doi_bai_da_duyet("---\n# Quyết định về việc A\n---\nThân.")
+        self.assertEqual(2, self.deliver("full", "--layout", "nd30"), self.message)
+        self.assertIn("dòng 2", self.message)
+        self.assertFalse(self.target.parent.exists())
+        self.assertFalse((self.home / "deliveries").exists())
 
     def test_11_document_only_preserves_receipt(self):
         self.assertEqual(0, self.deliver(), self.message)
@@ -412,6 +503,19 @@ class AuthorConfirmationTests(Case):
             "no_machine_written_or_edited_sentences": statement,
             "source_sha256": self.plan["source_sha256"] if source_sha256 is None else source_sha256,
         }
+
+    def test_author_only_nd30_giu_nguyen_tung_dong_va_khong_cat_dau_tep(self):
+        from docx import Document
+
+        text = "---\nKính gửi: Sở A\nSố: 05/QĐ-ABC\n...\n\n# **Chữ gốc**\n3. Khoản\na) Điểm  \n"
+        self.src.write_text(text, encoding="utf-8")
+        self.prepare_author_only()
+        self.confirm()
+        self.assertEqual(0, self.deliver("author-original", "--original", self.original,
+                                         "--layout", "nd30"), self.message)
+        document = Document(self.target)
+        self.assertEqual(text.split("\n"), [p.text for p in document.paragraphs])
+        self.assertEqual(14, document.styles["Normal"].font.size.pt)
 
     def assert_refused_without_writing(self, advice, mode="author-original"):
         self.assertNotEqual(0, self.deliver(mode, "--original", self.original), self.message)

@@ -8,9 +8,9 @@ VÌ SAO CÓ FILE NÀY. Studio làm việc bằng Markdown, nhưng **bản giao c
 trên máy đọc được docx (markitdown/pandoc) nhưng **không tạo được docx đúng quy cách Việt** — nên
 phần tạo nằm ở đây, cạnh các script khác của studio.
 
-Quy cách mặc định (`QUY_CACH`): Times New Roman 13pt · giãn dòng 1,5 · lề trên/dưới 2cm, trái 3cm,
-phải 2cm · heading đậm cỡ 16/15/14. Đây là quy cách văn bản hành chính - học thuật phổ thông ở Việt
-Nam; đổi nó là đổi một hằng số ở một chỗ, không phải sửa rải rác.
+Mọi bản dùng khổ A4 dọc. Kiểu mặc định dùng Times New Roman 13pt · giãn dòng 1,5 · lề trên/dưới
+2cm, trái 3cm, phải 2cm · heading đậm cỡ 16/15/14. Chọn `--layout nd30` để dùng kiểu chữ và số trang
+theo Nghị định 30; thân bài giữ nguyên số khoản và ký hiệu điểm.
 
 Cách chạy:
 
@@ -64,7 +64,14 @@ _STATION_SPEC = importlib.util.spec_from_file_location("writing_station", Path(_
 STATION = importlib.util.module_from_spec(_STATION_SPEC)
 _STATION_SPEC.loader.exec_module(STATION)
 
+_CHECKED_SPEC = importlib.util.spec_from_file_location(
+    "checked_delivery", Path(__file__).with_name("checked_delivery.py")
+)
+CHECKED = importlib.util.module_from_spec(_CHECKED_SPEC)
+_CHECKED_SPEC.loader.exec_module(CHECKED)
+
 QUY_CACH = {
+    "layout": "default",
     "font": "Times New Roman",
     "co_chu": 13,
     "gian_dong": 1.5,
@@ -82,10 +89,11 @@ QUY_CACH = {
 HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 GACH_DAU_DONG = re.compile(r"^\s*([-*+])\s+(.*)$")
 DANH_SO = re.compile(r"^\s*(\d+[.)])\s+(.*)$")
-DIEM = re.compile(r"^\s*([A-Za-zĐđ]\))\s+(.*)$")
+DIEM = re.compile(r"^\s*([A-Za-zĐđ]\))(?:\s+(.*)|$)")
 TRICH_DAN = re.compile(r"^\s*>\s?(.*)$")
 DUONG_KE = re.compile(r"^\s*(-{3,}|_{3,}|\*{3,})\s*$")
 RAO_CODE = re.compile(r"^\s*(```|~~~)")
+KHOA_FRONTMATTER = re.compile(r"[A-Za-z0-9_-]+:(?:[ \t].*)?")
 
 INLINE = re.compile(
     r"(?P<ma>`[^`\n]+`)"
@@ -165,13 +173,35 @@ def _het_frontmatter(dong_list):
     return 0
 
 
-def chia_khoi_markdown(van_ban, *, tach_diem=True):
+def _kiem_frontmatter(dong_list, bat_dau):
+    co_khoa = False
+    dong_khong_trong_dau = dong_sai = None
+    for so, dong in enumerate(dong_list[1:bat_dau - 1], start=2):
+        if not dong.strip():
+            continue
+        if dong_khong_trong_dau is None:
+            dong_khong_trong_dau = so
+        if KHOA_FRONTMATTER.fullmatch(dong):
+            co_khoa = True
+        elif not dong.lstrip().startswith("#") and not (co_khoa and dong.startswith((" ", "\t", "- "))):
+            if dong_sai is None:
+                dong_sai = so
+
+    dong_bao = dong_sai if co_khoa else dong_khong_trong_dau
+    if dong_bao is not None:
+        raise TuChoi(f"phần khai đầu tệp sai tại dòng {dong_bao}. Hãy dùng khóa ASCII dạng "
+                     "khoa: gia tri, hoặc đưa dòng nội dung ra sau dấu đóng phần khai")
+
+
+def chia_khoi_markdown(van_ban, *, tach_diem=True, kiem_frontmatter=False):
     """Tách khối Markdown cùng số dòng gốc (từ 1) và ký hiệu danh sách.
 
     Khối `code` giữ nguyên văn trong `chu`. Kiểu cũ nhập điểm vào đoạn trước khi phân tích inline.
     """
     dong_list = van_ban.replace("\r\n", "\n").split("\n")
     bat_dau = _het_frontmatter(dong_list)
+    if kiem_frontmatter and bat_dau:
+        _kiem_frontmatter(dong_list, bat_dau)
     khoi = []
     dem_doan = []
     dau_doan = cuoi_doan = 0
@@ -224,7 +254,7 @@ def chia_khoi_markdown(van_ban, *, tach_diem=True):
         for loai, mau in mau_danh_sach:
             if khop := mau.match(dong):
                 chot_doan()
-                them_khoi(loai, so, so, ky_hieu=khop.group(1), doan=chia_inline(khop.group(2).strip()))
+                them_khoi(loai, so, so, ky_hieu=khop.group(1), doan=chia_inline((khop.group(2) or "").strip()))
                 break
         else:
             if not dem_doan:
@@ -239,8 +269,10 @@ def chia_khoi_markdown(van_ban, *, tach_diem=True):
     return khoi
 
 
-def phan_tich_markdown(van_ban):
-    """Giữ cấu trúc và cách ghép đoạn của bộ phân tích mặc định."""
+def phan_tich_markdown(van_ban, *, layout="default"):
+    """Kiểu mặc định giữ cấu trúc và cách ghép đoạn cũ."""
+    if layout == "nd30":
+        return chia_khoi_markdown(van_ban, kiem_frontmatter=True)
     khoi = chia_khoi_markdown(van_ban, tach_diem=False)
     return [{ten: gia_tri for ten, gia_tri in muc.items() if ten not in ("dong_dau", "dong_cuoi")}
             for muc in khoi]
@@ -276,9 +308,41 @@ def _dat_font(run, qn, Pt, ten_font, co_chu, dam=False, nghieng=False):
     run._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), ten_font)
 
 
+def _so_trang_nd30(phan, canh_giua, qn, Pt, font):
+    from docx.oxml import OxmlElement
+
+    phan.different_first_page_header_footer = True
+    header = phan.header.paragraphs[0]
+    header.alignment = canh_giua
+    header.paragraph_format.first_line_indent = Pt(0)
+    header.paragraph_format.space_after = Pt(0)
+    header.paragraph_format.line_spacing = 1.0
+    def chen_moc(loai):
+        moc = OxmlElement("w:fldChar")
+        moc.set(qn("w:fldCharType"), loai)
+        if loai == "begin":
+            moc.set(qn("w:dirty"), "true")
+        header.add_run()._element.append(moc)
+
+    chen_moc("begin")
+    lenh = OxmlElement("w:instrText")
+    lenh.set(qn("xml:space"), "preserve")
+    lenh.text = r" PAGE \* Arabic "
+    run = header.add_run()
+    _dat_font(run, qn, Pt, font, 14)
+    run._element.append(lenh)
+    chen_moc("separate")
+    # Trang đầu được ẩn. Word tính lại kết quả cho từng trang khi dàn trang.
+    _dat_font(header.add_run("2"), qn, Pt, font, 14)
+    chen_moc("end")
+
+
 def dung_tai_lieu(khoi, quy_cach=None):
     """Danh sách khối ➜ đối tượng `Document` đã áp quy cách. Không ghi đĩa."""
-    quy_cach = {**QUY_CACH, **(quy_cach or {})}
+    layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
+    nd30 = layout == "nd30"
+    quy_cach = {**QUY_CACH, **({"co_chu": 14} if nd30 else {}), **(quy_cach or {})}
+    khoi = list(khoi)
     docx, WD_ALIGN_PARAGRAPH, qn, Cm, Pt = _nap_docx()
 
     tai_lieu = docx.Document()
@@ -293,26 +357,46 @@ def dung_tai_lieu(khoi, quy_cach=None):
         qn("w:eastAsia"), quy_cach["font"]
     )
     binh_thuong.paragraph_format.line_spacing = quy_cach["gian_dong"]
+    if nd30:
+        binh_thuong.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        binh_thuong.paragraph_format.first_line_indent = Cm(1.27)
+        binh_thuong.paragraph_format.space_after = Pt(6)
 
     for phan in tai_lieu.sections:
+        phan.page_width = Cm(21)
+        phan.page_height = Cm(29.7)
         phan.top_margin = Cm(quy_cach["le_tren_cm"])
         phan.bottom_margin = Cm(quy_cach["le_duoi_cm"])
         phan.left_margin = Cm(quy_cach["le_trai_cm"])
         phan.right_margin = Cm(quy_cach["le_phai_cm"])
+        if nd30:
+            _so_trang_nd30(phan, WD_ALIGN_PARAGRAPH.CENTER, qn, Pt, quy_cach["font"])
 
-    for muc in khoi:
+    for muc, chu in zip(khoi, CHECKED.chu_than_bai(khoi, layout)):
         loai = muc["loai"]
         if loai == "literal":
-            tai_lieu.add_paragraph(muc["chu"])
+            tai_lieu.add_paragraph(chu)
             continue
         if loai == "code":
             doan_van = tai_lieu.add_paragraph()
-            doan_van.paragraph_format.line_spacing = 1.0
-            run = doan_van.add_run(muc["chu"])
-            _dat_font(run, qn, Pt, quy_cach["font_ma"], quy_cach["co_chu"] - 1)
+            if not nd30:
+                doan_van.paragraph_format.line_spacing = 1.0
+            run = doan_van.add_run(chu)
+            font = quy_cach["font"] if nd30 else quy_cach["font_ma"]
+            co_chu = quy_cach["co_chu"] if nd30 else quy_cach["co_chu"] - 1
+            _dat_font(run, qn, Pt, font, co_chu)
             continue
 
-        if loai == "heading":
+        if nd30:
+            doan_van = tai_lieu.add_paragraph()
+            co_chu = quy_cach["co_chu"]
+            dam_mac_dinh, nghieng_mac_dinh = loai == "heading", loai == "trich_dan"
+            # Giữ định dạng inline, lấy phần ký hiệu được thêm từ cùng chữ dùng để đối chiếu.
+            do_dai_noi_dung = sum(len(doan.chu) for doan in muc["doan"])
+            ky_hieu = chu[:len(chu) - do_dai_noi_dung]
+            if ky_hieu:
+                _dat_font(doan_van.add_run(ky_hieu), qn, Pt, quy_cach["font"], co_chu)
+        elif loai == "heading":
             doan_van = tai_lieu.add_paragraph()
             co_chu = quy_cach["co_heading"][muc["muc"]]
             dam_mac_dinh, nghieng_mac_dinh = True, False
@@ -339,7 +423,7 @@ def dung_tai_lieu(khoi, quy_cach=None):
                 run,
                 qn,
                 Pt,
-                quy_cach["font_ma"] if phan_chu.ma else quy_cach["font"],
+                quy_cach["font_ma"] if phan_chu.ma and not nd30 else quy_cach["font"],
                 co_chu,
                 dam=phan_chu.dam or dam_mac_dinh,
                 nghieng=phan_chu.nghieng or nghieng_mac_dinh,
@@ -488,13 +572,10 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
     if co_du_an and (dich.parent / "PROJECT.md").is_file():
         doc_project(dich.parent / "PROJECT.md")  # hỏng thì dừng ở đây, chưa ghi gì
     if review:
-        spec = importlib.util.spec_from_file_location(
-            "checked_delivery", Path(__file__).with_name("checked_delivery.py")
-        )
-        checked = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(checked)
-        checked.publish(Path(nguon), dich, provenance, review, delivery, original,
-                        lambda blocks: dung_tai_lieu(blocks, quy_cach), phan_tich_markdown)
+        layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
+        CHECKED.publish(Path(nguon), dich, provenance, review, delivery, original,
+                        lambda blocks: dung_tai_lieu(blocks, quy_cach),
+                        lambda text: phan_tich_markdown(text, layout=layout), layout=layout)
     elif delivery != "full" or original:
         raise TuChoi("Chế độ này cần --review")
     else:
@@ -568,6 +649,8 @@ def _provenance_xem_truoc(provenance, *, thong_bao=None):
     except (ValueError, InvalidOperation, RecursionError):
         ly_do = "Bản xem trước bỏ hồ sơ vì tệp không phải JSON hợp lệ."
     else:
+        if isinstance(record, dict) and "layout" in record:
+            raise TuChoi("hồ sơ đầu vào đã có layout. Hãy dùng bản tự khai trước khi giao Word")
         ly_do = _ly_do_bo_provenance_xem_truoc(record)
         if ly_do is None:
             return data
@@ -580,6 +663,8 @@ def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None):
     """Xuất Word xem trước, chép hồ sơ đủ điều kiện và trả đường dẫn Word."""
     nguon = Path(nguon)
     van_ban = nguon.read_text(encoding="utf-8")
+    layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
+    khoi = phan_tich_markdown(van_ban, layout=layout)
     dich = duong_dan_dich(nguon, out)
     sidecar = dich.with_suffix(".provenance.json")
     data = _provenance_xem_truoc(provenance, thong_bao=thong_bao)
@@ -587,7 +672,7 @@ def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None):
     if dich.exists() or sidecar.exists():
         raise TuChoi("Tên bản xuất đã tồn tại, hãy chọn tên mới")
     with dich.open("xb") as target:
-        dung_tai_lieu(phan_tich_markdown(van_ban), quy_cach).save(target)
+        dung_tai_lieu(khoi, quy_cach).save(target)
 
     if data is not None:
         sidecar.write_bytes(data)
@@ -618,6 +703,8 @@ def main(argv=None):
     )
     bo_doc.add_argument("--review", help="review-manifest.json cho bản đã kiểm")
     bo_doc.add_argument("--original", help="bản gốc khi tác giả tự viết")
+    bo_doc.add_argument("--layout", choices=("default", "nd30"), default=QUY_CACH["layout"],
+                        help="kiểu Word, mặc định là default")
     bo_doc.add_argument("--delivery", choices=("full", "document-only", "author-original"),
                         default="full", help="cách giao tệp, mặc định gồm hồ sơ nguồn gốc")
     tham_so = bo_doc.parse_args(argv)
@@ -630,7 +717,8 @@ def main(argv=None):
         if tham_so.provenance and not Path(tham_so.provenance).is_file():
             print(f"Không thấy sidecar provenance: {tham_so.provenance}", file=sys.stderr)
             return EXIT_LOI
-        dich, dong = giao(nguon, tham_so.out, tham_so.provenance, review=tham_so.review,
+        dich, dong = giao(nguon, tham_so.out, tham_so.provenance,
+                          quy_cach={"layout": tham_so.layout}, review=tham_so.review,
                           delivery=tham_so.delivery, original=tham_so.original, thong_bao=print)
     except (TuChoi, STATION.StationError) as loi:
         print(f"Từ chối: {loi}.", file=sys.stderr)

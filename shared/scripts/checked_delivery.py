@@ -66,6 +66,8 @@ def check_reviews(folder: Path, plan: dict, text: str) -> None:
 
 def check_origin(folder: Path, plan: dict, provenance: Path) -> dict:
     record = read_record(provenance, plan["provenance_sha256"])
+    if "layout" in record:
+        raise ValueError("Hồ sơ đầu vào đã có layout. Hãy dùng bản tự khai trước khi giao Word")
     meta = read_record(folder / "draft.meta.json", record["draft_meta_sha256"])
     validate_schema("provenance", record)
     validate_schema("draft", meta)
@@ -164,8 +166,24 @@ def save_new(path: Path, data: bytes) -> None:
             raise
 
 
+def chu_than_bai(blocks: list[dict], layout: str = "default") -> list[str]:
+    """Chữ của từng đoạn trong Word, gồm ký hiệu gõ thành chữ ở kiểu nd30."""
+    paragraphs = []
+    for block in blocks:
+        if "chu" in block:
+            paragraphs.append(block["chu"])
+        else:
+            marker = None
+            if layout == "nd30":
+                marker = "-" if block["loai"] == "gach_dau_dong" else block.get("ky_hieu")
+            chu = "".join(run.chu for run in block["doan"])
+            paragraphs.append(" ".join(filter(None, (marker, chu))))
+    return paragraphs
+
+
 def publish(source: Path, destination: Path, provenance: str | None, manifest: str,
-            mode: str, original: str | None, render: Callable, parse: Callable) -> None:
+            mode: str, original: str | None, render: Callable, parse: Callable, *,
+            layout: str = "default") -> None:
     if mode not in {"full", "document-only", "author-original"}:
         raise ValueError("Chế độ giao không hợp lệ")
     if not provenance:
@@ -190,8 +208,7 @@ def publish(source: Path, destination: Path, provenance: str | None, manifest: s
         blocks = [{"loai": "literal", "chu": line} for line in text.split("\n")]
     else:
         blocks = parse(text)
-    expected = [block["chu"] if "chu" in block else "".join(p.chu for p in block["doan"])
-                for block in blocks]
+    expected = chu_than_bai(blocks, layout)
     if not expected or not any(line.strip() for line in expected):
         raise ValueError("Không có nội dung để giao")
     doc = render(blocks)
@@ -212,6 +229,8 @@ def publish(source: Path, destination: Path, provenance: str | None, manifest: s
     record.update(document={"file": destination.name, "sha256": key},
                   contributions=plan["contributions"], writing_mode=plan["writing_mode"],
                   source_sha256=plan["source_sha256"], reviews=plan["reviews"])
+    if layout == "nd30":
+        record["layout"] = {"name": layout}
     validate_schema("provenance", record)
     receipt = json.dumps(record, indent=2, ensure_ascii=False).encode("utf-8")
     archive = folder / "deliveries"

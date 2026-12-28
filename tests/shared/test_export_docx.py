@@ -15,13 +15,16 @@ môi trường thiếu thư viện là test nói dối về code.
 
 import contextlib
 import errno
+import hashlib
 import io
 import importlib.util
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -211,6 +214,165 @@ class QuyCachTests(unittest.TestCase):
         style = [p.style.name for p in self.tai_lieu.paragraphs]
         self.assertIn("List Bullet", style)
         self.assertIn("List Number", style)
+
+
+@unittest.skipUnless(CO_DOCX, "cần python-docx để đọc lại tệp")
+class LayoutTests(unittest.TestCase):
+    def xem_truoc(self, bai, layout, ho_so=None):
+        with tempfile.TemporaryDirectory() as tam:
+            tam = Path(tam)
+            nguon = tam / "bai.md"
+            nguon.write_text(bai, encoding="utf-8")
+            dich = tam / "xem-truoc" / "bai.docx"
+            args = [str(nguon), "--out", str(dich), "--layout", layout]
+            if ho_so is not None:
+                provenance = tam / "provenance.json"
+                provenance.write_text(json.dumps(ho_so), encoding="utf-8")
+                args += ["--provenance", str(provenance)]
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+                try:
+                    code = XD.main(args)
+                except SystemExit as loi:
+                    self.fail(f"Không chạy được lệnh xem trước ({loi.code}): {output.getvalue()}")
+            data = dich.read_bytes() if dich.is_file() else None
+            return code, output.getvalue(), data, dich.parent.exists()
+
+    def test_hai_kieu_deu_a4_doc(self):
+        from docx.enum.section import WD_ORIENT
+
+        for layout in ("default", "nd30"):
+            with self.subTest(layout=layout):
+                phan = XD.dung_tai_lieu(XD.phan_tich_markdown(MAU), {"layout": layout}).sections[0]
+                self.assertAlmostEqual(phan.page_width.mm, 210, places=1)
+                self.assertAlmostEqual(phan.page_height.mm, 297, places=1)
+                self.assertEqual(phan.orientation, WD_ORIENT.PORTRAIT)
+
+    def test_default_khop_xml_tu_b7a7687_ngoai_kho_giay(self):
+        bai = MAU + "\n03. *Khoản*\na) Một\nb) Hai\nđ) Ba\n8. Dùng `mã` và **chữ đậm**.\n"
+        bo_dem = io.BytesIO()
+        XD.dung_tai_lieu(iter(XD.phan_tich_markdown(bai))).save(bo_dem)
+        with ZipFile(bo_dem) as doc:
+            document = doc.read("word/document.xml")
+            pg_size = re.search(rb"<w:pgSz[^>]*/>", document)[0]
+            self.assertEqual(pg_size, b'<w:pgSz w:w="11906" w:h="16838"/>')
+            document = document.replace(pg_size, re.sub(rb' w:[wh]="[0-9]+"', b"", pg_size), 1)
+            self.assertEqual(hashlib.sha256(document).hexdigest(),
+                             "64b080eb81d04a4346647fa069d91e29f4bb1042230203994c915cdb84982e7a")
+            self.assertEqual(hashlib.sha256(doc.read("word/styles.xml")).hexdigest(),
+                             "dbf0ecd0f304f2f72f09807f165d99c9fc6933c2f9563be0fd7880ef7b633d6b")
+
+    def test_nd30_quy_cach_va_truong_so_trang(self):
+        from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+        code, message, data, _ = self.xem_truoc(MAU, "nd30")
+        self.assertEqual(code, 0, message)
+        tai_lieu = _docx.Document(io.BytesIO(data))
+        phan = tai_lieu.sections[0]
+        for le, mm in ((phan.top_margin, 20), (phan.bottom_margin, 20),
+                       (phan.left_margin, 30), (phan.right_margin, 20)):
+            self.assertAlmostEqual(le.mm, mm, places=1)
+        normal = tai_lieu.styles["Normal"]
+        self.assertEqual(normal.font.name, "Times New Roman")
+        self.assertEqual(normal.font.size.pt, 14)
+        fmt = normal.paragraph_format
+        self.assertEqual(normal.paragraph_format.alignment, WD_ALIGN_PARAGRAPH.JUSTIFY)
+        self.assertAlmostEqual(fmt.first_line_indent.mm, 12.7, places=1)
+        self.assertEqual(fmt.space_after.pt, 6)
+        self.assertEqual(fmt.line_spacing, 1.5)
+        for para in tai_lieu.paragraphs:
+            self.assertEqual(para.style.name, "Normal")
+            for run in para.runs:
+                self.assertEqual(run.font.name, "Times New Roman")
+                self.assertEqual(run.font.size.pt, 14)
+        self.assertTrue(phan.different_first_page_header_footer)
+        self.assertFalse(phan.first_page_header._element.xpath(".//w:instrText"))
+        self.assertLess(phan.header_distance, phan.top_margin)
+        header = phan.header.paragraphs[0]
+        self.assertEqual(header.alignment, WD_ALIGN_PARAGRAPH.CENTER)
+        self.assertEqual(header.paragraph_format.first_line_indent.mm, 0)
+        fields = header._p.xpath(".//w:instrText")
+        self.assertEqual([field.text.strip() for field in fields], [r"PAGE \* Arabic"])
+        field_run = next(run for run in header.runs if fields[0] in run._element)
+        self.assertEqual(field_run.font.size.pt, 14)
+        self.assertEqual(field_run.font.name, "Times New Roman")
+        self.assertEqual([node.get(_docx.oxml.ns.qn("w:fldCharType"))
+                          for node in header._p.xpath(".//w:fldChar")], ["begin", "separate", "end"])
+        ket_qua = next(run for run in header.runs if run.text == "2")
+        self.assertEqual(ket_qua.font.size.pt, 14)
+
+    def test_nd30_diem_lien_nhau_va_khoan_nhay_so_in_nguyen_ky_hieu(self):
+        bai = "3. **Khoản ba**\na) Một\nb) Hai\nđ) Ba\n8) Khoản tám\na)\nb)\nđ)"
+        code, message, data, _ = self.xem_truoc(bai, "nd30")
+        self.assertEqual(code, 0, message)
+        paras = _docx.Document(io.BytesIO(data)).paragraphs
+        self.assertEqual([p.text for p in paras],
+                         ["3. Khoản ba", "a) Một", "b) Hai", "đ) Ba", "8) Khoản tám", "a)", "b)", "đ)"])
+        self.assertTrue(any(run.bold and run.text == "Khoản ba" for run in paras[0].runs))
+        self.assertTrue(all(p.style.name == "Normal" and p._p.xpath("./w:pPr/w:numPr") == [] for p in paras))
+
+    def test_nd30_gach_dau_dong_in_dau_tru_va_giu_ky_hieu_goc_trong_khoi(self):
+        bai = "* Một\n+ Hai\n- Ba"
+        self.assertEqual([k["ky_hieu"] for k in XD.chia_khoi_markdown(bai)], ["*", "+", "-"])
+        code, message, data, _ = self.xem_truoc(bai, "nd30")
+        self.assertEqual(code, 0, message)
+        paras = _docx.Document(io.BytesIO(data)).paragraphs
+        self.assertEqual([p.text for p in paras], ["- Một", "- Hai", "- Ba"])
+
+    def test_dn5_xem_truoc_tu_choi_dong_sai_dau_tien(self):
+        for phan_khai, dong_sai in (
+            ("title: Mẫu\n# Ghi chú\nVăn bản thường.", 4),
+            ("title: Mẫu\n# Ghi chú\nKính gửi: Sở A", 4),
+            ("title: Mẫu\n# Ghi chú\nSố: 05/QĐ-ABC", 4),
+            ("# Ghi chú\n- mục chưa có khóa\ntitle: Mẫu", 3),
+            ("# Ghi chú\n  dòng thụt chưa có khóa\ntitle: Mẫu", 3),
+        ):
+            with self.subTest(phan_khai=phan_khai):
+                bai = f"---\n{phan_khai}\nDòng sai sau.\n---\nThân bài."
+                code, message, data, co_thu_muc = self.xem_truoc(bai, "nd30", {"stylometric_polish": True})
+                self.assertEqual(code, 2, message)
+                self.assertIn(f"dòng {dong_sai}", message)
+                self.assertIn("Hãy", message)
+                self.assertIsNone(data)
+                self.assertFalse(co_thu_muc)
+
+    def test_dn5_khong_co_khoa_bao_dong_khong_trong_dau_tien(self):
+        for bai in ("---\n# Quyết định về việc A\n---\nThân.",
+                    "---\n \t\n# Quyết định về việc A\nSố: 05/QĐ-ABC\n...\nThân."):
+            with self.subTest(bai=bai):
+                code, message, data, co_thu_muc = self.xem_truoc(bai, "nd30", {"stylometric_polish": True})
+                self.assertEqual(code, 2, message)
+                self.assertIn(f"dòng {bai.splitlines().index('# Quyết định về việc A') + 1}", message)
+                self.assertIn("Hãy", message)
+                self.assertIsNone(data)
+                self.assertFalse(co_thu_muc)
+
+    def test_dn5_phan_khai_chi_co_dong_trong_van_duoc_cat(self):
+        code, message, data, _ = self.xem_truoc("---\n \t\n\n---\nThân.", "nd30")
+        self.assertEqual(code, 0, message)
+        self.assertEqual([p.text for p in _docx.Document(io.BytesIO(data)).paragraphs], ["Thân."])
+
+    def test_dn5_khai_dau_tep_that_duoc_cat(self):
+        bai = "---\n# Ghi chú\n\ntitle: Mẫu\na_2-b:\n- Mục\n  ghi chú\n...\nThân bài."
+        for layout in ("nd30", "default"):
+            with self.subTest(layout=layout):
+                code, message, data, _ = self.xem_truoc(bai, layout)
+                self.assertEqual(code, 0, message)
+                self.assertEqual([p.text for p in _docx.Document(io.BytesIO(data)).paragraphs], ["Thân bài."])
+
+    def test_dn5_mac_dinh_van_cat_dau_tep_nhu_cu(self):
+        for dong in ("Văn bản thường.", "Kính gửi: Sở A", "Số: 05/QĐ-ABC"):
+            with self.subTest(dong=dong):
+                code, message, data, _ = self.xem_truoc(f"---\n{dong}\n---\nThân bài.", "default")
+                self.assertEqual(code, 0, message)
+                self.assertEqual([p.text for p in _docx.Document(io.BytesIO(data)).paragraphs], ["Thân bài."])
+
+    def test_xem_truoc_tu_choi_ho_so_co_layout(self):
+        code, message, data, co_thu_muc = self.xem_truoc(MAU, "nd30", {"layout": {"name": "nd30"}})
+        self.assertEqual(code, 2, message)
+        self.assertIn("layout", message)
+        self.assertIsNone(data)
+        self.assertFalse(co_thu_muc)
 
 
 @unittest.skipUnless(CO_DOCX, "cần python-docx (thư viện tuỳ chọn)")
