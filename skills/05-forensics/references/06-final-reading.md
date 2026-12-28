@@ -30,8 +30,13 @@ ghi `""` ở ô đó. Đây là mẫu công văn với dữ liệu giả:
 }
 ```
 
-Chạy `export_docx.py` với `--layout nd30 --layout-data <tệp.json>` để xuất bản xem trước, chưa dùng
-`--review`. Đặt tên bản xem trước khác tên bản giao vì lệnh giao không ghi đè.
+Thay các chỗ giữ chỗ bằng đường dẫn của ca rồi chạy lệnh xuất bản xem trước:
+
+```bash
+python "<gốc_plugin>/shared/scripts/export_docx.py" "<bản-cuối.md>" --layout nd30 --layout-data "<tệp-khung.json>" --out "<đích-xem-trước.docx>"
+```
+
+Bước này chưa dùng `--review`. Đặt tên bản xem trước khác tên bản giao vì lệnh giao không ghi đè.
 
 Nếu lệnh xác định dòng trùng với khung, lệnh dừng và chỉ số dòng. Với dòng giống ô khung như chức
 vụ người ký, lệnh chỉ nhắc và vẫn xuất khi nhận ra dòng đó thuộc cùng một câu. Trong một đoạn văn

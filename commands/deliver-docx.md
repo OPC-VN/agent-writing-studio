@@ -58,7 +58,9 @@ vào đường trả về. Chế độ mặc định của xưởng dùng `./wor
 Không có file `.md` nào để giao thì dừng và nói rõ thiếu gì cùng lệnh sinh ra nó. **Không tự viết
 lại bài** để có cái mà xuất.
 
-Bản kiểm tra thiếu hồ sơ sẽ dừng. Chuyển định dạng riêng để xem trước có thể xuất với cảnh báo.
+- Có `--review` mà thiếu `review-manifest.json` hoặc hồ sơ nguồn gốc `--provenance` thì lệnh dừng, không xuất Word.
+- Không có `--review` thì lệnh chỉ xuất bản xem trước và cảnh báo chưa xác nhận phản biện. Không coi tệp Word này là bản giao.
+
 Bản giao có khung Nghị định 30 dùng `--layout nd30 --layout-data <tệp.json>` với tệp khung đã khóa.
 Ở bước giao không soạn hay sửa tệp này. Thiếu tệp hoặc lệch mã thì quay lại [bước đọc duyệt khung](../skills/05-forensics/references/06-final-reading.md#soạn-khung-trước-khi-khóa-phiếu-đọc).
 Chế độ `author-only` không giao kèm khung.

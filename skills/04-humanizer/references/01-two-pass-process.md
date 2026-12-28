@@ -76,7 +76,7 @@ còn thiếu vào danh sách "chỗ cần tác giả bổ sung".
 
 Sau lượt một, đọc lại bản mới và trả lời **thành văn** hai câu:
 
-**Câu 1 — "Còn chỗ nào nghe như máy?"**
+**Câu 1. Còn câu nào làm người đọc khựng hay lệch giọng tác giả?**
 Không hỏi "còn tell nào chưa gạch". Hỏi: chỗ nào người đọc thật sẽ dừng lại vì câu văn không do ai cụ
 thể nói ra? Thường là: câu không có chủ thể hành động, câu khen mà không kiểm được, câu chuyển đoạn
 báo trước điều mục tiếp theo sẽ nói, câu kết hứa hẹn không có người chịu trách nhiệm.

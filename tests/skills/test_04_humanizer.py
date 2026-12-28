@@ -16,6 +16,7 @@ import importlib.util
 import io
 import json
 import re
+import shlex
 import tempfile
 import unittest
 from pathlib import Path
@@ -340,6 +341,25 @@ class OutputModeTests(unittest.TestCase):
 
 class AdHocVoiceMatchingTests(unittest.TestCase):
     """Không có writer profile: 1–2 bài mẫu tại lượt vẫn dùng được, nhưng phải khai đúng."""
+
+    def test_reference_links_to_profile_lookup_and_shows_a_runnable_builder_command(self):
+        path = REFERENCES / "06-output-modes.md"
+        text = reference_text(path.name)
+        lookup = re.search(r"\]\(([^)]+03-knowledge-bridge\.md)\)", text)
+        self.assertIsNotNone(lookup, "Thiếu liên kết tới thứ tự tra hồ sơ của trục 1")
+        self.assertEqual(
+            (path.parent / lookup[1]).resolve(),
+            ROOT / "skills/01-context-architect/references/03-knowledge-bridge.md",
+        )
+        self.assertTrue((path.parent / lookup[1]).is_file())
+
+        example = re.search(r'`(python "<gốc_plugin>/shared/scripts/profile_build\.py" [^`]+)`', text)
+        self.assertIsNotNone(example, "Thiếu lệnh dựng hồ sơ tính từ gốc plugin")
+        _, script, *options = shlex.split(example[1])
+        self.assertTrue((ROOT / script.removeprefix("<gốc_plugin>/")).is_file())
+        flags = dict(zip(options[::2], options[1::2], strict=True))
+        self.assertTrue(flags.get("--writer"))
+        self.assertTrue(flags.get("--samples-dir"))
 
     def test_reference_treats_ad_hoc_samples_as_a_draft_profile(self):
         flat = " ".join(reference_text("06-output-modes.md").split())

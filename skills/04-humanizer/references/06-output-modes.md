@@ -73,10 +73,10 @@ không ai đọc lại.
 
 ---
 
-## 4. Voice-matching ad-hoc — chưa có hồ sơ người viết
+## 4. Voice-matching ad-hoc khi chưa tìm thấy hồ sơ giọng
 
-Không có `shared/writers/<slug>/`, người dùng vẫn có thể đưa **1–2 bài mẫu ngay trong lượt**. Được
-dùng, với đúng ba ràng buộc:
+Chưa tìm thấy hồ sơ giọng theo [thứ tự tra của trục 1](../../01-context-architect/references/03-knowledge-bridge.md)?
+Người dùng vẫn có thể đưa **1 hoặc 2 bài mẫu ngay trong lượt**. Được dùng, với đúng ba ràng buộc:
 
 - **Dùng như hồ sơ `status: draft`.** Một hai bài không tách được thói quen của người ra khỏi đặc thù
   của bài — luật này đã có ở `shared/writers/README.md` và `writer.schema.json` chặn cứng ở
@@ -93,4 +93,5 @@ Bài mẫu ad-hoc **không** được dùng để hạ finding của trục 5 �
 `shared/writers/README.md`. Ở trục 4 nó chỉ là nguồn tham khảo về giọng.
 
 Người dùng đưa ≥3 bài và xác nhận chính chủ: dừng lại đề nghị dựng hồ sơ thật bằng
-`shared/scripts/profile_build.py`. Một hồ sơ dùng được nhiều lần tốt hơn ba bài đọc một lần rồi quên.
+`python "<gốc_plugin>/shared/scripts/profile_build.py" --writer "<slug>" --samples-dir "<thư-mục-bài-mẫu>"`.
+Một hồ sơ dùng được nhiều lần tốt hơn ba bài đọc một lần rồi quên.

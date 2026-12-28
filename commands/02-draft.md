@@ -48,5 +48,5 @@ vì phiên đã viết bài thì không chấm mù được.
 
 - **Trục:** Y2 · Đồng viết
 - **Làm gì:** dàn ý theo số tầng của thể loại (`outline_depth`) → chờ duyệt → viết văn xuôi + tự khai phần máy viết
-- **Cần đầu vào:** `context.json` (từ `/01-context`)
+- **Cần đầu vào:** `context.json` (từ `/agent-writing-studio:01-context`)
 - **Ra file:** `draft.md` · `draft.meta.json` · `sentences.json`

@@ -83,6 +83,10 @@ class FrontmatterTests(unittest.TestCase):
 
 
 class HopDongThanBaiTests(unittest.TestCase):
+    def test_tom_tat_lenh_viet_nhap_neu_ten_day_du_cua_lenh_boi_canh(self):
+        tom_tat = doc("02-draft").split("## Tóm tắt cho `/agent-writing-studio:list`", 1)[1]
+        self.assertIn(f"`/agent-writing-studio:{CHUOI[0]}`", tom_tat)
+
     def test_moi_lenh_nhan_arguments(self):
         for ten in sorted(MONG_DOI):
             with self.subTest(lenh=ten):
@@ -142,6 +146,17 @@ class DanhSachTests(unittest.TestCase):
 
 
 class LenhGiaoDocxTests(unittest.TestCase):
+    def test_dau_vao_tach_ban_giao_co_kiem_va_ban_xem_truoc(self):
+        dau_vao = doc("deliver-docx").split("## Đầu vào", 1)[1].split("\n## ", 1)[0]
+        self.assertRegex(
+            dau_vao,
+            r"(?m)^- Có `--review`.*thiếu.*review-manifest\.json.*--provenance.*dừng.*không xuất",
+        )
+        self.assertRegex(
+            dau_vao,
+            r"(?m)^- Không có `--review`.*chỉ.*bản xem trước.*cảnh báo.*[Kk]hông coi.*bản giao",
+        )
+
     def test_tro_dung_script_export_docx(self):
         text = doc("deliver-docx")
         self.assertIn("shared/scripts/export_docx.py", text)
