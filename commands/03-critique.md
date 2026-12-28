@@ -27,6 +27,7 @@ Từ thư mục ca:
 - `sentences.json` — **bắt buộc** để neo mọi nhận xét vào `sentence_id`;
 - `context.json` — nên có, nhưng **chỉ mở ở bước «mở phong bì»**, sau khi chấm xong (trừ hồ sơ khai `blind_referee: false`);
   barem thật của nhiệm vụ thì nhận riêng (`rubric_source`).
+- `draft.meta.json` — cũng **chỉ mở sau khi chấm xong**. Đọc từng tệp theo tên, không in gộp cả thư mục ca.
 
 Thiếu `draft.md` thì dừng, kèm lệnh sinh ra nó (`/agent-writing-studio:02-draft <slug>`). Thiếu `sentences.json`,
 hoặc văn bản cần đọc khác bản đã sinh ra nó, thì sinh lại bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <ca>` và **nói rõ đã sinh**; không tự đếm câu.

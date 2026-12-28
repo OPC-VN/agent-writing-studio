@@ -470,7 +470,15 @@ class BlindHandoverTests(unittest.TestCase):
         self.assertIn(
             "- `context.json` — nên có, nhưng **chỉ mở ở bước «mở phong bì»**, sau khi chấm xong (trừ hồ sơ khai "
             "`blind_referee: false`); barem thật của nhiệm vụ thì nhận riêng (`rubric_source`).", command)
+        self.assertIn(
+            "- `draft.meta.json` — cũng **chỉ mở sau khi chấm xong**. Đọc từng tệp theo tên, không in gộp cả thư "
+            "mục ca.", command)
         self.assertNotIn("Thiếu `context.json` thì vẫn chấm được", command)
+
+    def test_the_edit_command_looks_for_a_critique_from_another_session(self):
+        self.assertIn(
+            "Liệt kê thư mục ca trước khi sửa; phiên khác có thể vừa ghi `critique.json` vào đó.",
+            self.flat("commands/04-humanize.md"))
 
     def test_the_drafting_command_hands_over_to_a_fresh_session(self):
         self.assertIn(

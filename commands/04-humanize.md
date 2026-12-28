@@ -21,7 +21,8 @@ Tự soát chữ theo [hướng dẫn chọn chuẩn](../shared/references/vi-te
 ## Đầu vào
 
 Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work` và thêm `<slug>/`
-vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. Từ thư mục ca:
+vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. Liệt kê thư mục ca trước khi sửa;
+phiên khác có thể vừa ghi `critique.json` vào đó. Từ thư mục ca:
 
 - văn bản cần sửa — `draft.md`, hoặc file người dùng chỉ định, hoặc đoạn dán thẳng;
 - `sentences.json` — để mỗi nhát sửa neo được vào `sentence_id`; chưa có, hoặc văn bản cần đọc khác bản đã sinh ra nó, thì sinh lại bằng
