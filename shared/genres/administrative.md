@@ -26,8 +26,8 @@ Thiếu dữ kiện bắt buộc thì ghi `intent.unresolved[]`, dừng và hỏ
 | Q08 | Ngày ban hành | `date` | `yyyy-mm-dd` hoặc chờ cấp. Biên bản bỏ ô này. |
 | Q09 | Trích yếu (tóm tắt nội dung chính) hoặc tên cuộc họp | `subject` | Bắt buộc. Sau «V/v» ở công văn, dưới tên loại ở ba loại kia. |
 | Q10 | Thẩm quyền ban hành | `issuing_authority` | Chỉ hỏi và bắt buộc với quyết định. Ghi chức vụ người đứng đầu hoặc tên tập thể, cơ quan, tổ chức có thẩm quyền. |
-| Q11 | Tư cách ký | `signer_authority` | Tuỳ chọn với biên bản, bắt buộc với ba loại kia. `none` khi người đứng đầu ký không tiền tố. Các mã còn lại là `TM.`, `Q.`, `KT.`, `TL.`, `TUQ.`. |
-| Q12 | Tên hoặc chức vụ đi sau tiền tố | `signer_principal` | Bắt buộc khi có tiền tố, bỏ với `none`. Sau `TM.` ghi tên tập thể, cơ quan, tổ chức. Sau `Q.`, `KT.`, `TL.`, `TUQ.` ghi chức vụ người đứng đầu. |
+| Q11 | Tiền tố ký của từng tầng | `signer_roles[].authority` | `signer_roles[]` tuỳ chọn với biên bản, bắt buộc khai với ba loại kia. Dùng `[]` khi ký không tiền tố. Một tầng có thể là `TM.`, `Q.`, `KT.`, `TL.` hoặc `TUQ.`. Hai tầng chỉ dùng `TM.` rồi `KT.` hoặc `TL.` rồi `KT.`. |
+| Q12 | Tên hoặc chức vụ đi sau từng tiền tố | `signer_roles[].principal` | Hỏi riêng từng tầng đã khai. Sau `TM.` ghi tên tập thể, cơ quan, tổ chức. Sau `Q.`, `KT.`, `TL.`, `TUQ.` ghi chức vụ người đứng đầu tương ứng với tầng đó. |
 | Q13 | Chức vụ của chính người ký | `signer_title` | Tuỳ chọn với biên bản, bắt buộc với ba loại kia. |
 | Q14 | Họ tên người ký hoặc chủ tọa ký biên bản | `signer_name` | Bắt buộc. |
 | Q15 | Họ tên thư ký ký biên bản | `recorder_name` | Bắt buộc với biên bản. |
@@ -39,7 +39,7 @@ Thiếu dữ kiện bắt buộc thì ghi `intent.unresolved[]`, dừng và hỏ
 
 `Q.` dùng khi được giao quyền cấp trưởng (quyền của người đứng đầu). Cấp phó được giao phụ trách, điều hành dùng `KT.` theo Phụ lục I, Phần I, Mục II.7(b).
 
-Khung chỉ ghi một tư cách, nên khi ký hai tầng (`TM.` rồi `KT.`, hoặc `TL.` rồi `KT.`), ghi lý do vào `intent.unresolved[]`, dừng dựng khung và đề nghị xác nhận mẫu ký. Ghi riêng cả hai tư cách trong câu trả lời, giữ trống ô tiền tố của khung.
+Khi ký hai tầng, ghi hai mục theo thứ tự vào `signer_roles[]`, đủ `authority` và `principal` của từng tầng. Với `TM.` rồi `KT.`, hỏi tên tập thể và chức vụ người đứng đầu tập thể đó. Với `TL.` rồi `KT.`, hỏi chức vụ người đứng đầu cơ quan ở tầng một và chức vụ người đứng đầu đơn vị được giao ở tầng hai. Với cả hai cặp, ghi chức vụ thực tế của người ký riêng vào `signer_title`.
 
 Danh sách kiểm biên bản gồm **thời gian bắt đầu, địa điểm, thành phần, chủ trì, thư ký, nội dung, giờ và ngày tháng năm kết thúc**. Ghi riêng bảy mục trong một câu trả lời. Hỏi lại từng mục thiếu.
 
@@ -63,9 +63,9 @@ intent_questions:
   - "Ngày ban hành đã được xác nhận là ngày nào, hay còn chờ?"
   - "Trích yếu là gì, hoặc cuộc họp có tên gì nếu lập biên bản?"
   - "Chỉ với quyết định, ai có thẩm quyền ban hành?"
-  - "Người ký ký với tư cách nào — đứng đầu, thay mặt, quyền cấp trưởng, ký thay, thừa lệnh hay thừa ủy quyền?"
-  - "Khi ký thay mặt, người ký thay mặt tập thể nào? Với Q., KT., TL. hoặc TUQ., chức vụ người đứng đầu là gì?"
-  - "Chức vụ chính thức của chính người ký là gì?"
+  - "Trong signer_roles[], người ký ký không tiền tố, ký một tầng hay ký hai tầng? Tiền tố (authority) và tên tập thể hoặc chức vụ đi sau (principal) của từng tầng là gì?"
+  - "Nếu ký TM. rồi KT., tập thể được thay mặt và chức vụ người đứng đầu tập thể đó là gì? Nếu ký TL. rồi KT., chức vụ người đứng đầu cơ quan ở tầng một và chức vụ người đứng đầu đơn vị được giao ở tầng hai là gì?"
+  - "Chức vụ thực tế của người ký (signer_title) là gì?"
   - "Họ và tên đầy đủ của người ký là gì? Với biên bản, ai ký ở vị trí chủ tọa?"
   - "Ai là thư ký hoặc người ghi biên bản và ký ở vị trí thư ký?"
   - "Tờ trình có phải do cấp dưới gửi cấp trên không?"

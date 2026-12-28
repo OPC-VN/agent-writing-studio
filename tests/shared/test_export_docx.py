@@ -23,9 +23,12 @@ import re
 import tempfile
 import time
 import unittest
+from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
+
+from tests.shared.test_docx_frame import sample
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -71,9 +74,8 @@ MAU_ND30 = (
     ("1. Nhiệm vụ\n**Điều 2.** Thi hành",
      [("1. Nhiệm vụ", "", ""), ("Điều 2. Thi hành", "Điều 2.", "")]),
     ("QUYẾT ĐỊNH:\n**Điều 1.** Thành lập",
-     [("QUYẾT ĐỊNH:", "", ""), ("Điều 1. Thành lập", "Điều 1.", "")]),
-    ("Điều 1. Phạm vi\n1.\u00a0Nội dung", [("Điều 1. Phạm vi", "", ""), ("1. Nội dung", "", "")]),
-    ("Căn cứ văn bản.\nQUYẾT ĐỊNH:\nLời thường.", [("Căn cứ văn bản. QUYẾT ĐỊNH: Lời thường.", "", "")]),
+     [("QUYẾT ĐỊNH:", "QUYẾT ĐỊNH:", ""), ("Điều 1. Thành lập", "Điều 1.", "")]),
+    ("Điều 1. Phạm vi\n1.\u00a0Nội dung", [("Điều 1. Phạm vi", "Điều 1.", ""), ("1. Nội dung", "", "")]),
     *(("**" + chu + "**", [(chu, chu, "")]) for chu in (
         "5.000₫", "-5%", "+3.395", "≥ 20", "#8", '"Về việc A"', chr(96) + "mã" + chr(96),
     )),
@@ -85,16 +87,14 @@ MAU_ND30 = (
     ("# **Mục**", [("Mục", "Mục", "")]),
     ("*#8*", [("*#8*", "", "")]),
     ("1. Nội dung\n**QUYẾT ĐỊNH**:\nĐiều 1. A",
-     [("1. Nội dung", "", ""), ("QUYẾT ĐỊNH:", "QUYẾT ĐỊNH", ""), ("Điều 1. A", "", "")]),
+     [("1. Nội dung", "", ""), ("QUYẾT ĐỊNH:", "QUYẾT ĐỊNH:", ""), ("Điều 1. A", "Điều 1.", "")]),
     ("1. Nội dung\n**QUYẾT\u00a0ĐỊNH**:\nĐiều 1. A",
-     [("1. Nội dung", "", ""), ("QUYẾT\u00a0ĐỊNH:", "QUYẾT\u00a0ĐỊNH", ""), ("Điều 1. A", "", "")]),
-    ("A\nĐiều **2.** Hiệu lực", [("A", "", ""), ("Điều 2. Hiệu lực", "2.", "")]),
-    ("A\n**Điều** 2. Hiệu lực", [("A", "", ""), ("Điều 2. Hiệu lực", "Điều", "")]),
-    ("A\n*Điều 2.* Hiệu lực", [("A", "", ""), ("*Điều 2.* Hiệu lực", "", "")]),
+     [("1. Nội dung", "", ""), ("QUYẾT\u00a0ĐỊNH:", "QUYẾT\u00a0ĐỊNH:", ""), ("Điều 1. A", "Điều 1.", "")]),
+    ("A\nĐiều **2.** Hiệu lực", [("A", "", ""), ("Điều 2. Hiệu lực", "Điều 2.", "")]),
+    ("A\n**Điều** 2. Hiệu lực", [("A", "", ""), ("Điều 2. Hiệu lực", "Điều 2.", "")]),
     ("A\n** Điều 2. Hiệu lực", [("A", "", ""), ("** Điều 2. Hiệu lực", "", "")]),
     ("A\nĐiều 2 . A", [("A Điều 2 . A", "", "")]),
-    ("A\n* Điều 1. A\n* QUYẾT ĐỊNH:", [("A", "", ""), ("- Điều 1. A", "", ""), ("- QUYẾT ĐỊNH:", "", "")]),
-    ("Căn cứ văn bản.\n**QUYẾT ĐỊNH**:\nLời thường.", [("Căn cứ văn bản. QUYẾT ĐỊNH: Lời thường.", "QUYẾT ĐỊNH", "")]),
+    ("Điều 1. Mức 2 * 3\n*1.* Giữ ký hiệu", [("Điều 1. Mức 2 * 3", "Điều 1.", ""), ("*1.* Giữ ký hiệu", "", "")]),
 )
 MAU_SAO_TRUOC_TIEU_DE = (
     ("*# *Mục 1**", 1), ("**# *Nội dung***", 1), ("*# Mục*", 1), ("**# Mục**", 1),
@@ -107,6 +107,10 @@ MAU_ND30_TU_CHOI = (
     ("**a *b* c**", 1),
     ('(**"Về việc A"**)', 1),
     ('**"Về việc A"**-', 1),
+    ("A\n*Điều 2.* Hiệu lực", 2),
+    ("A\n* Điều 1. A\n* QUYẾT ĐỊNH:", 2),
+    ("Căn cứ văn bản.\nQUYẾT ĐỊNH:\nLời thường.", 2),
+    ("Căn cứ văn bản.\n**QUYẾT ĐỊNH**:\nLời thường.", 2),
     *MAU_SAO_TRUOC_TIEU_DE,
 )
 BAI_BAO_SAO_DON = ("---\ntitle: Mẫu *không tính*\n---\n* Gạch\n***\n"
@@ -340,7 +344,9 @@ class LayoutTests(unittest.TestCase):
                 provenance.write_text(json.dumps(ho_so), encoding="utf-8")
                 args += ["--provenance", str(provenance)]
             output = io.StringIO()
-            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            with patch.object(XD, "REPO_ROOT", tam / "source"), \
+                    patch.object(XD.STATION, "resolve_station", return_value=("none", None)), \
+                    contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
                 try:
                     code = XD.main(args)
                 except SystemExit as loi:
@@ -760,6 +766,274 @@ class LayoutTests(unittest.TestCase):
 
 
 @unittest.skipUnless(CO_DOCX, "cần python-docx (thư viện tuỳ chọn)")
+@dataclass
+class KetQuaKhung:
+    code: int
+    message: str
+    word: bytes | None
+    reads: int
+
+
+@unittest.skipUnless(CO_DOCX, "cần python-docx để đọc lại tệp")
+class FrameWordTests(unittest.TestCase):
+    def export(self, bai, data, *, layout="nd30", review=False):
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+            root = Path(folder)
+            source = root / "bai.md"
+            source.write_text(bai, encoding="utf-8")
+            target = root / "out" / "bai.docx"
+            frame = root / "khung.json"
+            if data is not None:
+                frame.write_bytes(data if isinstance(data, bytes) else json.dumps(data).encode("utf-8"))
+            args = [str(source), "--out", str(target), "--layout", layout, "--layout-data", str(frame)]
+            if review:
+                args += ["--review", str(root / "review.json")]
+            output = io.StringIO()
+            reads = 0
+            read_bytes = Path.read_bytes
+
+            def doc_byte(path):
+                nonlocal reads
+                if path == frame:
+                    reads += 1
+                return read_bytes(path)
+
+            with patch.object(XD, "REPO_ROOT", root / "source"), \
+                    patch.object(XD.STATION, "resolve_station", return_value=("none", None)), \
+                    patch.object(Path, "read_bytes", doc_byte), \
+                    contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+                try:
+                    code = XD.main(args)
+                except SystemExit as error:
+                    code = error.code
+            self.assertFalse((root / "deliveries").exists())
+            self.assertFalse(any(root.glob("**/*.provenance.json")))
+            if code:
+                self.assertFalse(target.parent.exists(), output.getvalue())
+            return KetQuaKhung(code, output.getvalue(), target.read_bytes() if target.exists() else None, reads)
+
+    def test_four_frames_round_trip_and_structure(self):
+        from docx.table import _Cell
+
+        for kind in ("cong-van", "to-trinh", "quyet-dinh", "bien-ban"):
+            data = sample(kind)
+            if kind in {"cong-van", "to-trinh"}:
+                data.update(addressees=["Ban Cây Xanh", "Ban Hoa Đồi"],
+                            recipients=["Như trên", "Lưu: VT, HC (02)"])
+                if kind == "to-trinh":
+                    data["to_superior"] = True
+            bai = "Nội dung sinh hoạt.\n\nHẹn gặp vào sáng thứ Hai."
+            if kind == "quyet-dinh":
+                bai = "Căn cứ nội quy;\n\nQUYẾT ĐỊNH:\n\nĐiều 1. Có hiệu lực."
+            if kind == "bien-ban":
+                bai = ("Bắt đầu lúc 08 giờ.\n\nĐịa điểm tại phòng số 4.\n\nThành phần gồm ba tổ.\n\n"
+                       "Chủ trì điều hành theo chương trình.\n\nThư ký ghi ý kiến.\n\n"
+                       "Nội dung gồm kế hoạch tuần.\n\nKết thúc lúc 10 giờ ngày 15 tháng 12 năm 2026.")
+            with self.subTest(kind=kind):
+                result = self.export(bai, data)
+                self.assertEqual(result.code, 0, result.message)
+                self.assertEqual(result.reads, 1)
+                doc = _docx.Document(io.BytesIO(result.word))
+                expect = XD.FRAME.expected_lines(XD.FRAME.load_layout_data(json.dumps(data).encode("utf-8")))
+                actual = [p.text for table in doc.tables for row in table.rows
+                          for tc in row._tr.tc_lst for p in _Cell(tc, table).paragraphs if p.text]
+                self.assertEqual(actual, expect)
+                tags = [node.tag.split("}")[-1] for node in doc.element.body]
+                self.assertEqual(tags, ["tbl", *(["p"] * (len(doc.paragraphs) - 1)), "tbl", "p", "sectPr"])
+                self.assertEqual(doc.paragraphs[-1].text, "")
+                self.assertEqual([p.text for p in doc.paragraphs[:-1]], bai.split("\n\n"))
+                self.assertEqual([p.paragraph_format.keep_with_next for p in doc.paragraphs[-3:-1]], [True, True])
+                self.assertTrue(all(section.first_page_footer.paragraphs[0].text
+                                    and section.footer.paragraphs[0].text for section in doc.sections))
+
+    def test_frame_xml_and_long_lines(self):
+        from docx.enum.text import WD_ALIGN_PARAGRAPH as Align
+        from docx.oxml.ns import qn
+        from docx.table import _Cell
+
+        prefix = "Ban Điều phối Phát triển Cây xanh và Bảo tồn Cảnh quan Suối Mây "
+        body = "\n\n".join(f"Nội dung thứ {i}." for i in range(1, 9))
+        for role in ("TM.", "TL."):
+            with self.subTest(role=role):
+                data = dict(sample("to-trinh"), org=prefix * 2 + "Khu B",
+                            parent_org=prefix + "Khu A", place="Thành phố Hồ Chí Minh", date="2026-12-15",
+                            to_superior=True, addressees=["Ban Cây Xanh", "Ban Hoa Đồi"],
+                            recipients=["Như trên", "Lưu: VT, HC (02)"],
+                            signer_roles=[dict(authority=role, principal=prefix + "Khu C"),
+                                          dict(authority="KT.", principal="Trưởng phòng")])
+                result = self.export(body, data)
+                self.assertEqual(result.code, 0, result.message)
+                doc = _docx.Document(io.BytesIO(result.word))
+                header, footer = doc.tables
+                self.assertGreaterEqual(header.columns[1].width.mm, 100)
+                for table in doc.tables:
+                    self.assertFalse(table.autofit)
+                    self.assertEqual(len(table._tbl.xpath("./w:tblPr/w:tblBorders/*[@w:val='nil']")), 6)
+                    for row in table.rows:
+                        self.assertAlmostEqual(sum(_Cell(tc, table).width.mm for tc in row._tr.tc_lst), 160, places=1)
+                left, right = header.rows[0].cells
+                self.assertEqual([p.text for p in left.paragraphs if p.text],
+                                 [data["parent_org"].upper(), data["org"].upper()])
+                margin = left._tc.xpath("./w:tcPr/w:tcMar/w:right")[0]
+                self.assertGreaterEqual(int(margin.get(qn("w:w"))), 114)
+                number, day = (cell.paragraphs[0] for cell in header.rows[1].cells)
+                self.assertEqual(number.paragraph_format.space_before, day.paragraph_format.space_before)
+                self.assertEqual(day.text, "Thành phố Hồ Chí Minh, ngày 15 tháng 12 năm 2026")
+                self.assertEqual(len(header._tbl.xpath(".//w:pBdr/*[@w:val='single']")), 3)
+                for p, size, bold, italic, align in (
+                    (left.paragraphs[0], 13, False, False, Align.CENTER),
+                    (left.paragraphs[1], 13, True, False, Align.CENTER),
+                    (right.paragraphs[0], 13, True, False, Align.CENTER),
+                    (right.paragraphs[1], 14, True, False, Align.CENTER),
+                    (number, 13, False, False, Align.CENTER), (day, 13, False, True, Align.CENTER),
+                    (footer.cell(0, 0).paragraphs[0], 12, True, True, Align.LEFT),
+                    (footer.cell(0, 0).paragraphs[1], 11, False, False, Align.LEFT),
+                    (footer.cell(0, 1).paragraphs[0], 14, True, False, Align.CENTER),
+                ):
+                    self.assertEqual(p.alignment, align)
+                    self.assertTrue(all((r.font.size.pt, r.bold, r.italic) == (size, bold, italic) for r in p.runs))
+                self.assertEqual(right.paragraphs[0].paragraph_format.line_spacing, 1)
+                self.assertEqual(left.paragraphs[0].paragraph_format.line_spacing, 1)
+                self.assertTrue(all(row._tr.xpath("./w:trPr/w:cantSplit") for row in footer.rows))
+                self.assertEqual([p.text for p in footer.cell(0, 1).paragraphs if p.text],
+                                 [f"{role} {data['signer_roles'][0]['principal'].upper()}", "KT. TRƯỞNG PHÒNG",
+                                  "GIÁM ĐỐC", data["signer_name"]])
+
+    def test_spacing_around_frame_header_and_minutes_recipients(self):
+        for kind, sent_up, last_text in (
+            ("cong-van", False, "Kính gửi: Ban Cây Xanh."),
+            ("to-trinh", True, "- Ban Hoa Đồi."),
+            ("to-trinh", False, ""),
+            ("quyet-dinh", False, "GIÁM ĐỐC TRUNG TÂM SUỐI MÂY"),
+            ("bien-ban", False, ""),
+        ):
+            data = sample(kind)
+            if sent_up:
+                data.update(to_superior=True, addressees=["Ban Cây Xanh", "Ban Hoa Đồi"],
+                            recipients=["Như trên", *data["recipients"]])
+            bai = "QUYẾT ĐỊNH:\n\nĐiều 1. Có hiệu lực." if kind == "quyet-dinh" else "Một đoạn."
+            result = self.export(bai, data)
+            self.assertEqual(result.code, 0, result.message)
+            doc = _docx.Document(io.BytesIO(result.word))
+            header, footer = doc.tables
+            end = header.rows[-1].cells[0].paragraphs[-1]
+            self.assertEqual(end.text, last_text)
+            if not last_text:
+                self.assertTrue(end._p.xpath("./w:pPr/w:pBdr/w:top"))
+            with self.subTest(kind=kind, sent_up=sent_up, position="sau bảng đầu"):
+                self.assertEqual(end.paragraph_format.space_after.pt, 12)
+            if kind != "cong-van":
+                title = header.rows[2].cells[0].paragraphs[0]
+                with self.subTest(kind=kind, position="trước tên loại"):
+                    self.assertEqual(title.paragraph_format.space_before.pt, 12)
+            recipients = footer.rows[-1].cells[0].paragraphs[0]
+            self.assertEqual(recipients.text, "Nơi nhận:")
+            with self.subTest(kind=kind, position="trước nơi nhận"):
+                self.assertEqual(recipients.paragraph_format.space_before.pt, 12 if kind == "bien-ban" else 0)
+
+    def test_frame_cli_failure_order_and_preview_warnings(self):
+        data = sample()
+        for options, bai, value, message, reads in (
+            ({"layout": "default"}, "Nội dung.", data, "--layout nd30", 0),
+            ({}, "Nội dung.", None, "--layout-data", 1),
+            ({}, "Nội dung.", b"{", "JSON", 1),
+            ({}, "Nội dung.\n\n> Kính gửi: Sở A", data, "dòng 3", 1),
+            ({}, "Nội dung.", sample("quyet-dinh"), "QUYẾT ĐỊNH:", 1),
+            ({"review": True}, "Nội dung.", dict(data, recipients=[]), "recipients", 1),
+            ({"review": True}, "Nội dung.\n\nSố: 05", data, "dòng 3", 1),
+            ({"review": True}, "Nội dung.", data, "bản giao có khung chưa được nối", 1),
+        ):
+            with self.subTest(options=options, message=message):
+                result = self.export(bai, value, **options)
+                self.assertEqual(result.code, 2, result.message)
+                self.assertIn(message, result.message)
+                self.assertIsNone(result.word)
+                self.assertEqual(result.reads, reads)
+        for bai, applies in (("", "mandatory"), ("Một đoạn.", "voluntary")):
+            with self.subTest(bai=bai):
+                result = self.export(bai, dict(data, applies=applies, recipients=["Ban Cây Xanh"]))
+                self.assertEqual(result.code, 0, result.message)
+                doc = _docx.Document(io.BytesIO(result.word))
+                if bai:
+                    self.assertTrue(doc.paragraphs[0].paragraph_format.keep_with_next)
+                    self.assertIn("Như trên", result.message)
+                else:
+                    self.assertEqual([p.text for p in doc.paragraphs], [""])
+                    self.assertIn("[CẦN ĐIỀN: Như trên]", doc.tables[1].cell(0, 0).text)
+
+    def test_decision_format_and_stars_in_both_nd30_modes(self):
+        from docx.enum.text import WD_ALIGN_PARAGRAPH as Align
+
+        layout_tests = LayoutTests()
+        for heading in ("QUYẾT ĐỊNH:", "**QUYẾT ĐỊNH**:", "## QUYẾT ĐỊNH:"):
+            bai = ("Căn cứ ghi chú độc lập.\n\nLời mở.\n\nCăn cứ quy chế;\ntrong nội bộ.\n\n"
+                   f"Theo đề nghị của tổ thư ký.\n\n{heading}\n\nĐiều **1.** Mức 2 * 3.\n"
+                   "3. Khoản đầu.\n5. Khoản khác.\n\nĐiều 2. Hiệu lực.\n1. Khoản đầu.\n\n*1.* Giữ nguyên.")
+            for framed in (False, True):
+                with self.subTest(heading=heading, framed=framed):
+                    if framed:
+                        result = self.export(bai, sample("quyet-dinh"))
+                        code, message, word = result.code, result.message, result.word
+                    else:
+                        code, message, word, _ = layout_tests.xem_truoc(bai, "nd30")
+                    self.assertEqual(code, 0, message)
+                    doc = _docx.Document(io.BytesIO(word))
+                    rows = chu_va_nhan_word(doc)
+                    self.assertEqual(rows[:6], [
+                        ("Căn cứ ghi chú độc lập.", "", ""), ("Lời mở.", "", ""),
+                        ("Căn cứ quy chế; trong nội bộ.", "", "Căn cứ quy chế; trong nội bộ."),
+                        ("Theo đề nghị của tổ thư ký.", "", "Theo đề nghị của tổ thư ký."),
+                        ("QUYẾT ĐỊNH:", "QUYẾT ĐỊNH:", ""), ("Điều 1. Mức 2 * 3.", "Điều 1.", ""),
+                    ])
+                    self.assertEqual(doc.paragraphs[4].alignment, Align.CENTER)
+                    self.assertAlmostEqual(doc.paragraphs[5].paragraph_format.first_line_indent.mm, 12.7)
+                    self.assertEqual([p.text for p in doc.paragraphs[6:11]],
+                                     ["3. Khoản đầu.", "5. Khoản khác.", "Điều 2. Hiệu lực.",
+                                      "1. Khoản đầu.", "*1.* Giữ nguyên."])
+        for bai, line, fix in (("Lời đầu.\nQUYẾT ĐỊNH:", 2, "dòng trống"),
+                               ("*QUYẾT ĐỊNH:*\n\nĐiều 1. A", 1, "bỏ dấu sao"),
+                               ("QUYẾT ĐỊNH:\n\nĐiều 1.* A", 3, "bỏ dấu sao"),
+                               ("*Căn cứ quy chế;*\n\nQUYẾT ĐỊNH:", 1, "bỏ dấu sao"),
+                               ("*Theo đề nghị của tổ;\n\nQUYẾT ĐỊNH:", 1, "bỏ dấu sao")):
+            with self.subTest(bai=bai):
+                result = self.export(bai, sample("quyet-dinh"))
+                for code, message in (layout_tests.xem_truoc(bai, "nd30")[:2], (result.code, result.message)):
+                    self.assertEqual(code, 2, message)
+                    self.assertIn(f"dòng {line}", message)
+                    self.assertIn(fix, message)
+
+    def test_unframed_xml_matches_tk7(self):
+        bai = "# Ghi chú\n\nMột đoạn có **chữ đậm** và dấu * nguyên.\n\n3. Khoản đầu\na) Điểm giữ nguyên.\n"
+        for layout, want in (
+            ("default", ("1be40ed04b99fab85cde95093547a2fc6a1f294226a777e9788f1ddb21b6326b",
+                         "dbf0ecd0f304f2f72f09807f165d99c9fc6933c2f9563be0fd7880ef7b633d6b")),
+            ("nd30", ("e850facd1cc1a5b81365a4a3f9d60703336dfab5278f7370baf295e7a18185c1",
+                      "ce09fa9a8568142df796c475c4b4d60cf99fa2d0dd58d39ec0731d51c664ac57")),
+        ):
+            with self.subTest(layout=layout), io.BytesIO() as buffer:
+                XD.dung_tai_lieu(XD.phan_tich_markdown(bai, layout=layout), layout=layout).save(buffer)
+                with ZipFile(buffer) as doc:
+                    self.assertEqual(tuple(hashlib.sha256(doc.read(name)).hexdigest()
+                                           for name in ("word/document.xml", "word/styles.xml")), want)
+
+    def test_does_not_write_if_readback_changes_frame_or_body(self):
+        save = _docx.document.Document.save
+        for part, message in (("frame", "Chữ hai bảng Word lệch"), ("body", "dòng 1"),
+                              ("tail", "đoạn rỗng cuối tệp")):
+            def corrupt(doc, target):
+                if part == "frame":
+                    doc.tables[0].cell(0, 0).paragraphs[0].text = "Tên khác"
+                else:
+                    doc.paragraphs[0 if part == "body" else -1].text = "Chữ khác"
+                save(doc, target)
+
+            with self.subTest(part=part), patch.object(_docx.document.Document, "save", corrupt):
+                result = self.export("Một đoạn.", sample())
+                self.assertEqual(result.code, 2, result.message)
+                self.assertIn(message, result.message)
+                self.assertIsNone(result.word)
+
+
 class ChayThatTests(unittest.TestCase):
     def test_xuat_ra_file_that_va_chep_sidecar_provenance(self):
         with tempfile.TemporaryDirectory() as tam:

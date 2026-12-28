@@ -95,6 +95,16 @@ def split_sections(text):
 
 
 class GenreSchemaTests(unittest.TestCase):
+    def test_administrative_asks_both_signing_levels(self):
+        text = (GENRES_DIR / "administrative.md").read_text(encoding="utf-8")
+        intake = yaml.safe_load(YAML_BLOCK.findall(split_sections(text)[1][1])[0])
+        questions = "\n".join(intake["intent_questions"])
+        for term in ("signer_roles[]", "authority", "principal", "TM. rồi KT.", "TL. rồi KT.",
+                     "người đứng đầu đơn vị", "Chức vụ thực tế của người ký"):
+            self.assertIn(term, questions)
+        for term in ("`signer_authority`", "`signer_principal`", "Khung chỉ ghi một tư cách"):
+            self.assertNotIn(term, text)
+
     def test_administrative_intake_and_sources_require_evidence_for_proposals(self):
         text = (GENRES_DIR / "administrative.md").read_text(encoding="utf-8")
         sections = split_sections(text)

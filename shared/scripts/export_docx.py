@@ -58,6 +58,7 @@ import re
 import sys
 from decimal import Decimal, InvalidOperation
 from functools import partial
+from itertools import islice
 from pathlib import Path
 from unicodedata import category
 
@@ -70,11 +71,10 @@ _STATION_SPEC = importlib.util.spec_from_file_location("writing_station", Path(_
 STATION = importlib.util.module_from_spec(_STATION_SPEC)
 _STATION_SPEC.loader.exec_module(STATION)
 
-_CHECKED_SPEC = importlib.util.spec_from_file_location(
-    "checked_delivery", Path(__file__).with_name("checked_delivery.py")
-)
-CHECKED = importlib.util.module_from_spec(_CHECKED_SPEC)
-_CHECKED_SPEC.loader.exec_module(CHECKED)
+_FRAME_SPEC = importlib.util.spec_from_file_location("docx_frame", Path(__file__).with_name("docx_frame.py"))
+FRAME = importlib.util.module_from_spec(_FRAME_SPEC)
+_FRAME_SPEC.loader.exec_module(FRAME)
+CHECKED = FRAME.CHECKED
 TuChoi = CHECKED.TuChoi
 
 QUY_CACH = {
@@ -116,6 +116,7 @@ ND_SAO_TRUOC_TIEU_DE = re.compile(r"^\*{1,2}#{1,6}\s")
 ND_DANH_SACH = re.compile(r"^(?:\*{1,2})?(\d+[.)]|[A-Za-zĐđ]\)|[-+*])(?:\*{1,2})?(?=\s|$)")
 ND_DIEU = re.compile(r"^Điều \d+\.")
 ND_QUYET_DINH = "QUYẾT ĐỊNH:"
+ND_CAN_CU = re.compile(r"^(?:Căn cứ|Theo đề nghị của)\b")
 ND_NGOAC_MO = "([{«“‘"
 ND_NGOAC_DONG = ")]}»”’"
 ND_DAU_NGAT = ".,;:!?…"
@@ -352,6 +353,49 @@ def _ngat_nd30(dong):
     return not value or (len(value) >= 3 and value[0] in "-*" and len(set(value)) == 1)
 
 
+def _tu_choi_sao_the_thuc_nd30(chu, so_dong):
+    if any(len(sao[0]) == 1 for sao in ND_SAO.finditer(chu)):
+        raise TuChoi(f"Dấu sao đơn ở dòng {so_dong}. Hãy bỏ dấu sao tại phần Word tự định dạng")
+
+
+def _dong_quyet_dinh_nd30(dong_list, i):
+    """Nhận dòng quyết định và kiểm dấu sao đơn trong các phần đầu dòng tự định dạng."""
+    moc = set()
+    for so, dong in enumerate(dong_list[i:], i + 1):
+        sach = dong.lstrip()
+        if heading := ND_HEADING.match(sach):
+            sach = heading[2]
+        if _chu_ranh_gioi_nd30(sach) == ND_QUYET_DINH:
+            _tu_choi_sao_the_thuc_nd30(sach, so)
+            moc.add(so)
+        if dieu := re.match(r"\s*Điều\s+\d+\.", sach.replace("*", "")):
+            ky_tu = re.finditer(r"[^*]", sach)
+            het_dau_dieu = next(islice(ky_tu, dieu.end() - 1, None)).end()
+            sao_sau = re.match(r"\**", sach[het_dau_dieu:])
+            _tu_choi_sao_the_thuc_nd30(sach[:het_dau_dieu + sao_sau.end()], so)
+    return moc
+
+
+def _danh_dau_quyet_dinh_nd30(khoi, dong_list, moc):
+    for i, phan in enumerate(khoi):
+        dau, cuoi = phan["dong_dau"], phan["dong_cuoi"]
+        so = next((j for j in range(dau, cuoi + 1) if j in moc), None)
+        if so is None:
+            continue
+        if dau != cuoi:
+            raise TuChoi(f"Khối «QUYẾT ĐỊNH:» ở dòng {so} bị gộp vào đoạn thường. "
+                         "Hãy thêm dòng trống để tách dòng này thành một đoạn riêng")
+        phan["quyet_dinh"] = True
+        for can_cu in reversed(khoi[:i]):
+            dong_dau = can_cu["dong_dau"]
+            goc = dong_list[dong_dau - 1].lstrip()
+            if can_cu["loai"] != "doan" or not ND_CAN_CU.match(_chu_ranh_gioi_nd30(goc)):
+                break
+            if goc.startswith("*") and ND_CAN_CU.match(goc[1:]):
+                _tu_choi_sao_the_thuc_nd30("*", dong_dau)
+            can_cu["can_cu"] = True
+
+
 def _bao_sao_don_nd30(van_ban, giu_nguyen=False, *, thong_bao):
     dong_list = van_ban.replace("\r\n", "\n").split("\n")
     bat_dau = 0 if giu_nguyen else CHECKED.dau_than_bai_nd30(dong_list)
@@ -379,6 +423,7 @@ def _chia_khoi_nd30(van_ban):
         if ND_SAO_TRUOC_TIEU_DE.match(dong_list[so].lstrip()):
             raise TuChoi(f"dấu sao trước tiêu đề tại dòng {so + 1}. "
                          "Hãy bỏ dấu sao trước # hoặc viết # **Tên mục**")
+    moc = _dong_quyet_dinh_nd30(dong_list, i)
     khoi = []
     while i < len(dong_list):
         dong = dong_list[i]
@@ -400,6 +445,8 @@ def _chia_khoi_nd30(van_ban):
             cac_dong.append(tiep)
             i += 1
         khoi.append(_khoi_noi_dung_nd30(loai, muc, dau + 1, i, cac_dong, ky_hieu))
+    if moc:
+        _danh_dau_quyet_dinh_nd30(khoi, dong_list, moc)
     return khoi
 
 
@@ -443,6 +490,18 @@ def _dat_font(run, qn, Pt, ten_font, co_chu, dam=False, nghieng=False):
     run._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), ten_font)
 
 
+def _dam_dau_dieu_nd30(doan, do_dai):
+    for run in doan:
+        if do_dai > 0:
+            yield Doan(run.chu[:do_dai], dam=True, nghieng=run.nghieng, ma=run.ma)
+            duoi = run.chu[do_dai:]
+            do_dai -= len(run.chu)
+            if duoi:
+                yield Doan(duoi, dam=run.dam, nghieng=run.nghieng, ma=run.ma)
+        else:
+            yield run
+
+
 def _so_trang_nd30(phan, canh_giua, qn, Pt, font):
     from docx.oxml import OxmlElement
 
@@ -472,7 +531,133 @@ def _so_trang_nd30(phan, canh_giua, qn, Pt, font):
     chen_moc("end")
 
 
-def dung_tai_lieu(khoi, quy_cach=None, *, layout=None):
+_KIEU_DONG_KHUNG = {
+    # Cỡ chữ, đậm, nghiêng. Canh giữa trừ danh sách và nhãn nơi nhận.
+    "national_header": (13, True, False), "motto": (14, True, False),
+    "parent_org": (13, False, False), "org": (13, True, False),
+    "number": (13, False, False), "date": (13, False, True),
+    "recipients": (12, True, True), "recipient": (11, False, False),
+    "addressees": (14, False, False), "addressee": (14, False, False),
+}
+
+
+def _nen_doan_khung(p, Align, Pt, *, trai=False):
+    p.alignment = Align.LEFT if trai else Align.CENTER
+    fmt = p.paragraph_format
+    fmt.first_line_indent = Pt(0)
+    fmt.space_before = fmt.space_after = Pt(0)
+    fmt.line_spacing = 1.0
+    return fmt
+
+
+def _duong_ke_khung(cell, field, text, rong_mm, Align, qn, Cm, Pt):
+    from docx.oxml import OxmlElement
+
+    # Viền trên của đoạn rỗng giữ khoảng cách với chữ. Ước lượng độ dài dòng theo cỡ Times New Roman.
+    if field == "motto":
+        dai_mm = 62
+    else:
+        co, he_so = (13, 0.58) if field == "org" else (14, 0.50)
+        dai_mm = 0.42 * min(rong_mm, len(text) * co * 25.4 / 72 * he_so)
+    p = cell.add_paragraph()
+    fmt = _nen_doan_khung(p, Align, Pt)
+    fmt.line_spacing = Pt(3)
+    fmt.space_before = Pt(3)
+    fmt.left_indent = fmt.right_indent = Cm((rong_mm - dai_mm) / 20)
+    vien = OxmlElement("w:pBdr")
+    tren = OxmlElement("w:top")
+    for key, value in {"val": "single", "sz": "6", "space": "1", "color": "000000"}.items():
+        tren.set(qn(f"w:{key}"), value)
+    vien.append(tren)
+    p._p.get_or_add_pPr().insert_element_before(vien, "w:spacing", "w:ind", "w:jc")
+
+
+def _rong_o_khung(o_xml, rong_mm, qn, Cm):
+    o_xml.set(qn("w:w"), str(Cm(rong_mm / 10).twips))
+    o_xml.set(qn("w:type"), "dxa")
+
+
+def _bang_khung(doc, rows, Align, qn, Cm, Pt, font, *, dau, cong_van):
+    from docx.enum.table import WD_TABLE_ALIGNMENT
+    from docx.oxml import OxmlElement
+
+    # Chừa phần lẻ để làm tròn theo twip mà cột phải vẫn rộng ít nhất 100 mm.
+    widths = (59.9, 100.1) if dau else (75, 85)
+    table = doc.add_table(rows=len(rows), cols=2)
+    table.alignment = WD_TABLE_ALIGNMENT.LEFT
+    table.autofit = False
+    for column, width in zip(table.columns, widths):
+        column.width = Cm(width / 10)
+    pr = table._tbl.tblPr
+    _rong_o_khung(pr.find(qn("w:tblW")), sum(widths), qn, Cm)
+    vien = OxmlElement("w:tblBorders")
+    for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        side = OxmlElement(f"w:{edge}")
+        side.set(qn("w:val"), "nil")
+        vien.append(side)
+    pr.insert_element_before(vien, "w:tblLayout", "w:tblLook")
+    margins = OxmlElement("w:tblCellMar")
+    for edge in ("top", "left", "bottom", "right"):
+        side = OxmlElement(f"w:{edge}")
+        _rong_o_khung(side, 0, qn, Cm)
+        margins.append(side)
+    pr.insert_element_before(margins, "w:tblLook")
+
+    footer_paragraphs = []
+    for i, (row, values) in enumerate(zip(table.rows, rows)):
+        row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+        for cell, width in zip(row.cells, widths):
+            cell.width = Cm(width / 10)
+        cells, row_widths = row.cells, widths
+        if len(values) == 1:
+            cells, row_widths = (cells[0].merge(cells[1]),), (sum(widths),)
+        for j, (cell, width, lines) in enumerate(zip(cells, row_widths, values)):
+            if dau and i == j == 0:
+                margin = OxmlElement("w:tcMar")
+                right = OxmlElement("w:right")
+                _rong_o_khung(right, 3, qn, Cm)
+                margin.append(right)
+                cell._tc.get_or_add_tcPr().insert_element_before(margin, "w:vAlign")
+                width -= 3
+            for k, (field, text) in enumerate(lines):
+                p = cell.paragraphs[0] if k == 0 else cell.add_paragraph()
+                fmt = _nen_doan_khung(p, Align, Pt, trai=field in {"recipients", "recipient", "addressee"})
+                size, bold, italic = _KIEU_DONG_KHUNG.get(field, (14, True, False))
+                if field in {"number", "date"}:
+                    fmt.space_before = Pt(4)
+                elif field in {"issuing_authority", "addressees"}:
+                    fmt.space_before = Pt(6)
+                elif field == "document_type" or (field == "recipients" and not dau and i > 0):
+                    fmt.space_before = Pt(12)
+                if field in {"signer_name", "recorder_name"}:
+                    fmt.space_before = Pt(60)
+                if field == "addressee":
+                    fmt.left_indent = Cm(8.9)
+                if field == "subject" and cong_van:
+                    size, bold = 13, False
+                    fmt.space_before = Pt(6)
+                _dat_font(p.add_run(text), qn, Pt, font, size, bold, italic)
+                if field in {"org", "motto"} or (field == "subject" and not cong_van):
+                    _duong_ke_khung(cell, field, text, width, Align, qn, Cm, Pt)
+            if not lines:
+                _nen_doan_khung(cell.paragraphs[0], Align, Pt).line_spacing = Pt(1)
+            if not dau:
+                footer_paragraphs.extend(cell.paragraphs)
+    if dau:
+        last_cell = max(i for i, lines in enumerate(rows[-1]) if lines)
+        table.rows[-1].cells[last_cell].paragraphs[-1].paragraph_format.space_after = Pt(12)
+    for p in footer_paragraphs[:-1]:
+        p.paragraph_format.keep_with_next = True
+
+
+def _dau_xem_truoc_khung(section, Align, qn, Pt, font):
+    for footer in (section.first_page_footer, section.footer):
+        p = footer.paragraphs[0]
+        _nen_doan_khung(p, Align, Pt)
+        _dat_font(p.add_run("Bản xem trước chưa kiểm"), qn, Pt, font, 11, nghieng=True)
+
+
+def dung_tai_lieu(khoi, quy_cach=None, *, layout=None, frame=None):
     """Danh sách khối ➜ đối tượng `Document` đã áp quy cách. Không ghi đĩa."""
     ghi_de = quy_cach or {}
     if layout is not None and "layout" in ghi_de and layout != ghi_de["layout"]:
@@ -481,6 +666,8 @@ def dung_tai_lieu(khoi, quy_cach=None, *, layout=None):
     if layout not in ("default", "nd30"):
         raise TuChoi(f"layout không hợp lệ: {layout}")
     nd30 = layout == "nd30"
+    if frame is not None and not nd30:
+        raise TuChoi("Khung thể thức chỉ dùng với --layout nd30")
     quy_cach = {**QUY_CACH, **({"co_chu": 14} if nd30 else {}), "layout": layout}
     if nd30:
         # ACCEPTANCE TK7 cho số đo cụ thể, không nêu khoảng cho khóa ghi đè.
@@ -518,6 +705,12 @@ def dung_tai_lieu(khoi, quy_cach=None, *, layout=None):
         phan.right_margin = Cm(quy_cach["le_phai_cm"])
         if nd30:
             _so_trang_nd30(phan, WD_ALIGN_PARAGRAPH.CENTER, qn, Pt, quy_cach["font"])
+        if frame is not None:
+            _dau_xem_truoc_khung(phan, WD_ALIGN_PARAGRAPH, qn, Pt, quy_cach["font"])
+
+    if frame is not None:
+        _bang_khung(tai_lieu, frame.header, WD_ALIGN_PARAGRAPH, qn, Cm, Pt, quy_cach["font"],
+                    dau=True, cong_van=frame.document_type == "cong-van")
 
     for muc, chu in zip(khoi, CHECKED.chu_than_bai(khoi, layout)):
         loai = muc["loai"]
@@ -544,6 +737,11 @@ def dung_tai_lieu(khoi, quy_cach=None, *, layout=None):
             if ky_hieu:
                 _dat_font(doan_van.add_run(ky_hieu), qn, Pt, quy_cach["font"], co_chu,
                           dam=muc.get("ky_hieu_dam", False), nghieng=muc.get("ky_hieu_nghieng", False))
+            if muc.get("quyet_dinh"):
+                doan_van.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                doan_van.paragraph_format.first_line_indent = Pt(0)
+                dam_mac_dinh = True
+            nghieng_mac_dinh = nghieng_mac_dinh or muc.get("can_cu", False)
         elif loai == "heading":
             doan_van = tai_lieu.add_paragraph()
             co_chu = quy_cach["co_heading"][muc["muc"]]
@@ -565,7 +763,11 @@ def dung_tai_lieu(khoi, quy_cach=None, *, layout=None):
             co_chu, dam_mac_dinh, nghieng_mac_dinh = quy_cach["co_chu"], False, False
 
         doan_van.paragraph_format.line_spacing = quy_cach["gian_dong"]
-        for phan_chu in muc["doan"]:
+        doan = muc["doan"]
+        if nd30 and (dieu := re.match(r"^Điều\s+\d+\.", chu)):
+            doan_van.paragraph_format.first_line_indent = Cm(1.27)
+            doan = _dam_dau_dieu_nd30(doan, dieu.end())
+        for phan_chu in doan:
             run = doan_van.add_run(phan_chu.chu)
             _dat_font(
                 run,
@@ -576,6 +778,13 @@ def dung_tai_lieu(khoi, quy_cach=None, *, layout=None):
                 dam=phan_chu.dam or dam_mac_dinh,
                 nghieng=phan_chu.nghieng or nghieng_mac_dinh,
             )
+    if frame is not None:
+        for p in tai_lieu.paragraphs[-2:]:
+            p.paragraph_format.keep_with_next = True
+        _bang_khung(tai_lieu, frame.footer, WD_ALIGN_PARAGRAPH, qn, Cm, Pt, quy_cach["font"],
+                    dau=False, cong_van=False)
+        fmt = _nen_doan_khung(tai_lieu.add_paragraph(), WD_ALIGN_PARAGRAPH, Pt)
+        fmt.line_spacing = Pt(1)
     return tai_lieu
 
 
@@ -700,12 +909,43 @@ def la_thu_muc_du_an(thu_muc):
     return dev_cases is not None and _ben_trong(thu_muc, dev_cases)
 
 
+def _doc_du_lieu_khung(layout_data, layout, *, preview):
+    if layout != "nd30":
+        raise TuChoi("--layout-data chỉ dùng với --layout nd30")
+    try:
+        raw = Path(layout_data).read_bytes()
+    except OSError as error:
+        raise TuChoi("Không đọc được tệp --layout-data. Hãy chọn tệp JSON hiện có và đọc được") from error
+    return FRAME.load_layout_data(raw, preview=preview)
+
+
+def _khoi_bai(van_ban, layout, frame):
+    if frame is not None:
+        FRAME.check_body_duplicates(van_ban, frame)
+    khoi = phan_tich_markdown(van_ban, layout=layout)
+    if frame is not None and frame.document_type == "quyet-dinh" and not any(k.get("quyet_dinh") for k in khoi):
+        raise TuChoi("Quyết định thiếu dòng «QUYẾT ĐỊNH:». Hãy thêm dòng này đứng riêng, cách đoạn thường bằng dòng trống")
+    return khoi
+
+
+def _bao_du_lieu_khung(frame, thong_bao):
+    if frame is not None and thong_bao is not None:
+        for warning in frame.warnings:
+            thong_bao(f"Lưu ý: {warning}")
+
+
 def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
-         review=None, delivery="full", original=None, thong_bao=None):
+         review=None, delivery="full", original=None, thong_bao=None, layout_data=None):
     """Giao một bản: kiểm đích → xuất docx (+ sidecar) → dòng `DELIVERY` khi có thư mục dự án.
 
     Trả `(đường docx, dòng DELIVERY hoặc None)`. Không `--out` → `out/` của trạm, không ghi `PROJECT.md`.
     """
+    layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
+    if review and layout_data is not None:
+        frame = _doc_du_lieu_khung(layout_data, layout, preview=False)
+        _khoi_bai(Path(nguon).read_text(encoding="utf-8"), layout, frame)
+        _bao_du_lieu_khung(frame, thong_bao)
+        raise TuChoi("Chức năng bản giao có khung chưa được nối. Hãy xuất bản xem trước")
     co_du_an = out is not None
     dich = duong_dan_dich(nguon, out if co_du_an else mac_dinh_out())
     kiem_dich(dich)
@@ -716,7 +956,6 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
     if co_du_an and (dich.parent / "PROJECT.md").is_file():
         doc_project(dich.parent / "PROJECT.md")  # hỏng thì dừng ở đây, chưa ghi gì
     if review:
-        layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
         render = partial(dung_tai_lieu, quy_cach=quy_cach) if quy_cach else dung_tai_lieu
         bao_sao_don = None
         if layout == "nd30" and thong_bao is not None:
@@ -726,7 +965,7 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
     elif delivery != "full" or original:
         raise TuChoi("Chế độ này cần --review")
     else:
-        dich = xuat(nguon, dich, provenance, quy_cach, thong_bao=thong_bao)
+        dich = xuat(nguon, dich, provenance, quy_cach, thong_bao=thong_bao, layout_data=layout_data)
     if not co_du_an:
         return dich, None
     sha = hashlib.sha256(dich.read_bytes()).hexdigest()
@@ -806,24 +1045,43 @@ def _provenance_xem_truoc(provenance, *, thong_bao=None):
     return None
 
 
-def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None):
+def _kiem_khung_xem_truoc(doc, frame):
+    from docx.table import _Cell
+
+    # Duyệt ô XML thực để ô trải ngang chỉ được đọc một lần.
+    actual = [p.text for table in doc.tables for row in table.rows
+              for cell in row._tr.tc_lst for p in _Cell(cell, table).paragraphs if p.text]
+    if len(doc.tables) != 2 or actual != FRAME.expected_lines(frame):
+        raise TuChoi("Chữ hai bảng Word lệch dữ liệu khung. Hãy kiểm tra khung trước khi xuất lại")
+    if not doc.paragraphs or doc.paragraphs[-1].text:
+        raise TuChoi("Bản xem trước thiếu đoạn rỗng cuối tệp. Hãy kiểm tra khung trước khi xuất lại")
+
+
+def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None, layout_data=None):
     """Xuất Word xem trước, chép hồ sơ đủ điều kiện và trả đường dẫn Word."""
     nguon = Path(nguon)
     van_ban = nguon.read_text(encoding="utf-8")
     layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
+    frame = _doc_du_lieu_khung(layout_data, layout, preview=True) if layout_data is not None else None
     data = _provenance_xem_truoc(provenance, thong_bao=thong_bao) if layout == "nd30" else None
-    khoi = phan_tich_markdown(van_ban, layout=layout)
+    khoi = _khoi_bai(van_ban, layout, frame)
     word_da_kiem = None
     if layout == "nd30":
         khoi = CHECKED.co_dinh_doan(khoi)
         with io.BytesIO() as buffer:
-            dung_tai_lieu(khoi, quy_cach).save(buffer)
+            document = dung_tai_lieu(khoi, quy_cach, frame=frame) if frame is not None else dung_tai_lieu(khoi, quy_cach)
+            document.save(buffer)
             from docx import Document
 
             checked_doc = Document(buffer)
             actual = [p.text for p in checked_doc.paragraphs]
+            flags = CHECKED.dinh_dang_word(checked_doc)
+            if frame is not None:
+                _kiem_khung_xem_truoc(checked_doc, frame)
+                actual.pop()
+                flags.pop()
             CHECKED.kiem_chu_word(van_ban, actual, CHECKED.khoang_dong_word(khoi),
-                                  dinh_dang=CHECKED.dinh_dang_word(checked_doc), **CHECKED.KIEM_CHU_WORD_ND30)
+                                  dinh_dang=flags, **CHECKED.KIEM_CHU_WORD_ND30)
             word_da_kiem = buffer.getvalue()
     dich = duong_dan_dich(nguon, out)
     sidecar = dich.with_suffix(".provenance.json")
@@ -840,6 +1098,7 @@ def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None):
 
     if data is not None:
         sidecar.write_bytes(data)
+    _bao_du_lieu_khung(frame, thong_bao)
     if layout == "nd30" and thong_bao is not None:
         _bao_sao_don_nd30(van_ban, thong_bao=thong_bao)
     return dich
@@ -871,6 +1130,7 @@ def main(argv=None):
     bo_doc.add_argument("--original", help="bản gốc khi tác giả tự viết")
     bo_doc.add_argument("--layout", choices=("default", "nd30"), default=QUY_CACH["layout"],
                         help="kiểu Word, mặc định là default")
+    bo_doc.add_argument("--layout-data", help="tệp JSON của khung xem trước, dùng cùng --layout nd30")
     bo_doc.add_argument("--delivery", choices=("full", "document-only", "author-original"),
                         default="full", help="cách giao tệp, mặc định gồm hồ sơ nguồn gốc")
     tham_so = bo_doc.parse_args(argv)
@@ -880,12 +1140,14 @@ def main(argv=None):
         print(f"Không thấy file nguồn: {nguon}", file=sys.stderr)
         return EXIT_LOI
     try:
-        if tham_so.provenance and not Path(tham_so.provenance).is_file():
+        if (tham_so.provenance and not (tham_so.review and tham_so.layout_data is not None)
+                and not Path(tham_so.provenance).is_file()):
             print(f"Không thấy sidecar provenance: {tham_so.provenance}", file=sys.stderr)
             return EXIT_LOI
         dich, dong = giao(nguon, tham_so.out, tham_so.provenance,
                           quy_cach={"layout": tham_so.layout}, review=tham_so.review,
-                          delivery=tham_so.delivery, original=tham_so.original, thong_bao=print)
+                          delivery=tham_so.delivery, original=tham_so.original, thong_bao=print,
+                          layout_data=tham_so.layout_data)
     except (TuChoi, STATION.StationError) as loi:
         print(f"Từ chối: {loi}.", file=sys.stderr)
         return EXIT_TU_CHOI

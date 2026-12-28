@@ -58,6 +58,10 @@ Không có file `.md` nào để giao thì dừng và nói rõ thiếu gì cùng
 lại bài** để có cái mà xuất.
 
 Bản kiểm tra thiếu hồ sơ sẽ dừng. Chuyển định dạng riêng để xem trước có thể xuất với cảnh báo.
+Để xem trước khung thể thức Nghị định 30, dùng `--layout nd30 --layout-data <tệp.json>`.
+Lấy dữ liệu khung từ thông tin người dùng đã cung cấp. Bản giao có khung đang chờ nối phép kiểm
+với `--review`; bản xem trước in rõ tình trạng chưa kiểm trên từng trang.
+
 Bản xem trước không cần xác nhận của tác giả. Lệnh vẫn xuất Word và nêu lý do bỏ hồ sơ khi hồ sơ khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ. Bỏ hồ sơ `author-only` kể cả khi không khai tỷ lệ. Hồ sơ khác không khai tỷ lệ được chép nguyên byte khi là đối tượng JSON hợp lệ và phần `origin`, nếu có, là đối tượng. Chỉ định `--provenance` thì tệp hồ sơ phải tồn tại và đọc được trước khi xuất Word. Bỏ tùy chọn này để chỉ xuất Word xem trước. Ghi rõ bản chưa kiểm.
 
 ## Đích giao — chỗ hay làm sai nhất
