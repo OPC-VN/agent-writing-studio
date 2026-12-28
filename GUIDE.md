@@ -105,10 +105,10 @@ follow them if the user agrees.
 - **Codex:** open the `~/agent-writing-studio` folder itself — desktop app: *Open folder* and trust it;
   CLI: run `codex` inside that folder. Codex reads `AGENTS.md` at the repository root; no plugin needed.
 - **Antigravity:** open that same folder; the agent reads `AGENTS.md` at the repository root.
-- An old checkout (before 0.4.0) still has the workspace under its old name? `install` leaves it alone
+- An old checkout still uses a legacy workspace name? `install` leaves it alone
   and does not create `workspaces/`. Run `python studio.py migrate` to preview the move, then `--yes`
   **after** the user agrees — see
-  [`docs/troubleshooting.md`](docs/troubleshooting.md#dời-work-sang-workspace).
+  [`docs/troubleshooting.md`](docs/troubleshooting.md#dời-workspace-cũ-sang-workspaces).
 
 ### Step 4 — A separate station (optional)
 
@@ -150,7 +150,7 @@ the user verbatim, then open a new session in the host and do the
   `claude plugin update agent-writing-studio@agent-writing-studio`.
 - Clone: `python studio.py update --yes` — only `git pull --ff-only`; a checkout with local edits is
   refused, never reset or stashed for the user.
-- Upgrading to 0.4.0 from an older version: if `doctor` reports `data WARN` about the old workspace name,
+- If `doctor` reports `data WARN` about a legacy workspace name,
   run `python studio.py migrate` (preview), then `python studio.py migrate --yes` once the user agrees;
   undo with `python studio.py migrate --undo --yes`.
 - Uninstall: `python studio.py uninstall --host <host>` prints the removal commands; it **never** deletes

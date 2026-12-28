@@ -19,8 +19,11 @@ Liên kết tương đối trong mọi file `.md` đã có `tests/forensics/test
 import importlib.util
 import json
 import re
+import shlex
 import unittest
 from pathlib import Path
+
+import yaml
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -196,6 +199,20 @@ class FramedWorkflowDocsTests(unittest.TestCase):
     def test_frame_preview_uses_a_different_name_from_delivery(self):
         self.assertIn("Đặt tên bản xem trước khác tên bản giao vì lệnh giao không ghi đè.", read(self.reading))
 
+    def test_frame_preview_example_passes_input_frame_and_destination(self):
+        example = re.search(
+            r'(?m)^python "<gốc_plugin>/shared/scripts/export_docx\.py" .+$', read(self.reading)
+        )
+        self.assertIsNotNone(example, "Thiếu lệnh mẫu xuất xem trước có khung")
+        _, script, source, *options = shlex.split(example[0])
+        self.assertTrue((ROOT / script.removeprefix("<gốc_plugin>/")).is_file())
+        self.assertTrue(source.endswith(".md>"))
+        flags = dict(zip(options[::2], options[1::2], strict=True))
+        self.assertEqual(flags.get("--layout"), "nd30")
+        self.assertTrue(flags.get("--layout-data", "").endswith(".json>"))
+        self.assertTrue(flags.get("--out", "").endswith(".docx>"))
+        self.assertNotIn("--review", flags)
+
     def test_frame_document_numbers_below_ten_need_a_leading_zero(self):
         self.assertIn('Số dưới 10 có số 0 đứng trước, như `"05"`.', read(self.reading))
 
@@ -242,11 +259,38 @@ class WorkspaceNameDriftTests(unittest.TestCase):
                 if ".work/" in text:
                     self.assertIn("studio.py migrate", text)
 
+    def test_troubleshooting_covers_both_legacy_workspace_names(self):
+        sections = read("docs/troubleshooting.md").split("\n## ")[1:4]
+        self.assertEqual(len(sections), 3)
+        for section in sections:
+            with self.subTest(section=section.splitlines()[0]):
+                self.assertIn("`workspace/`", section)
+                self.assertIn("`.work/`", section)
+
     def test_detector_catches_a_stale_count(self):
         """Đột biến: con số test ghi cứng phải bị bắt."""
         self.assertTrue(COUNT_RX.findall("bản này: 438 passed"))
         # Đúng dòng cây thư mục đã trôi ở docs/ARCHITECTURE.md trước 0.4.1.
         self.assertTrue(COUNT_RX.findall("├─ tests/   # ✅ 375 test: forensics/ · genres/"))
+
+
+class ContributorDocsTests(unittest.TestCase):
+    def test_fixture_readme_lists_gitignore_exceptions(self):
+        exceptions = re.findall(r"(?m)^!tests/fixtures/(\S+)$", read(".gitignore"))
+        self.assertTrue(exceptions)
+        guide = read("tests/fixtures/README.md")
+        for name in exceptions:
+            with self.subTest(exception=name):
+                self.assertIn(f"`{name}`", guide)
+
+    def test_contributing_lists_actual_issue_template_names(self):
+        guide = read(".github/CONTRIBUTING.md")
+        templates = sorted((ROOT / ".github/ISSUE_TEMPLATE").glob("*.md"))
+        self.assertTrue(templates)
+        for path in templates:
+            with self.subTest(template=path.name):
+                _, header, _ = path.read_text(encoding="utf-8").split("---", 2)
+                self.assertIn(f"**{yaml.safe_load(header)['name']}**", guide)
 
 
 if __name__ == "__main__":

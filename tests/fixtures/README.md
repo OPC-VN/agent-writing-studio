@@ -1,7 +1,7 @@
 # fixtures — bộ test có nguồn gốc biết trước
 
 **KHÔNG commit bài thật của học viên vào đây.** `.gitignore` chặn toàn bộ thư mục này
-trừ chính file README. Muốn chia sẻ fixture thì phải ẩn danh hoá trước: bỏ tên, đơn vị,
+trừ `README.md` và `manifest.schema.json`. Muốn chia sẻ fixture thì phải ẩn danh hoá trước: bỏ tên, đơn vị,
 tên cuộc thi, ngày tháng cụ thể, và mọi metadata file.
 
 ## Cấu trúc cần dựng

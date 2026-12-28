@@ -129,9 +129,9 @@ sửa cấu hình host. Đọc các dòng in ra, làm theo nếu người dùng 
 - **Codex:** mở chính thư mục `~/agent-writing-studio` — ứng dụng desktop: *Open folder* rồi tin cậy thư
   mục; CLI: chạy `codex` bên trong thư mục đó. Codex đọc `AGENTS.md` ở gốc repo; không cần plugin.
 - **Antigravity:** mở chính thư mục đó; agent đọc `AGENTS.md` ở gốc repo.
-- Repo bản cũ (trước 0.4.0) còn workspace tên cũ? `install` giữ nguyên nó và không tạo `workspaces/`.
+- Repo còn workspace tên cũ? `install` giữ nguyên thư mục cũ và không tạo `workspaces/`.
   Chạy `python studio.py migrate` để xem kế hoạch dời, rồi `--yes` **sau khi** người dùng đồng ý — xem
-  [`docs/troubleshooting.md`](docs/troubleshooting.md#dời-work-sang-workspace).
+  [`docs/troubleshooting.md`](docs/troubleshooting.md#dời-workspace-cũ-sang-workspaces).
 
 ### Bước 4 — Station riêng (tuỳ chọn)
 
@@ -172,7 +172,7 @@ người dùng, rồi mở phiên mới trong host và làm [bài đầu tiên](
   `claude plugin update agent-writing-studio@agent-writing-studio`.
 - Bản clone: `python studio.py update --yes` — chỉ `git pull --ff-only`; checkout có sửa dở thì từ chối,
   không reset, không stash thay người dùng.
-- Lên 0.4.0 từ bản cũ: `doctor` báo `data WARN` về workspace tên cũ thì chạy `python studio.py migrate`
+- Nếu `doctor` báo `data WARN` về workspace tên cũ, chạy `python studio.py migrate`
   (xem trước) rồi `python studio.py migrate --yes` khi người dùng đồng ý; hoàn tác bằng
   `python studio.py migrate --undo --yes`.
 - Gỡ: `python studio.py uninstall --host <host>` in lệnh gỡ; **không** xoá `workspaces/`, station hay kho

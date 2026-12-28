@@ -4,9 +4,11 @@
 > skill cụ thể, chỉ rõ cái đã có / còn thiếu / thứ tự xây, và phần dùng chung.
 >
 > **Cập nhật 30/08/2026:** hiện trạng không còn là "một hàng" nữa — **cả năm hàng đã có `SKILL.md`**,
-> và trục X có **10 hồ sơ thể loại** (6 `full` + 4 `partial`). Bảng skill và bảng 25 ô dưới đây đã được
+> và trục X có **9 hồ sơ thể loại** (5 `full` + 4 `partial`). Bảng skill và bảng 25 ô dưới đây đã được
 > viết lại theo thực tế; các mục 2.x ghi thêm những thứ sinh ra trong lúc xây (`check_spans.py`,
 > sidecar provenance, hai chế độ của Y5). Bản đọc cho người không kỹ thuật là `README.md`.
+>
+> **Hiện tại:** trục X có **10 hồ sơ thể loại** (6 `full` + 4 `partial`), gồm hồ sơ `administrative`.
 >
 > Nguồn chân lý về tầm nhìn: ma trận 2 chiều 5 GIAI ĐOẠN × 5 LOẠI HÌNH của chủ repo
 > (Intent&Persona → Co-writer → Critique&Grading → Humanize&Polish → Forensics&Integrity ×
@@ -70,7 +72,7 @@ Bốn file Việt Nam đặc thù nêu trên ở trạng thái **`partial`**: ch
 trạng thái hợp lệ do `_schema.md` khai, không phải file viết dở. Cách soạn một hồ sơ mới:
 `docs/GENRES.md`.
 
-### Trạng thái 25 giao điểm
+### Trạng thái triển khai của ma trận
 
 - **Hàng Y5**: ✅ router + bốn skill con, thêm hai chế độ `blind` / `audit` (§2.5).
 - **Hàng Y1–Y4**: ✅ đã có `SKILL.md` + `references/`, mỗi trục có ≥1 kịch bản nghiệm thu trong

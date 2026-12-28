@@ -59,6 +59,13 @@ class SizeLimitTests(unittest.TestCase):
             with self.subTest(file=path.relative_to(ROOT).as_posix()):
                 self.assertLessEqual(len(description(path)), MAX_DESCRIPTION)
 
+    def test_contributing_lists_the_current_size_limits(self):
+        guide = text_of(ROOT / ".github/CONTRIBUTING.md")
+        for limit, unit in ((MAX_WORDS, "từ"), (MAX_BYTES, "byte"), (MAX_DESCRIPTION, "ký tự")):
+            with self.subTest(unit=unit):
+                value = f"{limit:,}".replace(",", ".")
+                self.assertIn(f"{value} {unit}", guide)
+
 
 if __name__ == "__main__":
     unittest.main()
