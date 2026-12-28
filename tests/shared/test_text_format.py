@@ -24,6 +24,15 @@ def positions(findings):
     return [(item["rule"], item["line"], item["column"]) for item in findings]
 
 
+def complete_summary(count):
+    return (f"Đã soi đủ {count} dòng cần soi, không thấy lỗi quy cách chữ. "
+            "Bạn vẫn cần tự đọc lại chính tả và nội dung, vì công cụ không kiểm hai phần này.")
+
+
+def skipped_code(start, end):
+    return {"start": start, "end": end, "reason": "có dấu ` chưa khép trong dòng"}
+
+
 class TextFormatTests(unittest.TestCase):
     def setUp(self):
         self.assertTrue(SCRIPT.is_file(), "Chưa có bộ soi quy cách chữ")
@@ -61,12 +70,14 @@ class TextFormatTests(unittest.TestCase):
                     stdout = io.StringIO()
                     with redirect_stdout(stdout):
                         self.assertEqual(self.format.main([str(article_path)]), 0)
-                    self.assertEqual(stdout.getvalue(), f"Đã soi {count} trên {count} dòng có chữ.\n")
+                    self.assertEqual(stdout.getvalue(),
+                                     f"Đã soi {count} trên {count} dòng có chữ.\n{complete_summary(count)}\n")
                     stdout = io.StringIO()
                     with redirect_stdout(stdout):
                         self.assertEqual(self.format.main([str(article_path), "--json"]), 0)
                     self.assertEqual(json.loads(stdout.getvalue()), {
-                        "findings": [], "coverage": {"scanned": count, "total": count, "skipped": []}, "reminders": [],
+                        "findings": [], "coverage": {"scanned": count, "total": count, "skipped": []},
+                        "reminders": [complete_summary(count)],
                     })
 
     def test_coverage_explains_every_kind_of_skipped_line(self):
@@ -79,20 +90,22 @@ class TextFormatTests(unittest.TestCase):
             "Bỏ qua", "Còn soi.",
         ))
         result = self.format.check(article, ignore=("Bỏ qua",), today=CHECKED)
-        self.assertEqual(result["findings"], [])
-        self.assertEqual(result["coverage"], {"scanned": 4, "total": 20, "skipped": [
+        self.assertEqual(positions(result["findings"]), [
+            ("double-space", 23, 7), ("space-before-punctuation", 24, 11),
+        ])
+        self.assertEqual(result["coverage"], {"scanned": 6, "total": 20, "skipped": [
             {"start": 1, "end": 3, "reason": "phần đầu tệp"},
             {"start": 7, "end": 11, "reason": "khối mã"},
             {"start": 13, "end": 13, "reason": "mã thụt lề"},
             {"start": 15, "end": 17, "reason": "trích dẫn"},
             {"start": 20, "end": 20, "reason": "dòng phân cách bảng"},
-            {"start": 23, "end": 27, "reason": "nội dung được che trong đoạn"},
+            {"start": 25, "end": 27, "reason": "nội dung được che trong đoạn"},
         ]})
 
     def test_coverage_uses_the_final_mask_instead_of_counting_paragraph_input(self):
         article = "Dòng đầu.\nDòng giữa.\nDòng cuối."
-        mask = "\n".join(("\0" * 9, "\0" * 10, "\0" * 5 + "cuối."))
-        with patch.object(self.format.markdown, "mask_quotes", return_value=mask):
+        masks = ("\0" * 9, "\0" * 10, "\0" * 5 + "cuối.")
+        with patch.object(self.format.markdown, "mask_quotes", side_effect=masks):
             coverage = self.format.check(article, today=CHECKED)["coverage"]
         self.assertEqual(coverage, {"scanned": 1, "total": 3, "skipped": [
             {"start": 1, "end": 2, "reason": "nội dung được che trong đoạn"},
@@ -104,9 +117,10 @@ class TextFormatTests(unittest.TestCase):
                 article = f"| Mục |\n| --- |\n| {opener}Đầu |\n| Dừng ! |\n| Cuối{closer} |"
                 result = self.format.check(article, today=CHECKED)
                 self.assertEqual(positions(result["findings"]), [("space-before-punctuation", 4, 7)])
-                self.assertEqual(result["coverage"], {"scanned": 4, "total": 5, "skipped": [
-                    {"start": 2, "end": 2, "reason": "dòng phân cách bảng"},
-                ]})
+                skipped = [{"start": 2, "end": 2, "reason": "dòng phân cách bảng"}]
+                if opener == "`":
+                    skipped.extend((skipped_code(3, 3), skipped_code(5, 5)))
+                self.assertEqual(result["coverage"], {"scanned": 5 - len(skipped), "total": 5, "skipped": skipped})
         self.assert_hits("| Mục |\n| --- |\n| “Đầu |\n| Dừng ! |\n| Cuối |",
                          [("unbalanced-pair", 3, "“"), ("space-before-punctuation", 4, " !")], columns=[3, 7])
 
@@ -116,7 +130,8 @@ class TextFormatTests(unittest.TestCase):
                 article = f"- {delimiter}Đầu\n- Dừng !\n- Cuối{delimiter}"
                 result = self.format.check(article, today=CHECKED)
                 self.assertEqual(positions(result["findings"]), [("space-before-punctuation", 2, 7)])
-                self.assertEqual(result["coverage"], {"scanned": 3, "total": 3, "skipped": []})
+                skipped = [skipped_code(1, 1), skipped_code(3, 3)] if delimiter == "`" else []
+                self.assertEqual(result["coverage"], {"scanned": 3 - len(skipped), "total": 3, "skipped": skipped})
 
     def test_mask_stops_at_a_heading_and_does_not_leave_one(self):
         for opener, closer in (("“", "”"), ('"', '"'), ("`", "`")):
@@ -125,25 +140,33 @@ class TextFormatTests(unittest.TestCase):
                 with self.subTest(article=article):
                     result = self.format.check(article, today=CHECKED)
                     self.assertEqual(positions(result["findings"]), [("space-before-punctuation", 2, column)])
-                    self.assertEqual(result["coverage"], {"scanned": 3, "total": 3, "skipped": []})
+                    skipped = [skipped_code(1, 1), skipped_code(3, 3)] if opener == "`" else []
+                    self.assertEqual(result["coverage"], {"scanned": 3 - len(skipped), "total": 3, "skipped": skipped})
 
-    def test_curly_quotes_can_enclose_a_list(self):
+    def test_curly_quotes_across_a_list_pair_without_hiding_lines(self):
         article = "“Gồm:\n- Chờ !\n- Vẫn  sai !\nHết”\nDừng !"
         result = self.format.check(article, today=CHECKED)
-        self.assertEqual(positions(result["findings"]), [("space-before-punctuation", 5, 5)])
-        self.assertEqual(result["coverage"], {"scanned": 1, "total": 5, "skipped": [
-            {"start": 1, "end": 4, "reason": "nội dung được che trong đoạn"},
-        ]})
+        self.assertEqual(positions(result["findings"]), [
+            ("space-before-punctuation", 2, 6), ("double-space", 3, 6),
+            ("space-before-punctuation", 3, 11), ("space-before-punctuation", 5, 5),
+        ])
+        self.assertEqual(result["coverage"], {"scanned": 5, "total": 5, "skipped": []})
 
-    def test_masks_can_cross_soft_line_breaks_in_one_list_item(self):
+    def test_masks_stop_at_soft_line_breaks_in_one_list_item(self):
         for delimiter in ("`", '"'):
             with self.subTest(delimiter=delimiter):
                 article = f"- {delimiter}Chờ !\n  Còn  chờ !{delimiter}\n  Dừng !"
                 result = self.format.check(article, today=CHECKED)
-                self.assertEqual(positions(result["findings"]), [("space-before-punctuation", 3, 7)])
-                self.assertEqual(result["coverage"], {"scanned": 2, "total": 3, "skipped": [
-                    {"start": 2, "end": 2, "reason": "nội dung được che trong đoạn"},
-                ]})
+                expected = [
+                    ("space-before-punctuation", 1, 7), ("double-space", 2, 6),
+                    ("space-before-punctuation", 2, 11), ("space-before-punctuation", 3, 7),
+                ]
+                skipped = []
+                if delimiter == "`":
+                    expected = [("space-before-punctuation", 3, 7)]
+                    skipped = [skipped_code(1, 2)]
+                self.assertEqual(positions(result["findings"]), expected)
+                self.assertEqual(result["coverage"], {"scanned": 1 if skipped else 3, "total": 3, "skipped": skipped})
 
     def test_parentheses_can_enclose_a_list(self):
         self.assert_hits("(gồm:\n- Chờ !\n- Chạy tiếp\n)",
@@ -177,8 +200,8 @@ class TextFormatTests(unittest.TestCase):
                 self.assertTrue(first.startswith("6:5 "))
                 self.assertEqual(rest, [
                     "Đã soi 2 trên 9 dòng có chữ.",
-                    "Không soi khối mã ở dòng 2–4, 7–9.",
-                    "Không soi trích dẫn ở dòng 10.",
+                    "Bỏ qua theo quy định: khối mã ở dòng 2–4, 7–9; trích dẫn ở dòng 10. "
+                    "Nếu đó là văn của bạn, hãy tự đọc lại.",
                 ])
                 stdout = io.StringIO()
                 with redirect_stdout(stdout):
@@ -288,13 +311,23 @@ class TextFormatTests(unittest.TestCase):
         self.assertEqual(result["coverage"], {"scanned": 1, "total": 5, "skipped": [
             {"start": 2, "end": 6, "reason": "khối mã"},
         ]})
-        self.assertEqual(result["reminders"], ["Khối mã mở ở dòng 2 chưa đóng. Phần từ dòng 2 tới cuối tệp chưa được soi."])
+        self.assertEqual(result["reminders"], [
+            "CHƯA SOI HẾT BÀI. Có 1 lời báo ở 1 dòng đã soi, và còn 4 dòng chưa soi: 2–6 "
+            "(khối mã mở ở dòng 2 chưa đóng). Bạn hãy xem 1 lời báo ở trên, thêm dòng đóng khối mã, "
+            "rồi chạy lại vì có thể còn lỗi khác.",
+        ])
 
     def test_unclosed_fence_reminder_is_visible_in_both_cli_formats(self):
-        reminder = "Khối mã mở ở dòng 2 chưa đóng. Phần từ dòng 2 tới cuối tệp chưa được soi."
         with tempfile.TemporaryDirectory(dir=ROOT) as directory:
             article = Path(directory) / "article.md"
             for first, opener, code in (("Trước.", "```md", 0), ("Dừng !", "- ~~~md", 1)):
+                reminder = (
+                    "CHƯA SOI HẾT BÀI. Có 1 lời báo ở 1 dòng đã soi, và còn 2 dòng chưa soi: 2–3 "
+                    "(khối mã mở ở dòng 2 chưa đóng). Bạn hãy xem 1 lời báo ở trên, thêm dòng đóng khối mã, "
+                    "rồi chạy lại vì có thể còn lỗi khác." if code else
+                    "CHƯA SOI HẾT BÀI. Chưa thấy lỗi ở 1 dòng đã soi, nhưng còn 2 dòng chưa soi: 2–3 "
+                    "(khối mã mở ở dòng 2 chưa đóng). Bạn hãy thêm dòng đóng khối mã, rồi chạy lại."
+                )
                 article.write_text(f"{first}\n{opener}\n  Chờ !", encoding="utf-8")
                 for flags in ([], ["--json"]):
                     with self.subTest(first=first, flags=flags), patch.object(self.format, "date", wraps=date) as clock:
@@ -313,7 +346,7 @@ class TextFormatTests(unittest.TestCase):
                         else:
                             lines = stdout.getvalue().splitlines()
                             self.assertEqual(lines[code:], [
-                                "Đã soi 1 trên 3 dòng có chữ.", "Không soi khối mã ở dòng 2–3.", reminder,
+                                "Đã soi 1 trên 3 dòng có chữ.", reminder,
                             ])
                             if code:
                                 self.assertTrue(lines[0].startswith("1:5 "))
@@ -374,7 +407,7 @@ class TextFormatTests(unittest.TestCase):
             ("(1) x; 2) y; 3) z)", []),
             ("(gồm 1) x; 2) y; 3) z)", []),
             ("(gồm a) mở;\nb) đóng) rồi dừng !", [("space-before-punctuation", 2, 18)]),
-            ("(gồm a) mở; c) đóng)", [("unbalanced-pair", 1, 20)]),
+            ("(gồm a) mở; c) đóng)", []),
             ("(gồm a) mở; b) c)", []),
             ("(gồm d) mở; đ) đóng; e) hết)", []),
             ("(gồm d) mở; đ) đóng))", [("unbalanced-pair", 1, 21)]),
@@ -517,13 +550,97 @@ class TextFormatTests(unittest.TestCase):
         self.assertEqual(positions(self.findings(text, ignore=("Nhãn  lạ !", "Nhãn  lạ"))),
                          [("space-before-punctuation", 8, 35)])
 
-    def test_indented_code_and_quotes_wrapped_across_lines_are_protected(self):
+    def test_indented_code_is_protected_and_multiline_quote_content_is_checked(self):
         text = '    Nhãn  thử !\n    Ca\u0301t !\n\nMục “Nhãn  thử !\nCa\u0301t !”, rồi kết.\nDừng !'
-        self.assertEqual(positions(self.findings(text)), [("space-before-punctuation", 6, 5)])
+        self.assertEqual(positions(self.findings(text)), [
+            ("double-space", 4, 10), ("space-before-punctuation", 4, 15),
+            ("decomposed-diacritics", 5, 2), ("space-before-punctuation", 5, 4),
+            ("space-before-punctuation", 6, 5),
+        ])
 
-    def test_inline_code_wrapped_across_lines_is_protected(self):
+    def test_inline_code_wrapped_across_lines_is_checked(self):
         text = 'Nhãn ``Ca\u0301t  ghi !\nchờ  máy !`` và dừng !'
-        self.assertEqual(positions(self.findings(text)), [("space-before-punctuation", 2, 21)])
+        result = self.format.check(text, today=CHECKED)
+        self.assertEqual(positions(result["findings"]), [])
+        self.assertEqual(result["coverage"], {"scanned": 0, "total": 2, "skipped": [skipped_code(1, 2)]})
+
+    def assert_cli_output(self, article, coverage, reminders, *, findings=(), regulatory=None):
+        with tempfile.TemporaryDirectory(dir=ROOT) as directory:
+            path = Path(directory) / "article.md"
+            path.write_text(article, encoding="utf-8")
+            for flags in ([], ["--json"]):
+                with self.subTest(flags=flags), patch.object(self.format, "date", wraps=date) as clock:
+                    clock.today.return_value = CHECKED
+                    stdout = io.StringIO()
+                    with redirect_stdout(stdout):
+                        self.assertEqual(self.format.main([str(path), *flags]), int(bool(findings)))
+                    if flags:
+                        result = json.loads(stdout.getvalue())
+                        self.assertEqual(positions(result["findings"]), list(findings))
+                        self.assertEqual(result["coverage"], coverage)
+                        self.assertEqual(result["reminders"], reminders)
+                    else:
+                        lines = stdout.getvalue().splitlines()
+                        self.assertEqual([line.split(" ", 1)[0] for line in lines[:len(findings)]],
+                                         [f"{line}:{column}" for _, line, column in findings])
+                        expected = [f"Đã soi {coverage['scanned']} trên {coverage['total']} dòng có chữ."]
+                        if regulatory:
+                            expected.append(regulatory)
+                        self.assertEqual(lines[len(findings):], expected + reminders)
+
+    def test_dangling_code_reports_the_same_unchecked_paragraph_in_both_cli_formats(self):
+        for article, start, end, skipped, regulatory in (
+            ("(Nội dung.\nChờ `\nCuối]", 2, 3, [skipped_code(2, 2)], None),
+            ("| Mục |\n| --- |\n| (Mở |\n| `Mã |\n| Cuối] |", 4, 5, [
+                {"start": 2, "end": 2, "reason": "dòng phân cách bảng"}, skipped_code(4, 4),
+            ], "Bỏ qua theo quy định: dòng phân cách bảng ở dòng 2. Nếu đó là văn của bạn, hãy tự đọc lại."),
+            ("- (Mở\n- `Mã\n- Cuối]", 2, 3, [skipped_code(2, 2)], None),
+        ):
+            with self.subTest(article=article):
+                scanned = end - len(skipped)
+                summary = (f"CHƯA SOI HẾT BÀI. Chưa thấy lỗi ở {scanned} dòng đã soi, nhưng còn 1 dòng chưa soi: "
+                           f"{start} (có dấu ` chưa khép trong dòng). Chưa kiểm cặp ngoặc và nháy ở dòng 1–{end}. "
+                           "Bạn hãy thêm hoặc bỏ dấu ` cho đủ cặp trên từng dòng đó, rồi chạy lại. "
+                           "Nếu đoạn mã bị ngắt sang dòng sau, hãy viết nó trọn trên một dòng.")
+                self.assert_cli_output(article, {"scanned": scanned, "total": end, "skipped": skipped},
+                                       [summary], regulatory=regulatory)
+
+    def test_dangling_code_checks_other_lines_and_reports_incomplete_with_findings(self):
+        self.assert_cli_output("Giữ `mã\nđuôi` rồi dừng !\nDừng !",
+                               {"scanned": 1, "total": 3, "skipped": [skipped_code(1, 2)]}, [
+            "CHƯA SOI HẾT BÀI. Có 1 lời báo ở 1 dòng đã soi, và còn 2 dòng chưa soi: 1–2 "
+            "(có dấu ` chưa khép trong dòng). Chưa kiểm cặp ngoặc và nháy ở dòng 1–3. Bạn hãy xem 1 lời báo "
+            "ở trên, sửa dấu ` ở các dòng này, rồi chạy lại vì có thể còn lỗi khác. "
+            "Nếu đoạn mã bị ngắt sang dòng sau, hãy viết nó trọn trên một dòng.",
+        ], findings=[("space-before-punctuation", 3, 5)])
+
+    def test_dangling_code_depends_on_the_length_of_each_run(self):
+        result = self.format.check("``a` b`\nDừng !", today=CHECKED)
+        self.assertEqual(positions(result["findings"]), [("space-before-punctuation", 2, 5)])
+        self.assertEqual(result["coverage"], {"scanned": 1, "total": 2, "skipped": [skipped_code(1, 1)]})
+
+    def test_only_metadata_or_closed_fence_is_a_complete_scan_in_both_cli_formats(self):
+        for article, reason in (("---\ntitle: Ví dụ\n---", "phần đầu tệp"), ("~~~\nChờ !\n~~~", "khối mã")):
+            with self.subTest(reason=reason):
+                self.assert_cli_output(article, {"scanned": 0, "total": 3, "skipped": [
+                    {"start": 1, "end": 3, "reason": reason},
+                ]}, [complete_summary(0)], regulatory=(
+                    f"Bỏ qua theo quy định: {reason} ở dòng 1–3. Nếu đó là văn của bạn, hãy tự đọc lại."
+                ))
+
+    def test_parenthesis_ranges_with_emphasis_and_punctuation(self):
+        for article, expected in (
+            ("làm 1)–5); xong", []),
+            ("**a) Tier model 1–5: …**", []),
+            ("_a) Phạm vi_", []),
+            ("(theo điểm a), b) khoản 1 của Nghị định này)", []),
+            ("(theo DN3 (a) đã chốt)", []),
+            ("(theo DN3 (a) đã chốt", [("unbalanced-pair", 1, 1)]),
+            ("[a (b]", [("unbalanced-pair", 1, 4)]),
+            ("b1) 7b) ii)", [("unbalanced-pair", 1, column) for column in (3, 7, 11)]),
+        ):
+            with self.subTest(article=article):
+                self.assertEqual(positions(self.findings(article)), expected)
 
     def test_tone_reports_whole_syllable_of_later_style_in_tie(self):
         found, = self.findings("Khỏe rồi. Ta khoẻ tiếp.")
@@ -673,7 +790,8 @@ class TextFormatTests(unittest.TestCase):
 
     def test_cli_reminders_do_not_change_exit_code(self):
         later = CHECKED + timedelta(days=181)
-        for name, expected in (("clean/story.md", 0), ("faulty/punctuation.md", 1)):
+        for name, expected, count in (("clean/story.md", 0, 7), ("faulty/punctuation.md", 1, 16)):
+            reminders = self.expected_reminders() + ([] if expected else [complete_summary(count)])
             for flags in ([], ["--json"]):
                 with self.subTest(name=name, flags=flags), patch.object(self.format, "date", wraps=date) as clock:
                     clock.today.return_value = later
@@ -684,18 +802,19 @@ class TextFormatTests(unittest.TestCase):
                         result = json.loads(stdout.getvalue())
                         self.assertEqual(list(result), ["findings", "coverage", "reminders"])
                         self.assertEqual(bool(result["findings"]), bool(expected))
-                        self.assertEqual(result["reminders"], self.expected_reminders())
+                        self.assertEqual(result["reminders"], reminders)
                     else:
                         lines = stdout.getvalue().splitlines()
                         self.assertEqual([line for line in lines if line.startswith("Kiểm lại nguồn ")],
                                          self.expected_reminders())
-                        self.assertEqual(lines[-2:], self.expected_reminders())
-                        summaries = [index for index, line in enumerate(lines[:-2]) if line.startswith("Đã soi ")]
+                        self.assertEqual(lines[-len(reminders):], reminders)
+                        summaries = [index for index, line in enumerate(lines[:-len(reminders)])
+                                     if line.startswith("Đã soi ")]
                         self.assertEqual(len(summaries), 1)
                         summary = summaries[0]
-                        self.assertRegex(lines[summary], r"^Đã soi \d+ trên \d+ dòng có chữ\.$")
+                        self.assertEqual(lines[summary], f"Đã soi {count} trên {count} dòng có chữ.")
                         self.assertEqual(any(re.match(r"^\d+:\d+ ", line) for line in lines[:summary]), bool(expected))
-                        self.assertTrue(all(line.startswith("Không soi ") for line in lines[summary + 1:-2]))
+                        self.assertEqual(lines[summary + 1:-len(reminders)], [])
 
     def test_cli_reports_malformed_catalog(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as directory:

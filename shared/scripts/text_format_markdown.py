@@ -3,11 +3,10 @@
 import re
 import unicodedata
 from collections import defaultdict
-from collections.abc import Iterable
 
 
 HIDDEN = "\0"
-_LIST_ITEM = re.compile(r"[ \t]*(?:[-+*]|[0-9]{1,9}[.)]|[A-Za-z]\))(?=[ \t]|$)[ \t]*")
+_LIST_ITEM = re.compile(r"[ \t]*(?:[-+*]|[0-9]{1,9}[.)]|[A-Za-zđĐ]\))(?=[ \t]|$)[ \t]*")
 _FOOTNOTE = re.compile(r"[ \t]*\[\^[^\s\[\]]+\]:[ \t]+")
 _BACKTICKS = re.compile(r"`+")
 _LINK_MARKS = re.compile(r"\\.|[\[\]()]")
@@ -27,7 +26,7 @@ _HTML = re.compile(
 )
 _EMOTICON = re.compile(r"(?<!\S)[:;=][\-^']?[()DPpOo/\\|*](?!\w)")
 _QUOTE = re.compile(r'\\[^\n]|["“”]')
-_DOLLAR = re.compile(r"\\.|\$+")
+_MATH = re.compile(r"\\.|(?<![$\w])\$(?:[^\\$\s\0]|\\[^\s\0])+\$(?![$\d])")
 _UNDERSCORES = re.compile(r"_+")
 
 
@@ -66,7 +65,7 @@ def _escaped(text: str, start: int) -> bool:
     return (end - start) % 2 == 1
 
 
-def mask_inline_code(text: str) -> str:
+def mask_inline_code(text: str) -> str | None:
     runs = list(_BACKTICKS.finditer(text))
     if not runs:
         return text
@@ -81,10 +80,13 @@ def mask_inline_code(text: str) -> str:
     chars = list(text)
     for run in runs:
         start = run.start()
-        if start >= covered and start in ends and not _escaped(text, start):
-            # Bên trong code, dấu gạch chéo ngược không vô hiệu hóa backtick đóng.
-            covered = ends[start]
-            chars[start:covered] = (HIDDEN if char != "\n" else char for char in text[start:covered])
+        if start < covered or _escaped(text, start):
+            continue
+        if start not in ends:
+            return None
+        # Bên trong mã, dấu gạch chéo ngược không vô hiệu hóa backtick đóng.
+        covered = ends[start]
+        _hide(chars, start, covered)
     return "".join(chars)
 
 
@@ -152,21 +154,6 @@ def _url_spans(text: str):
         yield start.start(), end
 
 
-def _math_spans(text: str):
-    opening = None
-    for match in _DOLLAR.finditer(text):
-        if match[0] != "$":
-            continue
-        index = match.start()
-        before, after = text[index - 1:index], text[index + 1:index + 2]
-        can_close = before and not before.isspace() and not after.isdigit()
-        if opening is not None and can_close:
-            yield opening, index + 1
-            opening = None
-        elif after and not after.isspace() and (not before or not before.isalnum()):
-            opening = index
-
-
 def mask_inline_markup(text: str) -> str:
     chars = list(text)
     for spans in (_url_spans, _link_spans):
@@ -175,23 +162,19 @@ def mask_inline_markup(text: str) -> str:
     for pattern in (_WEB_NAME, _HTML, _EMOTICON):
         for match in pattern.finditer(text):
             _hide(chars, *match.span())
-    for start, end in _math_spans("".join(chars)):
-        _hide(chars, start, end)
+    for match in _MATH.finditer("".join(chars)):
+        if match[0].startswith("$"):
+            _hide(chars, *match.span())
     return "".join(chars)
 
 
-def mask_quotes(text: str, straight_breaks: Iterable[int] = ()) -> str:
+def mask_quotes(text: str) -> str:
     curves = []
     straight = None
     changes = defaultdict(int)
-    breaks = iter(straight_breaks)
-    boundary = next(breaks, None)
     for match in _QUOTE.finditer(text):
         quote = match[0]
         index = match.start()
-        while boundary is not None and boundary <= index:
-            straight = None
-            boundary = next(breaks, None)
         start = None
         if quote == '"':
             before, after = text[index - 1:index], text[index + 1:index + 2]
@@ -217,7 +200,7 @@ def mask_quotes(text: str, straight_breaks: Iterable[int] = ()) -> str:
     masked = []
     for index, char in enumerate(text):
         depth += changes.get(index, 0)
-        masked.append(HIDDEN if depth and char != "\n" else char)
+        masked.append(HIDDEN if depth else char)
     return "".join(masked)
 
 

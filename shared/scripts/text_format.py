@@ -1,6 +1,9 @@
 """Soi quy cách chữ trong Markdown và trả vị trí trên văn bản NFC.
 
-Chưa hỗ trợ số viết dạng phân số liền đơn vị (1/2kg) và nháy kép qua nhiều đoạn.
+Dòng có dấu mã chưa khép được nêu riêng. Dòng giữa hai dòng mã lẻ có thể
+ghép nhầm hai dấu thành một cặp. Dấu mục mơ hồ có thể làm lọt một ngoặc
+thừa hoặc thiếu. Các dạng b1), 7b), ii) không tính là dấu mục. Chưa hỗ trợ
+phân số liền đơn vị (1/2kg) và ghép nháy kép qua nhiều đoạn.
 """
 
 import argparse
@@ -33,10 +36,11 @@ _DIACRITICS = re.compile(r"[^\W\d_][\u0300-\u036f]+")
 _METADATA_KEY = r"""(?:[\w][\w.-]*|"[^"]+"|'[^']+')"""
 _YAML_FIELD = re.compile(rf"{_METADATA_KEY}[ \t]*:(?=[ \t]|$)")
 _TOML_FIELD = re.compile(rf"{_METADATA_KEY}[ \t]*=[ \t]*\S")
-_HEADING = re.compile(r" {0,3}#{1,6}(?=[ \t]|$)")
 _FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)$")
 _PAIRS = re.compile(r"[()\[\]{}“”]")
-_CLOSE_TO_OPEN = dict(zip(")]}”", "([{“"))
+_CLOSE_TO_OPEN = dict(zip("]}”", "[{“"))
+_DANGLING_CODE = "có dấu ` chưa khép trong dòng"
+_CODE_BLOCK = "khối mã"
 _RANGE_NUMBER = r"[+-]?[0-9]+(?:[.,][0-9]+)?"
 _RANGE_CONTENT = rf"{_RANGE_NUMBER}\s*(?:[–;]\s*|,\s+){_RANGE_NUMBER}"
 _HALF_OPEN = re.compile(rf"\[{_RANGE_CONTENT}\)|\({_RANGE_CONTENT}\]")
@@ -49,8 +53,6 @@ _DATE = re.compile(r"(?<![\w/-])([0-9]{2})([/\-])([0-9]{2})\2([0-9]{4})(?![\w/-]
 _UNIT = re.compile(r"(?:mm|cm|km|mg|kg|ml|ha|kWh|kW|°C)(?!\w)")
 _LEAD_CHARS = " \t#*->_\"'“”‘’()[]|•·"
 _SENTENCE_END = ".!?…"
-_VI_ITEM_LETTERS = "abcdđeghiklmnopqrstuvxy"
-_SENTENCE_BREAK = re.compile(r"[.!?…](?=\s|$)")
 _BASIS_LABELS = {"law": "luật", "convention": "thông lệ", "technical": "kỹ thuật"}
 _GENERAL_RULES = {
     "space-before-punctuation", "missing-space-after-punctuation", "double-space",
@@ -66,8 +68,6 @@ class Line(NamedTuple):
     decomposed: tuple[int, ...]
     table: bool
     context: str = ""
-    heading: bool = False
-    starts_item: bool = False
 
 
 class Spot(NamedTuple):
@@ -124,7 +124,7 @@ def _table_separator(text: str) -> bool:
     return all(_TABLE_DIVIDER.fullmatch(cell.strip()) for cell in cells)
 
 
-def _paragraphs(raw_lines: list[str], ignore: tuple[str, ...], reminders: list[str], reasons: dict[int, str]):
+def _paragraphs(raw_lines: list[str], ignore: tuple[str, ...], reasons: dict[int, str]) -> tuple[list[list[Line]], int]:
     ignored = markdown.ignore_patterns(ignore)
     front_end = _front_matter_end(raw_lines)
     fence = ""
@@ -134,14 +134,14 @@ def _paragraphs(raw_lines: list[str], ignore: tuple[str, ...], reminders: list[s
     indented_list_code = False
     table = False
     paragraph = []
+    paragraphs = []
     for index, raw in enumerate(raw_lines):
         reason = ""
-        starts_item = False
         quoted = raw.lstrip().startswith(">")
         if front_end and index <= front_end:
             reason = "phần đầu tệp"
         elif fence:
-            reason = "khối mã"
+            reason = _CODE_BLOCK
             marker = None if quoted else _FENCE.match(raw, fence_indent)
             if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
                 fence = ""
@@ -158,16 +158,17 @@ def _paragraphs(raw_lines: list[str], ignore: tuple[str, ...], reminders: list[s
             if indented_list_code:
                 reason = "mã thụt lề"
             else:
+                position = 0
                 if len(leading) <= 3 and "\t" not in leading:
-                    position = 0
                     while item := markdown.list_item(raw, position):
                         position = item.end()
                         list_indents.append(position)
-                        starts_item = True
                 fence_indent = list_indents[-1] if list_indents else 0
                 marker = _FENCE.match(raw, fence_indent)
-                if marker and (marker[1][0] != "`" or "`" not in marker[2]):
-                    reason = "khối mã"
+                if position and raw[position:].startswith(">"):
+                    reason = "trích dẫn"
+                elif marker and (marker[1][0] != "`" or "`" not in marker[2]):
+                    reason = _CODE_BLOCK
                     fence = marker[1]
                     fence_line = index + 1
                 elif not list_indents and not paragraph and raw.startswith(("    ", "\t")):
@@ -176,13 +177,12 @@ def _paragraphs(raw_lines: list[str], ignore: tuple[str, ...], reminders: list[s
             if reason:
                 reasons[index + 1] = reason
             if paragraph:
-                yield _prepare_paragraph(paragraph, ignored)
+                paragraphs.append(_prepare_paragraph(paragraph, ignored, reasons))
                 paragraph = []
             table = False
             continue
         # Dòng phân cách bảng xác nhận cả bảng có hoặc không có dấu | ở mép.
-        visible_row = raw.strip()
-        explicit_row = visible_row.startswith("|") or visible_row.endswith("|")
+        explicit_row = raw.lstrip().startswith("|")
         next_is_separator = index + 1 < len(raw_lines) and "|" in raw and _table_separator(raw_lines[index + 1])
         table = "|" in raw and bool(table or explicit_row or next_is_separator)
         normalized, decomposed = _normalise_line(raw)
@@ -190,48 +190,23 @@ def _paragraphs(raw_lines: list[str], ignore: tuple[str, ...], reminders: list[s
         if table and _table_separator(raw):
             reasons[index + 1] = "dòng phân cách bảng"
             visible = _HIDDEN * len(normalized)
-        paragraph.append(Line(
-            index + 1, normalized, visible, decomposed, table,
-            heading=bool(_HEADING.match(raw, fence_indent)), starts_item=starts_item,
-        ))
+        paragraph.append(Line(index + 1, normalized, visible, decomposed, table))
     if paragraph:
-        yield _prepare_paragraph(paragraph, ignored)
-    if fence:
-        reminders.append(f"Khối mã mở ở dòng {fence_line} chưa đóng. Phần từ dòng {fence_line} tới cuối tệp chưa được soi.")
+        paragraphs.append(_prepare_paragraph(paragraph, ignored, reasons))
+    return paragraphs, fence_line if fence else 0
 
 
-def _mask_block(lines: list[Line]) -> list[str]:
-    code_masked = []
-    straight_breaks = []
-    item_lines = []
-    offset = 0
-    for line in lines:
-        if item_lines and line.starts_item:
-            code_masked.extend(markdown.mask_inline_code("\n".join(item_lines)).split("\n"))
-            straight_breaks.append(offset)
-            item_lines = []
-        item_lines.append(line.visible)
-        offset += len(line.visible) + 1
-    code_masked.extend(markdown.mask_inline_code("\n".join(item_lines)).split("\n"))
-    markup = "\n".join(markdown.mask_inline_markup(line) for line in code_masked)
-    return markdown.mask_quotes(markup, straight_breaks).split("\n")
-
-
-def _prepare_paragraph(lines: list[Line], ignored: tuple[re.Pattern, ...]) -> list[Line]:
-    # Ranh giới ở đây chỉ chia vùng che. Phép ghép ngoặc vẫn nhận cả đoạn.
-    quotations = []
-    start = 0
-    for index, line in enumerate(lines):
-        if line.table or line.heading:
-            if start < index:
-                quotations.extend(_mask_block(lines[start:index]))
-            quotations.extend(_mask_block([line]))
-            start = index + 1
-    if start < len(lines):
-        quotations.extend(_mask_block(lines[start:]))
+def _prepare_paragraph(lines: list[Line], ignored: tuple[re.Pattern, ...], reasons: dict[int, str]) -> list[Line]:
     prepared = []
-    for line, masked in zip(lines, quotations):
-        context = markdown.unmark_emphasis(masked)
+    for line in lines:
+        code = markdown.mask_inline_code(line.visible)
+        if code is None:
+            reasons[line.number] = _DANGLING_CODE
+            hidden = _HIDDEN * len(line.text)
+            prepared.append(line._replace(visible=hidden, context=hidden))
+            continue
+        markup = markdown.mask_inline_markup(code)
+        context = markdown.unmark_emphasis(markdown.mask_quotes(markup))
         prepared.append(line._replace(context=context, visible=markdown.mask_ignored(line.text, context, ignored)))
     return prepared
 
@@ -287,76 +262,54 @@ def _sentence_period(text: str, index: int) -> bool:
     return index - start >= 2 and text[start:index].islower()
 
 
-def _order_value(text: str, close: int, opening: int | None = None) -> int | str | None:
+def _is_order_marker(text: str, close: int) -> bool:
     if close == 0:
-        return None
+        return False
     start = close - 1
-    numeric = text[start].isdecimal()
-    if numeric:
+    if text[start].isdecimal():
         if start and text[start - 1].isdecimal():
             start -= 1
     elif not text[start].isalpha():
-        return None
-    if start == 0 or start - 1 == opening or text[start - 1].isspace() or text[start - 1] in "–-":
-        token = text[start:close]
-        return int(token) if numeric else token.lower()
-    return None
-
-
-def _next_order(previous: int | str | None, current: int | str | None) -> bool:
-    if isinstance(previous, int) and isinstance(current, int):
-        return current == previous + 1
-    if isinstance(previous, str) and isinstance(current, str) and len(previous) == len(current) == 1:
-        # Văn bản hành chính đánh mục theo bảng chữ cái tiếng Việt, sau d là đ rồi tới e.
-        return ord(current) == ord(previous) + 1 or previous + current in _VI_ITEM_LETTERS
-    return False
+        return False
+    return start == 0 or text[start - 1].isspace() or text[start - 1] in "–-(*_"
 
 
 def _pair_findings(lines: list[Line]):
-    opened: list[tuple[str, Spot, int | str | None]] = []
-    # Chỉ xét lại cặp đã đóng trong cùng ngăn ngoặc và chưa qua dấu kết câu.
-    pending: dict[int, tuple[Spot, int | str]] = {}
+    opened: list[tuple[str, Spot]] = []
+    round_open: list[Spot] = []
+    cao = 0
     for line in lines:
         exempt = set()
         for interval in _HALF_OPEN.finditer(line.context):
             exempt.update((interval.start(), interval.end() - 1))
-        previous_end = 0
         for match in _PAIRS.finditer(line.visible):
             start = match.start()
-            if pending and _SENTENCE_BREAK.search(line.context, previous_end, start):
-                pending.clear()
-            previous_end = match.end()
             if start in exempt:
                 continue
             mark = match[0]
             spot = Spot("unbalanced-pair", line.number, start, start + 1)
-            item_body_follows = mark == ")" and line.text[start + 1:start + 2].isspace()
-            if mark not in _CLOSE_TO_OPEN:
-                opened.append((mark, spot, None))
-            elif opened and opened[-1][0] == _CLOSE_TO_OPEN[mark]:
-                opener, original, last = opened[-1]
-                opening = original.start if original.line == line.number else None
-                order = _order_value(line.text, start, opening) if mark == ")" else None
-                if item_body_follows and _next_order(last, order):
-                    opened[-1] = (opener, original, order)
-                    continue
-                pending.pop(len(opened), None)
-                opened.pop()
-                if order is not None and item_body_follows:
-                    pending[len(opened)] = (original, order)
-            else:
-                order = _order_value(line.text, start) if mark == ")" else None
-                candidate = pending.pop(len(opened), None)
-                if order is None:
+            if mark == "(":
+                round_open.append(spot)
+                cao += 1
+            elif mark == ")":
+                order = _is_order_marker(line.text, start)
+                if not cao and not order:
                     yield spot
-                elif candidate and item_body_follows:
-                    original, previous = candidate
-                    if _next_order(previous, order):
-                        opened.append(("(", original, order))
-        if pending and _SENTENCE_BREAK.search(line.context, previous_end):
-            pending.clear()
-    # Dấu mở được trả lại từ một dấu mục là trường hợp mơ hồ, nên thiếu dấu đóng thì không báo.
-    yield from (spot for _, spot, order in opened if order is None)
+                    continue
+                if round_open:
+                    round_open.pop()
+                after = line.text[start + 1:start + 2]
+                # Dấu mục mơ hồ lấy dấu mở khỏi ngăn xếp nhưng giữ khả năng có một dấu đóng nữa.
+                if cao and not (order and (after.isspace() or after in ("", ",", ";"))):
+                    cao -= 1
+            elif mark not in _CLOSE_TO_OPEN:
+                opened.append((mark, spot))
+            elif opened and opened[-1][0] == _CLOSE_TO_OPEN[mark]:
+                opened.pop()
+            else:
+                yield spot
+    yield from round_open
+    yield from (spot for _, spot in opened)
 
 
 def _sentence_initial(text: str, start: int, content_start: int, initial: bool) -> bool:
@@ -415,23 +368,29 @@ def _minority(styles: dict[str, list[Spot]]) -> list[Spot]:
     return min(styles.values(), key=lambda spots: (len(spots), -spots[0].line, -spots[0].start))
 
 
-def _general_findings(paragraphs: list[list[Line]]):
+def _general_findings(paragraphs: list[list[Line]], reasons: dict[int, str], unchecked_pairs: list[tuple[int, int]]):
     tones, dates, thousands = defaultdict(list), defaultdict(list), defaultdict(list)
     for lines in paragraphs:
-        yield from _pair_findings(lines)
+        if any(reasons.get(line.number) == _DANGLING_CODE for line in lines):
+            unchecked_pairs.append((lines[0].number, lines[-1].number))
+        else:
+            yield from _pair_findings(lines)
         initial = True
         for line in lines:
+            was_initial = initial
+            tail = line.text.rstrip(_LEAD_CHARS + "}")
+            initial = bool(tail and tail[-1] in _SENTENCE_END)
+            if reasons.get(line.number) == _DANGLING_CODE:
+                continue
             for column in line.decomposed:
                 if line.visible[column] != _HIDDEN:
                     yield Spot("decomposed-diacritics", line.number, column, column + 1)
             yield from _space_findings(line)
             yield from _number_findings(line, thousands)
-            for style, spot in _tone_styles(line, initial):
+            for style, spot in _tone_styles(line, was_initial):
                 tones[style].append(spot)
             for style, spot in _date_styles(line):
                 dates[style].append(spot)
-            tail = line.text.rstrip(_LEAD_CHARS + "}")
-            initial = bool(tail and tail[-1] in _SENTENCE_END)
     for styles in (tones, dates, thousands):
         yield from _minority(styles)
 
@@ -526,26 +485,76 @@ def _scan_coverage(raw_lines: list[str], lines: dict[int, Line], reasons: dict[i
     return {"scanned": scanned, "total": total, "skipped": skipped}
 
 
-def _print_coverage(coverage: dict) -> None:
+def _line_range(start: int, end: int) -> str:
+    return str(start) if start == end else f"{start}–{end}"
+
+
+def _print_coverage(coverage: dict, fence_line: int) -> None:
     print(f"Đã soi {coverage['scanned']} trên {coverage['total']} dòng có chữ.")
     by_reason = defaultdict(list)
     for span in coverage["skipped"]:
-        start, end = span["start"], span["end"]
-        by_reason[span["reason"]].append(str(start) if start == end else f"{start}–{end}")
-    for reason, ranges in by_reason.items():
-        print(f"Không soi {reason} ở dòng {', '.join(ranges)}.")
+        start, end, reason = span["start"], span["end"], span["reason"]
+        if reason == _DANGLING_CODE:
+            continue
+        if reason == _CODE_BLOCK and fence_line:
+            end = min(end, fence_line - 1)
+        if start <= end:
+            by_reason[reason].append(_line_range(start, end))
+    if by_reason:
+        details = "; ".join(f"{reason} ở dòng {', '.join(ranges)}" for reason, ranges in by_reason.items())
+        print(f"Bỏ qua theo quy định: {details}. Nếu đó là văn của bạn, hãy tự đọc lại.")
+
+
+def _incomplete_summary(
+    raw_lines: list[str], coverage: dict, fence_line: int, unchecked_pairs: list[tuple[int, int]], hits: int,
+) -> str:
+    code_ranges = [(span["start"], span["end"]) for span in coverage["skipped"] if span["reason"] == _DANGLING_CODE]
+    details, actions = [], []
+    missing = 0
+    if code_ranges:
+        ranges = ", ".join(_line_range(start, end) for start, end in code_ranges)
+        details.append(f"{ranges} ({_DANGLING_CODE})")
+        missing += sum(bool(raw.strip()) for start, end in code_ranges for raw in raw_lines[start - 1:end])
+        actions.append("sửa dấu ` ở các dòng này" if hits else "thêm hoặc bỏ dấu ` cho đủ cặp trên từng dòng đó")
+    if fence_line:
+        details.append(f"{_line_range(fence_line, len(raw_lines))} (khối mã mở ở dòng {fence_line} chưa đóng)")
+        missing += sum(bool(raw.strip()) for raw in raw_lines[fence_line - 1:])
+        actions.append("thêm dòng đóng khối mã")
+    if not details:
+        return ""
+    scanned = coverage["scanned"]
+    lead = (f"Có {hits} lời báo ở {scanned} dòng đã soi, và" if hits else
+            f"Chưa thấy lỗi ở {scanned} dòng đã soi, nhưng")
+    summary = f"CHƯA SOI HẾT BÀI. {lead} còn {missing} dòng chưa soi: {'; '.join(details)}."
+    if unchecked_pairs:
+        ranges = ", ".join(_line_range(start, end) for start, end in unchecked_pairs)
+        summary += f" Chưa kiểm cặp ngoặc và nháy ở dòng {ranges}."
+    action = " và ".join(actions)
+    if hits:
+        summary += f" Bạn hãy xem {hits} lời báo ở trên, {action}, rồi chạy lại vì có thể còn lỗi khác."
+    else:
+        summary += f" Bạn hãy {action}, rồi chạy lại."
+    if code_ranges:
+        summary += " Nếu đoạn mã bị ngắt sang dòng sau, hãy viết nó trọn trên một dòng."
+    return summary
 
 
 def check(text: str, profile: str = "general", ignore=(), today: date | None = None) -> dict:
     """Trả các lời báo, phần đã soi và lời nhắc mà không ghi gì vào bài."""
+    result, _ = _check(text, profile, ignore, today)
+    return result
+
+
+def _check(text: str, profile: str, ignore, today: date | None = None, *, conclude=False) -> tuple[dict, int]:
     extra_checks = _profile_checks(profile)
     rules, sources, interval = _load_rules(profile)
     reminders = _reminders(rules, sources, interval, today or date.today())
     raw_lines = text.removeprefix("\ufeff").splitlines()
     reasons = {}
-    paragraphs = list(_paragraphs(raw_lines, tuple(ignore), reminders, reasons))
+    paragraphs, fence_line = _paragraphs(raw_lines, tuple(ignore), reasons)
     lines = {line.number: line for paragraph in paragraphs for line in paragraph}
-    spots = list(_general_findings(paragraphs))
+    unchecked_pairs = []
+    spots = list(_general_findings(paragraphs, reasons, unchecked_pairs))
     for scanner in extra_checks:
         spots.extend(scanner(paragraphs))
     findings = []
@@ -558,7 +567,16 @@ def check(text: str, profile: str = "general", ignore=(), today: date | None = N
             "rule": spot.rule, "basis": rule["basis"], "line": spot.line, "column": spot.start + 1,
             "excerpt": lines[spot.line].text[spot.start:spot.end], "message": rule["message"],
         })
-    return {"findings": findings, "coverage": _scan_coverage(raw_lines, lines, reasons), "reminders": reminders}
+    coverage = _scan_coverage(raw_lines, lines, reasons)
+    summary = _incomplete_summary(raw_lines, coverage, fence_line, unchecked_pairs, len(findings))
+    if summary:
+        reminders.append(summary)
+    elif conclude and not findings:
+        reminders.append(
+            f"Đã soi đủ {coverage['scanned']} dòng cần soi, không thấy lỗi quy cách chữ. "
+            "Bạn vẫn cần tự đọc lại chính tả và nội dung, vì công cụ không kiểm hai phần này."
+        )
+    return {"findings": findings, "coverage": coverage, "reminders": reminders}, fence_line
 
 
 def main(argv=None) -> int:
@@ -572,7 +590,7 @@ def main(argv=None) -> int:
         _profile_checks(args.profile)
         text = args.file.read_text(encoding="utf-8-sig")
         ignore = args.ignore_file.read_text(encoding="utf-8-sig").splitlines() if args.ignore_file else ()
-        result = check(text, args.profile, ignore)
+        result, fence_line = _check(text, args.profile, ignore, conclude=True)
     except (OSError, ValueError) as error:
         print(f"Không thể soi quy cách chữ. {error}", file=sys.stderr)
         return 2
@@ -582,7 +600,7 @@ def main(argv=None) -> int:
         for item in result["findings"]:
             print(f"{item['line']}:{item['column']} [{_BASIS_LABELS[item['basis']]}] "
                   f"{item['excerpt']!r} — {item['message']}")
-        _print_coverage(result["coverage"])
+        _print_coverage(result["coverage"], fence_line)
         for reminder in result["reminders"]:
             print(reminder)
     return int(bool(result["findings"]))
