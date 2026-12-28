@@ -42,6 +42,60 @@ def load_module():
 
 XD = load_module()
 
+MAU_SAO_IN_NGUYEN_ND30 = (
+    "(**) và (**)", 'Ký tự "**" hoặc "**"', "«**» và «**»", "**, ** và **",
+    "x ** y ** z", "a**2 + b**2", "0071**889", "** Ghi chú", "*** Ghi chú",
+)
+MAU_NGUYEN_VAN_ND30 = (
+    "Mục có dấu (*) là bắt buộc, riêng mục (*) ở phụ lục được miễn.",
+    'Ký tự "*" hoặc "*"',
+    "Giá (*) chưa gồm thuế; (**) theo quý.",
+    "0071**889", "0071****889", "2 ** 3", "mật khẩu ****",
+    "(2+3)*4*(5+6)", "2*x*3", "10 * 20 * 30", "10 *20* 30",
+    "Khoản [1](không áp dụng cho A).", "[1](<50%)", "HS_01_2026",
+    "https://example.invalid/_mau_/HS_01.pdf", "_van_thu_@example.invalid", ">= 50", "______",
+    "Giữ \\dấu | và " + chr(96) + "mã" + chr(96) + ".",
+    *MAU_SAO_IN_NGUYEN_ND30,
+)
+MAU_ND30 = (
+    *((bai, [(bai, "", "")]) for bai in MAU_NGUYEN_VAN_ND30),
+    ("Doanh thu năm 2026 **tăng** 15% so với kế hoạch.",
+     [("Doanh thu năm 2026 tăng 15% so với kế hoạch.", "tăng", "")]),
+    ("(**quan trọng**)", [("(quan trọng)", "quan trọng", "")]),
+    ("*nghiêng*,", [("nghiêng,", "", "nghiêng")]),
+    ("***cả hai***.", [("cả hai.", "cả hai", "cả hai")]),
+    ("**Điều 1.** Phạm vi", [("Điều 1. Phạm vi", "Điều 1.", "")]),
+    ("**a)** Một\n**b) Hai**", [("a) Một", "a)", ""), ("b) Hai", "b) Hai", "")]),
+    ("+ **500.000** đồng", [("+ 500.000 đồng", "500.000", "")]),
+    ("1. Nhiệm vụ\n**Điều 2.** Thi hành",
+     [("1. Nhiệm vụ", "", ""), ("Điều 2. Thi hành", "Điều 2.", "")]),
+    ("QUYẾT ĐỊNH:\n**Điều 1.** Thành lập",
+     [("QUYẾT ĐỊNH:", "", ""), ("Điều 1. Thành lập", "Điều 1.", "")]),
+    ("Điều 1. Phạm vi\n1.\u00a0Nội dung", [("Điều 1. Phạm vi", "", ""), ("1. Nội dung", "", "")]),
+    ("Căn cứ văn bản.\nQUYẾT ĐỊNH:\nLời thường.", [("Căn cứ văn bản. QUYẾT ĐỊNH: Lời thường.", "", "")]),
+    *(("**" + chu + "**", [(chu, chu, "")]) for chu in (
+        "5.000₫", "-5%", "+3.395", "≥ 20", "#8", '"Về việc A"', chr(96) + "mã" + chr(96),
+    )),
+    ("(**5.000₫**)", [("(5.000₫)", "5.000₫", "")]),
+    ("**80 %**, ", [("80 %,", "80 %", "")]),
+    ("***≥ 20***", [("≥ 20", "≥ 20", "≥ 20")]),
+    ("* Ghi chú", [("- Ghi chú", "", "")]),
+    ("1. Nhiệm vụ\n** Ghi chú", [("1. Nhiệm vụ ** Ghi chú", "", "")]),
+)
+MAU_ND30_TU_CHOI = (
+    ("Dòng đầu.\n" + chr(96) * 3 + "HS_01" + chr(96) * 3, 2),
+    ("~~~", 1),
+    ("Dòng đầu.\n\n**mở mà không đóng", 3),
+    ("**a *b* c**", 1),
+    ('(**"Về việc A"**)', 1),
+    ('**"Về việc A"**-', 1),
+)
+
+
+def chu_va_nhan_word(document):
+    return [(p.text, "".join(r.text for r in p.runs if r.bold).strip(),
+             "".join(r.text for r in p.runs if r.italic).strip()) for p in document.paragraphs]
+
 
 class KiemChuWordTests(unittest.TestCase):
     def test_nguyen_van_du_va_thieu_chu_trong_nam_mau(self):
@@ -50,23 +104,27 @@ class KiemChuWordTests(unittest.TestCase):
             ("[1](không áp dụng cho A)", [(1, 1)], "[1](không áp dụng cho A)", "[1]", 1),
             ("Mã HS_01_2026.", [(1, 1)], "Mã HS_01_2026.", "Mã HS012026.", 1),
             ("Số 10 * 20 * 30.", [(1, 1)], "Số 10 * 20 * 30.", "Số 10 20 30.", 1),
-            ("~~~text\nmã\n~~~ có chữ\nsau\n~~~", [(1, 5)], "mã\n~~~ có chữ\nsau", "mã\nsau", 3),
         ):
             with self.subTest(bai=bai):
                 params = {"tim_than_bai": XD.CHECKED.dau_than_bai_nd30}
                 XD.CHECKED.kiem_chu_word(bai, [du], khoang, **params)
                 with self.assertRaisesRegex(XD.TuChoi, rf"dòng {dong}"):
                     XD.CHECKED.kiem_chu_word(bai, [thieu], khoang, **params)
+        # Quy tắc 3 từ chối cả khi Word giữ đủ chữ của kiểu hàng rào cũ.
+        bai = "~~~text\nmã\n~~~ có chữ\nsau\n~~~"
+        for word in (bai, "mã\nsau"):
+            with self.subTest(word=word), self.assertRaisesRegex(XD.TuChoi, "dòng 1"):
+                XD.CHECKED.kiem_chu_word(bai, [word], [(1, 5)])
 
     def test_quy_tac_ky_hieu_word_truyen_bang_tham_so(self):
         bai = "* Mục\n3. Khoản [mẫu](https://example.invalid)."
         khoang = [(1, 1), (2, 2)]
-        XD.CHECKED.kiem_chu_word(bai, ["• Mục", "Khoản mẫu."], khoang,
+        XD.CHECKED.kiem_chu_word(bai, ["• Mục", "Khoản [mẫu](https://example.invalid)."], khoang,
                                 dau_gach="•", in_ky_hieu_khoan=False)
-        XD.CHECKED.kiem_chu_word(bai, ["- Mục", "3. Khoản mẫu (https://example.invalid)."], khoang,
-                                dau_gach="-", tien_to_dich_in=("https://",))
+        XD.CHECKED.kiem_chu_word(bai, ["- Mục", "3. Khoản [mẫu](https://example.invalid)."], khoang,
+                                dau_gach="-")
         with self.assertRaises(XD.TuChoi):
-            XD.CHECKED.kiem_chu_word(bai, ["- Mục", "Khoản mẫu."], khoang,
+            XD.CHECKED.kiem_chu_word(bai, ["- Mục", "Khoản [mẫu](https://example.invalid)."], khoang,
                                     dau_gach="•", in_ky_hieu_khoan=False)
 
 
@@ -298,17 +356,101 @@ class LayoutTests(unittest.TestCase):
         self.assertIsNone(data)
         self.assertFalse(co_thu_muc)
 
+    def test_nd30_bang_dap_an_xem_truoc(self):
+        for bai, want in MAU_ND30:
+            with self.subTest(bai=bai):
+                code, message, data, _ = self.xem_truoc(bai, "nd30")
+                self.assertEqual(code, 0, message)
+                self.assertEqual(chu_va_nhan_word(_docx.Document(io.BytesIO(data))), want)
+
+    def test_nd30_bang_tu_choi_xem_truoc(self):
+        for bai, dong in MAU_ND30_TU_CHOI:
+            with self.subTest(bai=bai):
+                code, message, data, co_thu_muc = self.xem_truoc(bai, "nd30")
+                self.assertEqual(code, 2, message)
+                self.assertIn(f"dòng {dong}", message)
+                self.assertIn("Hãy", message)
+                self.assertIsNone(data)
+                self.assertFalse(co_thu_muc)
+
+    def test_kiem_word_tu_choi_bo_cum_sao_nguyen_van(self):
+        for bai in MAU_SAO_IN_NGUYEN_ND30:
+            if len(re.findall(r"\*+", bai)) < 2:
+                continue
+            with self.subTest(bai=bai):
+                khoi = [{"loai": "doan", "muc": 0, "dong_dau": 1, "dong_cuoi": 1,
+                         "doan": [XD.Doan(bai.replace("*", ""), dam=True)]}]
+                with patch.object(XD, "chia_khoi_markdown", return_value=khoi):
+                    code, message, data, co_thu_muc = self.xem_truoc(bai, "nd30")
+                self.assertEqual(code, 2, message)
+                self.assertIn("dòng 1", message)
+                self.assertIsNone(data)
+                self.assertFalse(co_thu_muc)
+
+    def test_kiem_word_bat_mat_sao_mat_khoang_trang_va_gop_dieu(self):
+        from docx.document import Document
+
+        for bai, sai, gop, nghieng, dong in (
+            ("(2+3)*4*(5+6)", "(2+3)4(5+6)", False, True, 1),
+            ("**Đậm**", "Đậm", False, False, 1),
+            ("*nghiêng*", "*nghiêng", False, True, 1),
+            ("Hai chữ", "Haichữ", False, False, 1),
+            ("Haichữ", "Hai chữ", False, False, 1),
+            ("1. Nhiệm vụ\nĐiều 2. Thi hành", "1. Nhiệm vụ Điều 2. Thi hành", True, False, 2),
+        ):
+            with self.subTest(bai=bai, sai=sai):
+                save = Document.save
+
+                def lam_sai(doc, target):
+                    doc.paragraphs[0].text = ""
+                    doc.paragraphs[0].add_run(sai).italic = nghieng
+                    save(doc, target)
+
+                khoi = [{"loai": "doan", "muc": 0, "doan": [XD.Doan(bai)], "dong_dau": 1, "dong_cuoi": 2}]
+                with contextlib.ExitStack() as stack:
+                    if gop:
+                        stack.enter_context(patch.object(XD, "chia_khoi_markdown", return_value=khoi))
+                    stack.enter_context(patch.object(Document, "save", lam_sai))
+                    code, message, doc, co_thu_muc = self.xem_truoc(bai, "nd30")
+                self.assertEqual(code, 2, message)
+                self.assertIn(f"dòng {dong}", message)
+                self.assertIsNone(doc)
+                self.assertFalse(co_thu_muc)
+
+    def test_kiem_word_nhan_dam_hieu_luc_tu_kieu_doan(self):
+        from docx.document import Document
+
+        save = Document.save
+
+        def dinh_dang(doc, target):
+            doc.styles["Normal"].font.bold = True
+            doc.paragraphs[0].runs[0].bold = None
+            save(doc, target)
+
+        with patch.object(Document, "save", dinh_dang):
+            code, message, _, _ = self.xem_truoc("**Căn cứ**", "nd30")
+        self.assertEqual(code, 0, message)
+
+    def test_dung_tai_lieu_tu_choi_layout_lech_va_quy_cach_nd30_sai(self):
+        with self.assertRaisesRegex(XD.TuChoi, "layout"):
+            XD.dung_tai_lieu([], {"layout": "default"}, layout="nd30")
+        for field, value in (("co_chu", 10), ("le_trai_cm", 1), ("font", "Calibri"),
+                             ("gian_dong", 2), ("co_heading", {1: 16}), ("font_ma", "Calibri")):
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(XD.TuChoi, field):
+                    XD.dung_tai_lieu([], {"layout": "nd30", field: value})
+
     def test_nd30_doc_va_kiem_nhanh_voi_bon_mau_chua_dong(self):
         # Hai mốc nhỏ cũng cho phép thấy lỗi tốc độ mà chưa cần đợi mẫu 20.000 ký tự.
         mau = [
             ("gạch dưới 800", " _a" * 800),
-            ("sao 1600", " **a" * 1600),
-            ("sao", " **a" * 5000),
+            ("sao 1600", " * a" * 1600),
+            ("sao", " * a" * 5000),
             ("gạch dưới", " _a" * 6667),
             ("mã", "".join(" " + chr(96) * n + "a" for n in range(1, 199))),
             ("ngoặc vuông", " [a" * 6667),
-            ("297 dòng tổng hợp, ngắn", "\n".join(["Mẫu " + " **a _b" * 14] * 297)),
-            ("297 dòng tổng hợp, dài", "\n".join(["Mẫu " + " **a _b" * 28] * 297)),
+            ("297 dòng tổng hợp, ngắn", "\n".join(["Mẫu " + " * a _b" * 14] * 297)),
+            ("297 dòng tổng hợp, dài", "\n".join(["Mẫu " + " * a _b" * 28] * 297)),
         ]
         for ten, bai in mau:
             start = time.perf_counter()
@@ -335,7 +477,7 @@ class LayoutTests(unittest.TestCase):
     def test_nd30_quy_cach_va_truong_so_trang(self):
         from docx.enum.text import WD_ALIGN_PARAGRAPH
 
-        code, message, data, _ = self.xem_truoc(MAU, "nd30")
+        code, message, data, _ = self.xem_truoc(MAU.split("\n" + chr(96) * 3, 1)[0], "nd30")
         self.assertEqual(code, 0, message)
         tai_lieu = _docx.Document(io.BytesIO(data))
         phan = tai_lieu.sections[0]
@@ -387,7 +529,7 @@ class LayoutTests(unittest.TestCase):
         code, message, data, _ = self.xem_truoc(bai, "nd30")
         self.assertEqual(code, 0, message)
         paras = _docx.Document(io.BytesIO(data)).paragraphs
-        self.assertEqual([p.text for p in paras], ["- Một", "- Hai", "- Ba"])
+        self.assertEqual([p.text for p in paras], ["- Một", "+ Hai", "- Ba"])
 
     def test_dn5_xem_truoc_tu_choi_dong_sai_dau_tien(self):
         for phan_khai, dong_sai in (
@@ -452,23 +594,22 @@ class LayoutTests(unittest.TestCase):
         return paras
 
     def test_nd30_lien_ket_chi_bo_dich_dung_cu_phap(self):
-        self.assert_nd30(
-            '[1](không áp dụng cho A), [mục](noi-bo "Tiêu đề"), '
-            "[ngoài](https://example.invalid), [thư](mailto:a@example.invalid).",
-            ["[1](không áp dụng cho A), mục, ngoài (https://example.invalid), thư (mailto:a@example.invalid)."],
-        )
+        bai = ('[1](không áp dụng cho A), [mục](noi-bo "Tiêu đề"), '
+               "[ngoài](https://example.invalid), [thư](mailto:a@example.invalid).")
+        self.assert_nd30(bai, [bai])
 
     def test_nd30_dau_nhan_hop_le_va_dau_trong_so_ma(self):
-        paras = self.assert_nd30(
-            "HS_01_2026, 10 * 20 * 30, 2*3*4, * mở* và _đóng _. **Đậm và *nghiêng***, _đúng_.",
-            ["HS_01_2026, 10 * 20 * 30, 2*3*4, * mở* và _đóng _. Đậm và nghiêng, đúng."],
-        )
-        self.assertTrue(any(r.bold and r.italic and r.text == "nghiêng" for r in paras[0].runs))
+        bai = "HS_01_2026, 10 * 20 * 30, 2*3*4, * mở* và _đóng _. **Đậm và *nghiêng***, _đúng_."
+        code, message, _, _ = self.xem_truoc(bai, "nd30")
+        self.assertEqual(code, 2, message)
+        self.assertIn("dòng 1", message)
 
     def test_nd30_hang_rao_ma_chi_dong_dung_loai_va_do_dai(self):
         rao = chr(96)
         bai = f"{rao * 4}python\n{rao * 3}\n~~~\n{rao * 4} có chữ\nv = 42\n{rao * 5}\nSau."
-        self.assert_nd30(bai, [f"{rao * 3}\n~~~\n{rao * 4} có chữ\nv = 42", "Sau."])
+        code, message, _, _ = self.xem_truoc(bai, "nd30")
+        self.assertEqual(code, 2, message)
+        self.assertIn("dòng 1", message)
 
     def test_nd30_diem_va_khoan_dam_giu_dinh_dang(self):
         bai = "**a)** Một\n**b) Hai**\n**3.** Ba\n**8. Tám**"
@@ -489,7 +630,7 @@ class LayoutTests(unittest.TestCase):
 
     def test_nd30_dau_so_sanh_va_so_tien_co_dau_cong(self):
         self.assert_nd30(">= 50\n+ 500.000 đồng\n\n> Trích\n>> Lồng\n+ gạch",
-                         [">= 50 + 500.000 đồng", "Trích", "Lồng", "- gạch"])
+                         [">= 50", "+ 500.000 đồng", "> Trích >> Lồng", "+ gạch"])
 
     def test_xem_truoc_bat_khoi_mat_dong_va_sua_chu(self):
         bai = "---\ntitle: Kiểm\n---\nMã «AB/17».\n\nGiữ nguyên 48%."
@@ -535,7 +676,8 @@ class LayoutTests(unittest.TestCase):
 
     def test_nd30_doc_ma_inline_va_khong_ghep_dau_nhan_xuyen_ma(self):
         dau_ma = chr(96)
-        self.assert_nd30(f"*Mở rời {dau_ma}a*b_c{dau_ma}, cuối.", ["*Mở rời a*b_c, cuối."])
+        bai = f"*Mở rời {dau_ma}a*b_c{dau_ma}, cuối."
+        self.assert_nd30(bai, [bai])
 
     def test_nd30_tu_choi_hang_rao_co_thong_tin_ngoai_ten_ngon_ngu(self):
         rao = chr(96) * 3

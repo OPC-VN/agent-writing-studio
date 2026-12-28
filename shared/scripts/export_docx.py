@@ -32,10 +32,13 @@ không hợp lệ. Bỏ hồ sơ `author-only` kể cả khi không khai tỷ l�
 Hồ sơ khác không khai tỷ lệ được chép nguyên byte khi là đối tượng JSON hợp lệ
 và phần `origin`, nếu có, là đối tượng.
 
-PHẦN MARKDOWN ĐƯỢC HIỂU (parser tự viết, không thêm phụ thuộc): frontmatter YAML (bỏ qua), heading
+PHẦN MARKDOWN KIỂU MẶC ĐỊNH: frontmatter YAML (bỏ qua), heading
 `#`…`###` (sâu hơn quy về mức 3), đoạn văn, danh sách gạch đầu dòng và danh sách đánh số, trích dẫn
 `>`, khối code ```…``` (giữ nguyên văn, KHÔNG diễn giải), và inline `**đậm**`, `*nghiêng*`, `` `mã` ``,
 `[chữ](đường-dẫn)`.
+
+Kiểu `nd30` in nguyên liên kết, dấu mã nội dòng, gạch dưới và dấu trích dẫn. Chỉ định dạng
+cặp sao hợp lệ theo quy tắc của kiểu này. Hàng rào mã bị từ chối trước khi ghi Word.
 
 GIỚI HẠN ĐÃ BIẾT, ghi ra để không ai đọc nhầm: **bảng Markdown không được dựng thành bảng Word** —
 dòng `| … |` đi ra ở dạng đoạn nguyên văn, đọc được nhưng không đẹp. Bài giao có bảng thì dùng
@@ -54,7 +57,9 @@ import os
 import re
 import sys
 from decimal import Decimal, InvalidOperation
+from functools import partial
 from pathlib import Path
+from unicodedata import category
 
 EXIT_OK, EXIT_LOI, EXIT_TU_CHOI = 0, 1, 2
 STUDIO = "agent-writing-studio"
@@ -104,19 +109,17 @@ INLINE = re.compile(
     r"|(?P<lien_ket>\[(?P<lk_chu>[^\]]*)\]\((?P<lk_dich>[^)\s]*)[^)]*\))",
 )
 
-# Kiểu nd30 tách mã, liên kết và dấu nhấn trước khi ghép cặp. INLINE cũ giữ nguyên.
-ND_INLINE = re.compile(
-    r"(?P<thoat>\\.)"
-    r"|(?<!`)(?P<rao_inline>`+)(?!`)(?P<ma_nd>.+?)(?<!`)(?P=rao_inline)(?!`)"
-    r'|(?<!!)\[(?P<nhan>[^\[\]]*)\]\((?P<dich>[^\s()]+(?:\([^\s()]*\)[^\s()]*)*)'
-    r'''(?:[ \t]+(?:"[^"]*"|'[^']*'))?\)'''
-    r"|(?P<nhan_manh>\*+|_+)"
-)
-ND_RAO = re.compile(r"^[ \t]*(`{3,}|~{3,})(.*)$")
-ND_TRICH_DAN = re.compile(r"^[ \t]*(?:>(?=[ \t>]|$)[ \t]*)+(.*)$")
-ND_KHOAN_DIEM = re.compile(r"^(?:\*\*)?(\d+[.)]|[A-Za-zĐđ]\))(?:\*\*)?(?=[ \t]|$)")
-ND_DIEU = re.compile(r"^Điều[ \t]+\d+\.")
-ND_QUYET_DINH = {"QUYẾT ĐỊNH:", "**QUYẾT ĐỊNH:**", "__QUYẾT ĐỊNH:__"}
+ND_SAO = re.compile(r"\*+")
+ND_RAO = re.compile(r"^(?:`{3,}|~~~)")
+ND_HEADING = re.compile(r"^(\*{1,2})?(#{1,6})\s+(.*)$")
+ND_DANH_SACH = re.compile(r"^(?:\*{1,2})?(\d+[.)]|[A-Za-zĐđ]\)|[-+*])(?:\*{1,2})?(?=\s|$)")
+ND_DIEU = re.compile(r"^(?:\*{1,2})?Điều\s+\d+\.")
+ND_QUYET_DINH = {"QUYẾT ĐỊNH:", "**QUYẾT ĐỊNH:**", "*QUYẾT ĐỊNH:*"}
+ND_NGOAC_MO = "([{«“‘"
+ND_NGOAC_DONG = ")]}»”’"
+ND_DAU_NGAT = ".,;:!?…"
+ND_NHAY_THANG = "\"'"
+ND_TOAN = "+-−*/×÷=^%±·"
 
 
 class Doan:
@@ -264,103 +267,101 @@ def chia_khoi_markdown(van_ban, *, tach_diem=True, kiem_frontmatter=False):
     return khoi
 
 
-def _ghep_dau_nhan_nd30(chu):
-    """Ghép với cụm mở gần nhất, không đọc dấu nằm trong mã hay liên kết."""
-    moc = {}
-    mo = []
-    for khop in ND_INLINE.finditer(chu):
-        dau, cuoi = khop.span()
-        if khop.group("nhan_manh") is None:
-            moc[dau] = (cuoi, 0, 0, khop)
-            continue
-        ky_tu = chu[dau]
-        trai = chu[dau - 1] if dau else ""
-        phai = chu[cuoi:cuoi + 1]
-        if (cuoi - dau > 3 or (ky_tu == "_" and trai.isalnum() and phai.isalnum())
-                or (ky_tu == "*" and trai.isdigit() and phai.isdigit())):
-            continue
-        mo_duoc = phai and not phai.isspace() and (phai.isalnum() or not trai.isalnum())
-        dong_duoc = trai and not trai.isspace() and (trai.isalnum() or not phai.isalnum())
-        if dong_duoc:
-            while dau < cuoi:
-                vi_tri = next((i for i in range(len(mo) - 1, -1, -1) if mo[i][0] == ky_tu), None)
-                if vi_tri is None:
-                    break
-                _, dau_mo, cuoi_mo = mo[vi_tri]
-                so_dau = min(cuoi - dau, cuoi_mo - dau_mo)
-                dam, nghieng = int(so_dau >= 2), int(so_dau != 2)
-                moc[cuoi_mo - so_dau] = (cuoi_mo, dam, nghieng, None)
-                moc[dau] = (dau + so_dau, -dam, -nghieng, None)
-                del mo[vi_tri:]
-                if dau_mo < cuoi_mo - so_dau:
-                    mo.append((ky_tu, dau_mo, cuoi_mo - so_dau))
-                dau += so_dau
-        if mo_duoc and dau < cuoi:
-            mo.append((ky_tu, dau, cuoi))
-    return moc
+def _dau_sao_nd30(chu, dau, cuoi):
+    trai = chu[dau - 1:dau] if dau else ""
+    phai = chu[cuoi:cuoi + 1]
+    ngoai_mo = not trai or trai.isspace() or trai in ND_NGOAC_MO + ND_NHAY_THANG
+    ngoai_dong = not phai or phai.isspace() or category(phai).startswith("P")
+    if cuoi - dau == 1:
+        mo = phai.isalnum() or bool(phai and phai in ND_NGOAC_MO)
+        dong = bool(trai and (trai.isalnum() or (category(trai).startswith("P") and trai not in ND_NGOAC_MO)))
+    else:
+        mo = bool(phai and not phai.isspace() and phai not in ND_NGOAC_DONG + ND_DAU_NGAT)
+        if phai and phai in ND_NHAY_THANG:
+            mo = not trai or trai.isspace()
+        dong = bool(trai and not trai.isspace() and trai not in ND_NGOAC_MO)
+        if trai and trai in ND_NHAY_THANG:
+            dong = not phai or phai.isspace() or phai in ND_DAU_NGAT + ND_NGOAC_DONG
+    return ngoai_mo and mo, ngoai_dong and dong
 
 
-def _chia_inline_nd30(chu, dam=False, nghieng=False, sau=0):
-    if not chu:
-        return []
-    if sau >= 16:
-        return [Doan(chu, dam, nghieng)]
+def _sao_nhan_toan_hoc(chu, dau, cuoi):
+    trai, phai = dau - 1, cuoi
+    while trai >= 0 and chu[trai].isspace():
+        trai -= 1
+    while phai < len(chu) and chu[phai].isspace():
+        phai += 1
+    return (trai >= 0 and phai < len(chu) and (chu[trai].isdigit() or chu[trai] in ND_TOAN)
+            and (chu[phai].isdigit() or chu[phai] in ND_TOAN))
+
+
+def _chia_inline_nd30(cac_dong, dong_dau):
+    dong = [d.strip() for d in cac_dong]
+    chu = " ".join(dong)
+    vi_tri = [so for so, text in enumerate(dong, start=dong_dau) for _ in text + " "]
     doan = []
-    cuoi = 0
-    for dau, (het, tang_dam, tang_nghieng, khop) in sorted(_ghep_dau_nhan_nd30(chu).items()):
-        if dau > cuoi:
-            doan.append(Doan(chu[cuoi:dau], bool(dam), bool(nghieng)))
-        if khop is None:
-            dam += tang_dam
-            nghieng += tang_nghieng
-        elif khop.group("ma_nd") is not None:
-            doan.append(Doan(khop.group("ma_nd"), bool(dam), bool(nghieng), True))
-        elif khop.group("nhan") is not None:
-            doan.extend(_chia_inline_nd30(khop.group("nhan"), bool(dam), bool(nghieng), sau + 1))
-            dich = khop.group("dich")
-            if dich.startswith(("http://", "https://", "mailto:")):
-                doan.append(Doan(f" ({dich})", bool(dam), bool(nghieng)))
-        else:
-            doan.append(Doan(khop.group(), bool(dam), bool(nghieng)))
-        cuoi = het
-    if cuoi < len(chu):
-        doan.append(Doan(chu[cuoi:], bool(dam), bool(nghieng)))
+    moc = iter(ND_SAO.finditer(chu))
+    sao = next(moc, None)
+    vi_tri_chu = 0
+    while sao:
+        dau, cuoi = sao.span()
+        tiep = next(moc, None)
+        rong = cuoi - dau
+        if rong <= 3:
+            mo, dong_duoc = _dau_sao_nd30(chu, dau, cuoi)
+            if mo and tiep and len(tiep[0]) == rong and _dau_sao_nd30(chu, *tiep.span())[1]:
+                if rong != 1 or not _sao_nhan_toan_hoc(chu, dau, tiep.end()):
+                    if dau > vi_tri_chu:
+                        doan.append(Doan(chu[vi_tri_chu:dau]))
+                    doan.append(Doan(chu[cuoi:tiep.start()], dam=rong >= 2, nghieng=rong != 2))
+                    vi_tri_chu = tiep.end()
+                sao = next(moc, None)
+                continue
+            if rong >= 2 and (mo or dong_duoc):
+                raise TuChoi(f"cụm sao không thành cặp tại dòng {vi_tri[dau]}. "
+                             "Hãy ghép hai cụm cùng số sao hoặc bỏ dấu nhấn")
+        sao = tiep
+    if vi_tri_chu < len(chu):
+        doan.append(Doan(chu[vi_tri_chu:]))
     return doan
 
 
 def _dau_khoi_nd30(dong):
-    if khop := HEADING.match(dong):
-        return "heading", min(len(khop[1]), 3), khop[2], None
-    if khop := ND_TRICH_DAN.match(dong):
-        return "trich_dan", 0, khop[1], None
-    if khop := GACH_DAU_DONG.match(dong):
-        dau, chu = khop.groups()
-        if not (dau == "+" and chu.lstrip()[:1].isdigit()):
-            return "gach_dau_dong", 0, chu, dau
     sach = dong.lstrip()
-    if khop := ND_KHOAN_DIEM.match(sach):
+    if khop := ND_HEADING.match(sach):
+        return "heading", len(khop[2]), (khop[1] or "") + khop[3], None
+    if ND_DIEU.match(sach):
+        return "dieu", 0, sach, None
+    if khop := ND_DANH_SACH.match(sach):
         dau = khop[1]
-        return ("danh_so" if dau[0].isdigit() else "diem"), 0, sach, dau
+        if dau == "*" and sach.startswith("**"):
+            return "doan", 0, sach, None
+        if dau not in "-+*" or khop.end() < len(sach):
+            loai = "gach_dau_dong" if dau in "-+*" else "danh_so" if dau[0].isdigit() else "diem"
+            return loai, 0, sach, dau
     return "doan", 0, sach, None
 
 
 def _khoi_noi_dung_nd30(loai, muc, dong_dau, dong_cuoi, cac_dong, ky_hieu):
-    doan = _chia_inline_nd30(" ".join(d.strip() for d in cac_dong))
-    khoi = {"loai": loai, "muc": muc, "dong_dau": dong_dau, "dong_cuoi": dong_cuoi, "doan": doan}
-    if loai in ("danh_so", "diem"):
-        # Điểm/khoản có thể đậm riêng ký hiệu hoặc đậm cả nội dung.
+    doan = _chia_inline_nd30(cac_dong, dong_dau)
+    khoi = {"loai": "doan" if loai == "dieu" else loai, "muc": muc,
+            "dong_dau": dong_dau, "dong_cuoi": dong_cuoi, "doan": doan}
+    if ky_hieu is not None:
         if not doan or not doan[0].chu.startswith(ky_hieu):
-            khoi["loai"] = "doan"  # Dấu đậm đứng đầu không có cặp đóng hợp lệ.
+            khoi["loai"] = "doan"
             return khoi
-        khoi["ky_hieu_dam"] = doan[0].dam
+        khoi.update(ky_hieu=ky_hieu, ky_hieu_dam=doan[0].dam, ky_hieu_nghieng=doan[0].nghieng)
         doan[0].chu = doan[0].chu[len(ky_hieu):].lstrip()
-        while doan and not doan[0].chu:
+        if not doan[0].chu:
             doan.pop(0)
             if doan:
                 doan[0].chu = doan[0].chu.lstrip()
-    if ky_hieu is not None:
-        khoi["ky_hieu"] = ky_hieu
     return khoi
+
+
+def _ngat_nd30(dong):
+    value = dong.strip()
+    return not value or (len(value) >= 3 and value[0] in "-*" and len(set(value)) == 1)
 
 
 def _chia_khoi_nd30(van_ban):
@@ -372,30 +373,23 @@ def _chia_khoi_nd30(van_ban):
         dong = dong_list[i]
         dau = i
         i += 1
-        if not dong.strip() or DUONG_KE.match(dong):
+        if _ngat_nd30(dong):
             continue
-        if rao := ND_RAO.match(dong):
-            dau_rao = rao[1]
-            dong_dong = re.compile(rf"^[ \t]*{dau_rao[0]}{{{len(dau_rao)},}}[ \t]*$")
-            while i < len(dong_list) and not dong_dong.fullmatch(dong_list[i]):
-                i += 1
-            ma = "\n".join(dong_list[dau + 1:i])
-            i = min(i + 1, len(dong_list))
-            khoi.append({"loai": "code", "muc": 0, "dong_dau": dau + 1, "dong_cuoi": i, "chu": ma})
-            continue
+        if ND_RAO.match(dong.lstrip()):
+            raise TuChoi(f"hàng rào mã tại dòng {i}. Hãy bỏ hàng rào và viết mã thành chữ nguyên văn")
         loai, muc, chu, ky_hieu = _dau_khoi_nd30(dong)
         cac_dong = [chu]
-        if loai in danh_sach or loai == "doan":
-            while i < len(dong_list):
-                tiep = dong_list[i]
-                if (not tiep.strip() or (loai in danh_sach and tiep.strip() in ND_QUYET_DINH)
-                        or ND_DIEU.match(tiep.lstrip())
-                        or DUONG_KE.match(tiep) or ND_RAO.match(tiep) or _dau_khoi_nd30(tiep)[0] != "doan"):
-                    break
-                cac_dong.append(tiep)
-                i += 1
+        while loai != "heading" and i < len(dong_list):
+            tiep = dong_list[i]
+            if (_ngat_nd30(tiep) or ND_RAO.match(tiep.lstrip())
+                    or _dau_khoi_nd30(tiep)[0] != "doan"
+                    or ((loai in danh_sach or loai == "dieu") and tiep.strip() in ND_QUYET_DINH)):
+                break
+            cac_dong.append(tiep)
+            i += 1
         khoi.append(_khoi_noi_dung_nd30(loai, muc, dau + 1, i, cac_dong, ky_hieu))
     return khoi
+
 
 
 def phan_tich_markdown(van_ban, *, layout="default"):
@@ -466,11 +460,23 @@ def _so_trang_nd30(phan, canh_giua, qn, Pt, font):
     chen_moc("end")
 
 
-def dung_tai_lieu(khoi, quy_cach=None):
+def dung_tai_lieu(khoi, quy_cach=None, *, layout=None):
     """Danh sách khối ➜ đối tượng `Document` đã áp quy cách. Không ghi đĩa."""
-    layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
+    ghi_de = quy_cach or {}
+    if layout is not None and "layout" in ghi_de and layout != ghi_de["layout"]:
+        raise TuChoi("layout và quy_cach['layout'] mâu thuẫn. Hãy chọn cùng một kiểu")
+    layout = ghi_de.get("layout", QUY_CACH["layout"]) if layout is None else layout
+    if layout not in ("default", "nd30"):
+        raise TuChoi(f"layout không hợp lệ: {layout}")
     nd30 = layout == "nd30"
-    quy_cach = {**QUY_CACH, **({"co_chu": 14} if nd30 else {}), **(quy_cach or {})}
+    quy_cach = {**QUY_CACH, **({"co_chu": 14} if nd30 else {}), "layout": layout}
+    if nd30:
+        # ACCEPTANCE TK7 cho số đo cụ thể, không nêu khoảng cho khóa ghi đè.
+        for ten, gia_tri in ghi_de.items():
+            if ten not in quy_cach or quy_cach[ten] != gia_tri:
+                raise TuChoi(f"nd30 không cho ghi đè {ten}. Hãy dùng quy cách TK7")
+    else:
+        quy_cach.update(ghi_de)
     khoi = CHECKED.co_dinh_doan(khoi)
     docx, WD_ALIGN_PARAGRAPH, qn, Cm, Pt = _nap_docx()
 
@@ -525,7 +531,7 @@ def dung_tai_lieu(khoi, quy_cach=None):
             ky_hieu = chu[:len(chu) - do_dai_noi_dung]
             if ky_hieu:
                 _dat_font(doan_van.add_run(ky_hieu), qn, Pt, quy_cach["font"], co_chu,
-                          dam=muc.get("ky_hieu_dam", False))
+                          dam=muc.get("ky_hieu_dam", False), nghieng=muc.get("ky_hieu_nghieng", False))
         elif loai == "heading":
             doan_van = tai_lieu.add_paragraph()
             co_chu = quy_cach["co_heading"][muc["muc"]]
@@ -699,9 +705,9 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
         doc_project(dich.parent / "PROJECT.md")  # hỏng thì dừng ở đây, chưa ghi gì
     if review:
         layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
+        render = partial(dung_tai_lieu, quy_cach=quy_cach) if quy_cach else dung_tai_lieu
         CHECKED.publish(Path(nguon), dich, provenance, review, delivery, original,
-                        lambda blocks, *, layout: dung_tai_lieu(blocks, {**(quy_cach or {}), "layout": layout}),
-                        phan_tich_markdown, layout=layout)
+                        render, phan_tich_markdown, layout=layout)
     elif delivery != "full" or original:
         raise TuChoi("Chế độ này cần --review")
     else:
@@ -790,6 +796,7 @@ def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None):
     nguon = Path(nguon)
     van_ban = nguon.read_text(encoding="utf-8")
     layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
+    data = _provenance_xem_truoc(provenance, thong_bao=thong_bao) if layout == "nd30" else None
     khoi = phan_tich_markdown(van_ban, layout=layout)
     word_da_kiem = None
     if layout == "nd30":
@@ -798,12 +805,15 @@ def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None):
             dung_tai_lieu(khoi, quy_cach).save(buffer)
             from docx import Document
 
-            actual = [p.text for p in Document(buffer).paragraphs]
-            CHECKED.kiem_chu_word(van_ban, actual, CHECKED.khoang_dong_word(khoi), **CHECKED.KIEM_CHU_WORD_ND30)
+            checked_doc = Document(buffer)
+            actual = [p.text for p in checked_doc.paragraphs]
+            CHECKED.kiem_chu_word(van_ban, actual, CHECKED.khoang_dong_word(khoi),
+                                  dinh_dang=CHECKED.dinh_dang_word(checked_doc), **CHECKED.KIEM_CHU_WORD_ND30)
             word_da_kiem = buffer.getvalue()
     dich = duong_dan_dich(nguon, out)
     sidecar = dich.with_suffix(".provenance.json")
-    data = _provenance_xem_truoc(provenance, thong_bao=thong_bao)
+    if layout != "nd30":
+        data = _provenance_xem_truoc(provenance, thong_bao=thong_bao)
     dich.parent.mkdir(parents=True, exist_ok=True)
     if dich.exists() or sidecar.exists():
         raise TuChoi("Tên bản xuất đã tồn tại, hãy chọn tên mới")

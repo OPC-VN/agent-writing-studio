@@ -208,6 +208,62 @@ class DeliveryTests(Case):
             dump(path, dict(json.loads(path.read_bytes()), source_sha256=source_sha))
             self.plan["reviews"][key] = digest(path.read_bytes())
 
+    def test_nd30_bang_dap_an_va_tu_choi_khi_giao(self):
+        from tests.shared.test_export_docx import MAU_ND30, MAU_ND30_TU_CHOI, chu_va_nhan_word
+
+        for i, (bai, want) in enumerate(MAU_ND30):
+            with self.subTest(bai=bai):
+                self.target = self.home / f"mau-{i}" / "paper.docx"
+                self.doi_bai_da_duyet(bai)
+                self.assertEqual(0, self.deliver("full", "--layout", "nd30"), self.message)
+                self.assertEqual(chu_va_nhan_word(self.read()), want)
+        before = set(self.home.glob("deliveries/*.json"))
+        for i, (bai, dong) in enumerate(MAU_ND30_TU_CHOI):
+            with self.subTest(bai=bai):
+                self.target = self.home / f"tu-choi-{i}" / "paper.docx"
+                self.doi_bai_da_duyet(bai)
+                self.assertEqual(2, self.deliver("full", "--layout", "nd30"), self.message)
+                self.assertIn(f"dòng {dong}", self.message)
+                self.assertIn("Hãy", self.message)
+                self.assertFalse(self.target.parent.exists())
+                self.assertEqual(set(self.home.glob("deliveries/*.json")), before)
+
+    def test_publish_goi_thang_hai_ham_that_o_ca_hai_layout(self):
+        for layout in ("default", "nd30"):
+            with self.subTest(layout=layout):
+                self.target = self.home / f"truc-tiep-{layout}" / "paper.docx"
+                self.doi_bai_da_duyet("3. **Khoản ba.**")
+                dump(self.manifest, self.plan)
+                word.CHECKED.publish(self.src, self.target, str(self.prov), str(self.manifest),
+                                     "full", None, word.dung_tai_lieu, word.phan_tich_markdown, layout=layout)
+                text = "3. Khoản ba." if layout == "nd30" else "Khoản ba."
+                self.assertEqual([text], [p.text for p in self.read().paragraphs])
+                self.assertEqual(self.receipt().get("layout"), {"name": "nd30"} if layout == "nd30" else None)
+
+    def test_giao_tu_choi_bo_doc_gia_bo_cum_sao_nguyen_van(self):
+        from tests.shared.test_export_docx import MAU_SAO_IN_NGUYEN_ND30
+
+        for bai in MAU_SAO_IN_NGUYEN_ND30:
+            if bai.count("**") < 2:
+                continue
+            with self.subTest(bai=bai):
+                self.doi_bai_da_duyet(bai)
+                khoi = [{"loai": "doan", "muc": 0, "dong_dau": 1, "dong_cuoi": 1,
+                         "doan": [word.Doan(bai.replace("*", ""), dam=True)]}]
+                with patch.object(word, "chia_khoi_markdown", return_value=khoi):
+                    self.assertEqual(2, self.deliver("full", "--layout", "nd30"), self.message)
+                self.assertIn("dòng 1", self.message)
+                self.assertFalse(self.target.parent.exists())
+                self.assertFalse((self.home / "deliveries").exists())
+
+    def test_nd30_giao_tu_choi_quy_cach_sai_truoc_bien_nhan(self):
+        dump(self.manifest, self.plan)
+        with self.assertRaisesRegex(word.TuChoi, "co_chu|le_trai_cm"):
+            word.giao(self.src, self.target, self.prov, review=self.manifest,
+                      quy_cach={"layout": "nd30", "co_chu": 10, "le_trai_cm": 1})
+        self.assertFalse(self.target.parent.exists())
+        self.assertFalse((self.home / "deliveries").exists())
+
     def test_nd30_giao_co_kiem_giu_khoan_va_bien_nhan(self):
         self.doi_bai_da_duyet("3. Khoản ba\na) Một\nb) Hai\n8. Khoản tám.")
         self.assertEqual(0, self.deliver("full", "--layout", "nd30"), self.message)
@@ -226,7 +282,7 @@ class DeliveryTests(Case):
     def test_nd30_giao_co_kiem_chuan_hoa_dau_dong_va_giu_so_khoan(self):
         self.doi_bai_da_duyet("3. Khoản ba\n* Một\n+ Hai\n- Ba\nđ) Điểm.")
         self.assertEqual(0, self.deliver("full", "--layout", "nd30"), self.message)
-        self.assertEqual(["3. Khoản ba", "- Một", "- Hai", "- Ba", "đ) Điểm."],
+        self.assertEqual(["3. Khoản ba", "- Một", "+ Hai", "- Ba", "đ) Điểm."],
                          [p.text for p in self.read().paragraphs])
         self.assertEqual({"name": "nd30"}, self.receipt()["layout"])
 
@@ -317,16 +373,17 @@ class DeliveryTests(Case):
             "3. Áp dụng với mã HS_01_2026 và nhóm «Thử nghiệm».",
             "a) Hệ số 2*3*4 và tỷ lệ 12,5%. Tỷ lệ này áp dụng từ ngày 03/03/2026.",
             "đ) Nhóm còn lại dùng 10 * 20 * 30 và giữ [1](không áp dụng cho A).",
-            "Điều 2. Hiệu lực", "8. Đơn vị thực hiện theo quy trình từ ngày 05/03/2026.",
-            "- Biểu mẫu số 01/BB-ABC.", "- Đính kèm căn cứ và hồ sơ.",
+            "Điều 2. Hiệu lực",
+            '8. Đơn vị thực hiện theo [quy trình](huong-dan.md "Hướng dẫn") từ ngày 05/03/2026.',
+            "- Biểu mẫu số 01/BB-ABC.", "+ Đính kèm căn cứ và hồ sơ.",
         ])
 
     def test_giao_nd30_tu_choi_khi_word_lam_mat_so_khoan(self):
         self.doi_bai_da_duyet("3. Khoản ba.")
         dung_tai_lieu = word.dung_tai_lieu
 
-        def mat_so(khoi, quy_cach):
-            doc = dung_tai_lieu(khoi, quy_cach)
+        def mat_so(khoi, quy_cach=None, *, layout=None):
+            doc = dung_tai_lieu(khoi, quy_cach, layout=layout)
             doc.paragraphs[0].text = "Khoản ba."
             return doc
 
