@@ -1111,6 +1111,66 @@ class FrameWordTests(unittest.TestCase):
                 result = self.export(bai, data)
                 self.assertEqual(result.code, 0, result.message)
 
+    def test_weak_duplicate_inside_sentence_warns_in_order_and_keeps_body(self):
+        for bai, printed, hints in (
+            ("Chuyển văn bản về\nTrung tâm Suối Mây\nđể tổng hợp.",
+             "Chuyển văn bản về Trung tâm Suối Mây để tổng hợp.", [(2, "org (cơ quan ban hành)")]),
+            ("Giám đốc\nchịu trách nhiệm thi hành văn bản này.",
+             "Giám đốc chịu trách nhiệm thi hành văn bản này.", [(1, "signer_title (chức vụ người ký)")]),
+            ("Biên bản\nđược lập thành hai bản có giá trị như nhau.",
+             "Biên bản được lập thành hai bản có giá trị như nhau.", [(1, "document_type (loại văn bản)")]),
+            ("Xin cảm ơn\nGIÁM ĐỐC\nMai Thanh Trúc", "Xin cảm ơn GIÁM ĐỐC Mai Thanh Trúc",
+             [(2, "signer_title (chức vụ người ký)"), (3, "signer_name (họ tên người ký)")]),
+            ("**Nội dung trước.**\n**Giám đốc**\n**chịu trách nhiệm.**",
+             "Nội dung trước. Giám đốc chịu trách nhiệm.", [(2, "signer_title (chức vụ người ký)")]),
+        ):
+            expected = [f"Nhắc: dòng {line} của thân bài giống ô {field} mà khung đã in. "
+                        "Nếu là chép thừa thì bỏ dòng này" for line, field in hints]
+            for review in (False, True):
+                with self.subTest(bai=bai, review=review):
+                    result = self.export(bai, sample(), review=review)
+                    self.assertEqual(result.code, 2 if review else 0, result.message)
+                    self.assertEqual([line for line in result.message.splitlines() if line.startswith("Nhắc:")], expected)
+                    if review:
+                        self.assertIn("bản giao có khung chưa được nối", result.message)
+                    else:
+                        doc = _docx.Document(io.BytesIO(result.word))
+                        self.assertEqual([p.text for p in doc.paragraphs], [printed, ""])
+
+    def test_duplicate_rejection_overrides_sentence_warnings(self):
+        data = sample()
+        for bai, khung, diagnostic in (
+            ("**GIÁM ĐỐC**", data, "dòng 1.*signer_title"),
+            ("GIÁM ĐỐC\nMai Thanh Trúc", data, "dòng 1.*signer_title"),
+            ("Trân trọng.\nGIÁM ĐỐC\nMai Thanh Trúc", data, "dòng 2.*signer_title"),
+            ("**Trân trọng!**\nGIÁM ĐỐC\nMai Thanh Trúc", data, "dòng 2.*signer_title"),
+            ("Kế hoạch\n5*", dict(sample("to-trinh"), subject="Kế hoạch 5*"), "dòng 1.*subject"),
+            ("Giám đốc\nchịu trách nhiệm.", dict(data, subject="Giám đốc chịu trách nhiệm."), "dòng 1.*subject"),
+            ("Chuyển văn bản về\nTrung tâm Suối Mây\nđể tổng hợp.\n\nKính gửi: Sở A.\n\n**GIÁM ĐỐC**",
+             data, "dòng 5.*addressees"),
+        ):
+            for review in (False, True):
+                with self.subTest(bai=bai, review=review):
+                    result = self.export(bai, khung, review=review)
+                    self.assertEqual(result.code, 2, result.message)
+                    self.assertRegex(result.message, diagnostic)
+                    self.assertNotIn("Nhắc:", result.message)
+
+    def test_sentence_warnings_only_for_framed_weak_duplicates_outside_lists(self):
+        for bai in ("Thành phần dự họp:\n1. Đại diện là\n   Mai Thanh Trúc\n2. Giám đốc", "Nội dung sinh hoạt."):
+            with self.subTest(bai=bai):
+                result = self.export(bai, sample())
+                self.assertEqual(result.code, 0, result.message)
+                self.assertNotIn("Nhắc:", result.message)
+        bai = "Giám đốc\nchịu trách nhiệm thi hành văn bản này."
+        for layout in ("default", "nd30"):
+            with self.subTest(layout=layout):
+                code, message, word, _ = LayoutTests().xem_truoc(bai, layout)
+                self.assertEqual(code, 0, message)
+                self.assertNotIn("Nhắc:", message)
+                doc = _docx.Document(io.BytesIO(word))
+                self.assertEqual([p.text for p in doc.paragraphs], [bai.replace("\n", " ")])
+
     def test_framed_chair_keeps_literal_marks_and_tone_placement(self):
         data = dict(sample("bien-ban"), signer_title="#> Chủ toạ*")
         result = self.export("Nội dung.", data)

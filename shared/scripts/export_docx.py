@@ -932,17 +932,20 @@ def _khoi_bai(van_ban, layout, frame):
         if frame is not None:
             FRAME.check_body_duplicates(van_ban, frame)
         raise
+    nhac = ()
     if frame is not None:
-        FRAME.check_body_duplicates(van_ban, frame, blocks=khoi)
+        nhac = FRAME.check_body_duplicates(van_ban, frame, blocks=khoi)
         if frame.document_type == "quyet-dinh" and not any(k.get("quyet_dinh") for k in khoi):
             raise TuChoi("Quyết định thiếu dòng «QUYẾT ĐỊNH:». Hãy thêm dòng này đứng riêng, cách đoạn thường bằng dòng trống")
-    return khoi
+    return khoi, nhac
 
 
-def _bao_du_lieu_khung(frame, thong_bao):
+def _bao_du_lieu_khung(frame, thong_bao, *, nhac=()):
     if frame is not None and thong_bao is not None:
         for warning in frame.warnings:
             thong_bao(f"Lưu ý: {warning}")
+        for loi_nhac in nhac:
+            thong_bao(loi_nhac)
 
 
 def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
@@ -954,8 +957,8 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
     layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
     if review and layout_data is not None:
         frame = _doc_du_lieu_khung(layout_data, layout, preview=False)
-        _khoi_bai(Path(nguon).read_text(encoding="utf-8-sig"), layout, frame)
-        _bao_du_lieu_khung(frame, thong_bao)
+        _, nhac = _khoi_bai(Path(nguon).read_text(encoding="utf-8-sig"), layout, frame)
+        _bao_du_lieu_khung(frame, thong_bao, nhac=nhac)
         raise TuChoi("Chức năng bản giao có khung chưa được nối. Hãy xuất bản xem trước")
     co_du_an = out is not None and layout_data is None
     dich = duong_dan_dich(nguon, out if out is not None else mac_dinh_out())
@@ -1079,7 +1082,7 @@ def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None, layout_d
     data = None
     if layout == "nd30":
         data = _provenance_xem_truoc(provenance, thong_bao=thong_bao, co_khung=frame is not None)
-    khoi = _khoi_bai(van_ban, layout, frame)
+    khoi, nhac = _khoi_bai(van_ban, layout, frame)
     word_da_kiem = None
     if layout == "nd30":
         khoi = CHECKED.co_dinh_doan(khoi)
@@ -1113,7 +1116,7 @@ def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None, layout_d
 
     if data is not None:
         sidecar.write_bytes(data)
-    _bao_du_lieu_khung(frame, thong_bao)
+    _bao_du_lieu_khung(frame, thong_bao, nhac=nhac)
     if layout == "nd30" and thong_bao is not None:
         _bao_sao_don_nd30(van_ban, thong_bao=thong_bao)
     return dich

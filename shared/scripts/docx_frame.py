@@ -447,21 +447,26 @@ def frame_line_kind(text: str, *, weak_label: bool = True) -> str | None:
     return None
 
 
-def _first_duplicate(rows, exact, number_and_date, *, whole_block=False, lists=()):
+def _first_duplicate(rows, exact, number_and_date, *, whole_block=False, lists=(), sentence_lines=frozenset()):
     keys = [_comparison_key(text) for _, text, _ in rows]
     items = tuple(key.rstrip(" ;.") if row[2] else None for row, key in zip(rows, keys)) if lists else ()
+    notices = []
     for index, ((number, text, is_item), key) in enumerate(zip(rows, keys)):
         for field, expected in lists:
             if items[index:index + len(expected)] == expected:
-                return number, field
+                return (number, field), notices
         field = number_and_date.get(_number_or_date_key(key)) or frame_line_kind(text, weak_label=whole_block and not is_item)
-        if field or (not is_item and (field := exact.get(key))):
-            return number, field
-    return None
+        if field:
+            return (number, field), notices
+        if not is_item and (field := exact.get(key)):
+            if number not in sentence_lines:
+                return (number, field), notices
+            notices.append((number, field))
+    return None, notices
 
 
-def check_body_duplicates(body: str, data: FrameData, *, blocks=()) -> None:
-    """So từng dòng nguồn và từng đoạn Word, cùng trỏ về số dòng nguồn."""
+def check_body_duplicates(body: str, data: FrameData, *, blocks=()) -> tuple[str, ...]:
+    """So dòng nguồn và đoạn Word. Chỉ trả lời nhắc khi không có dòng bị từ chối."""
     exact = {_comparison_key(text): "document_type" for text in _DOCUMENT_TYPES.values()}
     number_and_date = {}
     lists = {"addressee": [], "recipient": []}
@@ -475,26 +480,36 @@ def check_body_duplicates(body: str, data: FrameData, *, blocks=()) -> None:
             exact.setdefault(_comparison_key(text), line.field)
     lists = [(field, tuple(lists[item])) for item, field in (("addressee", "addressees"), ("recipient", "recipients"))
              if len(lists[item]) >= 2]
-    printed, list_lines = [], set()
+    lines = body.replace("\r\n", "\n").split("\n")
+    printed, list_lines, sentence_lines = [], set(), set()
     for block, text in zip(blocks, CHECKED.chu_than_bai(blocks, "nd30")):
         start, end = block["dong_dau"], block["dong_cuoi"]
         is_item = block.get("ky_hieu") is not None
         if is_item:
             list_lines.update(range(start, end + 1))
             text = text.partition(" ")[2]
+        elif start < end:
+            text_lines = [line.replace("*", "").strip() for line in lines[start - 1:end]]
+            for number, (before, after) in enumerate(zip(text_lines, text_lines[1:]), start):
+                if after[:1].islower():
+                    sentence_lines.add(number)
+                if not before.endswith((".", "!", "?", "…")):
+                    sentence_lines.add(number + 1)
         printed.append((start, text, is_item))
-    lines = body.replace("\r\n", "\n").split("\n")
     start = CHECKED.dau_than_bai_nd30(lines)
     source = []
     for number, line in enumerate(lines[start:], start + 1):
         text = line.lstrip()
         marker = ND_LIST_MARKER.match(text)
         source.append((number, text[marker.end():] if marker else text, bool(marker) or number in list_lines))
-    matches = (_first_duplicate(source, exact, number_and_date),
-               _first_duplicate(printed, exact, number_and_date, whole_block=True, lists=lists))
+    source_match, notices = _first_duplicate(source, exact, number_and_date, sentence_lines=sentence_lines)
+    printed_match, _ = _first_duplicate(printed, exact, number_and_date, whole_block=True, lists=lists)
+    matches = (source_match, printed_match)
     first = min((match for match in matches if match is not None), key=lambda match: match[0], default=None)
     if first is not None:
         number, field = first
         label = _LABELS.get(field, "chức danh thư ký")
         raise TuChoi(f"Thân bài có dòng {number} trùng ô {field} ({label}) của khung. "
                      "Hãy bỏ dòng này trong thân bài vì khung đã in")
+    return tuple(f"Nhắc: dòng {number} của thân bài giống ô {field} ({_LABELS.get(field, 'chức danh thư ký')}) "
+                 "mà khung đã in. Nếu là chép thừa thì bỏ dòng này" for number, field in notices)
