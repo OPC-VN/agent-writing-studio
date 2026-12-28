@@ -88,6 +88,10 @@ def _invalid_json_constant(_value):
     raise ValueError("Hằng số ngoài JSON")
 
 
+def _normalized_text(text):
+    return " ".join(normalize("NFC", text).split())
+
+
 def _one_line(value, field, *, allow_empty=False):
     if not isinstance(value, str):
         raise TuChoi(f"Ô {field} sai kiểu. Hãy khai bằng chuỗi chữ")
@@ -291,7 +295,7 @@ def _signature(data, missing):
     if "signer_title" in missing:
         lines.append(_field_line(data, "signer_title"))
     elif title and not any(role["authority"] == "Q." for role in roles):
-        if data.get("document_type") != "bien-ban" or title.casefold() not in {"chủ tọa", "chủ toạ"}:
+        if data.get("document_type") != "bien-ban" or _comparison_key(title) != _comparison_key("CHỦ TỌA"):
             lines.append(_field_line(data, "signer_title", uppercase=True))
     lines.append(_field_line(data, "signer_name"))
     return tuple(lines)
@@ -381,114 +385,100 @@ _DATE_LINE = re.compile(
 )
 _LOCALITY_PREFIX = re.compile(r"^(?:(?:thành phố|thị xã|thị trấn|đặc khu|tổ dân phố|khu phố|"
                               r"tỉnh|huyện|quận|phường|xã|thôn|ấp|bản)\s+)", re.IGNORECASE)
-_PREFIXED_LINES = (("Kính gửi", "addressees"), ("Nơi nhận", "recipients"))
+_PREFIXED_LINES = {"kính gửi": "addressees", "nơi nhận": "recipients"}
+_LABEL_LINE = re.compile(r"^(kính gửi|nơi nhận)(?= |:|$)")
 _RECIPIENT_REFERENCE = re.compile(r"như (?:trên|điều)\b")
-_LIST_MARKER = re.compile(r"^(?:\*{1,3})?(?:\d+[.)]|[A-Za-zĐđ]\)|[-+*])(?:\*{1,3})?(?=\s|$)")
+ND_LIST_MARKER = re.compile(r"^(?:\*{1,2})?(\d+[.)]|[A-Za-zĐđ]\)|[-+*])(?:\*{1,2})?(?=\s|$)")
 _EXACT_FIELDS = {"parent_org", "org", "subject", "issuing_authority", "signer_title", "signer_roles",
-                 "signer_name", "recorder_title", "recorder_name", "date", "number"}
+                 "signer_name", "recorder_title", "recorder_name"}
+# Ba vần mở oa, oe, uy theo quy tắc trong counters.py, giữ nguyên phụ âm đầu qu.
+_OPEN_TONE = re.compile(r"(?<!q)(?:o[àáảãạèéẻẽẹ]|u[ỳýỷỹỵ])(?![^\W_])")
+_OLD_TONE = dict(zip("àáảãạèéẻẽẹỳýỷỹỵ", "òa óa ỏa õa ọa òe óe ỏe õe ọe ùy úy ủy ũy ụy".split()))
 
 
-def _normalized(line):
-    line = re.sub(r"^[>+*-]\s*", "", line.lstrip(), count=1)
-    return _normalized_text(line.replace("*", "").lstrip().lstrip("#"))
+def _visible_text(text):
+    return _normalized_text(text.replace("*", "")).lstrip(" #>")
 
 
-def _normalized_text(text):
-    return " ".join(normalize("NFC", text).split())
+def _comparison_key(text):
+    return _OPEN_TONE.sub(lambda match: _OLD_TONE[match[0][-1]], _visible_text(text).casefold())
 
 
-def _item_text(text):
-    return text.rstrip(" ;.").casefold()
+_NATIONAL_HEADER_KEY = _comparison_key(_NATIONAL_HEADER)
 
 
-def _source_line(line):
-    line = line.lstrip()
-    marker = _LIST_MARKER.match(line)
-    item = _normalized(line[marker.end():]) if marker else None
-    return _normalized(line), item
-
-
-def frame_line_kind(line: str) -> str | None:
-    text, item = _source_line(line.removeprefix("\ufeff"))
-    return _frame_line_kind(text) or _frame_line_kind(item or "")
-
-
-def _frame_line_kind(text):
-    folded = text.casefold()
-    if _NUMBER_LINE.fullmatch(text):
+def frame_line_kind(text: str, *, weak_label: bool = True) -> str | None:
+    """Tên ô mà dòng này trông giống. `weak_label` nhận cả nhãn thiếu dấu hai chấm."""
+    key = _comparison_key(text)
+    if _NUMBER_LINE.fullmatch(key):
         return "number"
-    if _ARCHIVE.fullmatch(_item_text(text)):
+    if re.match(r"lưu\s*:\s*vt\b", key):
         return "recipients"
-    for label, field in _PREFIXED_LINES:
-        if folded.startswith(label.casefold()):
-            tail = text[len(label):]
-            if not tail or tail.lstrip().startswith(":"):
+    if label := _LABEL_LINE.match(key):
+        tail = key[label.end():].lstrip()
+        field = _PREFIXED_LINES[label[0]]
+        if tail.startswith(":"):
+            return field
+        if weak_label:
+            if not tail or (field == "addressees" and not tail.endswith((".", "!"))):
                 return field
-            if not tail.startswith(" "):
-                continue
-            if field == "addressees" and not tail.endswith((".", "!")):
+            if field == "recipients" and (_RECIPIENT_REFERENCE.match(tail) or (
+                _visible_text(text)[label.end():].lstrip()[:1].isupper() and not tail.endswith((".", "!", "?", "…"))
+            )):
                 return field
-            if field == "recipients" and (_RECIPIENT_REFERENCE.match(tail[1:].casefold())
-                                          or tail[1].isupper() and not tail.endswith((".", "!", "?", "…"))):
-                return field
-    if re.match(r"^V/v(?:\s|:|$)", text, re.IGNORECASE):
+    if re.match(r"v/v(?:\s|:|$)", key):
         return "subject"
-    match = _DATE_LINE.fullmatch(text)
-    if match:
-        locality = _LOCALITY_PREFIX.sub("", match[1].strip())
-        if locality and all(word[0].isupper() or word.isdecimal() for word in locality.split()):
+    if _DATE_LINE.fullmatch(key):
+        locality = _LOCALITY_PREFIX.sub("", _visible_text(text).partition(",")[0].strip()).split()
+        if locality and all(word[0].isupper() or word.isdecimal() for word in locality):
             return "date"
-    if folded in {_NATIONAL_HEADER.casefold(), _NATIONAL_HEADER.replace("HÒA", "HOÀ").casefold()}:
+    if key == _NATIONAL_HEADER_KEY:
         return "national_header"
-    if re.fullmatch(r"Độc lập\s*[-‐‑‒–—−]\s*Tự do\s*[-‐‑‒–—−]\s*Hạnh phúc", text, re.IGNORECASE):
+    if re.fullmatch(r"độc lập\s*[-‐‑‒–—−]\s*tự do\s*[-‐‑‒–—−]\s*hạnh phúc", key):
         return "motto"
-    if text.upper() in _DOCUMENT_TYPES.values():
-        return "document_type"
     return None
 
 
-def _first_duplicate(rows, exact, lists):
-    items = tuple(_item_text(item) if item is not None else None for _, _, item in rows)
-    for index, (number, text, item) in enumerate(rows):
+def _first_duplicate(rows, exact, *, whole_block=False, lists=()):
+    keys = [_comparison_key(text) for _, text, _ in rows]
+    items = tuple(key.rstrip(" ;.") if row[2] else None for row, key in zip(rows, keys)) if lists else ()
+    for index, ((number, text, is_item), key) in enumerate(zip(rows, keys)):
         for field, expected in lists:
-            if items[index] == expected[0] and items[index:index + len(expected)] == expected:
+            if items[index:index + len(expected)] == expected:
                 return number, field
-        if field := _frame_line_kind(text) or exact.get(text.casefold()):
-            return number, field
-        if item is not None and (field := _frame_line_kind(item) or exact.get(item.casefold())):
+        if field := frame_line_kind(text, weak_label=whole_block and not is_item) or (not is_item and exact.get(key)):
             return number, field
     return None
-
-
-def _printed_rows(blocks):
-    for block, text in zip(blocks, CHECKED.chu_than_bai(blocks, "nd30")):
-        number = block["dong_dau"]
-        if number == 1:
-            text = text.removeprefix("\ufeff")
-        text = _normalized_text(text)
-        # Chữ Word chứa ký hiệu mục, kể cả dấu * được dựng thành dấu -.
-        item = text.partition(" ")[2] if block.get("ky_hieu") is not None else None
-        yield number, text, item
 
 
 def check_body_duplicates(body: str, data: FrameData, *, blocks=()) -> None:
     """So từng dòng nguồn và từng đoạn Word, cùng trỏ về số dòng nguồn."""
-    exact = {}
+    exact = {_comparison_key(text): "document_type" for text in _DOCUMENT_TYPES.values()}
     lists = {"addressee": [], "recipient": []}
     for line in _lines(data):
         if line.field in lists and line.text.startswith("- "):
-            lists[line.field].append(_item_text(line.text.removeprefix("- ")))
+            lists[line.field].append(_comparison_key(line.text[2:]).rstrip(" ;."))
         if line.field in _EXACT_FIELDS and "[CẦN ĐIỀN: " not in line.text:
-            text = line.text
-            if line.field == "subject" and data.document_type == "cong-van":
-                text = text.removeprefix("V/v ")
-            exact.setdefault(_normalized(text).casefold(), line.field)
+            text = line.text.removeprefix("V/v ") if line.field == "subject" and data.document_type == "cong-van" else line.text
+            exact.setdefault(_comparison_key(text), line.field)
     lists = [(field, tuple(lists[item])) for item, field in (("addressee", "addressees"), ("recipient", "recipients"))
              if len(lists[item]) >= 2]
-    lines = body.removeprefix("\ufeff").replace("\r\n", "\n").split("\n")
+    printed, list_lines = [], set()
+    for block, text in zip(blocks, CHECKED.chu_than_bai(blocks, "nd30")):
+        start, end = block["dong_dau"], block["dong_cuoi"]
+        is_item = block.get("ky_hieu") is not None
+        if is_item:
+            list_lines.update(range(start, end + 1))
+            text = text.partition(" ")[2]
+        printed.append((start, text, is_item))
+    lines = body.replace("\r\n", "\n").split("\n")
     start = CHECKED.dau_than_bai_nd30(lines)
-    source_rows = [(number, *_source_line(line)) for number, line in enumerate(lines[start:], start + 1)]
-    matches = (_first_duplicate(source_rows, exact, lists), _first_duplicate(list(_printed_rows(blocks)), exact, lists))
+    source = []
+    for number, line in enumerate(lines[start:], start + 1):
+        text = line.lstrip()
+        marker = ND_LIST_MARKER.match(text)
+        source.append((number, text[marker.end():] if marker else text, bool(marker) or number in list_lines))
+    matches = (_first_duplicate(source, exact), _first_duplicate(printed, exact, whole_block=True, lists=lists))
     first = min((match for match in matches if match is not None), key=lambda match: match[0], default=None)
     if first is not None:
         number, field = first

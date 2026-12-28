@@ -113,7 +113,6 @@ ND_SAO = re.compile(r"\*+")
 ND_RAO = re.compile(r"^(?:`{3,}|~~~)")
 ND_HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 ND_SAO_TRUOC_TIEU_DE = re.compile(r"^\*{1,2}#{1,6}\s")
-ND_DANH_SACH = re.compile(r"^(?:\*{1,2})?(\d+[.)]|[A-Za-zĐđ]\)|[-+*])(?:\*{1,2})?(?=\s|$)")
 ND_DIEU = re.compile(r"^Điều \d+\.")
 ND_QUYET_DINH = "QUYẾT ĐỊNH:"
 ND_CAN_CU = re.compile(r"^(?:Căn cứ|Theo đề nghị của)\b")
@@ -320,7 +319,7 @@ def _dau_khoi_nd30(dong):
     sach = dong.lstrip()
     if khop := ND_HEADING.match(sach):
         return "heading", len(khop[1]), khop[2], None
-    if khop := ND_DANH_SACH.match(sach):
+    if khop := FRAME.ND_LIST_MARKER.match(sach):
         dau = khop[1]
         if dau not in "-+*":
             return ("danh_so" if dau[0].isdigit() else "diem"), 0, sach, dau
@@ -387,7 +386,7 @@ def _danh_dau_quyet_dinh_nd30(khoi, dong_list, moc):
             raise TuChoi(f"Còn dấu sao ở dòng {dau} trong «QUYẾT ĐỊNH:». Hãy bỏ dấu sao hoặc viết **QUYẾT ĐỊNH:**")
         if "*" in _dau_dieu_nd30(chu):
             raise TuChoi(f"Dấu sao ở dòng {dau}. Hãy bỏ dấu sao trong phần đầu Điều để Word tự in đậm")
-        if chu.strip() != ND_QUYET_DINH:
+        if " ".join(chu.split()) != ND_QUYET_DINH:
             so = next((j for j in range(dau, cuoi + 1) if j in moc), None) if dau != cuoi else None
             if so is not None:
                 raise TuChoi(f"Khối «QUYẾT ĐỊNH:» ở dòng {so} bị gộp vào đoạn thường. "
@@ -955,7 +954,7 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
     layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
     if review and layout_data is not None:
         frame = _doc_du_lieu_khung(layout_data, layout, preview=False)
-        _khoi_bai(Path(nguon).read_text(encoding="utf-8"), layout, frame)
+        _khoi_bai(Path(nguon).read_text(encoding="utf-8-sig"), layout, frame)
         _bao_du_lieu_khung(frame, thong_bao)
         raise TuChoi("Chức năng bản giao có khung chưa được nối. Hãy xuất bản xem trước")
     co_du_an = out is not None and layout_data is None
@@ -1074,7 +1073,7 @@ def _kiem_khung_xem_truoc(doc, frame):
 def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None, layout_data=None):
     """Xuất Word xem trước, chép hồ sơ đủ điều kiện và trả đường dẫn Word."""
     nguon = Path(nguon)
-    van_ban = nguon.read_text(encoding="utf-8")
+    van_ban = nguon.read_text(encoding="utf-8-sig" if layout_data is not None else "utf-8")
     layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
     frame = _doc_du_lieu_khung(layout_data, layout, preview=True) if layout_data is not None else None
     data = None

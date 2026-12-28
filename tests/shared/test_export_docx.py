@@ -89,7 +89,7 @@ MAU_ND30 = (
     ("1. Nội dung\n**QUYẾT ĐỊNH**:\nĐiều 1. A",
      [("1. Nội dung", "", ""), ("QUYẾT ĐỊNH:", "QUYẾT ĐỊNH:", ""), ("Điều 1. A", "Điều 1.", "")]),
     ("1. Nội dung\n**QUYẾT\u00a0ĐỊNH**:\nĐiều 1. A",
-     [("1. Nội dung", "", ""), ("QUYẾT\u00a0ĐỊNH:", "QUYẾT\u00a0ĐỊNH", ""), ("Điều 1. A", "Điều 1.", "")]),
+     [("1. Nội dung", "", ""), ("QUYẾT\u00a0ĐỊNH:", "QUYẾT\u00a0ĐỊNH:", ""), ("Điều 1. A", "Điều 1.", "")]),
     ("A\nĐiều **2.** Hiệu lực", [("A", "", ""), ("Điều 2. Hiệu lực", "Điều 2.", "")]),
     ("A\n**Điều** 2. Hiệu lực", [("A", "", ""), ("Điều 2. Hiệu lực", "Điều 2.", "")]),
     ("A\nĐiều 2 . A", [("A Điều 2 . A", "", "")]),
@@ -979,7 +979,9 @@ class FrameWordTests(unittest.TestCase):
         from docx.enum.text import WD_ALIGN_PARAGRAPH as Align
 
         layout_tests = LayoutTests()
-        for heading in ("QUYẾT ĐỊNH:", "**QUYẾT ĐỊNH**:", "## QUYẾT ĐỊNH:"):
+        for heading, printed in (("QUYẾT ĐỊNH:", "QUYẾT ĐỊNH:"), ("**QUYẾT ĐỊNH**:", "QUYẾT ĐỊNH:"),
+                                 ("## QUYẾT ĐỊNH:", "QUYẾT ĐỊNH:"), ("QUYẾT\nĐỊNH:", "QUYẾT ĐỊNH:"),
+                                 ("QUYẾT  ĐỊNH:", "QUYẾT  ĐỊNH:"), ("**QUYẾT\u00a0ĐỊNH:**", "QUYẾT\u00a0ĐỊNH:")):
             bai = ("Căn cứ ghi chú độc lập.\n\nLời mở.\n\nCăn cứ quy chế;\ntrong nội bộ.\n\n"
                    f"Theo đề nghị của tổ thư ký.\n\n{heading}\n\nĐiều **1.** Mức 2 * 3.\n"
                    "3. Khoản đầu.\n5. Khoản khác.\n\nĐiều 2. Hiệu lực.\n1. Khoản đầu.\n\n*1.* Giữ nguyên.")
@@ -997,7 +999,7 @@ class FrameWordTests(unittest.TestCase):
                         ("Căn cứ ghi chú độc lập.", "", ""), ("Lời mở.", "", ""),
                         ("Căn cứ quy chế; trong nội bộ.", "", "Căn cứ quy chế; trong nội bộ."),
                         ("Theo đề nghị của tổ thư ký.", "", "Theo đề nghị của tổ thư ký."),
-                        ("QUYẾT ĐỊNH:", "QUYẾT ĐỊNH:", ""), ("Điều 1. Mức 2 * 3.", "Điều 1.", ""),
+                        (printed, printed, ""), ("Điều 1. Mức 2 * 3.", "Điều 1.", ""),
                     ])
                     self.assertEqual(doc.paragraphs[4].alignment, Align.CENTER)
                     self.assertAlmostEqual(doc.paragraphs[5].paragraph_format.first_line_indent.mm, 12.7)
@@ -1015,6 +1017,12 @@ class FrameWordTests(unittest.TestCase):
                     self.assertEqual(code, 2, message)
                     self.assertIn(f"dòng {line}", message)
                     self.assertIn(fix, message)
+
+        code, message, word, _ = layout_tests.xem_truoc("Căn cứ quy chế;\n\n* QUYẾT ĐỊNH:", "nd30")
+        self.assertEqual(code, 0, message)
+        doc = _docx.Document(io.BytesIO(word))
+        self.assertEqual(chu_va_nhan_word(doc), [("Căn cứ quy chế;", "", ""), ("- QUYẾT ĐỊNH:", "", "")])
+        self.assertNotEqual(doc.paragraphs[1].alignment, Align.CENTER)
 
     def test_unframed_xml_matches_tk7(self):
         bai = "# Ghi chú\n\nMột đoạn có **chữ đậm** và dấu * nguyên.\n\n3. Khoản đầu\na) Điểm giữ nguyên.\n"
@@ -1050,12 +1058,62 @@ class FrameWordTests(unittest.TestCase):
         self.assertEqual(result.code, 0, result.message)
         result = self.export("\ufeffNội dung.", data)
         self.assertEqual(result.code, 0, result.message)
-        self.assertEqual(_docx.Document(io.BytesIO(result.word)).paragraphs[0].text, "\ufeffNội dung.")
+        self.assertEqual(_docx.Document(io.BytesIO(result.word)).paragraphs[0].text, "Nội dung.")
+
+    def test_framed_bom_is_removed_once_before_the_parser_and_word_check(self):
+        data = dict(sample(), addressees=["Phòng Kế hoạch", "Phòng Kỹ thuật"])
+        for bai, diagnostic in (
+            ("\ufeff- Phòng Kế\n  hoạch;\n- Phòng Kỹ thuật.", "dòng 1.*addressees"),
+            ("\ufeff- Kính\ngửi: Ban Cây Xanh.", "dòng 1.*addressees"),
+            ("\ufeff---\nTiêu đề: Mẫu\n---\nMột câu.", "phần khai đầu tệp sai tại dòng 2"),
+            ("\ufeff---\ntitle: Mẫu\n---\nSố: 05/SM-VT", "dòng 4.*number"),
+        ):
+            with self.subTest(bai=bai):
+                result = self.export(bai, data, review=bai.startswith("\ufeff-"))
+                self.assertEqual(result.code, 2, result.message)
+                self.assertRegex(result.message, diagnostic)
+        for bai, printed in (("\ufeff---\ntitle: Mẫu\n  Số: 05/SM-VT\n---\nMột câu.", "Một câu."),
+                             ("\ufeff\ufeffMột câu.", "\ufeffMột câu.")):
+            with self.subTest(bai=bai):
+                result = self.export(bai, data)
+                self.assertEqual(result.code, 0, result.message)
+                self.assertEqual(_docx.Document(io.BytesIO(result.word)).paragraphs[0].text, printed)
+        code, message, word, _ = LayoutTests().xem_truoc("\ufeffMột câu.", "nd30")
+        self.assertEqual(code, 0, message)
+        self.assertEqual(_docx.Document(io.BytesIO(word)).paragraphs[0].text, "\ufeffMột câu.")
+
+    def test_duplicate_groups_use_one_key_and_preserve_named_list_members(self):
+        data = dict(sample(), signer_name="Trần Thị Mẫu")
+        for bai, khung, diagnostic in (
+            ("Chủ toạ", dict(sample("bien-ban"), signer_title="Chủ tọa"), "dòng 1.*signer_title"),
+            ("Kế hoạch\n5*", dict(sample("to-trinh"), subject="Kế hoạch 5*"), "dòng 1.*subject"),
+            ("# **Uỷ\u00a0ban  Hoà Khoẻ**", dict(data, org="Ủy ban Hòa Khỏe"), "dòng 1.*org"),
+            ("- Uỷ ban;\n- Tổ\n  Hoà Bình.", dict(data, addressees=["Ủy ban", "Tổ Hòa Bình"]), "dòng 1.*addressees"),
+            ("GIÁM ĐỐC\nTrần Thị Mẫu", data, "dòng 1.*signer_title"),
+            ("Nơi nhận như\ntrên", data, "dòng 1.*recipients"),
+            ("1. Kính gửi: Phòng Kế hoạch.", data, "dòng 1.*addressees"),
+            ("1. Lưu: VT; HC (02).", data, "dòng 1.*recipients"),
+            ("- Lưu: VT - HC (02).", data, "dòng 1.*recipients"),
+        ):
+            with self.subTest(bai=bai):
+                result = self.export(bai, khung)
+                self.assertEqual(result.code, 2, result.message)
+                self.assertRegex(result.message, diagnostic)
+        for bai in (
+            "Thành phần dự họp:\n1. Trần Thị Mẫu\n2. Giám đốc\n3. Trung tâm Suối Mây",
+            "Thành phần dự họp:\n1. Đại diện là\n   Trần Thị Mẫu",
+            "1. Nơi nhận Công văn số 05 là\nPhòng Kế hoạch.",
+            "1. Kính gửi lời cảm ơn tới các đơn vị\nđã phối hợp.",
+            "Nơi nhận Công văn số 05 là\nPhòng Kế hoạch.",
+            "Kính gửi lời cảm ơn tới các đơn vị\nđã phối hợp.",
+        ):
+            with self.subTest(bai=bai):
+                result = self.export(bai, data)
+                self.assertEqual(result.code, 0, result.message)
 
     def test_incorrect_printed_decision_heading_or_article_is_refused(self):
         for bai, line, hint in (("## ** QUYẾT ĐỊNH: **", 1, "**QUYẾT ĐỊNH:**"),
-                                ("QUYẾT ĐỊNH:\n\n** Điều 1. ** Hiệu lực", 3, "bỏ dấu sao"),
-                                ("**QUYẾT\u00a0ĐỊNH:**", None, "thiếu dòng")):
+                                ("QUYẾT ĐỊNH:\n\n** Điều 1. ** Hiệu lực", 3, "bỏ dấu sao")):
             with self.subTest(bai=bai):
                 result = self.export(bai, sample("quyet-dinh"))
                 self.assertEqual(result.code, 2, result.message)

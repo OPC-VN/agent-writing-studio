@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unicodedata import normalize
 
-from shared.scripts import docx_frame as frame
+from shared.scripts import docx_frame as frame, export_docx
 
 
 def sample(kind="cong-van"):
@@ -314,6 +314,10 @@ class TestLayoutData(unittest.TestCase):
 
 
 class TestDuplicateLines(unittest.TestCase):
+    def check_body(self, text, data):
+        blocks = export_docx.phan_tich_markdown(text, layout="nd30")
+        frame.check_body_duplicates(text, data, blocks=blocks)
+
     def test_each_kind_has_true_and_false_examples(self):
         cases = {
             "number": (["# **Số:** 05/TTr-SM", "Số 5 / TTr-SM", "Số:     /QĐ-ABC",
@@ -340,13 +344,14 @@ class TestDuplicateLines(unittest.TestCase):
             "document_type": (["# **QUYẾT ĐỊNH**", "TỜ TRÌNH", "BIÊN BẢN", "CÔNG VĂN"],
                               ["**QUYẾT ĐỊNH:**", "BIÊN BẢN HỌP ĐỊNH KỲ", "Tờ trình này"]),
         }
+        data = read(sample())
         for kind, (positive, negative) in cases.items():
             for line in positive:
-                with self.subTest(kind=kind, line=line):
-                    self.assertEqual(frame.frame_line_kind(line), kind)
+                with self.subTest(kind=kind, line=line), self.assertRaisesRegex(frame.TuChoi, rf"dòng 1.*{kind}"):
+                    self.check_body(line, data)
             for line in negative:
                 with self.subTest(kind=kind, line=line):
-                    self.assertIsNone(frame.frame_line_kind(line))
+                    self.check_body(line, data)
 
     def test_body_errors_keep_source_line_numbers_and_field_names(self):
         raw = dict(sample("quyet-dinh"), signer_roles=[dict(authority="KT.", principal="Chủ nhiệm")])
@@ -364,21 +369,20 @@ class TestDuplicateLines(unittest.TestCase):
         data = read(sample())
         start = "---\r\ntitle: Ví dụ\r\n# Kính gửi: Dữ liệu khai\r\n---\r\nMột câu\u2028tiếp câu.\r\n"
         frame.check_body_duplicates(start, data)
-        for line, field in (("Kính gửi các sở, ngành", "addressees"), ("Mai Thanh Trúc", "signer_name")):
+        for line, field in (("Kính gửi: các sở, ngành", "addressees"), ("Mai Thanh Trúc", "signer_name")):
             with self.subTest(line=line), self.assertRaisesRegex(frame.TuChoi, rf"dòng 6.*{field}"):
                 frame.check_body_duplicates(start + normalize("NFD", line), data)
         with self.assertRaisesRegex(frame.TuChoi, "phần khai đầu tệp sai tại dòng 2"):
             frame.check_body_duplicates("---\nTiêu đề: Mẫu\n---\n", data)
 
-    def test_scan_bom_and_whole_lists_only(self):
+    def test_scan_whole_lists_only(self):
         data = read(dict(sample(), addressees=["Phòng Kế hoạch", "Phòng Kỹ thuật", "Phòng Điều phối"],
                          recipients=["Như trên", "Ban Cây Xanh", "Lưu: VT, HC (02)"]))
-        for text, position in (("\ufeffKính gửi: Sở A", "dòng 1.*addressees"),
-                               ("A\n\n- Như trên;\n- Ban Cây Xanh.\n- Lưu: VT, HC (02).", "dòng 3.*recipients"),
+        for text, position in (("A\n\n- Như trên;\n- Ban Cây Xanh.\n- Lưu: VT, HC (02).", "dòng 3.*recipients"),
                                ("A\n\n1. Phòng Kế hoạch;\n2. Phòng Kỹ thuật.\n3. Phòng Điều phối.", "dòng 3.*addressees"),
                                ("A\n\n1. Lưu: VT, HC (02).", "dòng 3.*recipients")):
             with self.subTest(text=text), self.assertRaisesRegex(frame.TuChoi, position):
-                frame.check_body_duplicates(text, data)
-        frame.check_body_duplicates("\ufeff---\n# Kính gửi: B\ntitle: Mẫu\n---\nĐoạn thân bài.", data)
-        frame.check_body_duplicates("Các đơn vị phối hợp gồm:\n- Phòng Kế hoạch;\n- Phòng Kỹ thuật.", data)
-        frame.check_body_duplicates("- Phòng Điều phối;\n- Phòng Kế hoạch;\n- Phòng Kỹ thuật.", data)
+                self.check_body(text, data)
+        self.check_body("---\n# Kính gửi: B\ntitle: Mẫu\n---\nĐoạn thân bài.", data)
+        self.check_body("Các đơn vị phối hợp gồm:\n- Phòng Kế hoạch;\n- Phòng Kỹ thuật.", data)
+        self.check_body("- Phòng Điều phối;\n- Phòng Kế hoạch;\n- Phòng Kỹ thuật.", data)
