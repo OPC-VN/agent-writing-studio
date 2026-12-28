@@ -1,4 +1,4 @@
-"""Mười sáu tình huống biên tập và giao Word, toàn bộ dữ liệu đều tự tạo."""
+"""Ca kiểm biên tập và giao Word bằng dữ liệu tự tạo."""
 import contextlib
 import datetime
 import hashlib
@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from shared.scripts import export_docx as word
+from tests.shared.test_docx_frame import sample
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,7 +36,10 @@ class Case(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.home = Path(tmp.name)
+        self.fill_home(Path(tmp.name))
+
+    def fill_home(self, home):
+        self.home = home
         self.src = self.home / "final.md"
         self.text = "# AI trong dạy học\n\nBài tập về AI.\n\nCó AI hỗ trợ soạn bài."
         self.src.write_bytes(self.text.encode())
@@ -323,17 +327,18 @@ class DeliveryTests(Case):
                          [p.text for p in self.read().paragraphs])
         self.assertEqual({"name": "nd30"}, self.receipt()["layout"])
 
-    def test_khuon_bien_nhan_chi_nhan_layout_nd30_khong_khung(self):
+    def test_khuon_bien_nhan_nhan_layout_nd30_va_ma_khung_hop_le(self):
         from jsonschema import Draft202012Validator
 
         schema = json.loads((ROOT / "shared/schemas/provenance.schema.json").read_bytes())
         validator = Draft202012Validator(schema)
         self.assertTrue(validator.is_valid(self.origin))
-        for layout in ({}, {"name": "default"}, {"name": "nd30", "data_sha256": "0" * 64},
+        for layout in ({}, {"name": "default"}, {"name": "nd30", "data_sha256": "0" * 63},
                        {"name": "nd30", "khong_biet": 1}):
             with self.subTest(layout=layout):
                 self.assertFalse(validator.is_valid(dict(self.origin, layout=layout)))
         self.assertTrue(validator.is_valid(dict(self.origin, layout={"name": "nd30"})))
+        self.assertTrue(validator.is_valid(dict(self.origin, layout={"name": "nd30", "data_sha256": "0" * 64})))
 
     def test_tu_choi_ho_so_dau_vao_co_layout(self):
         dump(self.prov, dict(self.origin, layout={"name": "nd30"}))
@@ -651,6 +656,352 @@ class DeliveryTests(Case):
         self.receipt()
 
 
+class FramedCase(Case):
+    def prepare(self, kind="cong-van", *, data=None, text=None, genre="administrative", structure=None):
+        self.frame = self.home / "layout-data.json"
+        self.data = sample(kind) if data is None else data
+        dump(self.frame, self.data)
+        body = text if text is not None else "Họp vào sáng thứ Hai.\n\n3. Cử đại diện."
+        if text is None and kind == "quyet-dinh":
+            body = "Căn cứ nội quy;\n\nQUYẾT ĐỊNH:\n\nĐiều 1. Có hiệu lực.\n3. Cử đại diện."
+        self.src.write_bytes(body.encode("utf-8"))
+        meta = json.loads(self.meta.read_bytes())
+        dump(self.meta, dict(meta, genre=genre, structure_id=structure or kind))
+        self.origin.update(genre=genre, draft_meta_sha256=digest(self.meta.read_bytes()))
+        self.update_origin()
+        self.plan.update(source_sha256=self.review().content_hash(body),
+                         layout_data_sha256=digest(self.frame.read_bytes()))
+        for name in ("reading", "critique"):
+            path = self.home / f"{name}.json"
+            report = dict(json.loads(path.read_bytes()), source_sha256=self.plan["source_sha256"])
+            if name == "reading":
+                report["layout_data_sha256"] = self.plan["layout_data_sha256"]
+            self.update_review(name, report)
+
+    def update_origin(self):
+        dump(self.prov, self.origin)
+        self.plan["provenance_sha256"] = digest(self.prov.read_bytes())
+
+    def update_review(self, name, report):
+        path = self.home / f"{name}.json"
+        dump(path, report)
+        self.plan["reviews"][name] = digest(path.read_bytes())
+
+
+@unittest.skipUnless(importlib.util.find_spec("docx"), "Cần python-docx để đọc lại tệp")
+class FramedDeliveryTests(FramedCase):
+    def framed(self, mode="full"):
+        return self.deliver(mode, "--layout", "nd30", "--layout-data", self.frame)
+
+    def assert_refused(self, diagnostic, *, framed=True):
+        status = self.framed() if framed else self.deliver("full")
+        self.assertEqual(2, status, self.message)
+        self.assertIn(diagnostic, self.message)
+        self.assertFalse(self.target.parent.exists())
+        self.assertFalse((self.home / "deliveries").exists())
+
+    def test_four_framed_deliveries_match_receipts_and_keep_one_empty_tail(self):
+        from docx import Document
+        from docx.oxml.ns import qn
+
+        for kind in ("cong-van", "to-trinh", "quyet-dinh", "bien-ban"):
+            with self.subTest(kind=kind):
+                self.prepare(kind)
+                self.target = self.home / kind / "paper.docx"
+                self.assertEqual(0, self.framed(), self.message)
+                key = digest(self.target.read_bytes())
+                receipt = self.home / "deliveries" / f"{key}.json"
+                self.assertEqual(receipt.read_bytes(), self.target.with_suffix(".provenance.json").read_bytes())
+                data = json.loads(receipt.read_bytes())
+                self.assertEqual({"file": "paper.docx", "sha256": key}, data["document"])
+                self.assertEqual({"name": "nd30", "data_sha256": digest(self.frame.read_bytes())}, data["layout"])
+                doc = Document(self.target)
+                self.assertEqual(self.data["subject"], doc.core_properties.title)
+                self.assertEqual(["tbl", *(["p"] * (len(doc.paragraphs) - 1)), "tbl", "p", "sectPr"],
+                                 [node.tag.split("}")[-1] for node in doc.element.body])
+                self.assertEqual([""], [p.text for p in doc.paragraphs if not p.text])
+                self.assertEqual(qn("w:tbl"), doc.paragraphs[-1]._p.getprevious().tag)
+                self.assertFalse(doc.element.xpath(".//w:t[contains(., 'BẢN XEM TRƯỚC, CHƯA KIỂM')]"))
+                for section in doc.sections:
+                    self.assertTrue(section.footer.is_linked_to_previous)
+                    self.assertTrue(section.first_page_footer.is_linked_to_previous)
+
+    def test_framed_document_only_keeps_internal_receipt(self):
+        self.prepare()
+        self.assertEqual(0, self.framed("document-only"), self.message)
+        key = digest(self.target.read_bytes())
+        data = json.loads((self.home / "deliveries" / f"{key}.json").read_bytes())
+        self.assertEqual(digest(self.frame.read_bytes()), data["layout"]["data_sha256"])
+        self.assertFalse(self.target.with_suffix(".provenance.json").exists())
+
+    def test_framed_receipt_uses_content_hash_for_crlf_and_bom(self):
+        content_hash = self.review().content_hash
+        for label, text in (
+            ("crlf", "Lời mở.\r\n\r\nHọp vào sáng thứ Hai."),
+            ("bom", "\ufeffLời mở.\r\rHọp vào sáng thứ Ba."),
+        ):
+            with self.subTest(label=label):
+                self.prepare(text=text)
+                self.target = self.home / label / "paper.docx"
+                self.assertEqual(0, self.framed(), self.message)
+                key = digest(self.target.read_bytes())
+                receipt = json.loads((self.home / "deliveries" / f"{key}.json").read_bytes())
+                self.assertEqual(content_hash(text), receipt["source_sha256"])
+                self.assertEqual(receipt, json.loads(self.target.with_suffix(".provenance.json").read_bytes()))
+                if label == "bom":
+                    self.assertNotEqual(content_hash(text.removeprefix("\ufeff")), receipt["source_sha256"])
+
+    def test_framed_delivery_refuses_one_changed_character_after_review(self):
+        text = "\ufeffLời mở.\r\n\r\nHọp ở phòng A."
+        self.prepare(text=text)
+        self.src.write_bytes(text.replace("phòng A", "phòng B").encode("utf-8"))
+        self.assert_refused("critique chưa kiểm bản hiện tại")
+
+    def test_review_binds_both_hashes_to_frame_bytes(self):
+        for change in ("signer_name", "missing_manifest", "missing_reading", "wrong_reading",
+                       "unframed_manifest", "unframed_invalid_manifest", "unframed_reading"):
+            with self.subTest(change=change):
+                self.prepare()
+                reading = json.loads((self.home / "reading.json").read_bytes())
+                if change == "signer_name":
+                    dump(self.frame, dict(self.data, signer_name="Tên người khác"))
+                elif change in ("missing_manifest", "unframed_reading"):
+                    del self.plan["layout_data_sha256"]
+                elif change in ("missing_reading", "unframed_manifest", "unframed_invalid_manifest"):
+                    del reading["layout_data_sha256"]
+                    if change == "unframed_invalid_manifest":
+                        self.plan["layout_data_sha256"] = None
+                else:
+                    reading["layout_data_sha256"] = "0" * 64
+                self.update_review("reading", reading)
+                self.assert_refused("layout_data_sha256", framed=not change.startswith("unframed_"))
+
+    def test_frame_and_source_read_once_and_disk_replacement_during_render_is_ignored(self):
+        from docx import Document
+
+        self.prepare(text="\ufeff# Họp vào sáng thứ Hai.\r\n\r\nCử đại diện.")
+        reviewed = self.plan["layout_data_sha256"]
+        original_read = Path.open
+        original_render = word.dung_tai_lieu
+        reads = {self.frame: 0, self.src: 0}
+
+        def count(path, mode="r", *args, **kwargs):
+            if path in reads and mode.startswith("r"):
+                reads[path] += 1
+            return original_read(path, mode, *args, **kwargs)
+
+        def replace_on_disk(blocks, *args, **kwargs):
+            dump(self.frame, dict(self.data, signer_name="Tên chưa được duyệt"))
+            return original_render(blocks, *args, **kwargs)
+
+        with patch.object(Path, "open", count), patch.object(word, "dung_tai_lieu", replace_on_disk):
+            self.assertEqual(0, self.framed(), self.message)
+        self.assertEqual({self.frame: 1, self.src: 1}, reads)
+        doc = Document(self.target)
+        self.assertEqual("Họp vào sáng thứ Hai.", doc.paragraphs[0].text)
+        self.assertIn(self.data["signer_name"], doc.tables[-1].cell(0, 1).text)
+        receipt = json.loads(self.target.with_suffix(".provenance.json").read_bytes())
+        self.assertEqual(reviewed, receipt["layout"]["data_sha256"])
+        self.assertEqual(self.review().content_hash(self.src.read_text(encoding="utf-8")), receipt["source_sha256"])
+
+    def test_renderer_cannot_replace_frame_data(self):
+        self.prepare()
+        render = word.dung_tai_lieu
+        changes = []
+
+        def mutate(blocks, *args, frame, **kwargs):
+            doc = render(blocks, *args, frame=frame, **kwargs)
+            owner = type(frame)
+            original = owner.header
+            header = (((), ()), *frame.header[1:])
+            changed = patch.object(owner, "header", property(
+                lambda item: header if item is frame else original.__get__(item, owner)))
+            changed.start()
+            self.addCleanup(changed.stop)
+            changes.append(frame)
+            return doc
+
+        with patch.object(word, "dung_tai_lieu", mutate):
+            self.assert_refused("đổi dữ liệu khung")
+        self.assertEqual(1, len(changes))
+
+    def test_genre_and_structure_must_match_frame(self):
+        for genre, structure, diagnostic in (("essay", "cong-van", "administrative"),
+                                              ("administrative", "to-trinh", "structure_id")):
+            with self.subTest(genre=genre, structure=structure):
+                self.prepare(genre=genre, structure=structure)
+                self.assert_refused(diagnostic)
+
+    def test_missing_fields_and_body_rules_apply_to_delivery(self):
+        required = dict(sample("to-trinh"), to_superior=True)
+        for data, body, diagnostic in (
+            (required, None, "addressees"),
+            (dict(sample(), recipients=[]), None, "recipients"),
+            (dict(sample(), recipients=["Lưu: VT"]), None, "Như trên"),
+            (dict(sample(), recipients=["Như trên"]), None, "Lưu"),
+            (sample(), "Họp vào sáng thứ Hai.\n\nSố: 05", "dòng 3"),
+            (sample("quyet-dinh"), "Có hiệu lực.", "QUYẾT ĐỊNH:"),
+        ):
+            with self.subTest(diagnostic=diagnostic):
+                self.prepare(data["document_type"], data=data, text=body)
+                self.assert_refused(diagnostic)
+                self.assertNotIn("Lưu ý:", self.message)
+
+    def test_checked_frame_records_delivery_and_warns_after_success(self):
+        self.prepare(data=dict(sample(), applies="voluntary", recipients=["Tổ thư ký"]),
+                     text="Đề nghị\n** Giám đốc **\nchịu trách nhiệm.")
+        self.target.parent.mkdir()
+        note = self.target.parent / "PROJECT.md"
+        note.write_bytes(b"# Project\n")
+        dump(self.manifest, self.plan)
+        messages = []
+
+        def announce(message):
+            self.assertTrue(self.target.is_file())
+            self.assertTrue(self.target.with_suffix(".provenance.json").is_file())
+            self.assertIn("DELIVERY", note.read_text(encoding="utf-8"))
+            messages.append(message)
+
+        with patch.object(word, "REPO_ROOT", self.home / "source"):
+            word.giao(self.src, self.target, str(self.prov), quy_cach={"layout": "nd30"},
+                      review=str(self.manifest), layout_data=self.frame, thong_bao=announce)
+        self.assertTrue(any("Như trên" in message for message in messages), messages)
+        self.assertTrue(any("dòng 2" in message for message in messages), messages)
+
+    def test_provenance_cannot_supply_layout(self):
+        self.prepare()
+        self.origin["layout"] = {"name": "nd30", "data_sha256": self.plan["layout_data_sha256"]}
+        self.update_origin()
+        self.assert_refused("đầu vào đã có layout")
+
+    def refuse_rendered(self, change, diagnostic, *, framed=True):
+        render = word.dung_tai_lieu
+        calls = []
+
+        def changed(blocks, *args, **kwargs):
+            doc = render(blocks, *args, **kwargs)
+            change(doc)
+            calls.append(True)
+            return doc
+
+        with patch.object(word, "dung_tai_lieu", changed):
+            self.assert_refused(diagnostic, framed=framed)
+        self.assertEqual([True], calls)
+
+    def test_rejects_extra_empty_paragraphs(self):
+        self.prepare()
+        for change in (
+            lambda doc: doc.tables[-1]._tbl.addprevious(doc.add_paragraph()._p),
+            lambda doc: doc.add_paragraph(),
+        ):
+            with self.subTest(change=change):
+                self.refuse_rendered(change, "cấu trúc thân")
+
+    def test_rejects_changed_table_structure_before_text(self):
+        from docx.oxml import OxmlElement
+        from docx.oxml.ns import qn
+
+        self.prepare()
+
+        def swap_cells(doc):
+            row = doc.tables[0].rows[0]._tr
+            left, right = row.tc_lst
+            right.addnext(left)
+
+        def merge_vertical(doc):
+            tc = doc.tables[0].cell(0, 0)._tc
+            merge = OxmlElement("w:vMerge")
+            merge.set(qn("w:val"), "restart")
+            tc.get_or_add_tcPr().append(merge)
+
+        for label, change, diagnostic in (
+            ("extra", lambda doc: doc.add_table(1, 1), "cấu trúc thân"),
+            ("missing", lambda doc: doc.element.body.remove(doc.tables[0]._tbl), "cấu trúc thân"),
+            ("wrong place", lambda doc: doc.tables[0]._tbl.addnext(doc.tables[1]._tbl), "cấu trúc thân"),
+            ("nested", lambda doc: doc.tables[0].cell(0, 0).add_table(1, 1), "cấu trúc hai bảng"),
+            ("cells swapped", swap_cells, "hai bảng"),
+            ("horizontal merge", lambda doc: doc.tables[0].rows[0].cells[0].merge(
+                doc.tables[0].rows[0].cells[1]), "cấu trúc hai bảng"),
+            ("vertical merge", merge_vertical, "cấu trúc hai bảng"),
+            ("extra row", lambda doc: doc.tables[0].add_row(), "cấu trúc hai bảng"),
+            ("extra paragraph", lambda doc: doc.tables[0].cell(0, 0).add_paragraph(), "cấu trúc hai bảng"),
+        ):
+            with self.subTest(label=label):
+                self.refuse_rendered(change, diagnostic)
+
+    def test_unframed_word_rejects_tables(self):
+        self.refuse_rendered(lambda doc: doc.add_table(1, 1), "bảng", framed=False)
+
+    def test_rejects_word_text_outside_approved_stories(self):
+        from docx.opc.packuri import PackURI
+        from docx.opc.part import Part
+        from docx.oxml import parse_xml
+        from docx.oxml.ns import nsdecls
+
+        self.prepare()
+
+        def add_part(doc, plural, element):
+            xml = f'<w:{plural} {nsdecls("w")}><w:{element}><w:p><w:r><w:t>Chữ lạ</w:t>'
+            xml += f'</w:r></w:p></w:{element}></w:{plural}>'
+            kind = f"application/vnd.openxmlformats-officedocument.wordprocessingml.{plural}+xml"
+            part = Part(PackURI(f"/word/{plural}.xml"), kind, xml.encode("utf-8"), doc.part.package)
+            doc.part.relate_to(part, f"http://schemas.openxmlformats.org/officeDocument/2006/relationships/{plural}")
+
+        def hidden(doc, markup):
+            doc.paragraphs[0]._p.append(parse_xml(f'<w:r {nsdecls("w", "a")}>{markup}</w:r>'))
+
+        for label, change in (
+            ("normal footer", lambda doc: doc.sections[0].footer.add_paragraph("Chữ lạ")),
+            ("footer numbering", lambda doc: doc.sections[0].footer.add_paragraph(style="List Number")),
+            ("first footer", lambda doc: doc.sections[0].first_page_footer.add_paragraph("Chữ lạ")),
+            ("even footer", lambda doc: doc.sections[0].even_page_footer.add_paragraph("Chữ lạ")),
+            ("first header", lambda doc: doc.sections[0].first_page_header.add_paragraph("Chữ lạ")),
+            ("normal header", lambda doc: doc.sections[0].header.paragraphs[0].add_run("Chữ lạ")),
+            ("even header", lambda doc: doc.sections[0].even_page_header.add_paragraph("Chữ lạ")),
+            ("footnote", lambda doc: add_part(doc, "footnotes", "footnote")),
+            ("endnote", lambda doc: add_part(doc, "endnotes", "endnote")),
+            ("comment", lambda doc: add_part(doc, "comments", "comment")),
+            ("textbox", lambda doc: hidden(doc, "<w:pict><w:txbxContent><w:p><w:r><w:t>Chữ lạ</w:t>"
+                                            "</w:r></w:p></w:txbxContent></w:pict>")),
+            ("drawing", lambda doc: hidden(doc, "<w:drawing><a:t>Chữ lạ</a:t></w:drawing>")),
+            ("content control", lambda doc: hidden(doc, "<w:sdt><w:sdtContent><w:r><w:t>Chữ lạ</w:t>"
+                                                   "</w:r></w:sdtContent></w:sdt>")),
+            ("tracked insert", lambda doc: hidden(doc, "<w:ins><w:r><w:t>Chữ lạ</w:t></w:r></w:ins>")),
+            ("tracked delete", lambda doc: hidden(doc, "<w:del><w:r><w:delText>Chữ lạ</w:delText></w:r></w:del>")),
+        ):
+            with self.subTest(label=label):
+                self.refuse_rendered(change, "vùng chữ")
+
+    def test_rejects_preview_banner_in_delivered_word(self):
+        self.prepare(text="BẢN XEM TRƯỚC, CHƯA KIỂM\n\nHọp vào sáng thứ Hai.")
+        self.assert_refused("BẢN XEM TRƯỚC, CHƯA KIỂM")
+
+    def test_rejects_word_text_changes_in_frame_and_body(self):
+        self.prepare()
+        for locate, text, diagnostic in (
+            (lambda doc: doc.tables[0].cell(0, 0).paragraphs[0], "Tên khác", "hai bảng"),
+            (lambda doc: doc.paragraphs[0], "Họp vào sáng thứ Ba.", "dòng 1"),
+            (lambda doc: doc.paragraphs[1], "4. Cử đại diện.", "dòng 3"),
+        ):
+            with self.subTest(text=text):
+                self.refuse_rendered(lambda doc: setattr(locate(doc), "text", text), diagnostic)
+
+    def test_two_signing_authorities_bind_second_principal_and_printed_kt(self):
+        roles = [{"authority": "TM.", "principal": "Hội đồng"},
+                 {"authority": "KT.", "principal": "Giám đốc"}]
+        self.prepare(data=dict(sample(), signer_roles=roles, signer_title="Phó giám đốc"))
+        changed = [roles[0], dict(roles[1], principal="Chủ tịch")]
+        dump(self.frame, dict(self.data, signer_roles=changed))
+        self.assert_refused("layout_data_sha256")
+
+        dump(self.frame, self.data)
+        def change_kt(doc):
+            para = next(p for p in doc.tables[1].cell(0, 1).paragraphs if p.text.startswith("KT."))
+            para.text = "KT. CHỦ TỊCH"
+
+        self.refuse_rendered(change_kt, "hai bảng")
+
+
 @unittest.skipUnless(importlib.util.find_spec("docx"), "Cần python-docx để đọc lại tệp")
 class AuthorConfirmationTests(Case):
     def setUp(self):
@@ -708,6 +1059,22 @@ class AuthorConfirmationTests(Case):
         for mode in ("author-original", "full", "document-only"):
             with self.subTest(mode=mode):
                 self.assert_refused_without_writing("Hãy hỏi tác giả", mode)
+
+    def test_author_only_refuses_frame_after_confirmation_in_every_mode(self):
+        frame = self.home / "layout-data.json"
+        dump(frame, sample())
+        for mode in ("author-original", "full", "document-only"):
+            with self.subTest(mode=mode):
+                args = ("--original", self.original, "--layout", "nd30", "--layout-data", frame)
+                self.plan.pop("author_confirmation", None)
+                self.assertEqual(2, self.deliver(mode, *args), self.message)
+                self.assertIn("author_confirmation", self.message)
+                self.confirm()
+                self.assertEqual(2, self.deliver(mode, *args), self.message)
+                self.assertIn("khung", self.message)
+                self.assertIn("author-only", self.message)
+                self.assertFalse(self.target.parent.exists())
+                self.assertFalse((self.home / "deliveries").exists())
 
     def test_author_confirmation_rejects_pending_empty_and_false(self):
         for statement in ("pending", "", False, "true"):

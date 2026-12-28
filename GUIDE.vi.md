@@ -11,6 +11,8 @@ Cài `python-docx` và `jsonschema>=4.23` cho chế độ này. Tên tệp dư�
 5. **Chạy 05 trên bản cuối.** Tạo chỉ mục câu mới khi bản đã đổi. Sau khi khóa đọc mù, chạy `shared/scripts/check_spans.py` với bản tự khai và **bản nháp** mà nó mô tả. Nối câu cuối về câu nháp theo nguyên văn hoặc qua `after` → `before` trong nhật ký sửa, kể cả câu tách hay gộp. Ghi riêng câu chưa đối chiếu được. Tạo `polished.provenance.json` theo schema, ghi mã tệp khai câu, mã nội dung, vai trò và mức biên tập. Không tái dùng hồ sơ đã gắn tệp Word. Bản tác giả tự viết có `writing_mode` bằng `author-only`, `stylometric_polish` bằng false, không có câu máy và ghi rõ phạm vi chỉ đối chiếu với văn bản nhận được.
 6. **Lập [review-manifest.json](shared/schemas/review-manifest.schema.json)** ở thư mục chứa phiếu và bản khai câu. Điền đúng dữ liệu đã quan sát, không tự đặt số lượt, hash hay trạng thái. Khi còn lỗi hoặc hết lượt mà bản mới chưa được đọc, chỉ xuất xem trước và ghi rõ phần chưa kiểm.
 
+Khi giao có khung bằng `--layout nd30 --layout-data`, người đọc duyệt cả thân bài và khung. Cả `reading.json` và `review-manifest.json` phải có cùng trường `layout_data_sha256` tính trên byte gốc của tệp dữ liệu khung đã duyệt. Bỏ trường này khi giao không khung. Điền số hoặc ngày vào tệp dữ liệu khung sau khi giao là đổi khung, cần đọc duyệt lại và giao phiên bản mới. Có thể điền tay trên bản in. Mã kiểm phát hiện khung lệch bản đã duyệt nếu hồ sơ duyệt còn nguyên.
+
 | Trường | Nội dung cần ghi |
 |---|---|
 | `author`, `writing_mode`, `contributions` | Tên tác giả được xác nhận. Vai trò `thesis`, `drafting` (author, mixed hoặc ai), `approval` cùng các đóng góp khác được phép chia sẻ. |

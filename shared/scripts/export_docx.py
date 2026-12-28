@@ -657,7 +657,7 @@ def _dau_xem_truoc_khung(section, Align, qn, Pt, font):
         _dat_font(p.add_run("BẢN XEM TRƯỚC, CHƯA KIỂM"), qn, Pt, font, 11, nghieng=True)
 
 
-def dung_tai_lieu(khoi, quy_cach=None, *, layout=None, frame=None):
+def dung_tai_lieu(khoi, quy_cach=None, *, layout=None, frame=None, preview=True):
     """Danh sách khối ➜ đối tượng `Document` đã áp quy cách. Không ghi đĩa."""
     ghi_de = quy_cach or {}
     if layout is not None and "layout" in ghi_de and layout != ghi_de["layout"]:
@@ -705,7 +705,7 @@ def dung_tai_lieu(khoi, quy_cach=None, *, layout=None, frame=None):
         phan.right_margin = Cm(quy_cach["le_phai_cm"])
         if nd30:
             _so_trang_nd30(phan, WD_ALIGN_PARAGRAPH.CENTER, qn, Pt, quy_cach["font"])
-        if frame is not None:
+        if frame is not None and preview:
             _dau_xem_truoc_khung(phan, WD_ALIGN_PARAGRAPH, qn, Pt, quy_cach["font"])
 
     if frame is not None:
@@ -909,29 +909,19 @@ def la_thu_muc_du_an(thu_muc):
     return dev_cases is not None and _ben_trong(thu_muc, dev_cases)
 
 
-def _doc_du_lieu_khung(layout_data, layout, *, preview):
+def _doc_byte_khung(layout_data, layout):
     if layout != "nd30":
         raise TuChoi("--layout-data chỉ dùng với --layout nd30")
     try:
-        raw = Path(layout_data).read_bytes()
+        return Path(layout_data).read_bytes()
     except OSError as error:
         raise TuChoi("Không đọc được tệp --layout-data. Hãy chọn tệp JSON hiện có và đọc được") from error
-    return FRAME.load_layout_data(raw, preview=preview)
 
 
 def _khoi_bai(van_ban, layout, frame):
-    try:
-        khoi = phan_tich_markdown(van_ban, layout=layout)
-    except TuChoi:
-        if frame is not None:
-            FRAME.check_body_duplicates(van_ban, frame)
-        raise
-    nhac = ()
     if frame is not None:
-        nhac = FRAME.check_body_duplicates(van_ban, frame, blocks=khoi)
-        if frame.document_type == "quyet-dinh" and not any(k.get("quyet_dinh") for k in khoi):
-            raise TuChoi("Quyết định thiếu dòng «QUYẾT ĐỊNH:». Hãy thêm dòng này đứng riêng, cách đoạn thường bằng dòng trống")
-    return khoi, nhac
+        return CHECKED.khoi_bai_khung(van_ban, phan_tich_markdown, FRAME, frame)
+    return phan_tich_markdown(van_ban, layout=layout), ()
 
 
 def _bao_du_lieu_khung(frame, thong_bao, *, nhac=()):
@@ -949,12 +939,8 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
     Trả `(đường docx, dòng DELIVERY hoặc None)`. Không `--out` → `out/` của trạm, không ghi `PROJECT.md`.
     """
     layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
-    if review and layout_data is not None:
-        frame = _doc_du_lieu_khung(layout_data, layout, preview=False)
-        _, nhac = _khoi_bai(Path(nguon).read_text(encoding="utf-8-sig"), layout, frame)
-        _bao_du_lieu_khung(frame, thong_bao, nhac=nhac)
-        raise TuChoi("Chức năng bản giao có khung chưa được nối. Hãy xuất bản xem trước")
-    co_du_an = out is not None and layout_data is None
+    frame = _doc_byte_khung(layout_data, layout) if review and layout_data is not None else None
+    co_du_an = out is not None and (layout_data is None or bool(review))
     dich = duong_dan_dich(nguon, out if out is not None else mac_dinh_out())
     kiem_dich(dich)
     if co_du_an and _ben_trong(dich, mac_dinh_out()):
@@ -963,23 +949,33 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
         co_du_an = False  # thư mục riêng của người dùng: chỉ giao docx, không tự tạo PROJECT.md
     if co_du_an and (dich.parent / "PROJECT.md").is_file():
         doc_project(dich.parent / "PROJECT.md")  # hỏng thì dừng ở đây, chưa ghi gì
+    warnings = ()
     if review:
         render = partial(dung_tai_lieu, quy_cach=quy_cach) if quy_cach else dung_tai_lieu
         bao_sao_don = None
         if layout == "nd30" and thong_bao is not None:
             bao_sao_don = partial(_bao_sao_don_nd30, thong_bao=thong_bao)
-        CHECKED.publish(Path(nguon), dich, provenance, review, delivery, original,
-                        render, phan_tich_markdown, layout=layout, bao_sao_don=bao_sao_don)
+        try:
+            warnings = CHECKED.publish(Path(nguon), dich, provenance, review, delivery, original,
+                                       render, phan_tich_markdown, layout=layout, bao_sao_don=bao_sao_don,
+                                       frame=frame) or ()
+        except (ValueError, TypeError, KeyError, AttributeError, FileNotFoundError) as error:
+            if frame is None or isinstance(error, TuChoi):
+                raise
+            raise TuChoi(str(error)) from error
     elif delivery != "full" or original:
         raise TuChoi("Chế độ này cần --review")
     else:
         dich = xuat(nguon, dich, provenance, quy_cach, thong_bao=thong_bao, layout_data=layout_data)
-    if not co_du_an:
-        return dich, None
-    sha = hashlib.sha256(dich.read_bytes()).hexdigest()
-    ngay = hom_nay or datetime.date.today().isoformat()
-    dong = dong_delivery(dich.name, sha, ngay, ma_phong(dich.parent, goc_cay_tram()))
-    ghi_delivery(dich.parent, dong)
+    dong = None
+    if co_du_an:
+        sha = hashlib.sha256(dich.read_bytes()).hexdigest()
+        ngay = hom_nay or datetime.date.today().isoformat()
+        dong = dong_delivery(dich.name, sha, ngay, ma_phong(dich.parent, goc_cay_tram()))
+        ghi_delivery(dich.parent, dong)
+    if thong_bao is not None:
+        for message in warnings:
+            thong_bao(message)
     return dich, dong
 
 
@@ -1072,7 +1068,7 @@ def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None, layout_d
     nguon = Path(nguon)
     van_ban = nguon.read_text(encoding="utf-8-sig" if layout_data is not None else "utf-8")
     layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
-    frame = _doc_du_lieu_khung(layout_data, layout, preview=True) if layout_data is not None else None
+    frame = FRAME.load_layout_data(_doc_byte_khung(layout_data, layout), preview=True) if layout_data is not None else None
     data = None
     if layout == "nd30":
         data = _provenance_xem_truoc(provenance, thong_bao=thong_bao, co_khung=frame is not None)
@@ -1142,7 +1138,7 @@ def main(argv=None):
     bo_doc.add_argument("--original", help="bản gốc khi tác giả tự viết")
     bo_doc.add_argument("--layout", choices=("default", "nd30"), default=QUY_CACH["layout"],
                         help="kiểu Word, mặc định là default")
-    bo_doc.add_argument("--layout-data", help="tệp JSON của khung xem trước, dùng cùng --layout nd30")
+    bo_doc.add_argument("--layout-data", help="tệp JSON của khung thể thức, dùng cùng --layout nd30")
     bo_doc.add_argument("--delivery", choices=("full", "document-only", "author-original"),
                         default="full", help="cách giao tệp, mặc định gồm hồ sơ nguồn gốc")
     tham_so = bo_doc.parse_args(argv)
@@ -1179,7 +1175,7 @@ def main(argv=None):
         print("Chuyển định dạng, chưa xác nhận phản biện bản này.")
     if dong:
         print(f"Đã ghi vào {(dich.parent / 'PROJECT.md').resolve()}:\n  {dong}")
-    elif tham_so.layout_data is not None and tham_so.out:
+    elif not tham_so.review and tham_so.layout_data is not None and tham_so.out:
         print("Bản xem trước có khung không ghi dòng DELIVERY vào PROJECT.md.")
     elif tham_so.out:
         print("Không ghi dòng DELIVERY: thư mục này không phải thư mục dự án (chưa có PROJECT.md, "

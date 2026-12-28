@@ -38,7 +38,8 @@
       "additionalProperties": false,
       "required": ["name"],
       "properties": {
-        "name": { "const": "nd30" }
+        "name": { "const": "nd30" },
+        "data_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
       }
     },
     "genre": { "type": "string", "pattern": "^[a-z0-9-]+$" },

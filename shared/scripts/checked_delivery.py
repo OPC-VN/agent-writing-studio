@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable, Iterable
 from unicodedata import category
+from zipfile import BadZipFile, ZipFile
 
 _SPEC = importlib.util.spec_from_file_location("editorial", Path(__file__).with_name("editorial.py"))
 ed = importlib.util.module_from_spec(_SPEC)
@@ -33,8 +34,16 @@ def read_record(path: Path, expected: str) -> dict:
     return record
 
 
-def check_reviews(folder: Path, plan: dict, text: str) -> None:
-    content = ed.content_hash(text)
+def check_frame_hash(record: dict, name: str, expected: str | None) -> None:
+    field = "layout_data_sha256"
+    if expected is None:
+        if field in record:
+            raise TuChoi(f"{name} có {field} nhưng lệnh giao thiếu khung")
+    elif record.get(field) != expected:
+        raise TuChoi(f"{name} thiếu hoặc lệch {field}. Hãy đọc duyệt đúng tệp khung rồi giao lại")
+
+
+def check_reviews(folder: Path, plan: dict, content: str, frame_hash: str | None) -> None:
     limit, used = plan["review_limit"], plan["rounds_used"]
     if type(limit) is not int or type(used) is not int or not 1 <= used <= limit:
         raise ValueError("Chưa kiểm hoặc vượt số lượt đã duyệt")
@@ -51,6 +60,8 @@ def check_reviews(folder: Path, plan: dict, text: str) -> None:
         elif (report.get("blind") is not True or not report.get("reader_decision", "").strip()
               or report.get("open_issues") != []):
             raise ValueError("Thiếu kết quả đọc độc lập")
+        else:
+            check_frame_hash(report, "reading.json", frame_hash)
         if report.get("must_fix") or report.get("open_issues"):
             raise ValueError(f"{name} còn việc cần sửa")
     if plan["source_sha256"] != content:
@@ -66,7 +77,7 @@ def check_reviews(folder: Path, plan: dict, text: str) -> None:
         raise ValueError("\n".join(issues))
 
 
-def check_origin(folder: Path, plan: dict, provenance: Path) -> dict:
+def check_origin(folder: Path, plan: dict, provenance: Path, *, document_type: str | None = None) -> dict:
     record = read_record(provenance, plan["provenance_sha256"])
     if "layout" in record:
         raise ValueError("Hồ sơ đầu vào đã có layout. Hãy dùng bản tự khai trước khi giao Word")
@@ -75,6 +86,11 @@ def check_origin(folder: Path, plan: dict, provenance: Path) -> dict:
     validate_schema("draft", meta)
     if "document" in record:
         raise ValueError("Dùng bản tự khai trước xuất, hồ sơ này đã gắn với tệp khác")
+    if document_type is not None:
+        if record["genre"] != "administrative" or meta["genre"] != "administrative":
+            raise TuChoi("Khung yêu cầu genre: administrative trong bản tự khai")
+        if meta.get("structure_id") != document_type:
+            raise TuChoi(f"structure_id trong bản tự khai phải khớp document_type của khung ({document_type})")
     if (meta["genre"] != record["genre"] or record.get("writing_mode", plan["writing_mode"]) != plan["writing_mode"]
             or record.get("source_sha256", plan["source_sha256"]) != plan["source_sha256"]
             or record.get("contributions", plan["contributions"]) != plan["contributions"]):
@@ -468,9 +484,175 @@ def kiem_chu_word(text: str, actual: list[str], line_ranges: list[tuple[int | No
 
 
 
+def load_frame_module():
+    # docx_frame dùng phép so thân bài của mô-đun này. Chỉ nạp khi publish đã chạy.
+    if __package__:
+        from . import docx_frame
+        return docx_frame
+    spec = importlib.util.spec_from_file_location("docx_frame", Path(__file__).with_name("docx_frame.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def khoi_bai_khung(text, parse, frame_api, frame):
+    try:
+        blocks = parse(text, layout="nd30")
+    except TuChoi:
+        frame_api.check_body_duplicates(text, frame)
+        raise
+    warnings = frame_api.check_body_duplicates(text, frame, blocks=blocks)
+    if frame.document_type == "quyet-dinh" and not any(k.get("quyet_dinh") for k in blocks):
+        raise TuChoi("Quyết định thiếu dòng «QUYẾT ĐỊNH:». Hãy thêm dòng này đứng riêng, cách đoạn thường bằng dòng trống")
+    return blocks, warnings
+
+
+def expected_frame_table(rows, *, heading, document_type):
+    """Chốt chữ từng đoạn, gồm đoạn giữ đường kẻ và ô trống của mẫu."""
+    dividers = {"org", "motto"}
+    if heading and document_type != "cong-van":
+        dividers.add("subject")
+    return tuple(
+        tuple(tuple(text for field, line in cell
+                    for text in ((line, "") if field in dividers else (line,))) or ("",) for cell in row)
+        for row in rows
+    )
+
+
+def frame_table_paragraphs(table, expected):
+    from docx.oxml.ns import qn
+
+    error = "Word sai cấu trúc hai bảng của khung"
+    if ([child.tag for child in table] != [qn("w:tblPr"), qn("w:tblGrid"), *[qn("w:tr")] * len(expected)]
+            or [child.tag for child in table.tblGrid] != [qn("w:gridCol")] * 2
+            or table.tblPr.find(qn("w:bidiVisual")) is not None):
+        raise TuChoi(error)
+    result = []
+    for row, expected_row in zip(table.tr_lst, expected):
+        if ([child.tag for child in row] != [qn("w:trPr"), *[qn("w:tc")] * len(expected_row)]
+                or row.trPr.xpath("./w:gridBefore | ./w:gridAfter")):
+            raise TuChoi(error)
+        cells = []
+        for cell, expected_cell in zip(row.tc_lst, expected_row):
+            if [child.tag for child in cell] != [qn("w:tcPr"), *[qn("w:p")] * len(expected_cell)]:
+                raise TuChoi(error)
+            span = cell.tcPr.xpath("./w:gridSpan")
+            if (cell.tcPr.xpath("./w:hMerge | ./w:vMerge")
+                    or [item.get(qn("w:val")) for item in span] != (["2"] if len(expected_row) == 1 else [])):
+                raise TuChoi(error)
+            cells.append(tuple(cell.p_lst))
+        result.append(tuple(cells))
+    return tuple(result)
+
+
+def page_header_only(header):
+    from docx.oxml.ns import qn
+
+    tokens = []
+    for paragraph in header:
+        if paragraph.tag != qn("w:p"):
+            return False
+        for child in paragraph:
+            if child.tag == qn("w:pPr"):
+                continue
+            if child.tag != qn("w:r"):
+                return False
+            tokens.extend((node.tag, node) for node in child if node.tag != qn("w:rPr"))
+        if tokens and paragraph is not header[-1]:
+            return False
+    if not tokens:
+        return True
+    field = qn("w:fldChar")
+    if [tag for tag, _ in tokens] != [field, qn("w:instrText"), field, qn("w:t"), field]:
+        return False
+    begin, instruction, separate, number, end = (node for _, node in tokens)
+    return ([node.get(qn("w:fldCharType")) for node in (begin, separate, end)] == ["begin", "separate", "end"]
+            and (instruction.text or "").split() == ["PAGE", r"\*", "Arabic"]
+            and re.fullmatch(r"[0-9]+", number.text or "") is not None)
+
+
+def check_word_stories(buffer, document_part):
+    """Đọc mọi phần XML có thể chứa chữ, kể cả phần không còn nối với thân tệp."""
+    from docx.oxml.ns import qn
+    from lxml import etree
+
+    error = "Word chứa vùng chữ ngoài nội dung được duyệt"
+    forbidden = {qn(f"w:{name}") for name in (
+        "sdt", "txbxContent", "drawing", "pict", "object", "ins", "del", "delText",
+        "delInstrText", "moveFrom", "moveTo", "altChunk", "subDoc", "sym", "numPr",
+    )}
+    text_tags = {qn("w:t"), qn("w:instrText"), qn("m:t"), qn("a:t")}
+    story_tags = {qn(f"w:{name}") for name in ("document", "hdr", "ftr", "footnotes", "endnotes", "comments")}
+    paragraph_children = {qn("w:pPr"), qn("w:r")}
+    run_children = {qn(f"w:{tag}") for tag in ("rPr", "t", "br", "cr", "tab")}
+    body_properties = {qn(f"w:{tag}") for tag in ("pStyle", "rStyle", "sectPr", "vanish", "webHidden")}
+    margin_styles = {qn("w:hdr"): "Header", qn("w:ftr"): "Footer"}
+    banner = "BẢN XEM TRƯỚC, CHƯA KIỂM"
+    parser = etree.XMLParser(resolve_entities=False, no_network=True)
+    with ZipFile(buffer) as package:
+        entries = package.namelist()
+        if len(set(entries)) != len(entries):
+            raise TuChoi("Gói Word chứa phần trùng tên")
+        types = etree.fromstring(package.read("[Content_Types].xml"), parser)
+        xml_parts = {node.get("PartName", "").lstrip("/") for node in types
+                     if node.get("ContentType", "").endswith(("+xml", "/xml"))}
+        xml_extensions = {node.get("Extension", "") for node in types
+                          if node.get("ContentType", "").endswith(("+xml", "/xml"))}
+        xml_extensions.add("xml")
+        for name in entries:
+            if name not in xml_parts and name.rpartition(".")[2] not in xml_extensions:
+                continue
+            root = etree.fromstring(package.read(name), parser)
+            if root.tag not in story_tags:
+                continue
+            for paragraph in root.iter(qn("w:p")):
+                if banner in "".join(node.text or "" for node in paragraph.iter() if node.tag in text_tags):
+                    raise TuChoi(f"Word chứa dấu «{banner}»")
+            if any(node.tag in forbidden for node in root.iter()):
+                raise TuChoi(error)
+            if name == document_part:
+                for paragraph in root.iter(qn("w:p")):
+                    if (any(child.tag not in paragraph_children for child in paragraph)
+                            or any(node.tag not in run_children for run in paragraph.findall(qn("w:r")) for node in run)
+                            or any(node.tag in body_properties for node in paragraph.iter())):
+                        raise TuChoi(error)
+                continue
+            if any(node.get(qn("w:val")) != margin_styles.get(root.tag) for node in root.iter(qn("w:pStyle"))):
+                raise TuChoi(error)
+            if root.tag == qn("w:hdr") and page_header_only(root):
+                continue
+            if root.tag == qn("w:hdr") or any(
+                (node.tag in text_tags and node.text) or node.tag in {qn("w:fldChar"), qn("w:fldSimple")}
+                for node in root.iter()
+            ):
+                raise TuChoi(error)
+
+
+def check_framed_word(doc, buffer, body_expected, frame_expected):
+    from docx.oxml.ns import qn
+    from docx.text.paragraph import Paragraph
+
+    body = doc.element.body
+    body_tags = [qn("w:tbl"), *[qn("w:p")] * len(body_expected), qn("w:tbl"), qn("w:p"), qn("w:sectPr")]
+    paragraphs = doc.paragraphs
+    if ([child.tag for child in body] != body_tags or paragraphs[-1].text
+            or any(not paragraph.text.strip() for paragraph in paragraphs[:-1])):
+        raise TuChoi("Word sai cấu trúc thân bài hoặc đoạn rỗng cuối tệp")
+    tables = tuple(frame_table_paragraphs(table._tbl, expected)
+                   for table, expected in zip(doc.tables, frame_expected))
+    check_word_stories(buffer, str(doc.part.partname).lstrip("/"))
+    for table, expected_table in zip(tables, frame_expected):
+        for row, expected_row in zip(table, expected_table):
+            for cell, expected_cell in zip(row, expected_row):
+                if tuple(Paragraph(p, doc._body).text for p in cell) != expected_cell:
+                    raise TuChoi("Chữ hai bảng Word lệch nội dung khung đã duyệt")
+    return [p.text for p in paragraphs[:-1]]
+
+
 def publish(source: Path, destination: Path, provenance: str | None, manifest: str,
             mode: str, original: str | None, render: Callable, parse: Callable, *,
-            layout: str = "default", bao_sao_don: Callable[[str, bool], None] | None = None) -> None:
+            layout: str = "default", bao_sao_don: Callable[[str, bool], None] | None = None,
+            frame: bytes | None = None) -> tuple[str, ...] | None:
     if mode not in {"full", "document-only", "author-original"}:
         raise ValueError("Chế độ giao không hợp lệ")
     if not provenance:
@@ -482,40 +664,91 @@ def publish(source: Path, destination: Path, provenance: str | None, manifest: s
     if destination.exists() or sidecar.exists():
         raise ValueError("Đích đã có bản giao, chọn tên phiên bản mới")
     plan = json.loads(Path(manifest).read_bytes())
-    text = source.read_text(encoding="utf-8")
+    source_bytes = source.read_bytes()
+    text = source_bytes.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
     check_author_confirmation(plan, text)
+    frame_hash = ed.digest(frame) if frame is not None else None
+    if isinstance(plan, dict):
+        if frame is not None and plan.get("writing_mode") == "author-only":
+            raise TuChoi("Chế độ author-only không giao kèm khung")
+        check_frame_hash(plan, "review-manifest", frame_hash)
     validate_schema("review-manifest", plan)
+    document_type, frame_expected, title = None, None, None
+    if frame is not None:
+        if layout != "nd30":
+            raise TuChoi("Khung thể thức chỉ dùng với --layout nd30")
+        frame_api = load_frame_module()
+        frame_data = frame_api.load_layout_data(frame, preview=False)
+        document_type = frame_data.document_type
+        frame_expected = (
+            expected_frame_table(frame_data.header, heading=True, document_type=document_type),
+            expected_frame_table(frame_data.footer, heading=False, document_type=document_type),
+        )
+        subject, = (line.text for row in frame_data.header for cell in row for line in cell if line.field == "subject")
+        title = (subject.removeprefix("V/v ") if document_type == "cong-van" else subject)[:255]
+    content = ed.content_hash(text)
     validate_request(plan, mode, original, text)
-    check_reviews(folder, plan, text)
-    record = check_origin(folder, plan, Path(provenance))
+    check_reviews(folder, plan, content, frame_hash)
+    record = check_origin(folder, plan, Path(provenance), document_type=document_type)
     from docx import Document
+    from docx.oxml.ns import qn
+    from docx.opc.part import XmlPart
+    from lxml.etree import XMLSyntaxError
 
     # Giữ cả ký hiệu, tiêu đề, địa chỉ liên kết và chú thích ở chế độ nguyên văn.
     giu_nguyen = plan["writing_mode"] == "author-only"
     layout_args = {} if layout == "default" else {"layout": layout}
+    warnings = ()
     if giu_nguyen:
         blocks = [{"loai": "literal", "chu": line} for line in text.split("\n")]
+    elif frame is not None:
+        text = text.removeprefix("\ufeff")
+        parsed, notices = khoi_bai_khung(text, parse, frame_api, frame_data)
+        blocks = co_dinh_doan(parsed)
+        warnings = (*(f"Lưu ý: {message}" for message in frame_data.warnings), *notices)
     else:
         blocks = co_dinh_doan(parse(text, **layout_args))
-    expected = chu_than_bai(blocks, layout)
+    expected = tuple(chu_than_bai(blocks, layout))
     kiem_nguon = layout == "nd30" and not giu_nguyen
+    line_ranges = khoang_dong_word(blocks) if kiem_nguon else ()
     co_noi_dung = any(line.strip() for line in expected)
     if not kiem_nguon and not co_noi_dung:
         raise ValueError("Không có nội dung để giao")
-    doc = render(blocks, **layout_args)
+    if frame is None:
+        doc = render(blocks, **layout_args)
+    else:
+        doc = render(blocks, **layout_args, frame=frame_data, preview=False)
+        after = (frame_data.document_type, frame_data.header, frame_data.footer, frame_data.warnings)
+        if after != tuple(frame_api.load_layout_data(frame, preview=False)):
+            raise TuChoi("Hàm dựng đã đổi dữ liệu khung")
     doc.core_properties.author = plan["author"].strip()
-    if expected:
+    if title is not None:
+        doc.core_properties.title = title
+    elif expected:
         doc.core_properties.title = expected[0][:255]
     buffer = io.BytesIO()
     doc.save(buffer)
-    checked_doc = Document(buffer)
-    actual = [p.text for p in checked_doc.paragraphs]
+    try:
+        checked_doc = Document(buffer)
+        if frame is None:
+            if any(next(part.element.iter(qn("w:tbl")), None) is not None
+                   for part in checked_doc.part.package.parts if isinstance(part, XmlPart)):
+                raise TuChoi("Word không khung chứa bảng ngoài nội dung đã duyệt")
+            actual = [p.text for p in checked_doc.paragraphs]
+        else:
+            actual = check_framed_word(checked_doc, buffer, expected, frame_expected)
+            if checked_doc.core_properties.title != title:
+                raise TuChoi("Tiêu đề Word lệch subject đã duyệt")
+    except (BadZipFile, XMLSyntaxError) as error:
+        raise TuChoi("Không đọc lại được gói Word để kiểm nội dung") from error
     if kiem_nguon:
-        kiem_chu_word(text, actual, khoang_dong_word(blocks), dinh_dang=dinh_dang_word(checked_doc),
-                      **KIEM_CHU_WORD_ND30)
+        formatting = dinh_dang_word(checked_doc)
+        if frame is not None:
+            formatting.pop()  # Đã kiểm đúng một đoạn rỗng sau bảng cuối.
+        kiem_chu_word(text, actual, line_ranges, dinh_dang=formatting, **KIEM_CHU_WORD_ND30)
     if not co_noi_dung:
         raise ValueError("Không có nội dung để giao")
-    if actual != expected:
+    if tuple(actual) != expected:
         raise ValueError("Word khác nội dung dự kiến")
     if layout == "nd30" and not all(
         part.different_first_page_header_footer and not part.header.is_linked_to_previous
@@ -536,6 +769,8 @@ def publish(source: Path, destination: Path, provenance: str | None, manifest: s
                   source_sha256=plan["source_sha256"], reviews=plan["reviews"])
     if layout == "nd30":
         record["layout"] = {"name": layout}
+        if frame_hash is not None:
+            record["layout"]["data_sha256"] = frame_hash
     validate_schema("provenance", record)
     receipt = json.dumps(record, indent=2, ensure_ascii=False).encode("utf-8")
     archive = folder / "deliveries"
@@ -558,3 +793,4 @@ def publish(source: Path, destination: Path, provenance: str | None, manifest: s
         raise
     if layout == "nd30" and bao_sao_don is not None:
         bao_sao_don(text, giu_nguyen)
+    return warnings if frame is not None else None

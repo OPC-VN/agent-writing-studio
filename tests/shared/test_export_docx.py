@@ -780,15 +780,26 @@ class FrameWordTests(unittest.TestCase):
     def export(self, bai, data, *, layout="nd30", review=False, provenance=None, project=False):
         with tempfile.TemporaryDirectory(dir=ROOT) as folder:
             root = Path(folder)
-            source = root / "bai.md"
-            source.write_text(bai, encoding="utf-8")
             target = root / "out" / "bai.docx"
-            frame = root / "khung.json"
-            if data is not None:
-                frame.write_bytes(data if isinstance(data, bytes) else json.dumps(data).encode("utf-8"))
-            args = [str(source), "--out", str(target), "--layout", layout, "--layout-data", str(frame)]
+            case = root / "case"
             if review:
-                args += ["--review", str(root / "review.json")]
+                from tests.shared.test_editorial_delivery import FramedCase, dump
+
+                case.mkdir()
+                fixture = FramedCase()
+                fixture.fill_home(case)
+                fixture.prepare(data["document_type"], data=data, text=bai)
+                dump(fixture.manifest, fixture.plan)
+                source, frame = fixture.src, fixture.frame
+                records = ["--review", str(fixture.manifest), "--provenance", str(fixture.prov)]
+            else:
+                source = root / "bai.md"
+                source.write_text(bai, encoding="utf-8")
+                frame = root / "khung.json"
+                if data is not None:
+                    frame.write_bytes(data if isinstance(data, bytes) else json.dumps(data).encode("utf-8"))
+                records = ["--review", review] if review == "" else []
+            args = [str(source), "--out", str(target), "--layout", layout, "--layout-data", str(frame), *records]
             if provenance is not None:
                 record = root / "source.provenance.json"
                 record.write_text(json.dumps(provenance), encoding="utf-8")
@@ -815,9 +826,10 @@ class FrameWordTests(unittest.TestCase):
                     code = XD.main(args)
                 except SystemExit as error:
                     code = error.code
-            self.assertFalse((root / "deliveries").exists())
-            self.assertFalse(target.with_suffix(".provenance.json").exists())
-            if project:
+            delivered = bool(review) and code == 0
+            self.assertEqual(delivered, (case / "deliveries").exists())
+            self.assertEqual(delivered, target.with_suffix(".provenance.json").exists())
+            if project and not delivered:
                 self.assertEqual(project_note.read_bytes(), b"# Project\n")
             if code:
                 self.assertFalse(target.exists(), output.getvalue())
@@ -955,7 +967,6 @@ class FrameWordTests(unittest.TestCase):
             ({}, "Nội dung.", sample("quyet-dinh"), "QUYẾT ĐỊNH:", 1),
             ({"review": True}, "Nội dung.", dict(data, recipients=[]), "recipients", 1),
             ({"review": True}, "Nội dung.\n\nSố: 05", data, "dòng 3", 1),
-            ({"review": True}, "Nội dung.", data, "bản giao có khung chưa được nối", 1),
         ):
             with self.subTest(options=options, message=message):
                 result = self.export(bai, value, **options)
@@ -1129,13 +1140,12 @@ class FrameWordTests(unittest.TestCase):
             for review in (False, True):
                 with self.subTest(bai=bai, review=review):
                     result = self.export(bai, sample(), review=review)
-                    self.assertEqual(result.code, 2 if review else 0, result.message)
+                    self.assertEqual(result.code, 0, result.message)
                     self.assertEqual([line for line in result.message.splitlines() if line.startswith("Nhắc:")], expected)
                     if review:
-                        self.assertIn("bản giao có khung chưa được nối", result.message)
-                    else:
-                        doc = _docx.Document(io.BytesIO(result.word))
-                        self.assertEqual([p.text for p in doc.paragraphs], [printed, ""])
+                        self.assertIn("Hồ sơ nội bộ", result.message)
+                    doc = _docx.Document(io.BytesIO(result.word))
+                    self.assertEqual([p.text for p in doc.paragraphs], [printed, ""])
 
     def test_duplicate_rejection_overrides_sentence_warnings(self):
         data = sample()
@@ -1290,8 +1300,10 @@ class FrameWordTests(unittest.TestCase):
 
     def test_preview_never_records_delivery_or_accepts_old_delivery_provenance(self):
         data = sample()
-        result = self.export("Một đoạn.", data, project=True)
-        self.assertEqual(result.code, 0, result.message)
+        for review in (False, ""):
+            with self.subTest(review=review):
+                result = self.export("Một đoạn.", data, project=True, review=review)
+                self.assertEqual(result.code, 0, result.message)
         for field in ("document", "layout"):
             for origin in ({}, {"origin": {"human_pct": 100}}, {"writing_mode": "author-only"}):
                 with self.subTest(field=field, origin=origin):
