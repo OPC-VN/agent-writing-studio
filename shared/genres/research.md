@@ -111,7 +111,7 @@ thiếu tiêu chí chọn mẫu vẫn là mục Phương pháp hỏng.
 `phan_tich_chinh_sach`, `results` đọc là **"mọi số liệu và dẫn chứng trong bài truy được về nguồn
 đã nêu"**, còn `method` đọc là **"khung phân tích và tiêu chí chọn dẫn chứng"**. Không được vì bài
 thiếu heading "Kết quả" mà chấm hai tiêu chí này là 0 — đó là chấm theo hình thức trình bày chứ
-không theo chất lượng bằng chứng. Nguồn của luật này là một ca chấm thật, xem cổng Phase 2.
+không theo chất lượng bằng chứng. Nguồn của luật này là một ca chấm thật.
 
 ```yaml
 criteria:

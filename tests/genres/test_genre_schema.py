@@ -293,10 +293,9 @@ class GenreSchemaTests(unittest.TestCase):
             sections = split_sections(path.read_text(encoding="utf-8"))
             for number, (_, body) in sections.items():
                 with self.subTest(genre=path.name, section=number):
-                    self.assertIn(
-                        f"Trục {number} đọc mục này để",
-                        body,
-                        f"{path.name} §{number}: thiếu câu 'Trục {number} đọc mục này để …'",
+                    self.assertTrue(
+                        body.lstrip().startswith(f"Trục {number} đọc mục này để"),
+                        f"{path.name} §{number}: mục phải mở bằng 'Trục {number} đọc mục này để …'",
                     )
 
     def test_every_genre_baseline_slug_in_the_tells_registry_has_a_profile(self):

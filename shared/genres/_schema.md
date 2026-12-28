@@ -139,8 +139,8 @@ Thiếu một `must_have` là dấu hiệu về **năng lực thể loại**, kh
 ## 3. Danh mục lăng kính
 
 `lenses[]` ở §3 chỉ được lấy từ danh mục dưới. Danh mục là tài sản của trục 3; hồ sơ thể loại chỉ
-**bật/tắt**, không định nghĩa lăng kính mới. Bản đầy đủ (đầu vào · câu hỏi · bằng chứng cần) sẽ nằm
-ở `skills/03-critique/references/01-lenses.md`; trước khi file đó tồn tại, test giữ danh mục này.
+**bật/tắt**, không định nghĩa lăng kính mới. Xem đầu vào, câu hỏi và bằng chứng cần có trong
+[danh mục lăng kính của trục 3](../../skills/03-critique/references/01-lenses.md).
 
 | Lăng kính | Soi cái gì |
 |---|---|
