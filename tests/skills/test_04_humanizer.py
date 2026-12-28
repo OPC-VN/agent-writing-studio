@@ -1018,6 +1018,120 @@ class NewTokenTests(unittest.TestCase):
             self.assertIn("Viện", output)
 
 
+class NumberEditTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_polish_check()
+
+    def run_check(self, before, after, edits=None):
+        # Giữ độ dài bài ổn định để các phép đo khác không ảnh hưởng ca so số.
+        tail = " Các kho đều được kiểm tra và bàn giao đầy đủ mỗi ngày." * 32
+        with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+            folder = Path(tmp)
+            original, revised = folder / "before.md", folder / "after.md"
+            original.write_text(before + tail, encoding="utf-8")
+            revised.write_text(after + tail, encoding="utf-8")
+            self.module.provenance_path_for(revised).write_text(json.dumps({
+                "schema_version": "1.0", "genre": "essay", "origin": {}, "model": {},
+                "stylometric_polish": True, "draft_meta_sha256": "0" * 64,
+            }), encoding="utf-8")
+            args = ["--before", str(original), "--after", str(revised)]
+            if edits is not None:
+                diff = folder / "polish.diff.json"
+                diff.write_text(json.dumps({
+                    "edits": [
+                        {"location": {"sentence_id": f"S{index}"}, "before": old, "after": new,
+                         "reason": "Ca kiểm số.", "tell_id": None, "meaning": "unchanged"}
+                        for index, (old, new) in enumerate(edits, start=1)
+                    ],
+                    "facts_added": [], "facts_removed": [],
+                    "metadata": {"stylometric_polish": True, "forensics_score_seen": False},
+                    "source_declared": {"how": "draft_meta"},
+                }), encoding="utf-8")
+                args.extend(["--diff", str(diff)])
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                code = self.module.main(args)
+            output = buffer.getvalue()
+            if edits is not None:
+                measured = json.loads(diff.read_text(encoding="utf-8"))["measured_warnings"]
+                self.assertEqual(measured, [line.removeprefix("[CẢNH BÁO] ") for line in output.splitlines()
+                                            if line.startswith("[CẢNH BÁO] ")])
+            return code, output
+
+    def test_existing_number_added_in_one_edit(self):
+        old, new = "Kho thứ nhất còn 1,5 tấn hàng.", "Kho thứ nhất còn 15 tấn hàng."
+        rest = " Kho thứ hai còn 15 tấn hàng."
+        code, output = self.run_check(old + rest, new + rest, [(old, new)])
+        self.assertEqual(code, 1)
+        self.assertIn("Nhát 1 (S1) có số mới: 15.", output)
+        self.assertIn("số 15: 1 → 2 lần", output)
+
+    def test_existing_number_increases_with_missing_edit_or_diff(self):
+        old = "Kho thứ nhất còn 1,5 tấn hàng. Kho thứ hai còn 15 tấn hàng."
+        new = "Kho thứ nhất còn 15 tấn hàng. Kho thứ hai còn 15 tấn hàng."
+        for edits in ([], None):
+            with self.subTest(edits=edits):
+                code, output = self.run_check(old, new, edits)
+                self.assertEqual(code, 1)
+                self.assertIn("số 15: 1 → 2 lần", output)
+                self.assertNotIn("Nhát 1", output)
+
+    def test_merging_repeated_number_does_not_warn(self):
+        old = "Kho thứ nhất còn 15 tấn hàng. Kho thứ hai cũng còn 15 tấn hàng."
+        new = "Hai kho trên đều còn đúng 15 tấn hàng."
+        code, output = self.run_check(old, new, [(old, new)])
+        self.assertEqual(code, 0, output)
+        self.assertIn("Đã so số theo sổ nhát sửa.", output)
+
+    def test_swapping_numbers_in_two_edits_warns_on_both(self):
+        first = ("Kho thứ nhất còn 12 tấn hàng.", "Kho thứ nhất còn 15 tấn hàng.")
+        second = ("Kho thứ hai còn 15 tấn hàng.", "Kho thứ hai còn 12 tấn hàng.")
+        code, output = self.run_check(f"{first[0]} {second[0]}", f"{first[1]} {second[1]}", [first, second])
+        self.assertEqual(code, 1)
+        self.assertIn("Nhát 1 (S1) có số mới: 15.", output)
+        self.assertIn("Nhát 2 (S2) có số mới: 12.", output)
+        self.assertNotIn("tăng số lần", output)
+
+    def test_swapping_within_one_edit_or_without_diff_stays_quiet(self):
+        old = "Kho thứ nhất còn 12 tấn hàng. Kho thứ hai còn 15 tấn hàng."
+        new = "Kho thứ nhất còn 15 tấn hàng. Kho thứ hai còn 12 tấn hàng."
+        for edits, notice in (([(old, new)], "Đã so số theo sổ nhát sửa."),
+                              (None, "Chưa so số theo nhát vì không kèm --diff.")):
+            with self.subTest(edits=edits):
+                code, output = self.run_check(old, new, edits)
+                self.assertEqual(code, 0, output)
+                self.assertIn(notice, output)
+
+    def test_multiple_increases_share_one_warning_using_comparison_keys(self):
+        old = "Báo cáo ghi mức 1.000, mức 1,50 và mức 7 theo thứ tự."
+        new = "Báo cáo ghi mức 1.000, mức 1,50, mức 1000 và mức 1.5 theo thứ tự."
+        code, output = self.run_check(old, new)
+        self.assertEqual(code, 1)
+        lines = [line for line in output.splitlines() if "tăng số lần" in line]
+        self.assertEqual(len(lines), 1, output)
+        for value in ("số 1.000: 1 → 2 lần", "số 1,50: 1 → 2 lần"):
+            self.assertIn(value, lines[0])
+        self.assertNotIn("số 7:", lines[0])
+
+    def test_no_diff_reports_no_edit_comparison_and_keeps_new_number_warning(self):
+        old = "Kho thứ nhất còn 12 tấn hàng và 7 kiện."
+        new = "Kho thứ nhất còn 15 tấn hàng và 15 kiện."
+        code, output = self.run_check(old, new)
+        self.assertEqual(code, 1)
+        self.assertIn("Chưa so số theo nhát vì không kèm --diff.", output)
+        self.assertEqual(output.count("[CẢNH BÁO]"), 1, output)
+        self.assertIn("Bản sau có 1 token SỐ không có ở bản trước: 15.", output)
+
+    def test_globally_new_number_gets_one_warning_with_its_edit_location(self):
+        old, new = "Kho thứ nhất còn 12 tấn hàng.", "Kho thứ nhất còn 15 tấn hàng."
+        code, output = self.run_check(old, new, [(old, new)])
+        self.assertEqual(code, 1)
+        self.assertEqual(output.count("[CẢNH BÁO]"), 1, output)
+        self.assertIn("Bản sau có 1 token SỐ không có ở bản trước: 15.", output)
+        self.assertIn("Nhát 1 (S1) có số mới: 15.", output)
+
+
 class BanSentencePinTests(unittest.TestCase):
     """Câu cấm và câu giới hạn chỉ còn chữ giữ: so nguyên câu."""
 
@@ -1048,7 +1162,7 @@ class BanSentencePinTests(unittest.TestCase):
             "đơn vị hay chữ đi kèm (`1,5 tỷ` → `1,5 triệu`, `100k` → `100`); ngày viết bằng chấm đổi sang phẩy "
             "(`1.5` → `1,5`); `1.500` theo lối Anh (một phẩy năm) đổi thành `1500`, vì lối Việt đọc đó là một nghìn "
             "năm trăm.",
-            "So theo tập số, nên `1,5` → `15` vẫn lọt nếu `15` đã có ở chỗ khác trong bản trước.",
+            "Hai số đổi chỗ trong cùng một nhát, hoặc đổi chỗ mà không ghi sổ, vẫn lọt vì tập số và số lần không đổi.",
         ))
 
 

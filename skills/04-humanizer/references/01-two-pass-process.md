@@ -113,6 +113,10 @@ Sau lượt hai, ghi `polish.diff.json` rồi chạy cổng ở bước 5 của 
 **nó không quyết định bản nào tốt hơn**. Cảnh báo CV độ dài câu tăng vọt nghĩa là bản sửa đang chèn
 câu ngắn ngẫu nhiên cho "tự nhiên hơn" — đó là bơm burstiness giả, phải hoàn tác.
 
+Cổng báo số mới trong từng nhát đã ghi và số cũ xuất hiện nhiều lần hơn trong cả bài. Thiếu sổ, cổng
+vẫn so số lần. Hai số đổi chỗ trong cùng một nhát, hoặc đổi chỗ mà không ghi sổ, vẫn lọt vì tập số
+và số lần không đổi. Đối chiếu từng số với câu gốc.
+
 ---
 
 ## 4. Hồ sơ `ready` thắng mọi luật

@@ -16,7 +16,8 @@ Script này ĐO và CHẶN. Nó không bao giờ nói bản nào hay hơn:
      ngẫu nhiên cho "tự nhiên hơn").
   4. So tập token SỐ và tập TÊN VIẾT HOA của bản sau với bản trước. Token chỉ có ở bản sau =
      fact nghe hợp lý nhưng không có nguồn — thứ mà `facts_added` rỗng KHÔNG bắt được, vì người
-     điền `facts_added` chính là người vừa thêm nó. Cảnh báo kèm liệt kê, mã thoát 1.
+     điền `facts_added` chính là người vừa thêm nó. Cũng báo khi số cũ tăng lượt xuất hiện
+     hoặc khi một nhát trong sổ có số mới so với chính nhát đó. Cảnh báo kèm liệt kê, mã thoát 1.
   5. TRƯỚC KHI in cột `NOMINAL` / `TEMPLATES`, đọc `genre_baseline` trong
      shared/rules/vi-ai-tells.json và mục §5 của hồ sơ thể loại. Ở thể loại có baseline, con số
      vẫn được in nhưng kèm nhãn "baseline thể loại" và KHÔNG được coi là chỗ phải sửa.
@@ -288,8 +289,8 @@ def _normalise_number(token, *, comparison_key=False):
     Giới hạn, phép so chỉ nhìn chữ số và dấu phân cách nên các ca sau VẪN IM: đổi dấu âm
     (`-5` → `5`); đổi đơn vị hay chữ đi kèm (`1,5 tỷ` → `1,5 triệu`, `100k` → `100`); ngày viết
     bằng chấm đổi sang phẩy (`1.5` → `1,5`); `1.500` theo lối Anh (một phẩy năm) đổi thành `1500`,
-    vì lối Việt đọc đó là một nghìn năm trăm. So theo tập số, nên `1,5` → `15` vẫn lọt nếu `15` đã
-    có ở chỗ khác trong bản trước.
+    vì lối Việt đọc đó là một nghìn năm trăm. Hai số đổi chỗ trong cùng một nhát, hoặc đổi chỗ mà
+    không ghi sổ, vẫn lọt vì tập số và số lần không đổi.
 
     Mới im vì luật `1,50` = `1,5`: `1,10` → `1,1`, `7,30` → `7,3`, `1.1` → `1,10`.
 
@@ -304,13 +305,18 @@ def _normalise_number(token, *, comparison_key=False):
     return "/".join(value for value, _ in parts) + percent
 
 
-def number_tokens(text):
-    """{khóa so sánh có phân biệt cách viết mơ hồ: dạng nguyên văn đầu tiên}."""
+def _number_occurrences(text):
+    """Gom các lượt xuất hiện theo khóa so sánh, giữ nguyên cách viết."""
     found = {}
     for raw in NUMBER_RX.findall(text):
         key = _normalise_number(raw, comparison_key=True)
-        found.setdefault(key, raw)
+        found.setdefault(key, []).append(raw)
     return found
+
+
+def number_tokens(text):
+    """{khóa so sánh có phân biệt cách viết mơ hồ: dạng nguyên văn đầu tiên}."""
+    return {key: forms[0] for key, forms in _number_occurrences(text).items()}
 
 
 def _is_sentence_initial(text, start):
@@ -343,38 +349,72 @@ def name_tokens(text, skip_sentence_initial=True):
     return found
 
 
+def _new_names(text_before, text_after):
+    return sorted(name_tokens(text_after, True) - name_tokens(text_before, False))
+
+
 def new_tokens(text_before, text_after):
     """{'numbers': [...], 'names': [...]} — thứ chỉ có ở bản sau."""
     before_numbers = number_tokens(text_before)
     after_numbers = number_tokens(text_after)
     numbers = sorted(after_numbers[key] for key in set(after_numbers) - set(before_numbers))
-    names = sorted(name_tokens(text_after, True) - name_tokens(text_before, False))
-    return {"numbers": numbers, "names": names}
+    return {"numbers": numbers, "names": _new_names(text_before, text_after)}
 
 
-def check_new_tokens(text_before, text_after):
-    """Cảnh báo (không fail-closed) khi bản sau mọc ra số hoặc tên không có ở bản trước."""
-    found = new_tokens(text_before, text_after)
+def _edit_number_warnings(edits, new_keys):
+    warnings, notes_on_new_numbers = [], []
+    for index, edit in enumerate(edits, start=1):
+        before = number_tokens(edit.get("before", ""))
+        after = number_tokens(edit.get("after", ""))
+        added = after.keys() - before.keys()
+        if not added:
+            continue
+        location = edit.get("location") or {}
+        place = location.get("sentence_id") or location or "?"
+        for keys, destination in ((added - new_keys, warnings), (added & new_keys, notes_on_new_numbers)):
+            if keys:
+                numbers = ", ".join(sorted(after[key] for key in keys))
+                destination.append(f"Nhát {index} ({place}) có số mới: {numbers}.")
+    return warnings, notes_on_new_numbers
+
+
+def check_new_tokens(text_before, text_after, edits=()):
+    """Cảnh báo khi có số hoặc tên mới, số cũ tăng lần, hoặc có số mới trong một nhát."""
+    before = _number_occurrences(text_before)
+    after = _number_occurrences(text_after)
+    new_keys = after.keys() - before.keys()
+    numbers = sorted(after[key][0] for key in new_keys)
+    names = _new_names(text_before, text_after)
+    edit_warnings, notes_on_new_numbers = _edit_number_warnings(edits, new_keys)
     warnings = []
-    if found["numbers"]:
-        warnings.append(
+    if numbers:
+        warning = (
             "Bản sau có {} token SỐ không có ở bản trước: {}. Biên tập không sinh ra số liệu; "
             "mỗi token phải chỉ được chỗ tương ứng trong bản trước, chỉ không được thì đó là "
             "fact thêm — đưa vào `facts_added` và dừng. Số có thể vẫn nằm ở bản trước dưới cách viết khác: "
             "`1,000` đọc được hai cách (một nghìn hoặc một phẩy không), còn `0.50` và `0.5` được coi là "
             "khác nhau; giá trị không đổi thì cần người xác nhận rồi mới đi tiếp.".format(
-                len(found["numbers"]), ", ".join(found["numbers"])
+                len(numbers), ", ".join(numbers)
             )
         )
-    if found["names"]:
+        # Giữ lời báo cũ và ghi vị trí ngay trên cùng dòng cho số hoàn toàn mới.
+        warnings.append(" ".join([warning, *notes_on_new_numbers]))
+    if names:
         warnings.append(
             "Bản sau có {} TÊN VIẾT HOA không có ở bản trước: {}. Kiểm từng cái: tên người, tên "
             "tổ chức, tên văn bản mới xuất hiện là fact thêm. Chỉ đổi cách trình bày thì ghi lý "
             "do vào `reason` của nhát sửa tương ứng.".format(
-                len(found["names"]), ", ".join(found["names"])
+                len(names), ", ".join(names)
             )
         )
-    return warnings
+    increases = [
+        f"số {forms[0]}: {len(before[key])} → {len(forms)} lần"
+        for key, forms in after.items()
+        if key in before and len(forms) > len(before[key])
+    ]
+    if increases:
+        warnings.append("Bản sau tăng số lần xuất hiện của " + ", ".join(increases) + ".")
+    return warnings + edit_warnings
 
 
 # ---------- provenance đi theo bản giao ----------
@@ -608,10 +648,14 @@ def main(argv=None):
     normal_signals = genre_normal_signals(args.genre)
     rows = counter_rows(before, after, baseline, baseline_from_signals(normal_signals))
 
-    declared_how = None
-    if args.diff and Path(args.diff).is_file():
-        declared = json.loads(Path(args.diff).read_text(encoding="utf-8")).get("source_declared") or {}
-        declared_how = declared.get("how")
+    diff, edits, declared_how = None, [], None
+    if args.diff:
+        diff_path = Path(args.diff)
+        if not diff_path.is_file():
+            raise FileNotFoundError(f"Không tìm thấy polish.diff.json: {diff_path}")
+        diff = json.loads(diff_path.read_text(encoding="utf-8"))
+        edits = diff.get("edits", [])
+        declared_how = (diff.get("source_declared") or {}).get("how")
 
     warnings = (
         check_burstiness(
@@ -620,20 +664,15 @@ def main(argv=None):
             short_sentence_ratio(counters, text_before),
             short_sentence_ratio(counters, text_after),
         )
-        + check_new_tokens(text_before, text_after)
+        + check_new_tokens(text_before, text_after, edits)
         + check_flags(after)
         + check_provenance(args.after, text_after, args.provenance, declared_how)
     )
     problems = []
 
-    diff = None
-    if args.diff:
-        diff_path = Path(args.diff)
-        if not diff_path.is_file():
-            raise FileNotFoundError(f"Không tìm thấy polish.diff.json: {diff_path}")
-        diff = json.loads(diff_path.read_text(encoding="utf-8"))
+    if diff is not None:
         problems += check_facts(diff)
-        for edit in diff.get("edits", []):
+        for edit in edits:
             route = EDITORIAL.meaning_route(
                 edit.get("before", ""), edit.get("after", ""), edit.get("meaning", "unchanged")
             )
@@ -664,7 +703,10 @@ def main(argv=None):
         sys.stdout.reconfigure(encoding="utf-8")
     print(render(rows, normal_signals, warnings, problems))
     if args.diff:
+        print("Đã so số theo sổ nhát sửa.")
         print(f"\n-> counters_before/after đã ghi vào {args.out or args.diff}")
+    else:
+        print("Chưa so số theo nhát vì không kèm --diff.")
 
     if problems:
         return EXIT_FAIL
