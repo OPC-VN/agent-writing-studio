@@ -38,6 +38,10 @@ Cấm xem: `context.json`, `draft.meta.json`, lịch sử hội thoại của tr
 Thiếu chân dung độc giả hoặc tư liệu thì **không** mở phong bì sớm: `retention` dùng độc giả mặc định của thể
 loại, rà dẫn nguồn không suy đoán; cả hai ghi vào `limitations[]`.
 
+Chọn đúng một bản để chấm. Trước khi khóa điểm, chỉ mở bản đó và chỉ mục sinh từ chính bản đó.
+Không mở bản nháp trước, chỉ mục câu của bản khác hoặc phiếu cũ. Theo
+[cách lấy chỉ mục của đúng bản](../../../shared/references/sentence-index.md).
+
 ### Bước 2 — Chấm từng tiêu chí
 
 Với **mỗi** `criteria[]` mà §3 khai: trưng ra thứ trường `evidence` đòi, trả lời câu hỏi ở trường
@@ -58,10 +62,12 @@ chứng** và câu hỏi xác minh. Rà dẫn nguồn ([`06-source-check.md`](06
 thuộc `lenses[]`, chạy xong ở bước này, trước khi mở phong bì.
 
 Vị trí neo bằng `sentence_id` của `sentences.json` **do studio sinh** (`extract.py`), **không tự đếm
-câu**. Không có `sentences.json` thì xin sinh trước khi chấm; sinh
-rồi mà văn bản còn sửa thì sinh lại; **sau khi khoá phần chấm** mới chạy
+câu**. Không có `sentences.json` thì xin sinh trước khi chấm. Sinh rồi mà văn bản còn sửa thì sinh lại.
+Chỉ đối chiếu bản tự khai khi có đủ `draft.meta.json` và `draft.md`. Thiếu tệp nào thì bỏ phép đối
+chiếu và ghi tên tệp thiếu vào `limitations[]`. Nếu đủ, **sau khi khoá phần chấm** mới chạy
 `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md`
-để biết id nào đã dịch. Lăng kính chạy thừa hoặc không chạy được đều ghi vào `limitations[]`.
+để biết id nào đã dịch. Đó là phép đối chiếu bản tự khai với bản nháp của nó sau khi khóa điểm,
+không phải cách lấy chỉ mục cho bản cuối. Lăng kính chạy thừa hoặc không chạy được đều ghi vào `limitations[]`.
 
 Điểm ở bước 2 được phép hạ nếu lăng kính tìm ra thứ chưa thấy — nhưng phải ghi rõ finding nào làm
 đổi điểm nào.

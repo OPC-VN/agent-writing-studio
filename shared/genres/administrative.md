@@ -10,7 +10,7 @@ Trục 1 đọc mục này để chốt loại văn bản, người đọc, quy�
 
 Ghi câu trả lời và nguồn vào `intent.answers[]` của `context.json`. Mục ngoài phạm vi ghi «không áp dụng». Chỉ dùng dữ kiện người dùng cung cấp hoặc xác nhận. Chốt việc cần xử lý trong một câu. Bảng dưới tra theo thứ tự câu trong YAML.
 
-Thiếu dữ kiện bắt buộc thì ghi `intent.unresolved[]`, dừng và hỏi. Số và ngày chưa cấp được để trống có đánh dấu. Tra căn cứ bằng skill `legal-sources` của `agent-legal-team`. Thiếu skill thì ghi «chưa kiểm hiệu lực».
+Thiếu dữ kiện bắt buộc thì ghi `intent.unresolved[]` và dừng theo [luật phỏng vấn](../../skills/01-context-architect/references/01-brief-interview.md#luật-số-một-không-viết-gì-trước-khi-đủ). Số và ngày chưa cấp được để trống có đánh dấu. Tra căn cứ bằng skill `legal-sources` của `agent-legal-team`. Thiếu skill thì ghi «chưa kiểm hiệu lực».
 
 ### Câu hỏi → ô khung
 
@@ -35,13 +35,13 @@ Thiếu dữ kiện bắt buộc thì ghi `intent.unresolved[]`, dừng và hỏ
 | Q17 | Người trực tiếp giải quyết | `addressees[]` | Bắt buộc cho công văn và tờ trình gửi cấp trên. |
 | Q18 | Các dòng nhận theo thứ tự | `recipients[]` | Bắt buộc. Có «Kính gửi» thì «Như trên» đứng đầu. |
 | Q19 | Tài liệu xác nhận quyền ký | `intent.answers[]` | Dữ liệu xác nhận quyền ký, ngoài các ô in. |
-| Q20 | Dòng lưu | `recipients[]` | Dòng cuối. Xưởng kiểm tối thiểu «Lưu: VT». Phụ lục I, Mục II.9(d) nêu chữ viết tắt tên đơn vị soạn và số bản lưu. Thiếu chữ viết tắt chính thức thì hỏi, không tự suy từ tên. Mẫu biên bản có «Hồ sơ». |
+| Q20 | Dòng lưu | `recipients[]` | Dòng cuối. Xưởng kiểm tối thiểu «Lưu: VT». Phụ lục I, Mục II.9(d) nêu chữ viết tắt tên đơn vị soạn và số bản lưu. Lấy chữ viết tắt chính thức theo luật phỏng vấn, không tự suy từ tên. Mẫu biên bản có «Hồ sơ». |
 
 `Q.` dùng khi được giao quyền cấp trưởng (quyền của người đứng đầu). Cấp phó được giao phụ trách, điều hành dùng `KT.` theo Phụ lục I, Phần I, Mục II.7(b).
 
 Khi ký hai tầng, ghi hai mục theo thứ tự vào `signer_roles[]`, đủ `authority` và `principal` của từng tầng. Với `TM.` rồi `KT.`, hỏi tên tập thể và chức vụ người đứng đầu tập thể đó. Với `TL.` rồi `KT.`, hỏi chức vụ người đứng đầu cơ quan ở tầng một và chức vụ người đứng đầu đơn vị được giao ở tầng hai. Với cả hai cặp, ghi chức vụ thực tế của người ký riêng vào `signer_title`.
 
-Danh sách kiểm biên bản gồm **thời gian bắt đầu, địa điểm, thành phần, chủ trì, thư ký, nội dung, giờ và ngày tháng năm kết thúc**. Ghi riêng bảy mục trong một câu trả lời. Hỏi lại từng mục thiếu.
+Danh sách kiểm biên bản gồm **thời gian bắt đầu, địa điểm, thành phần, chủ trì, thư ký, nội dung, giờ và ngày tháng năm kết thúc**. Ghi riêng bảy mục trong một câu trả lời. Xử lý từng mục thiếu theo luật phỏng vấn.
 
 ```yaml
 required_inputs:

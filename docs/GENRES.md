@@ -89,9 +89,10 @@ dùng chung**.
 
 ### §1 · Intent và bối cảnh — trục 1 đọc
 
-Trục 1 phỏng vấn cho tới khi trả lời hết `intent_questions`, dựng chân dung độc giả theo
-`audience_fields`, rồi xuất `context.json`. Còn mục nào trong `stop_if_missing` chưa gỡ được thì trục
-1 **dừng và hỏi**, không chuyển sang trục 2.
+Trục 1 hỏi theo `intent_questions`, dựng chân dung độc giả theo `audience_fields`, rồi xuất
+`context.json`. Còn mục nào trong `stop_if_missing` chưa gỡ được thì trục 1 **dừng**.
+Theo [luật phỏng vấn](../skills/01-context-architect/references/01-brief-interview.md) để ghi
+câu trả lời và điều còn thiếu.
 
 | Khoá | Nghĩa |
 |---|---|

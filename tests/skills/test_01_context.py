@@ -630,6 +630,32 @@ class AudienceAndEmptyThesisTests(unittest.TestCase):
 
 
 class NoRepeatQuestionTests(unittest.TestCase):
+    def test_interview_pins_source_states_and_separates_admin_fields(self):
+        text = " ".join(reference_text("01-brief-interview.md").split())
+        for phrase in (
+            "mỗi tin chỉ hỏi một phần tử",
+            "chức vụ và họ tên người ký",
+            "nơi nhận và dòng lưu",
+            "số và ký hiệu",
+            "tên cơ quan và cơ quan chủ quản",
+            "không tự rút gọn",
+            "tên chính thức",
+            "Im lặng hoặc không sửa một dòng chưa phải xác nhận.",
+            "bỏ dòng đó và hỏi lại",
+            "chưa có thông tin",
+            "chưa được cấp",
+            "xác nhận là không có",
+            "theo luật của thể loại ghi `source: document`",
+            "`audience.unconfirmed_fields`",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, text)
+
+    def test_writing_mode_is_asked_if_contributions_are_unclear(self):
+        text = " ".join(reference_text("06-authorship.md").split())
+        self.assertIn("chưa rõ ai viết phần nào thì hỏi `writing_mode`", text)
+        self.assertIn("câu của người dùng yêu cầu giữ nguyên", text)
+
     def test_interview_skips_what_the_request_already_answered(self):
         text = " ".join(reference_text("01-brief-interview.md").split())
         self.assertIn("Câu nào lời giao hoặc tài liệu đã trả lời thì ghi luôn, `source` là `user` hoặc `document`, "

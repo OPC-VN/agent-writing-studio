@@ -14,11 +14,15 @@ sửa dàn ý tốn vài phút, sửa bài đã viết tốn cả buổi.
 mà luận đề trả lời được — bài kiểm tự nghiệm đúng, và vô giá trị. Đây là biến thể của luật chấm mù ở
 trục 3.
 
-**Bước 2 — đọc dàn ý một lượt, đúng kênh của độc giả.** `reading_channel` và `time_budget_minutes`
-là ràng buộc thật: người đọc trên điện thoại giữa hai cuộc họp không đọc tới mục 7. Đọc tới đâu hết
-thời gian thì ghi lại mốc đó.
+`unconfirmed_fields` được lọc theo [luật dùng chân dung](01-brief-interview.md#dùng-chân-dung).
+Nêu các khóa đã bỏ qua trong dòng giới hạn khi trình dàn ý.
 
-**Bước 3 — ba câu hỏi, mỗi câu neo vào một trường.** Sinh câu hỏi từ chân dung, không từ cảm giác:
+**Bước 2 — đọc dàn ý một lượt, đúng kênh của độc giả.** `reading_channel` và `time_budget_minutes`
+là ràng buộc thật khi đã có căn cứ. Đọc tới đâu hết thời gian thì ghi lại mốc đó. Thiếu kênh hay
+thời lượng thì đọc bình thường và bỏ phép đo tương ứng.
+
+**Bước 3 — ba câu hỏi.** Neo vào trường có căn cứ. Nếu chưa đủ, số còn lại là câu hỏi đọc chung
+neo vào dàn ý. Ghi rõ phần đó trong giới hạn, không biến nó thành yêu cầu riêng của độc giả.
 
 | Câu hỏi bật ra từ | Dạng câu hỏi |
 |---|---|
@@ -28,12 +32,13 @@ thời gian thì ghi lại mốc đó.
 | `prior_beliefs` ngược với một mục | "Tôi nghe ngược lại, sao lại thế?" |
 | `expectations` chưa mục nào đáp | "Bài này trả lời được câu tôi cần chưa?" |
 
-**Bước 4 — chấm mốc bỏ đọc.** Với từng mục trong `drop_off_triggers`, trả lời có/không kèm vị trí
+**Bước 4 — chấm mốc bỏ đọc.** Với từng mục có căn cứ trong `drop_off_triggers`, trả lời có/không kèm vị trí
 trong dàn ý. Đây là phần kiểm được, không phải cảm nhận.
 
 **Bước 5 — ghi vào `context.json`.** Ba câu hỏi và các mốc bỏ đọc đi vào `constraints[]` dạng phát
 biểu ("phải giải thích X trước khi dùng", "phải có số có nguồn trong ba đoạn đầu"), hoặc vào
-`intent.unresolved[]` nếu chúng cho thấy bối cảnh còn thiếu. Reader testing **không sửa dàn ý** — nó
+`intent.unresolved[]` nếu chúng chỉ ra điều thiếu nằm trong `stop_if_missing[]`. Chỉ chuyển các
+nhận xét có căn cứ. Reader testing **không sửa dàn ý** — nó
 chỉ báo cáo; sửa là việc của người viết cùng trục 2.
 
 ## Cấm

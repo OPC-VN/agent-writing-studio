@@ -590,7 +590,7 @@
     <div class="gates">
       <div class="gate reveal">
         <span class="g">CỔNG 1 · Y1</span>
-        <p>Còn điều kiện chưa gỡ được thì <b>dừng và hỏi</b>, không chuyển sang Y2.</p>
+        <p>Còn điều kiện chưa gỡ được thì <b>dừng</b>, hỏi mục chưa hỏi, không chuyển sang Y2.</p>
       </div>
       <div class="gate reveal" style="--d:70ms">
         <span class="g">CỔNG 2 · Y2</span>
@@ -750,7 +750,7 @@
           <tr><td class="rule"><code>02-draft</code></td><td class="lbl">Y2</td><td>Dàn ý theo số tầng của thể loại → chờ duyệt → viết văn xuôi</td><td><code>context.json</code></td><td><code>draft.md</code> · <code>draft.meta.json</code> · <code>sentences.json</code></td></tr>
           <tr><td class="rule"><code>03-critique</code></td><td class="lbl">Y3</td><td>Chấm từng tiêu chí theo barem thể loại</td><td><code>draft.md</code> · <code>sentences.json</code></td><td><code>critique.json</code></td></tr>
           <tr><td class="rule"><code>04-humanize</code></td><td class="lbl m">Y4</td><td>Sửa về phía giọng tác giả, ba chế độ đầu ra</td><td><code>draft.md</code> · <code>sentences.json</code></td><td><code>polished.md</code> · <code>polish.diff.json</code> · sidecar khi có bản tự khai</td></tr>
-          <tr><td class="rule"><code>05-audit</code></td><td class="lbl m">Y5</td><td>Đọc mù → S/C → báo cáo; <code>audit</code> khi đủ hai file, còn lại <code>blind</code></td><td>văn bản · <code>sentences.json</code></td><td><code>evidence.json</code> · <code>report.md</code></td></tr>
+          <tr><td class="rule"><code>05-audit</code></td><td class="lbl m">Y5</td><td>Đọc mù → S/C → báo cáo; <code>audit</code> khi đủ ba file, còn lại <code>blind</code></td><td>văn bản · <code>sentences.json</code> · cho <code>audit</code>: <code>draft.meta.json</code>, <code>draft.md</code></td><td><code>evidence.json</code> · <code>report.md</code></td></tr>
           <tr><td class="rule"><code>deliver-docx</code></td><td class="lbl">giao</td><td>md → docx đúng quy cách Việt, đặt vào thư mục bạn chọn. Cột đầu ra mô tả chế độ giao đủ hồ sơ. Bản xem trước chỉ kèm hồ sơ đủ điều kiện.</td><td><code>polished.md</code></td><td><code>&lt;tên&gt;.docx</code> + sidecar khi có bản tự khai</td></tr>
           <tr><td class="rule"><code>list</code></td><td class="lbl">—</td><td>In chính bảng này, đọc động từ các file lệnh</td><td>—</td><td>—</td></tr>
         </tbody>

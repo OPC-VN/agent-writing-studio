@@ -23,9 +23,9 @@ là *nhúng-trong-task*. Còn phân vân thì hỏi một câu.
 Không được im lặng giao mỗi bản mới. Ở chế độ này người dùng không có file để mở đối chiếu, nên phần
 diff là thứ duy nhất chứng minh trục 4 đã sửa gì; giấu nó đi là biến biên tập thành phép màu.
 
-Văn bản dán vào không có `sentences.json`: lưu nó vào thư mục ca, chạy
-`python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <thư-mục-ca>`, và **in kèm bảng số
-câu** để người dùng tra được. Không tự đếm câu.
+Văn bản dán vào không có `sentences.json`: lưu nó vào thư mục ca, theo
+[cách sinh chỉ mục của đúng bản](../../../shared/references/sentence-index.md) và **in kèm bảng số
+câu** để người dùng tra được.
 
 ---
 

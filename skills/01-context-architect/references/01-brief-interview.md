@@ -11,6 +11,9 @@ từng câu ở đó.
 trục 1 dừng, ghi mục đó vào `intent.unresolved[]` của `context.json`, và trục 2 từ chối viết. Thiếu
 chính lõi một câu thì để `thesis_one_sentence` rỗng và ghi lý do vào `unresolved[]`.
 
+Mục chưa hỏi thì hỏi. Nếu người dùng đã trả lời «chưa có thông tin», không hỏi lại. Nêu dữ kiện
+cần cung cấp và chờ thông tin mới. Nếu dữ kiện đó thuộc `stop_if_missing[]`, vẫn dừng.
+
 Ba cách lách hay gặp, cả ba đều cấm:
 
 - **Tự trả lời hộ.** Suy ra một đáp án hợp lý rồi coi như đã hỏi. Nếu buộc phải suy, mục
@@ -27,11 +30,29 @@ Ba cách lách hay gặp, cả ba đều cấm:
 **Lượt 2 — hỏi theo `intent_questions[]`.** Hồ sơ chỉ có `§5`: dùng `§1` của hồ sơ mà
 `write_with` của nó chỉ, ghi vào `constraints[]`. Mỗi câu một mục trong `intent.answers[]`. Câu nào lời giao
 hoặc tài liệu đã trả lời thì ghi luôn, `source` là `user` hoặc `document`, không hỏi lại. Còn lại hỏi **từng
-câu**, không gộp năm câu vào một tin nhắn: người trả lời gộp sẽ bỏ qua câu khó nhất. Khi `§1` khai
+câu**, không gộp năm câu vào một tin nhắn: người trả lời gộp sẽ bỏ qua câu khó nhất. Cụ thể, mỗi tin chỉ hỏi một phần tử của `intent_questions[]`,
+giữ đủ các vế trong phần tử đó. Văn bản hành chính hỏi riêng chức vụ và họ tên người ký, nơi nhận và
+dòng lưu, số và ký hiệu, tên cơ quan và cơ quan chủ quản. Khi `§1` khai
 cách hỏi theo góc nhìn — `research.md` dùng lối này — thì hỏi lần lượt từ từng góc, vì
 người phản biện phương pháp và người dùng kết quả không hỏi cùng một câu. Câu trả lời ghi **kết
 luận** của người dùng (≤ 600 ký tự); người dùng dán cả tài liệu vào thì tài liệu ấy thành một con trỏ
 trong `brain_pointers[]`, không nằm trong `answer` — xem [cầu kho tri thức](03-knowledge-bridge.md) mục "Ba lỗ rò".
+
+### Nguồn và trạng thái từng câu trả lời
+
+- Chỉ ghi `source: user` khi người dùng đã nói đúng nội dung đó hoặc xác nhận riêng dòng đó.
+  Im lặng hoặc không sửa một dòng chưa phải xác nhận. Tách lời họ khỏi phần mình suy.
+- Nếu người dùng bác một dòng mà chưa cho nội dung thay, bỏ dòng đó và hỏi lại một lần.
+  Ghi câu thay thế sau khi nhận được lời đáp. Áp cả với ràng buộc như chuẩn trích dẫn và số từ.
+- Giữ riêng các trạng thái. Khi người dùng nói «chưa có thông tin», ghi đúng lời họ.
+  Khi chưa nhận được câu trả lời, ghi «chưa được cung cấp» và bỏ khóa `source`.
+  Chỉ ghi «xác nhận là không có» khi có lời xác nhận. Số hoặc ngày «chưa được cấp» cũng
+  cần căn cứ riêng. Khi đã ghi «chưa có thông tin» cho đúng dữ kiện, chờ thông tin mới từ
+  người dùng. Ghi vào `intent.unresolved[]` chỉ khi điều thiếu nằm trong `stop_if_missing[]`.
+- Tên mô tả trong lời giao chưa đủ căn cứ điền tên chính thức vào ô khung. Hỏi tên cần in nếu ô
+  bắt buộc chưa được hỏi và chưa có lời đáp trực tiếp. Giữ nguyên tên cơ quan người dùng đã đưa,
+  không tự rút gọn. Muốn dùng tên ngắn thì hỏi trước.
+- Mục không áp dụng theo luật của thể loại ghi `source: document`. Dẫn tới mục luật làm căn cứ.
 
 **Lượt 3 — lõi một câu.** Viết `intent.thesis_one_sentence`. Phép thử **do `§1` của hồ sơ thể loại
 khai, không do skill đặt ra** — hỏi sai phép thử là ép bài vào khuôn của một thể loại khác:
@@ -59,6 +80,27 @@ Khoá bắt buộc gồm hai nhóm: `audience_fields[]` ở `§1` của thể lo
 `pains`, `expectations`, `drop_off_triggers`, `reading_channel`) mà reader testing đọc theo đúng tên.
 Hình dạng và ý nghĩa từng khoá ở chính file đó. Hỏi tối thiểu: trình độ, đã biết gì, chưa biết gì,
 nỗi đau, kỳ vọng, thứ khiến họ bỏ đọc, kênh đọc.
+
+`audience.unconfirmed_fields` liệt kê tên khóa còn thiếu hoặc chưa có căn cứ. Hồ sơ mới ghi `[]`
+khi không còn khóa nào như vậy. Không dùng `null` cho khóa bắt buộc. Khi người dùng chưa biết,
+ghi chuỗi «chưa có thông tin», với mảng thì ghi `["chưa có thông tin"]`. Riêng `expertise_level`
+ghi `unknown`. Giữ tên khóa trong danh sách, chỉ bỏ tên khi có căn cứ mới.
+
+Hỏi mỗi khóa một lần ở trục 1 hoặc trục 2. Phần tự suy phải được hỏi trước khi trình dàn ý.
+Nếu bị bác thì bỏ suy luận và hỏi lại một lần. Người dùng không có câu thay thì ghi theo cách
+«chưa có thông tin» ở trên. Đã ghi cách này thì không hỏi lại, trừ khi người dùng đưa thông tin mới.
+Chỉ dừng vì thiếu dữ kiện nằm trong `stop_if_missing[]`. Thiếu các khóa độc giả khác vẫn trình
+dàn ý, kèm một dòng nêu khóa chưa biết. Điều chưa từng được trả lời vẫn là chưa được cung cấp.
+
+Chỉ dùng `source` chung khi cùng một nguồn áp cho cả chân dung. Với hồ sơ cũ thiếu danh sách,
+đối chiếu từng trường với lời người dùng hoặc tài liệu gốc. `source: user` hay `source: interview`
+chung chưa đủ làm căn cứ cho từng trường.
+
+### Dùng chân dung
+
+Bỏ qua mọi khóa trong `unconfirmed_fields` trước khi dùng chân dung. Ghi tên các khóa bị bỏ qua
+vào giới hạn của lượt. Với hồ sơ cũ, cũng bỏ qua giá trị `null` và trường chưa có căn cứ.
+Chỉ dùng phần đã có căn cứ cho quyết định về người đọc.
 
 Hai nhầm lẫn phải tránh:
 

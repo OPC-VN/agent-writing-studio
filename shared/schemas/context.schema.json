@@ -73,6 +73,14 @@
       "type": "object",
       "description": "Chân dung độc giả. Khoá bắt buộc do audience_fields[] ở §1 của thể loại quy định, nên schema chỉ ràng buộc hình dạng.",
       "minProperties": 1,
+      "properties": {
+        "unconfirmed_fields": {
+          "description": "Tên các trường độc giả còn thiếu hoặc chưa được xác nhận. Hồ sơ mới ghi [] khi không còn mục nào.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
       "additionalProperties": {
         "type": ["string", "array", "number", "boolean", "null"]
       }

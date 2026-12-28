@@ -165,7 +165,7 @@ missing it says which command produces it instead of re-running the chain.
 | `deliver-docx` | delivery | `polished.md` | `<name>.docx` + sidecar when allowed by the delivery mode |
 | `list` | — | — | prints this table, read live from `commands/` |
 
-Three hard gates: Y1 with open questions → stop and ask; Y2 without an approved outline → no prose;
+Three hard gates: Y1 with open questions → stop, ask what was not asked yet; Y2 without an approved outline → no prose;
 Y4 that added or dropped a fact → return the original.
 
 Official letters, submissions, individual decisions, and meeting minutes can be exported to Word with a Decree 30 layout.
@@ -181,7 +181,7 @@ construction* — that is an identity, not evidence of human authorship. Integri
 A missing sidecar is a process error only in `full` mode, which requires a copy beside the Word document.
 Both `document-only` and `author-original` deliver just the Word document by design.
 A missing sidecar is never evidence of authorship. No output is enough to discipline a person; every finding carries a
-counter-explanation. `audit` runs only when the case has both `draft.meta.json` and `sentences.json`; otherwise `blind`. Full discussion, numbers and sources: [README.vi.md §5](README.vi.md).
+counter-explanation. `audit` requires `draft.meta.json`, `draft.md` and `sentences.json`; otherwise `blind`. Full discussion, numbers and sources: [README.vi.md §5](README.vi.md).
 
 ---
 

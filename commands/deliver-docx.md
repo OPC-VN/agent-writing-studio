@@ -11,6 +11,7 @@ Người dùng muốn **giao bản docx**: **$ARGUMENTS**
 `--review` với `--provenance`. Sau biên tập, chấm lại và đọc độc lập bản cuối, rồi giám định trước khi giao. Thiếu phiếu, khác phiên bản hoặc hết lượt mà còn việc cần sửa thì
 chỉ xuất bản xem trước theo yêu cầu và ghi rõ giới hạn. Không tự làm phiếu phản biện thay người đọc.
 Giữ bản gốc và chọn tên mới nếu đã có tệp. Chỉ dùng `document-only` theo yêu cầu khi được phép.
+Nếu đã kiểm lại, dùng [phiếu mới của đúng bản giao](../shared/references/review-followup.md#lưu-phiếu-khi-kiểm-lại).
 Chế độ `author-original` phải có `--original`, giữ nguyên cả ký hiệu văn bản. Không xóa công bố bắt buộc.
 Với `author-only`, hỏi tác giả xác nhận không câu nào do máy viết hay sửa trên đúng bản giao. Sau đó mới ghi
 `author_confirmation` trong `review-manifest.json` với `no_machine_written_or_edited_sentences: true`

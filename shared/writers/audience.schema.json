@@ -29,8 +29,8 @@
       "description": "Họ là ai trong tình huống đọc bài này: người chấm, người phản biện, đồng nghiệp, khách hàng, học viên."
     },
     "expertise_level": {
-      "enum": ["newcomer", "practitioner", "expert", "mixed"],
-      "description": "TRÌNH ĐỘ. Quyết định trần từ vựng và độ dài phần dẫn nhập. mixed = viết cho nhóm rộng, khi đó phải nói rõ viết cho ai trước trong expertise_note."
+      "enum": ["newcomer", "practitioner", "expert", "mixed", "unknown"],
+      "description": "TRÌNH ĐỘ. Quyết định trần từ vựng và độ dài phần dẫn nhập. mixed = viết cho nhóm rộng, khi đó phải nói rõ viết cho ai trước trong expertise_note. unknown = người dùng chưa có thông tin, đưa tên khóa vào unconfirmed_fields."
     },
     "expertise_note": {
       "type": "string",
@@ -70,12 +70,11 @@
       "description": "KÊNH ĐỌC — đọc ở đâu, trên gì, trong hoàn cảnh nào: bản in A4 trong buổi phản biện, điện thoại lúc chờ họp, PDF gửi kèm email. Kênh quyết định độ dài đoạn, cách đặt tiêu đề, có dùng bảng được không."
     },
     "time_budget_minutes": {
-      "type": "number",
-      "minimum": 0,
+      "anyOf": [{ "type": "number", "minimum": 0 }, { "const": "chưa có thông tin" }],
       "description": "Thời gian họ thật sự dành cho bài. Số này quyết định giới hạn từ mạnh hơn mọi quy định về giới hạn từ."
     },
     "evidence_bar": {
-      "enum": ["trai_nghiem", "vi_du_thuc_te", "so_lieu_co_nguon", "nghien_cuu_binh_duyet", "hon_hop"],
+      "enum": ["trai_nghiem", "vi_du_thuc_te", "so_lieu_co_nguon", "nghien_cuu_binh_duyet", "hon_hop", "chưa có thông tin"],
       "description": "MỨC BẰNG CHỨNG họ chấp nhận. Cùng một luận điểm, hội đồng phản biện đòi nghiên cứu bình duyệt còn người đọc blog nhận một ví dụ thật là đủ. Đây là trường làm hai bản thảo cho hai độc giả khác nhau nhiều nhất."
     },
     "evidence_bar_note": {
@@ -112,7 +111,13 @@
     },
     "source": {
       "enum": ["user", "document", "interview", "inferred"],
-      "description": "Chân dung này biết được từ đâu. inferred = trục 1 tự suy; phải hỏi lại người dùng trước khi trục 2 dùng, đúng luật của intent.answers[].source."
+      "description": "Nguồn chung nếu cùng nguồn cho cả chân dung. inferred = trục 1 tự suy. Hỏi lại người dùng trước khi trục 2 dùng, theo luật của intent.answers[].source."
+    },
+    "unconfirmed_fields": {
+      "description": "Tên các trường độc giả còn thiếu hoặc chưa được xác nhận. Hồ sơ mới ghi [] khi không còn mục nào.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
     },
     "unknowns": {
       "type": "array",

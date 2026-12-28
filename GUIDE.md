@@ -303,7 +303,7 @@ The agent interviews you: the real brief, your thesis, the reader, the grader an
 at hand. It reads section §1 of the genre profile (`shared/genres/essay.md`). With a personal knowledge
 base (`WRITING_STUDIO_KNOWLEDGE`) it **points** to relevant documents; it never copies them.
 
-**Writes:** `context.json`. **Gate:** open questions → the agent **stops and asks**; no step 2.
+**Writes:** `context.json`. **Gate:** open questions → the agent **stops**, asks what it has not asked yet; no step 2.
 
 ## 2. Draft — `02-draft` (axis Y2)
 
@@ -340,7 +340,7 @@ is returned.
 
 > *"Giám định ca `bai-luan-ai`."*
 
-When the case has both `draft.meta.json` and `sentences.json`, **`audit`** runs: blind reading first,
+When the case has `draft.meta.json`, `draft.md` and `sentences.json`, **`audit`** runs: blind reading first,
 locked, then the `draft.meta.json` self-declaration is checked against the draft; otherwise, or with `--blind`, **`blind`** runs. Regenerate the sentence index for edited text and map final sentences back to draft sentences by exact wording or via the edit log. For delivery, critique and independently read the final revision before auditing it.
 
 **Writes:** `evidence.json`, `report.md` — every finding with a counter-explanation and a verification

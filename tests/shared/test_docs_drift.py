@@ -112,6 +112,105 @@ class CommandDriftTests(unittest.TestCase):
 
 
 class FramedWorkflowDocsTests(unittest.TestCase):
+    def test_context_rebuild_question_has_only_one_home_after_the_exception(self):
+        followup = "shared/references/review-followup.md"
+        question = re.compile(r"hỏi[^.\n]*?bổ sung hay dựng lại từ đầu")
+        instructions = ("commands", "skills", "shared/references", "docs")
+        locations = set()
+        for directory in instructions:
+            for path in (ROOT / directory).rglob("*.md"):
+                if question.search(" ".join(path.read_text(encoding="utf-8").split())):
+                    locations.add(path.relative_to(ROOT).as_posix())
+        self.assertEqual(locations, {followup})
+        section = " ".join(read(followup).split("## Nhận việc", 1)[1].split("## ", 1)[0].split())
+        exception = "Gọi lại khi phiếu còn việc là bổ sung theo phiếu."
+        restriction = re.search(
+            r"Chỉ ngoài trường hợp này, nếu đã có `context\.json`, mới hỏi người dùng muốn bổ sung hay dựng lại từ đầu\.",
+            section,
+        )
+        self.assertIn(exception, section)
+        self.assertIsNotNone(restriction, "Câu hỏi dựng lại chỉ áp dụng ngoài ngoại lệ bổ sung theo phiếu")
+        self.assertLess(section.index(exception), restriction.start())
+        self.assert_link("commands/01-context.md", followup)
+        self.assert_link("skills/01-context-architect/references/05-case-folder.md", followup)
+
+    def test_reader_guides_name_the_exclusion_in_the_sections_that_use_audience(self):
+        sections = {
+            "skills/01-context-architect/references/02-reader-testing.md": "**Bước 1",
+            "skills/02-cowriter/references/01-three-layer-outline.md": "## 3. Cổng duyệt",
+            "skills/03-critique/references/01-lenses.md": "## 12. `retention`",
+            self.reading: "## Đọc và khóa phiếu",
+        }
+        for path, heading in sections.items():
+            with self.subTest(path=path):
+                section = read(path).split(heading, 1)[1].split("\n## ", 1)[0]
+                self.assertIn("`unconfirmed_fields`", section)
+                self.assertRegex(section, r"giới hạn|`limitations\[\]`")
+
+    def test_shared_sentence_index_example_writes_to_a_separate_child_of_the_case(self):
+        guide = "shared/references/sentence-index.md"
+        for name in ("03-critique", "04-humanize", "05-audit"):
+            self.assert_link(f"commands/{name}.md", guide)
+        command, = re.findall(r'^python .*?/extract\.py".*$', read(guide), re.MULTILINE)
+        args = shlex.split(command)
+        out = args[args.index("--out") + 1]
+        self.assertTrue(out.startswith("<ca>/"), command)
+        self.assertTrue(out.removeprefix("<ca>/"), command)
+        self.assertNotIn("..", Path(out).parts)
+
+    def test_repeat_review_keeps_original_bytes_and_canonical_filenames(self):
+        followup = "shared/references/review-followup.md"
+        self.assert_link(self.reading, followup, "lưu-phiếu-khi-kiểm-lại")
+        self.assert_link("skills/03-critique/references/07-review.md", followup, "lưu-phiếu-khi-kiểm-lại")
+        text = " ".join(read(followup).split())
+        for term in ("`open_issues`", "`must_fix`", "đã sửa", "cần người dùng trả lời",
+                     "thuộc bước khác", "giữ nguyên từng byte", "`review-manifest.json`",
+                     "`reviews.critique`", "`reviews.reading`", "`reading.json`", "`critique.json`"):
+            with self.subTest(term=term):
+                self.assertIn(term, text)
+        section = read(followup).split("## Lưu phiếu khi kiểm lại", 1)[1]
+        steps = re.findall(r"(?m)^(\d+)\. (.+)$", section)
+        actions = (
+            "Ghi phiếu mới ở tên riêng",
+            "Khóa kết quả ở tên riêng",
+            "Chuyển phiếu cũ vào thư mục lưu",
+            "Đổi tên phiếu mới thành tên chuẩn",
+        )
+        self.assertEqual([number for number, _ in steps], ["1", "2", "3", "4"])
+        for (number, line), action in zip(steps, actions):
+            with self.subTest(step=number):
+                self.assertTrue(line.startswith(action), f"Bước {number} phải {action}: {line}")
+
+    def test_missing_administrative_fields_follow_the_interview_stop_rule(self):
+        genre = "shared/genres/administrative.md"
+        interview = "skills/01-context-architect/references/01-brief-interview.md"
+        self.assert_link(genre, interview, "luật-số-một-không-viết-gì-trước-khi-đủ")
+        prose = " ".join(read(genre).split("```yaml", 1)[0].split())
+        self.assertNotRegex(prose, r"(?i)dừng và hỏi|hỏi lại từng mục thiếu|thiếu chữ viết tắt chính thức thì hỏi")
+        gate = read(interview).split("## Luật số một", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("Mục chưa hỏi thì hỏi", gate)
+        self.assertIn("«chưa có thông tin»", gate)
+        self.assertIn("không hỏi lại", gate)
+        self.assertIn("vẫn dừng", gate)
+
+    def test_span_comparison_is_gated_before_the_command_example(self):
+        for path, heading in (
+            ("skills/03-critique/references/03-blind-referee.md", "### Bước 3"),
+            ("commands/05-audit.md", "## Chọn chế độ"),
+            ("skills/05-forensics/references/03-false-positive-guard.md", "| `audit` |"),
+        ):
+            with self.subTest(path=path):
+                before = read(path).split(heading, 1)[1].split('`python "<gốc_plugin>/shared/scripts/check_spans.py"', 1)[0]
+                gate = " ".join(before.split())
+                self.assertIn("có đủ `draft.meta.json` và `draft.md`", gate)
+                self.assertIn("`limitations[]`", gate)
+
+    def test_outline_hash_uses_the_approved_saved_bytes(self):
+        text = " ".join(read("skills/02-cowriter/references/01-three-layer-outline.md").split())
+        for term in ("`outline.md`", "`outline_sha256`", "byte gốc", "sau khi đổi trạng thái"):
+            with self.subTest(term=term):
+                self.assertIn(term, text)
+
     reading = "skills/05-forensics/references/06-final-reading.md"
     formatting = "shared/references/vi-text-format.md"
     frame_anchor = "soạn-khung-trước-khi-khóa-phiếu-đọc"

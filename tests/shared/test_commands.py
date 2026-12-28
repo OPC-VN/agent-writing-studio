@@ -83,6 +83,23 @@ class FrontmatterTests(unittest.TestCase):
 
 
 class HopDongThanBaiTests(unittest.TestCase):
+    def test_lenh_goi_lai_cung_tro_ve_mot_luat_xu_ly_phieu(self):
+        link = "../shared/references/review-followup.md"
+        for ten in ("01-context", "02-draft", "04-humanize"):
+            with self.subTest(lenh=ten):
+                self.assertIn(f"]({link})", doc(ten))
+        self.assertTrue((COMMANDS / link).is_file())
+
+    def test_lenh_cham_chi_mo_dung_ban_va_tra_nguyen_van_gioi_han(self):
+        command = doc("03-critique")
+        self.assertIn("Không mở bản nháp hay chỉ mục câu của bản khác trước khi khóa điểm.", command)
+        self.assertIn("Chép nguyên văn từng mục trong `limitations[]`", command)
+
+    def test_lenh_viet_cap_nhat_dan_y_truoc_khi_viet(self):
+        draft = doc("02-draft")
+        self.assertIn("đổi trạng thái trong `outline.md` thành đã duyệt trước khi viết", draft)
+        self.assertIn("references/01-three-layer-outline.md#3-cổng-duyệt", draft)
+
     def test_tom_tat_lenh_viet_nhap_neu_ten_day_du_cua_lenh_boi_canh(self):
         tom_tat = doc("02-draft").split("## Tóm tắt cho `/agent-writing-studio:list`", 1)[1]
         self.assertIn(f"`/agent-writing-studio:{CHUOI[0]}`", tom_tat)

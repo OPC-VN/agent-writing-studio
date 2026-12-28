@@ -213,7 +213,7 @@ bước**: thiếu sản phẩm của bước trước thì nó nói rõ thiếu
 | `/agent-writing-studio:02-draft` | Y2 | dàn ý theo số tầng của thể loại → chờ duyệt → viết văn xuôi | `context.json` | `draft.md` · `draft.meta.json` · `sentences.json` |
 | `/agent-writing-studio:03-critique` | Y3 | chấm từng tiêu chí theo barem thể loại | `draft.md` · `sentences.json` | `critique.json` |
 | `/agent-writing-studio:04-humanize` | Y4 | sửa về phía giọng tác giả, 3 chế độ đầu ra | `draft.md` · `sentences.json` | `polished.md` · `polish.diff.json` · sidecar provenance khi có bản tự khai |
-| `/agent-writing-studio:05-audit` | Y5 | đọc mù → S/C → báo cáo; `audit` khi đủ hai file, còn lại `blind` | văn bản · `sentences.json` | `evidence.json` · `report.md` |
+| `/agent-writing-studio:05-audit` | Y5 | đọc mù → S/C → báo cáo; `audit` khi đủ ba file, còn lại `blind` | văn bản · `sentences.json` · cho `audit`: `draft.meta.json`, `draft.md` | `evidence.json` · `report.md` |
 | `/agent-writing-studio:deliver-docx` | giao hàng | md → docx đúng quy cách Việt, đặt vào thư mục bạn chọn. Cột đầu ra mô tả chế độ giao đủ hồ sơ. Bản xem trước chỉ kèm hồ sơ đủ điều kiện. | `polished.md` | `<tên>.docx` + sidecar khi có bản tự khai |
 | `/agent-writing-studio:list` | — | in chính bảng này, đọc động từ các file lệnh | — | — |
 
@@ -338,7 +338,7 @@ vẫn chặn `workspaces/`, `tests/fixtures/` và `shared/writers/**` làm lư�
 
 Ba cổng cứng trong chuỗi, qua được mới đi tiếp:
 
-1. Y1 còn điều kiện chưa gỡ được → **dừng và hỏi**, không chuyển sang Y2.
+1. Y1 còn điều kiện chưa gỡ được → **dừng**, hỏi mục chưa hỏi, không chuyển sang Y2.
 2. Y2 chưa được duyệt dàn ý → **không viết văn xuôi**.
 3. Y4 phát hiện mình đã thêm hoặc bớt một dữ kiện → **trả lại bản gốc**, không sửa tiếp.
 
@@ -466,13 +466,13 @@ Vậy nên hai luật:
 > Trong mọi trường hợp, việc thiếu hồ sơ cạnh bản Word không phải bằng chứng về nguồn gốc.
 
 Vì thế trục 5 có **hai chế độ**, và chọn nhầm chế độ là đọc nhầm kết quả. Chế độ không do người
-dùng nhớ mà do thư mục ca quyết: có **cả** `draft.meta.json` lẫn `sentences.json` thì lệnh `05-audit`
-tự chạy `audit`; thiếu bản tự khai (tài liệu từ ngoài) thì chạy `blind`; gõ `--blind` để ép chấm mù.
+dùng nhớ mà do thư mục ca quyết. Lệnh `05-audit` cần đủ `draft.meta.json`, `draft.md` và `sentences.json`
+để chạy `audit`. Thiếu tệp đối chiếu hoặc gõ `--blind` thì chạy `blind`.
 
 | Chế độ | Bật khi nào | Nhìn thấy gì | Dùng để làm gì |
 |---|---|---|---|
-| `blind` | không có bản tự khai, hoặc gõ `--blind` | chỉ bản văn và hệ đánh số câu | tài liệu **từ ngoài** vào; hiệu chuẩn; đối chứng độc lập |
-| `audit` | thư mục ca có cả `draft.meta.json` lẫn `sentences.json` | thêm `draft.meta.json` — **sau khi** bản đọc mù đã khoá | văn **từ chính studio**: đối chiếu bản tự khai với văn bản, báo câu chưa khai |
+| `blind` | thiếu tệp đối chiếu, hoặc gõ `--blind` | chỉ bản văn và hệ đánh số câu | tài liệu **từ ngoài** vào; hiệu chuẩn; đối chứng độc lập |
+| `audit` | đủ `draft.meta.json`, `draft.md` và `sentences.json` | thêm bản tự khai và bản nháp để đối chiếu **sau khi** khóa bản đọc mù | văn **từ chính studio**: đối chiếu bản tự khai với văn bản, báo câu chưa khai |
 
 Chế độ `audit` trả về **báo cáo liêm chính**, không trả về điểm. Đó mới là câu hỏi đúng: *bản tự khai
 có khớp với bản văn không*, chứ không phải *máy có đoán ra được không*.

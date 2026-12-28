@@ -173,11 +173,11 @@ def render(result, problems, strict):
         )
     if result["stale_index_suspected"]:
         lines.append(
-            "[NGHI INDEX CŨ] Id đã khai phủ đúng khúc ĐẦU của index và mọi câu chưa khai nằm gọn ở "
-            "khúc CUỐI. Dáng này là dáng của bản tự khai viết theo một index cũ hơn: câu được chèn "
-            "thêm ở giữa đẩy mọi id phía sau dịch đi, nên từng nhãn có thể đang trỏ sang câu bên "
-            "cạnh dù không id nào biến mất. Sinh lại sentences.json rồi khai lại, đừng đọc con số "
-            "'chưa khai' bên trên như thể chỉ thiếu mấy câu cuối."
+            "[NGHI INDEX CŨ] ID đã khai phủ phần đầu, mọi câu chưa khai nằm ở cuối. Có thể chỉ mục "
+            "cũ làm ID bị dịch khi chèn câu giữa bài. Cũng có thể câu cuối do người dùng viết. "
+            "Đối chiếu câu trích và nguồn gốc từng câu với bản đã khai. Nếu ID bị dịch, sinh lại "
+            "sentences.json rồi khai lại theo ID mới. Nếu các ID vẫn đúng và câu cuối do người dùng "
+            "viết, để ngoài bản khai là đúng."
         )
     if result["undeclared"]:
         head = "[LỆCH]" if strict else "[CHƯA KHAI]"

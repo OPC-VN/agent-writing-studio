@@ -124,6 +124,16 @@ class CheckSpansTests(unittest.TestCase):
         self.assertEqual(code, self.module.EXIT_OK)
         self.assertIn("NGHI INDEX CŨ", out)
 
+    def test_warning_explains_when_a_human_written_tail_is_valid(self):
+        spans = [{"sentence_id": item["id"], "origin": "machine"} for item in self.sentences[:2]]
+        code, out = self.run_cli(spans)
+        self.assertEqual(code, self.module.EXIT_OK)
+        self.assertIn("NGHI INDEX CŨ", out)
+        self.assertIn("câu cuối do người dùng viết", out)
+        self.assertIn("để ngoài bản khai là đúng", out)
+        self.assertIn("Đối chiếu câu trích và nguồn gốc", out)
+        self.assertIn("sinh lại sentences.json", out)
+
     def test_a_declared_quote_that_does_not_match_is_drift(self):
         """`quote` tuỳ chọn là cách duy nhất hiện có để bắt lệch khi số câu không đổi."""
         spans = [{"sentence_id": "s0001", "origin": "machine", "quote": "một câu không có thật"}]

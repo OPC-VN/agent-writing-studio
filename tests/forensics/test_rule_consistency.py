@@ -16,25 +16,27 @@ UNDECLARED = ("Câu chưa khai: `co-writing`, `author-only`: bản tự khai coi
 # 05c và mẫu báo cáo nói thêm câu hỏi đó dùng để làm gì.
 UNDECLARED_REPORT = UNDECLARED.replace("xác nhận»", "xác nhận» (hỏi để bổ sung bản tự khai, không phải vì điểm)").replace(
     "hỏi tác giả»", "hỏi tác giả» (hỏi để bổ sung bản tự khai, không phải vì điểm)")
-# mỗi nơi phải giữ nguyên câu nêu điều kiện CẢ HAI file
-TWO_FILES = {
+# Mỗi nơi chọn chế độ phải giữ điều kiện đủ bản tự khai, bản nháp và chỉ mục.
+AUDIT_INPUTS = {
     "skills/05-forensics/SKILL.md": [
-        "## Hai chế độ: có cả `draft.meta.json` và `sentences.json` thì `audit`, còn lại `blind`",
-        "**`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`.",
+        "**`audit`** — cần đủ `draft.meta.json`, `draft.md` và `sentences.json`.",
+        "Thiếu tệp đối chiếu thì ghi vào `limitations[]` và chạy `blind`.",
         "(không suy ra máy viết)"],
     "commands/05-audit.md": [
-        "audit mode when both draft.meta.json and sentences.json exist, otherwise blind",
-        "**`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`.",
-        "`audit` khi có cả `draft.meta.json` và `sentences.json`, còn lại `blind`; `--blind` ép chạy mù",
+        "audit mode requires draft.meta.json, draft.md and sentences.json, otherwise blind",
+        "có đủ `draft.meta.json` và `draft.md`. Thiếu tệp nào thì chạy `blind`, "
+        "bỏ phép đối chiếu và ghi tên tệp thiếu vào `limitations[]`.",
+        "**`audit`** — cần đủ hai tệp trên và `sentences.json` của bản đọc.",
+        "`--blind` ép chạy mù.",
         "(không suy ra máy viết)"],
-    "docs/ARCHITECTURE.md": ["**`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`."],
-    "README.md": ["`audit` runs only when the case has both `draft.meta.json` and `sentences.json`; otherwise `blind`."],
+    "docs/ARCHITECTURE.md": ["**`audit`** cần đủ `draft.meta.json`, `draft.md` và `sentences.json`."],
+    "README.md": ["`audit` requires `draft.meta.json`, `draft.md` and `sentences.json`; otherwise `blind`."],
     "README.vi.md": [
-        "có **cả** `draft.meta.json` lẫn `sentences.json` thì lệnh `05-audit` tự chạy `audit`;",
-        "| `audit` | thư mục ca có cả `draft.meta.json` lẫn `sentences.json` |"],
-    "GUIDE.vi.md": ["Ca có cả `draft.meta.json` và `sentences.json` thì chạy **`audit`**:",
+        "Lệnh `05-audit` cần đủ `draft.meta.json`, `draft.md` và `sentences.json` để chạy `audit`.",
+        "| `audit` | đủ `draft.meta.json`, `draft.md` và `sentences.json` |"],
+    "GUIDE.vi.md": ["Ca có đủ `draft.meta.json`, `draft.md` và `sentences.json` thì chạy **`audit`**:",
                     "còn lại, hoặc khi gõ `--blind`, thì chạy **`blind`**."],
-    "GUIDE.md": ["When the case has both `draft.meta.json` and `sentences.json`, **`audit`** runs:",
+    "GUIDE.md": ["When the case has `draft.meta.json`, `draft.md` and `sentences.json`, **`audit`** runs:",
                  "otherwise, or with `--blind`, **`blind`** runs."],
 }
 
@@ -184,18 +186,25 @@ class ModeRuleTests(unittest.TestCase):
                 with self.subTest(file=relative, phrase=phrase):
                     self.assertNotIn(phrase, text)
 
-    def test_router_and_command_state_the_two_file_condition(self):
-        self.assertIn("## Hai chế độ: có cả `draft.meta.json` và `sentences.json` thì `audit`, còn lại `blind`",
-                      flat("skills/05-forensics/SKILL.md"))
+    def test_router_and_command_describe_blind_and_audit(self):
+        self.assertIn("## Hai chế độ", flat("skills/05-forensics/SKILL.md"))
         command = flat("commands/05-audit.md")
-        self.assertIn("audit mode when both draft.meta.json and sentences.json exist, otherwise blind", command)
-        self.assertIn("`audit` khi có cả `draft.meta.json` và `sentences.json`, còn lại `blind`; `--blind` ép chạy mù",
-                      command)
+        self.assertIn("audit mode requires draft.meta.json, draft.md and sentences.json, otherwise blind", command)
+        self.assertIn("`--blind` ép chạy mù.", command)
         self.assertNotIn("chỉ để hiệu chuẩn", command)
         self.assertNotIn("only for calibration", command)
 
-    def test_every_entry_point_requires_both_files_for_audit(self):
-        for relative, sentences in TWO_FILES.items():
+    def test_no_guide_still_says_two_files_or_runs_the_comparison_unconditionally(self):
+        for relative in ("README.vi.md", "docs/index.html"):
+            with self.subTest(file=relative):
+                self.assertNotIn("đủ hai file", flat(relative))
+                self.assertIn("khi đủ ba file", flat(relative))
+        inputs = flat("commands/05-audit.md").split("## Đầu vào", 1)[1].split("## ", 1)[0]
+        self.assertIn("cho chế độ `audit` — `draft.meta.json` cùng `draft.md`, kể cả khi đọc bản cuối", inputs)
+        self.assertIn("nếu có đủ bản tự khai và **bản nháp**", flat("GUIDE.vi.md"))
+
+    def test_every_entry_point_requires_all_inputs_for_audit(self):
+        for relative, sentences in AUDIT_INPUTS.items():
             text = flat(relative)
             for sentence in sentences:
                 with self.subTest(file=relative, sentence=sentence):
@@ -215,7 +224,7 @@ class ModeRuleTests(unittest.TestCase):
             with self.subTest(file=relative):
                 self.assertIn("Thiếu `sentences.json` thì sinh lại **trước khi** chọn chế độ. Có bản tự khai mà vẫn "
                               "chạy `blind` thì báo cáo ghi rõ «chưa đối chiếu bản tự khai» và lý do.", flat(relative))
-        self.assertIn("Xét sau khi đã sinh `sentences.json`; có tự khai mà chạy `blind` thì nêu lý do.",
+        self.assertIn("Có tự khai mà chạy `blind` thì nêu lý do.",
                       flat("skills/05-forensics/SKILL.md"))
 
     def test_registration_takes_the_genre_without_opening_the_declaration(self):
@@ -257,8 +266,8 @@ class ModeRuleTests(unittest.TestCase):
 
     def test_the_mode_table_keeps_who_runs_blind_and_who_runs_audit(self):
         guard = flat("skills/05-forensics/references/03-false-positive-guard.md")
-        for row in ("| `blind` (thiếu bản tự khai, hoặc người dùng gõ `--blind`) |",
-                    "| `audit` | thêm `draft.meta.json`, đọc **sau** khi bản đọc mù đã khoá;"):
+        for row in ("| `blind` (thiếu tệp đối chiếu, hoặc người dùng gõ `--blind`) |",
+                    "| `audit` | thêm `draft.meta.json` và `draft.md`, đọc để đối chiếu **sau** khi bản đọc mù đã khoá;"):
             with self.subTest(row=row):
                 self.assertIn(row, guard)
 

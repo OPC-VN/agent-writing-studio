@@ -46,9 +46,10 @@ tín hiệu trong `genre_baseline` đó là lỗi.
 
 ### §1 · Intent và bối cảnh — trục 1 (`01-context-architect`) đọc
 
-Trục 1 phỏng vấn người dùng cho tới khi trả lời hết `intent_questions`, dựng chân dung độc giả theo
-`audience_fields`, rồi xuất `context.json`. Nếu còn điều kiện trong `stop_if_missing` chưa gỡ được,
-trục 1 **dừng và hỏi**, không chuyển sang trục 2.
+Trục 1 hỏi theo `intent_questions`, dựng chân dung độc giả theo `audience_fields`, rồi xuất
+`context.json`. Nếu còn điều kiện trong `stop_if_missing` chưa gỡ được, trục 1 **dừng**.
+Theo [luật phỏng vấn](../../skills/01-context-architect/references/01-brief-interview.md) để ghi
+câu trả lời và điều còn thiếu.
 
 | Khoá | Kiểu | Nghĩa |
 |---|---|---|
