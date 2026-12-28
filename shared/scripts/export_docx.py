@@ -48,6 +48,7 @@ import argparse
 import datetime
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -69,6 +70,7 @@ _CHECKED_SPEC = importlib.util.spec_from_file_location(
 )
 CHECKED = importlib.util.module_from_spec(_CHECKED_SPEC)
 _CHECKED_SPEC.loader.exec_module(CHECKED)
+TuChoi = CHECKED.TuChoi
 
 QUY_CACH = {
     "layout": "default",
@@ -93,7 +95,6 @@ DIEM = re.compile(r"^\s*([A-Za-zĐđ]\))(?:\s+(.*)|$)")
 TRICH_DAN = re.compile(r"^\s*>\s?(.*)$")
 DUONG_KE = re.compile(r"^\s*(-{3,}|_{3,}|\*{3,})\s*$")
 RAO_CODE = re.compile(r"^\s*(```|~~~)")
-KHOA_FRONTMATTER = re.compile(r"[A-Za-z0-9_-]+:(?:[ \t].*)?")
 
 INLINE = re.compile(
     r"(?P<ma>`[^`\n]+`)"
@@ -102,6 +103,20 @@ INLINE = re.compile(
     r"|(?P<nghieng>\*(?P<nghieng_trong>[^*\n]+?)\*|_(?P<nghieng_trong2>[^_\n]+?)_)"
     r"|(?P<lien_ket>\[(?P<lk_chu>[^\]]*)\]\((?P<lk_dich>[^)\s]*)[^)]*\))",
 )
+
+# Kiểu nd30 tách mã, liên kết và dấu nhấn trước khi ghép cặp. INLINE cũ giữ nguyên.
+ND_INLINE = re.compile(
+    r"(?P<thoat>\\.)"
+    r"|(?<!`)(?P<rao_inline>`+)(?!`)(?P<ma_nd>.+?)(?<!`)(?P=rao_inline)(?!`)"
+    r'|(?<!!)\[(?P<nhan>[^\[\]]*)\]\((?P<dich>[^\s()]+(?:\([^\s()]*\)[^\s()]*)*)'
+    r'''(?:[ \t]+(?:"[^"]*"|'[^']*'))?\)'''
+    r"|(?P<nhan_manh>\*+|_+)"
+)
+ND_RAO = re.compile(r"^[ \t]*(`{3,}|~{3,})(.*)$")
+ND_TRICH_DAN = re.compile(r"^[ \t]*(?:>(?=[ \t>]|$)[ \t]*)+(.*)$")
+ND_KHOAN_DIEM = re.compile(r"^(?:\*\*)?(\d+[.)]|[A-Za-zĐđ]\))(?:\*\*)?(?=[ \t]|$)")
+ND_DIEU = re.compile(r"^Điều[ \t]+\d+\.")
+ND_QUYET_DINH = {"QUYẾT ĐỊNH:", "**QUYẾT ĐỊNH:**", "__QUYẾT ĐỊNH:__"}
 
 
 class Doan:
@@ -173,35 +188,15 @@ def _het_frontmatter(dong_list):
     return 0
 
 
-def _kiem_frontmatter(dong_list, bat_dau):
-    co_khoa = False
-    dong_khong_trong_dau = dong_sai = None
-    for so, dong in enumerate(dong_list[1:bat_dau - 1], start=2):
-        if not dong.strip():
-            continue
-        if dong_khong_trong_dau is None:
-            dong_khong_trong_dau = so
-        if KHOA_FRONTMATTER.fullmatch(dong):
-            co_khoa = True
-        elif not dong.lstrip().startswith("#") and not (co_khoa and dong.startswith((" ", "\t", "- "))):
-            if dong_sai is None:
-                dong_sai = so
-
-    dong_bao = dong_sai if co_khoa else dong_khong_trong_dau
-    if dong_bao is not None:
-        raise TuChoi(f"phần khai đầu tệp sai tại dòng {dong_bao}. Hãy dùng khóa ASCII dạng "
-                     "khoa: gia tri, hoặc đưa dòng nội dung ra sau dấu đóng phần khai")
-
-
 def chia_khoi_markdown(van_ban, *, tach_diem=True, kiem_frontmatter=False):
     """Tách khối Markdown cùng số dòng gốc (từ 1) và ký hiệu danh sách.
 
     Khối `code` giữ nguyên văn trong `chu`. Kiểu cũ nhập điểm vào đoạn trước khi phân tích inline.
     """
+    if kiem_frontmatter:
+        return _chia_khoi_nd30(van_ban)
     dong_list = van_ban.replace("\r\n", "\n").split("\n")
     bat_dau = _het_frontmatter(dong_list)
-    if kiem_frontmatter and bat_dau:
-        _kiem_frontmatter(dong_list, bat_dau)
     khoi = []
     dem_doan = []
     dau_doan = cuoi_doan = 0
@@ -266,6 +261,140 @@ def chia_khoi_markdown(van_ban, *, tach_diem=True, kiem_frontmatter=False):
         cuoi_code = len(dong_list) - (dong_list[-1] == "")
         them_khoi("code", dau_code, cuoi_code, chu="\n".join(dem_code))
     chot_doan()
+    return khoi
+
+
+def _ghep_dau_nhan_nd30(chu):
+    """Ghép với cụm mở gần nhất, không đọc dấu nằm trong mã hay liên kết."""
+    moc = {}
+    mo = []
+    for khop in ND_INLINE.finditer(chu):
+        dau, cuoi = khop.span()
+        if khop.group("nhan_manh") is None:
+            moc[dau] = (cuoi, 0, 0, khop)
+            continue
+        ky_tu = chu[dau]
+        trai = chu[dau - 1] if dau else ""
+        phai = chu[cuoi:cuoi + 1]
+        if (cuoi - dau > 3 or (ky_tu == "_" and trai.isalnum() and phai.isalnum())
+                or (ky_tu == "*" and trai.isdigit() and phai.isdigit())):
+            continue
+        mo_duoc = phai and not phai.isspace() and (phai.isalnum() or not trai.isalnum())
+        dong_duoc = trai and not trai.isspace() and (trai.isalnum() or not phai.isalnum())
+        if dong_duoc:
+            while dau < cuoi:
+                vi_tri = next((i for i in range(len(mo) - 1, -1, -1) if mo[i][0] == ky_tu), None)
+                if vi_tri is None:
+                    break
+                _, dau_mo, cuoi_mo = mo[vi_tri]
+                so_dau = min(cuoi - dau, cuoi_mo - dau_mo)
+                dam, nghieng = int(so_dau >= 2), int(so_dau != 2)
+                moc[cuoi_mo - so_dau] = (cuoi_mo, dam, nghieng, None)
+                moc[dau] = (dau + so_dau, -dam, -nghieng, None)
+                del mo[vi_tri:]
+                if dau_mo < cuoi_mo - so_dau:
+                    mo.append((ky_tu, dau_mo, cuoi_mo - so_dau))
+                dau += so_dau
+        if mo_duoc and dau < cuoi:
+            mo.append((ky_tu, dau, cuoi))
+    return moc
+
+
+def _chia_inline_nd30(chu, dam=False, nghieng=False, sau=0):
+    if not chu:
+        return []
+    if sau >= 16:
+        return [Doan(chu, dam, nghieng)]
+    doan = []
+    cuoi = 0
+    for dau, (het, tang_dam, tang_nghieng, khop) in sorted(_ghep_dau_nhan_nd30(chu).items()):
+        if dau > cuoi:
+            doan.append(Doan(chu[cuoi:dau], bool(dam), bool(nghieng)))
+        if khop is None:
+            dam += tang_dam
+            nghieng += tang_nghieng
+        elif khop.group("ma_nd") is not None:
+            doan.append(Doan(khop.group("ma_nd"), bool(dam), bool(nghieng), True))
+        elif khop.group("nhan") is not None:
+            doan.extend(_chia_inline_nd30(khop.group("nhan"), bool(dam), bool(nghieng), sau + 1))
+            dich = khop.group("dich")
+            if dich.startswith(("http://", "https://", "mailto:")):
+                doan.append(Doan(f" ({dich})", bool(dam), bool(nghieng)))
+        else:
+            doan.append(Doan(khop.group(), bool(dam), bool(nghieng)))
+        cuoi = het
+    if cuoi < len(chu):
+        doan.append(Doan(chu[cuoi:], bool(dam), bool(nghieng)))
+    return doan
+
+
+def _dau_khoi_nd30(dong):
+    if khop := HEADING.match(dong):
+        return "heading", min(len(khop[1]), 3), khop[2], None
+    if khop := ND_TRICH_DAN.match(dong):
+        return "trich_dan", 0, khop[1], None
+    if khop := GACH_DAU_DONG.match(dong):
+        dau, chu = khop.groups()
+        if not (dau == "+" and chu.lstrip()[:1].isdigit()):
+            return "gach_dau_dong", 0, chu, dau
+    sach = dong.lstrip()
+    if khop := ND_KHOAN_DIEM.match(sach):
+        dau = khop[1]
+        return ("danh_so" if dau[0].isdigit() else "diem"), 0, sach, dau
+    return "doan", 0, sach, None
+
+
+def _khoi_noi_dung_nd30(loai, muc, dong_dau, dong_cuoi, cac_dong, ky_hieu):
+    doan = _chia_inline_nd30(" ".join(d.strip() for d in cac_dong))
+    khoi = {"loai": loai, "muc": muc, "dong_dau": dong_dau, "dong_cuoi": dong_cuoi, "doan": doan}
+    if loai in ("danh_so", "diem"):
+        # Điểm/khoản có thể đậm riêng ký hiệu hoặc đậm cả nội dung.
+        if not doan or not doan[0].chu.startswith(ky_hieu):
+            khoi["loai"] = "doan"  # Dấu đậm đứng đầu không có cặp đóng hợp lệ.
+            return khoi
+        khoi["ky_hieu_dam"] = doan[0].dam
+        doan[0].chu = doan[0].chu[len(ky_hieu):].lstrip()
+        while doan and not doan[0].chu:
+            doan.pop(0)
+            if doan:
+                doan[0].chu = doan[0].chu.lstrip()
+    if ky_hieu is not None:
+        khoi["ky_hieu"] = ky_hieu
+    return khoi
+
+
+def _chia_khoi_nd30(van_ban):
+    dong_list = van_ban.replace("\r\n", "\n").split("\n")
+    danh_sach = {"danh_so", "diem", "gach_dau_dong"}
+    i = CHECKED.dau_than_bai_nd30(dong_list)
+    khoi = []
+    while i < len(dong_list):
+        dong = dong_list[i]
+        dau = i
+        i += 1
+        if not dong.strip() or DUONG_KE.match(dong):
+            continue
+        if rao := ND_RAO.match(dong):
+            dau_rao = rao[1]
+            dong_dong = re.compile(rf"^[ \t]*{dau_rao[0]}{{{len(dau_rao)},}}[ \t]*$")
+            while i < len(dong_list) and not dong_dong.fullmatch(dong_list[i]):
+                i += 1
+            ma = "\n".join(dong_list[dau + 1:i])
+            i = min(i + 1, len(dong_list))
+            khoi.append({"loai": "code", "muc": 0, "dong_dau": dau + 1, "dong_cuoi": i, "chu": ma})
+            continue
+        loai, muc, chu, ky_hieu = _dau_khoi_nd30(dong)
+        cac_dong = [chu]
+        if loai in danh_sach or loai == "doan":
+            while i < len(dong_list):
+                tiep = dong_list[i]
+                if (not tiep.strip() or (loai in danh_sach and tiep.strip() in ND_QUYET_DINH)
+                        or ND_DIEU.match(tiep.lstrip())
+                        or DUONG_KE.match(tiep) or ND_RAO.match(tiep) or _dau_khoi_nd30(tiep)[0] != "doan"):
+                    break
+                cac_dong.append(tiep)
+                i += 1
+        khoi.append(_khoi_noi_dung_nd30(loai, muc, dau + 1, i, cac_dong, ky_hieu))
     return khoi
 
 
@@ -342,7 +471,7 @@ def dung_tai_lieu(khoi, quy_cach=None):
     layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
     nd30 = layout == "nd30"
     quy_cach = {**QUY_CACH, **({"co_chu": 14} if nd30 else {}), **(quy_cach or {})}
-    khoi = list(khoi)
+    khoi = CHECKED.co_dinh_doan(khoi)
     docx, WD_ALIGN_PARAGRAPH, qn, Cm, Pt = _nap_docx()
 
     tai_lieu = docx.Document()
@@ -395,7 +524,8 @@ def dung_tai_lieu(khoi, quy_cach=None):
             do_dai_noi_dung = sum(len(doan.chu) for doan in muc["doan"])
             ky_hieu = chu[:len(chu) - do_dai_noi_dung]
             if ky_hieu:
-                _dat_font(doan_van.add_run(ky_hieu), qn, Pt, quy_cach["font"], co_chu)
+                _dat_font(doan_van.add_run(ky_hieu), qn, Pt, quy_cach["font"], co_chu,
+                          dam=muc.get("ky_hieu_dam", False))
         elif loai == "heading":
             doan_van = tai_lieu.add_paragraph()
             co_chu = quy_cach["co_heading"][muc["muc"]]
@@ -441,10 +571,6 @@ def duong_dan_dich(nguon, out):
             f"`--out` phải là thư mục hoặc đường dẫn kết thúc bằng .docx, nhận được: {out}"
         )
     return dich / (Path(nguon).stem + ".docx")
-
-
-class TuChoi(ValueError):
-    """Đích giao nằm ngoài hai chỗ được ghi — báo trước khi đụng tới đĩa."""
 
 
 # Thư mục phòng/nhóm theo chuẩn workspaces: hai chữ số, gạch dưới, tên CHỮ HOA (`03_MARKETING`).
@@ -574,8 +700,8 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
     if review:
         layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
         CHECKED.publish(Path(nguon), dich, provenance, review, delivery, original,
-                        lambda blocks: dung_tai_lieu(blocks, quy_cach),
-                        lambda text: phan_tich_markdown(text, layout=layout), layout=layout)
+                        lambda blocks, *, layout: dung_tai_lieu(blocks, {**(quy_cach or {}), "layout": layout}),
+                        phan_tich_markdown, layout=layout)
     elif delivery != "full" or original:
         raise TuChoi("Chế độ này cần --review")
     else:
@@ -665,6 +791,16 @@ def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None):
     van_ban = nguon.read_text(encoding="utf-8")
     layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
     khoi = phan_tich_markdown(van_ban, layout=layout)
+    word_da_kiem = None
+    if layout == "nd30":
+        khoi = CHECKED.co_dinh_doan(khoi)
+        with io.BytesIO() as buffer:
+            dung_tai_lieu(khoi, quy_cach).save(buffer)
+            from docx import Document
+
+            actual = [p.text for p in Document(buffer).paragraphs]
+            CHECKED.kiem_chu_word(van_ban, actual, CHECKED.khoang_dong_word(khoi), **CHECKED.KIEM_CHU_WORD_ND30)
+            word_da_kiem = buffer.getvalue()
     dich = duong_dan_dich(nguon, out)
     sidecar = dich.with_suffix(".provenance.json")
     data = _provenance_xem_truoc(provenance, thong_bao=thong_bao)
@@ -672,7 +808,10 @@ def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None):
     if dich.exists() or sidecar.exists():
         raise TuChoi("Tên bản xuất đã tồn tại, hãy chọn tên mới")
     with dich.open("xb") as target:
-        dung_tai_lieu(khoi, quy_cach).save(target)
+        if word_da_kiem is None:
+            dung_tai_lieu(khoi, quy_cach).save(target)
+        else:
+            target.write(word_da_kiem)
 
     if data is not None:
         sidecar.write_bytes(data)

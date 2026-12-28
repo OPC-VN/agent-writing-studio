@@ -251,11 +251,75 @@ class DeliveryTests(Case):
         self.assertFalse((self.home / "deliveries").exists())
 
     def test_word_va_chu_du_kien_theo_ham_chia_khoi(self):
+        self.doi_bai_da_duyet("7. Đoạn thay thế.")
         khoi_gia = [{"loai": "danh_so", "muc": 0, "dong_dau": 1, "dong_cuoi": 1,
-                     "ky_hieu": "7.", "doan": [word.Doan("Đoạn thay thế.")]}]
+                     "ky_hieu": "7.", "doan": [word.Doan("Đoạn  thay thế.")]}]
         with patch.object(word, "chia_khoi_markdown", return_value=khoi_gia, create=True):
             self.assertEqual(0, self.deliver("full", "--layout", "nd30"), self.message)
-        self.assertEqual(["7. Đoạn thay thế."], [p.text for p in self.read().paragraphs])
+        self.assertEqual(["7. Đoạn  thay thế."], [p.text for p in self.read().paragraphs])
+
+    def test_giao_nd30_bat_bo_doc_bo_chu_trong_cung_mot_khoi(self):
+        bai = "# **Quyết định**\n\nHệ số H7×K2 chỉ áp dụng cho tổ B."
+        self.doi_bai_da_duyet(bai)
+        khoi = word.phan_tich_markdown(bai, layout="nd30")
+        khoi[1]["doan"] = [word.Doan("Hệ số H7K2 chỉ áp dụng cho tổ B.")]
+        with patch.object(word, "chia_khoi_markdown", return_value=khoi):
+            self.assertEqual(2, self.deliver("full", "--layout", "nd30"), self.message)
+        self.assertIn("dòng 3", self.message)
+        self.assertIn("Hãy", self.message)
+        self.assertFalse(self.target.parent.exists())
+        self.assertFalse((self.home / "deliveries").exists())
+
+    def test_publish_truyen_layout_cho_hai_ham_va_bat_ban_dung_lech(self):
+        self.doi_bai_da_duyet("Giữ nguyên nội dung.")
+        dump(self.manifest, self.plan)
+        layouts = []
+
+        def parse(text, *, layout="default"):
+            layouts.append(layout)
+            return word.phan_tich_markdown(text, layout=layout)
+
+        def render(blocks, *, layout="default"):
+            layouts.append(layout)
+            return word.dung_tai_lieu(blocks, {"layout": "default"})
+
+        with self.assertRaisesRegex(ValueError, "kiểu.*nd30"):
+            word.CHECKED.publish(self.src, self.target, str(self.prov), str(self.manifest),
+                                 "full", None, render, parse, layout="nd30")
+        self.assertEqual(["nd30", "nd30"], layouts)
+        self.assertFalse(self.target.parent.exists())
+        self.assertFalse((self.home / "deliveries").exists())
+
+    def test_nd30_giao_van_ban_hanh_chinh_dai_du_chu(self):
+        bai = (
+            "---\ntitle: Mẫu\n---\n# Quyết định về việc áp dụng tỷ lệ\n\n"
+            "Căn cứ Điều 5 Luật số 05/2026/QH15 ngày 01/01/2026;\n\n"
+            "Căn cứ văn bản số 08/QĐ-ABC ngày 02/02/2026\ncủa đơn vị đề xuất;\n\n"
+            "Theo đề nghị của bộ phận chuyên môn.\n\n**QUYẾT ĐỊNH:**\n"
+            "Điều 1. Phạm vi và đối tượng\n"
+            "**3.** Áp dụng với mã HS_01_2026 và nhóm «Thử nghiệm».\n"
+            "a) Hệ số 2*3*4 và tỷ lệ 12,5%.\n"
+            "Tỷ lệ này áp dụng từ ngày 03/03/2026.\n"
+            "**đ) Nhóm còn lại** dùng 10 * 20 * 30 và giữ [1](không áp dụng cho A).\n"
+            "Điều 2. Hiệu lực\n"
+            "8. Đơn vị thực hiện theo [quy trình](huong-dan.md \"Hướng dẫn\") từ ngày 05/03/2026.\n"
+            "   * Biểu mẫu số 01/BB-ABC.\n"
+            "   + Đính kèm căn cứ và hồ sơ.\n"
+        )
+        self.doi_bai_da_duyet(bai)
+        self.assertEqual(0, self.deliver("full", "--layout", "nd30"), self.message)
+        self.assertEqual([p.text for p in self.read().paragraphs], [
+            "Quyết định về việc áp dụng tỷ lệ",
+            "Căn cứ Điều 5 Luật số 05/2026/QH15 ngày 01/01/2026;",
+            "Căn cứ văn bản số 08/QĐ-ABC ngày 02/02/2026 của đơn vị đề xuất;",
+            "Theo đề nghị của bộ phận chuyên môn.",
+            "QUYẾT ĐỊNH:", "Điều 1. Phạm vi và đối tượng",
+            "3. Áp dụng với mã HS_01_2026 và nhóm «Thử nghiệm».",
+            "a) Hệ số 2*3*4 và tỷ lệ 12,5%. Tỷ lệ này áp dụng từ ngày 03/03/2026.",
+            "đ) Nhóm còn lại dùng 10 * 20 * 30 và giữ [1](không áp dụng cho A).",
+            "Điều 2. Hiệu lực", "8. Đơn vị thực hiện theo quy trình từ ngày 05/03/2026.",
+            "- Biểu mẫu số 01/BB-ABC.", "- Đính kèm căn cứ và hồ sơ.",
+        ])
 
     def test_giao_nd30_tu_choi_khi_word_lam_mat_so_khoan(self):
         self.doi_bai_da_duyet("3. Khoản ba.")
@@ -271,6 +335,28 @@ class DeliveryTests(Case):
         self.assertIn("Word khác nội dung dự kiến", self.message)
         self.assertFalse(self.target.parent.exists())
         self.assertFalse((self.home / "deliveries").exists())
+
+    def test_giao_nd30_kiem_chu_tu_word_da_doc_lai(self):
+        from docx.document import Document
+
+        self.doi_bai_da_duyet("Khoản của Sở A.")
+        save = Document.save
+
+        def mat_chu_khi_luu(doc, target):
+            doc.paragraphs[0].text = "Khoản."
+            save(doc, target)
+
+        with patch.object(Document, "save", mat_chu_khi_luu):
+            self.assertEqual(2, self.deliver("full", "--layout", "nd30"), self.message)
+        self.assertIn("dòng 1", self.message)
+        self.assertFalse(self.target.parent.exists())
+        self.assertFalse((self.home / "deliveries").exists())
+
+    def test_giao_default_khong_goi_kiem_chu_word(self):
+        with patch.object(word.CHECKED, "kiem_chu_word", create=True,
+                          side_effect=AssertionError("Kiểu mặc định gọi phép kiểm")) as kiem:
+            self.assertEqual(0, self.deliver("full", "--layout", "default"), self.message)
+        kiem.assert_not_called()
 
     def test_dn5_giao_co_kiem_tu_choi_ma_2_khong_tao_tep(self):
         for dong in ("Văn bản thường.", "Kính gửi: Sở A", "Số: 05/QĐ-ABC"):

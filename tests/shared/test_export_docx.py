@@ -21,6 +21,7 @@ import importlib.util
 import json
 import re
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -40,6 +41,34 @@ def load_module():
 
 
 XD = load_module()
+
+
+class KiemChuWordTests(unittest.TestCase):
+    def test_nguyen_van_du_va_thieu_chu_trong_nam_mau(self):
+        for bai, khoang, du, thieu, dong in (
+            ("---\ntitle: Mẫu\n---\nĐơn vị A.", [(4, 4)], "Đơn vị A.", "Đơn vị.", 4),
+            ("[1](không áp dụng cho A)", [(1, 1)], "[1](không áp dụng cho A)", "[1]", 1),
+            ("Mã HS_01_2026.", [(1, 1)], "Mã HS_01_2026.", "Mã HS012026.", 1),
+            ("Số 10 * 20 * 30.", [(1, 1)], "Số 10 * 20 * 30.", "Số 10 20 30.", 1),
+            ("~~~text\nmã\n~~~ có chữ\nsau\n~~~", [(1, 5)], "mã\n~~~ có chữ\nsau", "mã\nsau", 3),
+        ):
+            with self.subTest(bai=bai):
+                params = {"tim_than_bai": XD.CHECKED.dau_than_bai_nd30}
+                XD.CHECKED.kiem_chu_word(bai, [du], khoang, **params)
+                with self.assertRaisesRegex(XD.TuChoi, rf"dòng {dong}"):
+                    XD.CHECKED.kiem_chu_word(bai, [thieu], khoang, **params)
+
+    def test_quy_tac_ky_hieu_word_truyen_bang_tham_so(self):
+        bai = "* Mục\n3. Khoản [mẫu](https://example.invalid)."
+        khoang = [(1, 1), (2, 2)]
+        XD.CHECKED.kiem_chu_word(bai, ["• Mục", "Khoản mẫu."], khoang,
+                                dau_gach="•", in_ky_hieu_khoan=False)
+        XD.CHECKED.kiem_chu_word(bai, ["- Mục", "3. Khoản mẫu (https://example.invalid)."], khoang,
+                                dau_gach="-", tien_to_dich_in=("https://",))
+        with self.assertRaises(XD.TuChoi):
+            XD.CHECKED.kiem_chu_word(bai, ["- Mục", "Khoản mẫu."], khoang,
+                                    dau_gach="•", in_ky_hieu_khoan=False)
+
 
 try:  # thư viện tuỳ chọn — xem docstring
     import docx as _docx  # noqa: F401
@@ -248,6 +277,47 @@ class LayoutTests(unittest.TestCase):
                 self.assertAlmostEqual(phan.page_height.mm, 297, places=1)
                 self.assertEqual(phan.orientation, WD_ORIENT.PORTRAIT)
 
+    def test_xem_truoc_default_khong_goi_kiem_chu_word(self):
+        with patch.object(XD.CHECKED, "kiem_chu_word", create=True,
+                          side_effect=AssertionError("Kiểu mặc định gọi phép kiểm")) as kiem:
+            code, message, _, _ = self.xem_truoc(MAU, "default")
+        self.assertEqual(code, 0, message)
+        kiem.assert_not_called()
+
+    def test_xem_truoc_nd30_kiem_chu_doc_lai_truoc_khi_tao_dich(self):
+        save = _docx.document.Document.save
+
+        def mat_chu_khi_luu(doc, target):
+            doc.paragraphs[0].text = "Khoản."
+            save(doc, target)
+
+        with patch.object(_docx.document.Document, "save", mat_chu_khi_luu):
+            code, message, data, co_thu_muc = self.xem_truoc("Khoản của Sở A.", "nd30")
+        self.assertEqual(code, 2, message)
+        self.assertIn("dòng 1", message)
+        self.assertIsNone(data)
+        self.assertFalse(co_thu_muc)
+
+    def test_nd30_doc_va_kiem_nhanh_voi_bon_mau_chua_dong(self):
+        # Hai mốc nhỏ cũng cho phép thấy lỗi tốc độ mà chưa cần đợi mẫu 20.000 ký tự.
+        mau = [
+            ("gạch dưới 800", " _a" * 800),
+            ("sao 1600", " **a" * 1600),
+            ("sao", " **a" * 5000),
+            ("gạch dưới", " _a" * 6667),
+            ("mã", "".join(" " + chr(96) * n + "a" for n in range(1, 199))),
+            ("ngoặc vuông", " [a" * 6667),
+            ("297 dòng tổng hợp, ngắn", "\n".join(["Mẫu " + " **a _b" * 14] * 297)),
+            ("297 dòng tổng hợp, dài", "\n".join(["Mẫu " + " **a _b" * 28] * 297)),
+        ]
+        for ten, bai in mau:
+            start = time.perf_counter()
+            code, message, _, _ = self.xem_truoc(bai, "nd30")
+            elapsed = time.perf_counter() - start
+            print(f"{ten}: {len(bai)} ký tự trong {elapsed:.3f} giây")
+            self.assertEqual(code, 0, message)
+            self.assertLess(elapsed, 5, f"{ten}: {len(bai)} ký tự mất {elapsed:.3f} giây")
+
     def test_default_khop_xml_tu_b7a7687_ngoai_kho_giay(self):
         bai = MAU + "\n03. *Khoản*\na) Một\nb) Hai\nđ) Ba\n8. Dùng `mã` và **chữ đậm**.\n"
         bo_dem = io.BytesIO()
@@ -373,6 +443,124 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("layout", message)
         self.assertIsNone(data)
         self.assertFalse(co_thu_muc)
+
+    def assert_nd30(self, bai, expected):
+        code, message, data, _ = self.xem_truoc(bai, "nd30")
+        self.assertEqual(code, 0, message)
+        paras = _docx.Document(io.BytesIO(data)).paragraphs
+        self.assertEqual([p.text for p in paras], expected)
+        return paras
+
+    def test_nd30_lien_ket_chi_bo_dich_dung_cu_phap(self):
+        self.assert_nd30(
+            '[1](không áp dụng cho A), [mục](noi-bo "Tiêu đề"), '
+            "[ngoài](https://example.invalid), [thư](mailto:a@example.invalid).",
+            ["[1](không áp dụng cho A), mục, ngoài (https://example.invalid), thư (mailto:a@example.invalid)."],
+        )
+
+    def test_nd30_dau_nhan_hop_le_va_dau_trong_so_ma(self):
+        paras = self.assert_nd30(
+            "HS_01_2026, 10 * 20 * 30, 2*3*4, * mở* và _đóng _. **Đậm và *nghiêng***, _đúng_.",
+            ["HS_01_2026, 10 * 20 * 30, 2*3*4, * mở* và _đóng _. Đậm và nghiêng, đúng."],
+        )
+        self.assertTrue(any(r.bold and r.italic and r.text == "nghiêng" for r in paras[0].runs))
+
+    def test_nd30_hang_rao_ma_chi_dong_dung_loai_va_do_dai(self):
+        rao = chr(96)
+        bai = f"{rao * 4}python\n{rao * 3}\n~~~\n{rao * 4} có chữ\nv = 42\n{rao * 5}\nSau."
+        self.assert_nd30(bai, [f"{rao * 3}\n~~~\n{rao * 4} có chữ\nv = 42", "Sau."])
+
+    def test_nd30_diem_va_khoan_dam_giu_dinh_dang(self):
+        bai = "**a)** Một\n**b) Hai**\n**3.** Ba\n**8. Tám**"
+        paras = self.assert_nd30(bai, ["a) Một", "b) Hai", "3. Ba", "8. Tám"])
+        self.assertEqual(["".join(r.text for r in p.runs if r.bold).strip() for p in paras],
+                         ["a)", "b) Hai", "3.", "8. Tám"])
+        self.assertEqual([k["ky_hieu"] for k in XD.phan_tich_markdown(bai, layout="nd30")],
+                         ["a)", "b)", "3.", "8."])
+
+    def test_nd30_dong_noi_cung_khoi_va_dung_o_ranh_gioi(self):
+        bai = ("3. Khoản **dài\nviết tiếp**\na) Điểm\nnối điểm\n* Mục\nnối mục\n"
+               "**QUYẾT ĐỊNH:**\n8. Khoản tám\nĐiều 2. Hiệu lực\n\nĐoạn riêng.")
+        paras = self.assert_nd30(bai, ["3. Khoản dài viết tiếp", "a) Điểm nối điểm", "- Mục nối mục",
+                                      "QUYẾT ĐỊNH:", "8. Khoản tám", "Điều 2. Hiệu lực", "Đoạn riêng."])
+        self.assertTrue(any(r.bold and r.text == "dài viết tiếp" for r in paras[0].runs))
+        self.assertEqual([(k["dong_dau"], k["dong_cuoi"]) for k in XD.phan_tich_markdown(bai, layout="nd30")],
+                         [(1, 2), (3, 4), (5, 6), (7, 7), (8, 8), (9, 9), (11, 11)])
+
+    def test_nd30_dau_so_sanh_va_so_tien_co_dau_cong(self):
+        self.assert_nd30(">= 50\n+ 500.000 đồng\n\n> Trích\n>> Lồng\n+ gạch",
+                         [">= 50 + 500.000 đồng", "Trích", "Lồng", "- gạch"])
+
+    def test_xem_truoc_bat_khoi_mat_dong_va_sua_chu(self):
+        bai = "---\ntitle: Kiểm\n---\nMã «AB/17».\n\nGiữ nguyên 48%."
+        khoi = XD.phan_tich_markdown(bai, layout="nd30")
+        for loi, dong in (("bỏ khối", 6), ("sửa chữ", 4), ("thêm chữ", 4), ("đảo chữ", 4)):
+            with self.subTest(loi=loi):
+                sai = {
+                    "bỏ khối": khoi[:1],
+                    "sửa chữ": [dict(khoi[0], doan=[XD.Doan("Mã «AB/71».")]), khoi[1]],
+                    "thêm chữ": [dict(khoi[0], doan=[XD.Doan("Mã «AB/17». Thêm.")]), khoi[1]],
+                    "đảo chữ": list(reversed(khoi)),
+                }[loi]
+                with patch.object(XD, "chia_khoi_markdown", return_value=sai):
+                    code, message, data, co_thu_muc = self.xem_truoc(bai, "nd30")
+                self.assertEqual(code, 2, message)
+                self.assertIn(f"dòng {dong}", message)
+                self.assertIn("Hãy", message)
+                self.assertIsNone(data)
+                self.assertFalse(co_thu_muc)
+
+    def test_xem_truoc_bat_khi_chi_mat_dau_lap_lai(self):
+        bai = "Biểu thức 2*3*4 và mã HS_01_2026."
+        khoi = XD.phan_tich_markdown(bai, layout="nd30")
+        with patch.object(XD, "chia_khoi_markdown", return_value=[
+            dict(khoi[0], doan=[XD.Doan("Biểu thức 234 và mã HS_01_2026.")])
+        ]):
+            code, message, data, co_thu_muc = self.xem_truoc(bai, "nd30")
+        self.assertEqual(code, 2, message)
+        self.assertIn("dòng 1", message)
+        self.assertIsNone(data)
+        self.assertFalse(co_thu_muc)
+
+    def test_xem_truoc_khong_cho_phep_bien_dau_rai_hai_doan_thanh_cap_nhan(self):
+        bai = "*Đoạn một.\n\nĐoạn hai.*"
+        khoi_gia = [{"loai": "doan", "muc": 0, "dong_dau": 1, "dong_cuoi": 3,
+                     "doan": [XD.Doan("Đoạn một. Đoạn hai.", nghieng=True)]}]
+        with patch.object(XD, "chia_khoi_markdown", return_value=khoi_gia):
+            code, message, data, co_thu_muc = self.xem_truoc(bai, "nd30")
+        self.assertEqual(code, 2, message)
+        self.assertIn("dòng 2", message)
+        self.assertIsNone(data)
+        self.assertFalse(co_thu_muc)
+
+    def test_nd30_doc_ma_inline_va_khong_ghep_dau_nhan_xuyen_ma(self):
+        dau_ma = chr(96)
+        self.assert_nd30(f"*Mở rời {dau_ma}a*b_c{dau_ma}, cuối.", ["*Mở rời a*b_c, cuối."])
+
+    def test_nd30_tu_choi_hang_rao_co_thong_tin_ngoai_ten_ngon_ngu(self):
+        rao = chr(96) * 3
+        code, message, data, co_thu_muc = self.xem_truoc(f"{rao}python linenos\nx = 1\n{rao}", "nd30")
+        self.assertEqual(code, 2, message)
+        self.assertIn("dòng 1", message)
+        self.assertIsNone(data)
+        self.assertFalse(co_thu_muc)
+
+    def test_dung_tai_lieu_nhan_doan_la_bo_lap_mot_lan(self):
+        for layout in ("default", "nd30"):
+            with self.subTest(layout=layout):
+                blocks = XD.phan_tich_markdown("3. **Ba**", layout=layout)
+                blocks[0]["doan"] = iter(blocks[0]["doan"])
+                doc = XD.dung_tai_lieu(blocks, {"layout": layout})
+                self.assertEqual(doc.paragraphs[0].text, "3. Ba" if layout == "nd30" else "Ba")
+                self.assertTrue(any(r.bold and r.text == "Ba" for r in doc.paragraphs[0].runs))
+
+    def test_xem_truoc_nd30_kiem_chu_khong_lam_can_bo_lap(self):
+        bai = "3. **Khoản ba**"
+        blocks = XD.phan_tich_markdown(bai, layout="nd30")
+        blocks[0]["doan"] = iter(blocks[0]["doan"])
+        with patch.object(XD, "chia_khoi_markdown", return_value=blocks):
+            paras = self.assert_nd30(bai, ["3. Khoản ba"])
+        self.assertTrue(any(run.bold and run.text == "Khoản ba" for run in paras[0].runs))
 
 
 @unittest.skipUnless(CO_DOCX, "cần python-docx (thư viện tuỳ chọn)")
