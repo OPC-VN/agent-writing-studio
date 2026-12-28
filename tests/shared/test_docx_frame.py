@@ -52,6 +52,87 @@ class TestLayoutData(unittest.TestCase):
         with self.assertRaisesRegex(frame.TuChoi, "JSON"):
             frame.load_layout_data(BOM_UTF8 + marked)
 
+    def test_text_is_normalized_before_validation_and_rendering(self):
+        original = dict(sample(), signer_roles=[dict(authority="KT.", principal="Giám đốc khu")])
+        def spaced(text):
+            return normalize("NFD", "\u00a0 " + text.replace(" ", "  \u2003") + "   ")
+
+        padded = {field: spaced(value) if isinstance(value, str) else value for field, value in original.items()}
+        for field in ("addressees", "recipients"):
+            padded[field] = list(map(spaced, original[field]))
+        padded["signer_roles"] = [{key: spaced(value) for key, value in original["signer_roles"][0].items()}]
+        for preview in (False, True):
+            with self.subTest(preview=preview):
+                self.assertEqual(read(padded, preview=preview), read(original, preview=preview))
+        for value in ("Chủ tọa ", "CHỦ TOẠ", spaced("Chủ toạ")):
+            with self.subTest(value=value):
+                lines = frame.expected_lines(read(dict(sample("bien-ban"), signer_title=value)))
+                self.assertEqual(lines.count("CHỦ TỌA"), 1)
+                self.assertNotIn("CHỦ TOẠ", lines)
+
+    def test_rejects_xml_noncharacters_and_signing_prefixes(self):
+        for preview in (False, True):
+            for invalid in ("\ufffe", "\uffff"):
+                with self.subTest(invalid=invalid, preview=preview), self.assertRaisesRegex(frame.TuChoi, "org"):
+                    read(dict(sample(), org=f"Tên {invalid} thử"), preview=preview)
+            for prefix in ("tm.", "q.", "kt.", "tl.", "tuq."):
+                for name in (f"{prefix}Trưởng phòng", f" {prefix.upper()} Trưởng phòng"):
+                    for field, changes in (("signer_title", {"signer_title": name}),
+                                           ("principal", {"signer_roles": [dict(authority="KT.", principal=name)]})):
+                        with self.subTest(field=field, name=name, preview=preview), self.assertRaisesRegex(
+                                frame.TuChoi, f"{field}.*authority"):
+                            read(dict(sample(), **changes), preview=preview)
+
+    def test_preview_preserves_every_remaining_printable_field(self):
+        common = ("document_type", "applies", "parent_org", "org", "symbol", "subject", "signer_name", "recipients")
+        additional = {
+            "cong-van": ("place", "signer_roles", "signer_title", "addressees"),
+            "to-trinh": ("place", "signer_roles", "signer_title", "to_superior", "addressees"),
+            "quyet-dinh": ("place", "signer_roles", "signer_title", "issuing_authority"),
+            "bien-ban": ("recorder_name",),
+        }
+        for kind, required in additional.items():
+            data = sample(kind)
+            if kind != "bien-ban":
+                data["signer_roles"] = [dict(authority="KT.", principal="Trưởng ban Suối Ngàn")]
+            else:
+                data["signer_title"] = "Chủ toạ"
+            if kind == "to-trinh":
+                data.update(to_superior=True, addressees=["Ban Cây Xanh", "Ban Hoa Đồi"],
+                            recipients=["Như trên", *data["recipients"]])
+            for removed in (*common, *required):
+                with self.subTest(kind=kind, removed=removed):
+                    incomplete = {key: val for key, val in data.items() if key != removed}
+                    if removed == "document_type":
+                        omitted = incomplete.keys() & {"place", "date", "recorder_name", "issuing_authority", "to_superior"}
+                        with self.assertRaises(frame.TuChoi) as error:
+                            read(incomplete, preview=True)
+                        for field in {*omitted, "document_type"}:
+                            self.assertIn(field, str(error.exception))
+                        incomplete = {key: val for key, val in incomplete.items() if key not in omitted}
+                    self.assert_prints_supplied_fields(incomplete)
+            if kind != "bien-ban":
+                self.assert_prints_supplied_fields(dict(data, signer_roles=[dict(authority="Q.", principal="Trưởng ban")]))
+
+    def assert_prints_supplied_fields(self, data):
+        lines = "\n".join(frame.expected_lines(read(data, preview=True))).casefold()
+        kind = data.get("document_type")
+        for field, value in data.items():
+            # Hai ô chỉ điều khiển cách dựng. Chức danh Q. do principal in, chủ tọa có nhãn cố định.
+            if field in {"applies", "to_superior"} or value is None:
+                continue
+            if field == "signer_title" and (kind == "bien-ban" and value == "Chủ toạ"
+                                            or any(role["authority"] == "Q." for role in data.get("signer_roles", []))):
+                continue
+            if field == "document_type":
+                value = {"cong-van": "V/v", "to-trinh": "Tờ trình", "quyet-dinh": "Quyết định", "bien-ban": "Biên bản"}[value]
+            elif field == "date":
+                value = "ngày 01 tháng 02 năm 2026"
+            elif field == "signer_roles":
+                value = [f"{role['authority']} {role['principal']}" for role in value]
+            for text in value if isinstance(value, list) else [value]:
+                self.assertIn(text.casefold(), lines, field)
+
     def test_wrong_data_is_rejected_in_both_modes(self):
         for key, value in (("unknown", "A"), ("org", 1), ("org", "  \u00a0 "),
                            ("subject", "A\nB"), ("subject", "A\tB"),
@@ -117,7 +198,9 @@ class TestLayoutData(unittest.TestCase):
                 lines = frame.expected_lines(read(dict(sample("to-trinh"), number=number, date=date)))
                 self.assertIn(f"Số: {number or '    '}/TTr-SM", lines)
                 self.assertIn(f"Hà Nội, {date_line}", lines)
-        for key, values in (("number", ("5", "005", "0", "00", "٠٥", 5, "05 ")),
+        data = sample("to-trinh")
+        self.assertEqual(read(dict(data, number=" \u00a0 ", date=" \u2003 ")), read(dict(data, number="", date="")))
+        for key, values in (("number", ("5", "005", "0", "00", "٠٥", 5)),
                             ("date", ("2026-02-30", "2025-02-29", "2026-2-01", "0000-01-01"))):
             for value in values:
                 with self.subTest(key=key, value=value), self.assertRaisesRegex(frame.TuChoi, key):
@@ -239,8 +322,10 @@ class TestDuplicateLines(unittest.TestCase):
             "addressees": (["**Kính gửi** Ban Cây Xanh", "Kính gửi:", "Kính gửi", "Kính gửi các sở, ngành",
                              "> Kính gửi: Sở A", "- Kính gửi: Sở A", "Kính gửi: các sở, ngành."],
                             ["Kính gửi lời cảm ơn.", "Kính gửi Ban Cây Xanh!", "Kính gửi hàng tháng bằng thư."]),
-            "recipients": (["## Nơi nhận:", "Nơi nhận", "Nơi nhận Phòng A"],
-                           ["Nơi nhận hàng ở cuối phố.", "Nơi nhận hồ sơ đã chuyển."]),
+            "recipients": (["## Nơi nhận:", "Nơi nhận", "Nơi nhận Phòng A", "Nơi nhận như trên",
+                            "Nơi nhận NHƯ ĐIỀU 3", "Nơi nhận như trên.", "- Lưu: VT, HC (02)."],
+                           ["Nơi nhận hàng tại kho", "Nơi nhận hồ sơ đã chuyển.",
+                            "Nơi nhận Công văn số 05 là Phòng Kế hoạch."]),
             "subject": (["**V/v** tổ chức họp", "+ V/v: đề nghị"], ["V/văn bản", "Ghi chú V/v họp"]),
             "date": (["*Thành phố Hồ Chí Minh, ngày 01 tháng 02 năm 2026*",
                       "Hà Nội, ngày     tháng     năm    ", "Hà Nội, ngày ... tháng ... năm 2026",
@@ -284,3 +369,16 @@ class TestDuplicateLines(unittest.TestCase):
                 frame.check_body_duplicates(start + normalize("NFD", line), data)
         with self.assertRaisesRegex(frame.TuChoi, "phần khai đầu tệp sai tại dòng 2"):
             frame.check_body_duplicates("---\nTiêu đề: Mẫu\n---\n", data)
+
+    def test_scan_bom_and_whole_lists_only(self):
+        data = read(dict(sample(), addressees=["Phòng Kế hoạch", "Phòng Kỹ thuật", "Phòng Điều phối"],
+                         recipients=["Như trên", "Ban Cây Xanh", "Lưu: VT, HC (02)"]))
+        for text, position in (("\ufeffKính gửi: Sở A", "dòng 1.*addressees"),
+                               ("A\n\n- Như trên;\n- Ban Cây Xanh.\n- Lưu: VT, HC (02).", "dòng 3.*recipients"),
+                               ("A\n\n1. Phòng Kế hoạch;\n2. Phòng Kỹ thuật.\n3. Phòng Điều phối.", "dòng 3.*addressees"),
+                               ("A\n\n1. Lưu: VT, HC (02).", "dòng 3.*recipients")):
+            with self.subTest(text=text), self.assertRaisesRegex(frame.TuChoi, position):
+                frame.check_body_duplicates(text, data)
+        frame.check_body_duplicates("\ufeff---\n# Kính gửi: B\ntitle: Mẫu\n---\nĐoạn thân bài.", data)
+        frame.check_body_duplicates("Các đơn vị phối hợp gồm:\n- Phòng Kế hoạch;\n- Phòng Kỹ thuật.", data)
+        frame.check_body_duplicates("- Phòng Điều phối;\n- Phòng Kế hoạch;\n- Phòng Kỹ thuật.", data)

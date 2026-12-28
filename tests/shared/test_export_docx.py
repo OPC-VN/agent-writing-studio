@@ -89,10 +89,9 @@ MAU_ND30 = (
     ("1. Nội dung\n**QUYẾT ĐỊNH**:\nĐiều 1. A",
      [("1. Nội dung", "", ""), ("QUYẾT ĐỊNH:", "QUYẾT ĐỊNH:", ""), ("Điều 1. A", "Điều 1.", "")]),
     ("1. Nội dung\n**QUYẾT\u00a0ĐỊNH**:\nĐiều 1. A",
-     [("1. Nội dung", "", ""), ("QUYẾT\u00a0ĐỊNH:", "QUYẾT\u00a0ĐỊNH:", ""), ("Điều 1. A", "Điều 1.", "")]),
+     [("1. Nội dung", "", ""), ("QUYẾT\u00a0ĐỊNH:", "QUYẾT\u00a0ĐỊNH", ""), ("Điều 1. A", "Điều 1.", "")]),
     ("A\nĐiều **2.** Hiệu lực", [("A", "", ""), ("Điều 2. Hiệu lực", "Điều 2.", "")]),
     ("A\n**Điều** 2. Hiệu lực", [("A", "", ""), ("Điều 2. Hiệu lực", "Điều 2.", "")]),
-    ("A\n** Điều 2. Hiệu lực", [("A", "", ""), ("** Điều 2. Hiệu lực", "", "")]),
     ("A\nĐiều 2 . A", [("A Điều 2 . A", "", "")]),
     ("Điều 1. Mức 2 * 3\n*1.* Giữ ký hiệu", [("Điều 1. Mức 2 * 3", "Điều 1.", ""), ("*1.* Giữ ký hiệu", "", "")]),
 )
@@ -108,6 +107,8 @@ MAU_ND30_TU_CHOI = (
     ('(**"Về việc A"**)', 1),
     ('**"Về việc A"**-', 1),
     ("A\n*Điều 2.* Hiệu lực", 2),
+    ("A\n** Điều 2. Hiệu lực", 2),
+    ("A\n\n** QUYẾT ĐỊNH: **", 3),
     ("A\n* Điều 1. A\n* QUYẾT ĐỊNH:", 2),
     ("Căn cứ văn bản.\nQUYẾT ĐỊNH:\nLời thường.", 2),
     ("Căn cứ văn bản.\n**QUYẾT ĐỊNH**:\nLời thường.", 2),
@@ -776,7 +777,7 @@ class KetQuaKhung:
 
 @unittest.skipUnless(CO_DOCX, "cần python-docx để đọc lại tệp")
 class FrameWordTests(unittest.TestCase):
-    def export(self, bai, data, *, layout="nd30", review=False):
+    def export(self, bai, data, *, layout="nd30", review=False, provenance=None, project=False):
         with tempfile.TemporaryDirectory(dir=ROOT) as folder:
             root = Path(folder)
             source = root / "bai.md"
@@ -788,6 +789,14 @@ class FrameWordTests(unittest.TestCase):
             args = [str(source), "--out", str(target), "--layout", layout, "--layout-data", str(frame)]
             if review:
                 args += ["--review", str(root / "review.json")]
+            if provenance is not None:
+                record = root / "source.provenance.json"
+                record.write_text(json.dumps(provenance), encoding="utf-8")
+                args += ["--provenance", str(record)]
+            project_note = target.parent / "PROJECT.md"
+            if project:
+                target.parent.mkdir()
+                project_note.write_bytes(b"# Project\n")
             output = io.StringIO()
             reads = 0
             read_bytes = Path.read_bytes
@@ -807,9 +816,13 @@ class FrameWordTests(unittest.TestCase):
                 except SystemExit as error:
                     code = error.code
             self.assertFalse((root / "deliveries").exists())
-            self.assertFalse(any(root.glob("**/*.provenance.json")))
+            self.assertFalse(target.with_suffix(".provenance.json").exists())
+            if project:
+                self.assertEqual(project_note.read_bytes(), b"# Project\n")
             if code:
-                self.assertFalse(target.parent.exists(), output.getvalue())
+                self.assertFalse(target.exists(), output.getvalue())
+                if not project:
+                    self.assertFalse(target.parent.exists(), output.getvalue())
             return KetQuaKhung(code, output.getvalue(), target.read_bytes() if target.exists() else None, reads)
 
     def test_four_frames_round_trip_and_structure(self):
@@ -843,8 +856,9 @@ class FrameWordTests(unittest.TestCase):
                 self.assertEqual(doc.paragraphs[-1].text, "")
                 self.assertEqual([p.text for p in doc.paragraphs[:-1]], bai.split("\n\n"))
                 self.assertEqual([p.paragraph_format.keep_with_next for p in doc.paragraphs[-3:-1]], [True, True])
-                self.assertTrue(all(section.first_page_footer.paragraphs[0].text
-                                    and section.footer.paragraphs[0].text for section in doc.sections))
+                for section in doc.sections:
+                    for footer in (section.first_page_footer, section.footer):
+                        self.assertEqual(footer.paragraphs[0].text, "BẢN XEM TRƯỚC, CHƯA KIỂM")
 
     def test_frame_xml_and_long_lines(self):
         from docx.enum.text import WD_ALIGN_PARAGRAPH as Align
@@ -1015,6 +1029,53 @@ class FrameWordTests(unittest.TestCase):
                 with ZipFile(buffer) as doc:
                     self.assertEqual(tuple(hashlib.sha256(doc.read(name)).hexdigest()
                                            for name in ("word/document.xml", "word/styles.xml")), want)
+
+    def test_duplicate_scan_reads_printable_blocks_and_preserves_prose(self):
+        data = dict(sample(), addressees=["Phòng Kế hoạch", "Phòng Kỹ thuật nội bộ", "Phòng Điều phối"])
+        for bai, diagnostic in (
+            ("Nội dung.\n\nKính\ngửi: **Sở A**.", "dòng 3.*addressees"),
+            ("\ufeffKính gửi: Sở A", "dòng 1.*addressees"),
+            ("\ufeff**Kính gửi:** Sở A", "dòng 1.*addressees"),
+            ("Nội dung.\n\n- Phòng Kế hoạch;\n- Phòng Kỹ thuật\n  nội bộ;\n- Phòng Điều phối.", "dòng 3.*addressees"),
+            ("Nội dung.\n\n- Lưu:\n  VT, HC (02).", "dòng 3.*recipients"),
+            ("Nội dung.\n\n- Như\n  trên;\n- Lưu: VT, HC (02).", "dòng 3.*recipients"),
+        ):
+            with self.subTest(bai=bai):
+                result = self.export(bai, data)
+                self.assertEqual(result.code, 2, result.message)
+                self.assertRegex(result.message, diagnostic)
+        bai = ("Nơi nhận Công văn số 05 là Phòng Kế hoạch.\n\nNơi nhận hàng tại kho.\n\n"
+               "Các đơn vị phối hợp gồm:\n- Phòng Kế hoạch;\n- Phòng Kỹ thuật.")
+        result = self.export(bai, data)
+        self.assertEqual(result.code, 0, result.message)
+        result = self.export("\ufeffNội dung.", data)
+        self.assertEqual(result.code, 0, result.message)
+        self.assertEqual(_docx.Document(io.BytesIO(result.word)).paragraphs[0].text, "\ufeffNội dung.")
+
+    def test_incorrect_printed_decision_heading_or_article_is_refused(self):
+        for bai, line, hint in (("## ** QUYẾT ĐỊNH: **", 1, "**QUYẾT ĐỊNH:**"),
+                                ("QUYẾT ĐỊNH:\n\n** Điều 1. ** Hiệu lực", 3, "bỏ dấu sao"),
+                                ("**QUYẾT\u00a0ĐỊNH:**", None, "thiếu dòng")):
+            with self.subTest(bai=bai):
+                result = self.export(bai, sample("quyet-dinh"))
+                self.assertEqual(result.code, 2, result.message)
+                if line is not None:
+                    self.assertIn(f"dòng {line}", result.message)
+                self.assertIn(hint, result.message)
+
+    def test_preview_never_records_delivery_or_accepts_old_delivery_provenance(self):
+        data = sample()
+        result = self.export("Một đoạn.", data, project=True)
+        self.assertEqual(result.code, 0, result.message)
+        for field in ("document", "layout"):
+            for origin in ({}, {"origin": {"human_pct": 100}}, {"writing_mode": "author-only"}):
+                with self.subTest(field=field, origin=origin):
+                    result = self.export("Một đoạn.", data, provenance={**origin, field: {}}, project=True)
+                    self.assertEqual(result.code, 2, result.message)
+                    self.assertIn(field, result.message)
+        result = self.export("Một đoạn.", dict(data, org="Tên \uffff thử"))
+        self.assertEqual(result.code, 2, result.message)
+        self.assertIn("org", result.message)
 
     def test_does_not_write_if_readback_changes_frame_or_body(self):
         save = _docx.document.Document.save

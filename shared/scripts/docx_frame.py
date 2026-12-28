@@ -23,6 +23,7 @@ _DOCUMENT_TYPES = {
 }
 _APPLIES = ("mandatory", "adapted", "voluntary")
 _AUTHORITIES = ("TM.", "Q.", "KT.", "TL.", "TUQ.")
+_AUTHORITY_PREFIXES = tuple(authority.casefold() for authority in _AUTHORITIES)
 _ROLE_PAIRS = (("TM.", "KT."), ("TL.", "KT."))
 _LABELS = {
     "document_type": "loại văn bản", "applies": "nhóm áp dụng",
@@ -42,6 +43,7 @@ _BY_TYPE = {
 }
 _OPTIONAL = {"bien-ban": ("signer_roles", "signer_title"),
              "cong-van": ("date",), "to-trinh": ("date",), "quyet-dinh": ("date",)}
+_NEEDS_DOCUMENT_TYPE = ("place", "date", "recorder_name", "issuing_authority", "to_superior")
 _NATIONAL_HEADER = "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM"
 _MOTTO = "Độc lập - Tự do - Hạnh phúc"
 
@@ -89,17 +91,26 @@ def _invalid_json_constant(_value):
 def _one_line(value, field, *, allow_empty=False):
     if not isinstance(value, str):
         raise TuChoi(f"Ô {field} sai kiểu. Hãy khai bằng chuỗi chữ")
-    if value == "" and allow_empty:
-        return value
-    if not value.strip() or any(category(char) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for char in value):
-        raise TuChoi(f"Ô {field} không có chữ hợp lệ. Hãy viết một dòng có chữ, bỏ tab, xuống dòng "
-                     "và ký tự điều khiển")
-    return value
+    if any(char in "\ufffe\uffff" or category(char) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for char in value):
+        raise TuChoi(f"Ô {field} chứa tab, dấu xuống dòng hoặc ký tự không dùng được. Hãy viết một dòng chữ")
+    text = _normalized_text(value)
+    if not text and not allow_empty:
+        raise TuChoi(f"Ô {field} không có chữ. Hãy viết một dòng có chữ")
+    return text
+
+
+def _signing_text(value, field):
+    text = _one_line(value, field)
+    if text.casefold().startswith(_AUTHORITY_PREFIXES):
+        raise TuChoi(f"Ô {field} mở đầu bằng tiền tố ký. Hãy khai tiền tố trong authority")
+    return text
 
 
 def _choice(value, field, choices):
+    value = _one_line(value, field)
     if value not in choices:
         raise TuChoi(f"Ô {field} không hợp lệ. Hãy chọn một trong: {', '.join(choices)}")
+    return value
 
 
 def _signer_roles(value):
@@ -115,11 +126,11 @@ def _signer_roles(value):
             raise TuChoi(f"Ô {path}.{key!r} không được dùng. Hãy chỉ khai authority và principal")
         if "authority" not in role:
             raise TuChoi(f"Thiếu {path}.authority. Tầng {i} ký theo tư cách nào? Hãy điền tiền tố ký")
-        _choice(role["authority"], f"{path}.authority (tầng {i})", _AUTHORITIES)
+        role["authority"] = _choice(role["authority"], f"{path}.authority (tầng {i})", _AUTHORITIES)
         if "principal" not in role:
             principal = "tập thể được thay mặt" if role["authority"] == "TM." else "người đứng đầu"
             raise TuChoi(f"Thiếu {path}.principal. Tầng {i} ghi {principal} nào? Hãy điền tên hoặc chức vụ tương ứng")
-        _one_line(role["principal"], f"{path}.principal (tầng {i})")
+        role["principal"] = _signing_text(role["principal"], f"{path}.principal (tầng {i})")
     if len(value) == 2 and tuple(role["authority"] for role in value) not in _ROLE_PAIRS:
         raise TuChoi("Ô signer_roles có cặp không hợp lệ. Hãy khai đúng cặp TM. + KT. hoặc TL. + KT.")
 
@@ -132,9 +143,11 @@ def _clean_list(value, field):
         path = f"{field}[{i}]"
         text = _one_line(item, path)
         # Gọt dấu tách mục, giữ dấu nối gắn liền với chữ.
-        text = re.sub(r"^(?:[.;]\s*|-\s+)+", "", text.strip())
+        text = re.sub(r"^(?:[.;]\s*|-\s+)+", "", text)
         text = re.sub(r"(?:\s*[.;]|\s+-)+\s*$", "", text)
-        result.append(_one_line(text, path))
+        if not text:
+            raise TuChoi(f"Ô {path} không có chữ. Hãy khai tên nơi nhận hoặc nơi kính gửi")
+        result.append(text)
     return result
 
 
@@ -143,9 +156,9 @@ def _validate_fields(data):
         if field not in _LABELS or field in {"national_header", "motto"}:
             raise TuChoi(f"Ô {field!r} không có trong dữ liệu khung. Hãy sửa tên ô hoặc bỏ ô này")
         if field == "document_type":
-            _choice(value, field, tuple(_DOCUMENT_TYPES))
+            data[field] = _choice(value, field, _DOCUMENT_TYPES)
         elif field == "applies":
-            _choice(value, field, _APPLIES)
+            data[field] = _choice(value, field, _APPLIES)
         elif field == "to_superior":
             if not isinstance(value, bool):
                 raise TuChoi("Ô to_superior sai kiểu. Hãy khai true nếu gửi cấp trên hoặc false nếu không gửi")
@@ -153,8 +166,10 @@ def _validate_fields(data):
             data[field] = _clean_list(value, field)
         elif field == "signer_roles":
             _signer_roles(value)
+        elif field == "signer_title":
+            data[field] = _signing_text(value, field)
         elif field != "parent_org" or value is not None:
-            _one_line(value, field, allow_empty=field in {"number", "date"})
+            data[field] = _one_line(value, field, allow_empty=field in {"number", "date"})
 
     if data.get("number") and not re.fullmatch(r"0[1-9]|[1-9][0-9]+", data["number"]):
         raise TuChoi("Ô number (số văn bản) sai quy cách. Hãy để rỗng hoặc ghi số như 05, 10, 115")
@@ -276,7 +291,7 @@ def _signature(data, missing):
     if "signer_title" in missing:
         lines.append(_field_line(data, "signer_title"))
     elif title and not any(role["authority"] == "Q." for role in roles):
-        if data.get("document_type") != "bien-ban" or title.upper() != "CHỦ TỌA":
+        if data.get("document_type") != "bien-ban" or title.casefold() not in {"chủ tọa", "chủ toạ"}:
             lines.append(_field_line(data, "signer_title", uppercase=True))
     lines.append(_field_line(data, "signer_name"))
     return tuple(lines)
@@ -315,6 +330,10 @@ def load_layout_data(raw: bytes, *, preview: bool = False) -> FrameData:
     if not isinstance(data, dict):
         raise TuChoi("Tệp dữ liệu khung sai kiểu. Hãy khai một đối tượng JSON gồm các ô của khung")
     _validate_fields(data)
+    if preview and "document_type" not in data:
+        unused = [field for field in _NEEDS_DOCUMENT_TYPE if field in data]
+        if unused:
+            raise TuChoi(f"Chưa thể in các ô {', '.join(unused)}. Hãy khai document_type (loại văn bản)")
     required = _required_fields(data)
     missing = [field for field in required if field not in data
                or (field in {"addressees", "recipients"} and not data[field])]
@@ -363,26 +382,54 @@ _DATE_LINE = re.compile(
 _LOCALITY_PREFIX = re.compile(r"^(?:(?:thành phố|thị xã|thị trấn|đặc khu|tổ dân phố|khu phố|"
                               r"tỉnh|huyện|quận|phường|xã|thôn|ấp|bản)\s+)", re.IGNORECASE)
 _PREFIXED_LINES = (("Kính gửi", "addressees"), ("Nơi nhận", "recipients"))
+_RECIPIENT_REFERENCE = re.compile(r"như (?:trên|điều)\b")
+_LIST_MARKER = re.compile(r"^(?:\*{1,3})?(?:\d+[.)]|[A-Za-zĐđ]\)|[-+*])(?:\*{1,3})?(?=\s|$)")
 _EXACT_FIELDS = {"parent_org", "org", "subject", "issuing_authority", "signer_title", "signer_roles",
                  "signer_name", "recorder_title", "recorder_name", "date", "number"}
 
 
 def _normalized(line):
     line = re.sub(r"^[>+*-]\s*", "", line.lstrip(), count=1)
-    return " ".join(normalize("NFC", line.replace("*", "")).lstrip().lstrip("#").split())
+    return _normalized_text(line.replace("*", "").lstrip().lstrip("#"))
+
+
+def _normalized_text(text):
+    return " ".join(normalize("NFC", text).split())
+
+
+def _item_text(text):
+    return text.rstrip(" ;.").casefold()
+
+
+def _source_line(line):
+    line = line.lstrip()
+    marker = _LIST_MARKER.match(line)
+    item = _normalized(line[marker.end():]) if marker else None
+    return _normalized(line), item
 
 
 def frame_line_kind(line: str) -> str | None:
-    text = _normalized(line)
+    text, item = _source_line(line.removeprefix("\ufeff"))
+    return _frame_line_kind(text) or _frame_line_kind(item or "")
+
+
+def _frame_line_kind(text):
     folded = text.casefold()
     if _NUMBER_LINE.fullmatch(text):
         return "number"
+    if _ARCHIVE.fullmatch(_item_text(text)):
+        return "recipients"
     for label, field in _PREFIXED_LINES:
         if folded.startswith(label.casefold()):
             tail = text[len(label):]
             if not tail or tail.lstrip().startswith(":"):
                 return field
-            if tail.startswith(" ") and (not tail.endswith((".", "!")) if field == "addressees" else tail[1].isupper()):
+            if not tail.startswith(" "):
+                continue
+            if field == "addressees" and not tail.endswith((".", "!")):
+                return field
+            if field == "recipients" and (_RECIPIENT_REFERENCE.match(tail[1:].casefold())
+                                          or tail[1].isupper() and not tail.endswith((".", "!", "?", "…"))):
                 return field
     if re.match(r"^V/v(?:\s|:|$)", text, re.IGNORECASE):
         return "subject"
@@ -400,20 +447,51 @@ def frame_line_kind(line: str) -> str | None:
     return None
 
 
-def check_body_duplicates(body: str, data: FrameData) -> None:
-    """Từ chối dòng trùng dựa vào số dòng của văn bản nguồn."""
+def _first_duplicate(rows, exact, lists):
+    items = tuple(_item_text(item) if item is not None else None for _, _, item in rows)
+    for index, (number, text, item) in enumerate(rows):
+        for field, expected in lists:
+            if items[index] == expected[0] and items[index:index + len(expected)] == expected:
+                return number, field
+        if field := _frame_line_kind(text) or exact.get(text.casefold()):
+            return number, field
+        if item is not None and (field := _frame_line_kind(item) or exact.get(item.casefold())):
+            return number, field
+    return None
+
+
+def _printed_rows(blocks):
+    for block, text in zip(blocks, CHECKED.chu_than_bai(blocks, "nd30")):
+        number = block["dong_dau"]
+        if number == 1:
+            text = text.removeprefix("\ufeff")
+        text = _normalized_text(text)
+        # Chữ Word chứa ký hiệu mục, kể cả dấu * được dựng thành dấu -.
+        item = text.partition(" ")[2] if block.get("ky_hieu") is not None else None
+        yield number, text, item
+
+
+def check_body_duplicates(body: str, data: FrameData, *, blocks=()) -> None:
+    """So từng dòng nguồn và từng đoạn Word, cùng trỏ về số dòng nguồn."""
     exact = {}
+    lists = {"addressee": [], "recipient": []}
     for line in _lines(data):
+        if line.field in lists and line.text.startswith("- "):
+            lists[line.field].append(_item_text(line.text.removeprefix("- ")))
         if line.field in _EXACT_FIELDS and "[CẦN ĐIỀN: " not in line.text:
             text = line.text
             if line.field == "subject" and data.document_type == "cong-van":
                 text = text.removeprefix("V/v ")
             exact.setdefault(_normalized(text).casefold(), line.field)
-    lines = body.replace("\r\n", "\n").split("\n")
+    lists = [(field, tuple(lists[item])) for item, field in (("addressee", "addressees"), ("recipient", "recipients"))
+             if len(lists[item]) >= 2]
+    lines = body.removeprefix("\ufeff").replace("\r\n", "\n").split("\n")
     start = CHECKED.dau_than_bai_nd30(lines)
-    for number, line in enumerate(lines[start:], start + 1):
-        field = frame_line_kind(line) or exact.get(_normalized(line).casefold())
-        if field:
-            label = _LABELS.get(field, "chức danh thư ký")
-            raise TuChoi(f"Thân bài có dòng {number} trùng ô {field} ({label}) của khung. "
-                         "Hãy bỏ dòng này trong thân bài vì khung đã in")
+    source_rows = [(number, *_source_line(line)) for number, line in enumerate(lines[start:], start + 1)]
+    matches = (_first_duplicate(source_rows, exact, lists), _first_duplicate(list(_printed_rows(blocks)), exact, lists))
+    first = min((match for match in matches if match is not None), key=lambda match: match[0], default=None)
+    if first is not None:
+        number, field = first
+        label = _LABELS.get(field, "chức danh thư ký")
+        raise TuChoi(f"Thân bài có dòng {number} trùng ô {field} ({label}) của khung. "
+                     "Hãy bỏ dòng này trong thân bài vì khung đã in")

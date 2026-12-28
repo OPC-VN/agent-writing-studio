@@ -358,33 +358,41 @@ def _tu_choi_sao_the_thuc_nd30(chu, so_dong):
         raise TuChoi(f"Dấu sao đơn ở dòng {so_dong}. Hãy bỏ dấu sao tại phần Word tự định dạng")
 
 
+def _dau_dieu_nd30(chu):
+    if dieu := re.match(r"\s*Điều\s+\d+\.", chu.replace("*", "")):
+        ky_tu = re.finditer(r"[^*]", chu)
+        het_dau_dieu = next(islice(ky_tu, dieu.end() - 1, None)).end()
+        sao_sau = ND_SAO.match(chu, het_dau_dieu)
+        return chu[:sao_sau.end() if sao_sau else het_dau_dieu]
+    return ""
+
+
 def _dong_quyet_dinh_nd30(dong_list, i):
-    """Nhận dòng quyết định và kiểm dấu sao đơn trong các phần đầu dòng tự định dạng."""
+    """Ghi vị trí dòng thể thức để phát hiện dòng bị gộp vào đoạn thường."""
     moc = set()
     for so, dong in enumerate(dong_list[i:], i + 1):
         sach = dong.lstrip()
         if heading := ND_HEADING.match(sach):
             sach = heading[2]
         if _chu_ranh_gioi_nd30(sach) == ND_QUYET_DINH:
-            _tu_choi_sao_the_thuc_nd30(sach, so)
             moc.add(so)
-        if dieu := re.match(r"\s*Điều\s+\d+\.", sach.replace("*", "")):
-            ky_tu = re.finditer(r"[^*]", sach)
-            het_dau_dieu = next(islice(ky_tu, dieu.end() - 1, None)).end()
-            sao_sau = re.match(r"\**", sach[het_dau_dieu:])
-            _tu_choi_sao_the_thuc_nd30(sach[:het_dau_dieu + sao_sau.end()], so)
+        _tu_choi_sao_the_thuc_nd30(_dau_dieu_nd30(sach), so)
     return moc
 
 
 def _danh_dau_quyet_dinh_nd30(khoi, dong_list, moc):
-    for i, phan in enumerate(khoi):
+    for i, (phan, chu) in enumerate(zip(khoi, CHECKED.chu_than_bai(khoi, "nd30"))):
         dau, cuoi = phan["dong_dau"], phan["dong_cuoi"]
-        so = next((j for j in range(dau, cuoi + 1) if j in moc), None)
-        if so is None:
+        if "*" in chu and _chu_ranh_gioi_nd30(chu) == ND_QUYET_DINH:
+            raise TuChoi(f"Còn dấu sao ở dòng {dau} trong «QUYẾT ĐỊNH:». Hãy bỏ dấu sao hoặc viết **QUYẾT ĐỊNH:**")
+        if "*" in _dau_dieu_nd30(chu):
+            raise TuChoi(f"Dấu sao ở dòng {dau}. Hãy bỏ dấu sao trong phần đầu Điều để Word tự in đậm")
+        if chu.strip() != ND_QUYET_DINH:
+            so = next((j for j in range(dau, cuoi + 1) if j in moc), None) if dau != cuoi else None
+            if so is not None:
+                raise TuChoi(f"Khối «QUYẾT ĐỊNH:» ở dòng {so} bị gộp vào đoạn thường. "
+                             "Hãy thêm dòng trống để tách dòng này thành một đoạn riêng")
             continue
-        if dau != cuoi:
-            raise TuChoi(f"Khối «QUYẾT ĐỊNH:» ở dòng {so} bị gộp vào đoạn thường. "
-                         "Hãy thêm dòng trống để tách dòng này thành một đoạn riêng")
         phan["quyet_dinh"] = True
         for can_cu in reversed(khoi[:i]):
             dong_dau = can_cu["dong_dau"]
@@ -445,8 +453,7 @@ def _chia_khoi_nd30(van_ban):
             cac_dong.append(tiep)
             i += 1
         khoi.append(_khoi_noi_dung_nd30(loai, muc, dau + 1, i, cac_dong, ky_hieu))
-    if moc:
-        _danh_dau_quyet_dinh_nd30(khoi, dong_list, moc)
+    _danh_dau_quyet_dinh_nd30(khoi, dong_list, moc)
     return khoi
 
 
@@ -654,7 +661,7 @@ def _dau_xem_truoc_khung(section, Align, qn, Pt, font):
     for footer in (section.first_page_footer, section.footer):
         p = footer.paragraphs[0]
         _nen_doan_khung(p, Align, Pt)
-        _dat_font(p.add_run("Bản xem trước chưa kiểm"), qn, Pt, font, 11, nghieng=True)
+        _dat_font(p.add_run("BẢN XEM TRƯỚC, CHƯA KIỂM"), qn, Pt, font, 11, nghieng=True)
 
 
 def dung_tai_lieu(khoi, quy_cach=None, *, layout=None, frame=None):
@@ -920,11 +927,16 @@ def _doc_du_lieu_khung(layout_data, layout, *, preview):
 
 
 def _khoi_bai(van_ban, layout, frame):
+    try:
+        khoi = phan_tich_markdown(van_ban, layout=layout)
+    except TuChoi:
+        if frame is not None:
+            FRAME.check_body_duplicates(van_ban, frame)
+        raise
     if frame is not None:
-        FRAME.check_body_duplicates(van_ban, frame)
-    khoi = phan_tich_markdown(van_ban, layout=layout)
-    if frame is not None and frame.document_type == "quyet-dinh" and not any(k.get("quyet_dinh") for k in khoi):
-        raise TuChoi("Quyết định thiếu dòng «QUYẾT ĐỊNH:». Hãy thêm dòng này đứng riêng, cách đoạn thường bằng dòng trống")
+        FRAME.check_body_duplicates(van_ban, frame, blocks=khoi)
+        if frame.document_type == "quyet-dinh" and not any(k.get("quyet_dinh") for k in khoi):
+            raise TuChoi("Quyết định thiếu dòng «QUYẾT ĐỊNH:». Hãy thêm dòng này đứng riêng, cách đoạn thường bằng dòng trống")
     return khoi
 
 
@@ -946,8 +958,8 @@ def giao(nguon, out=None, provenance=None, hom_nay=None, quy_cach=None, *,
         _khoi_bai(Path(nguon).read_text(encoding="utf-8"), layout, frame)
         _bao_du_lieu_khung(frame, thong_bao)
         raise TuChoi("Chức năng bản giao có khung chưa được nối. Hãy xuất bản xem trước")
-    co_du_an = out is not None
-    dich = duong_dan_dich(nguon, out if co_du_an else mac_dinh_out())
+    co_du_an = out is not None and layout_data is None
+    dich = duong_dan_dich(nguon, out if out is not None else mac_dinh_out())
     kiem_dich(dich)
     if co_du_an and _ben_trong(dich, mac_dinh_out()):
         co_du_an = False  # `--out` trỏ đúng out/ của trạm: không phải thư mục dự án
@@ -1012,7 +1024,7 @@ def _ly_do_bo_provenance_xem_truoc(record):
     return None
 
 
-def _provenance_xem_truoc(provenance, *, thong_bao=None):
+def _provenance_xem_truoc(provenance, *, thong_bao=None, co_khung=False):
     """Bỏ hồ sơ xem trước khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ."""
     if not provenance:
         return None
@@ -1035,8 +1047,10 @@ def _provenance_xem_truoc(provenance, *, thong_bao=None):
     except (ValueError, InvalidOperation, RecursionError):
         ly_do = "Bản xem trước bỏ hồ sơ vì tệp không phải JSON hợp lệ."
     else:
-        if isinstance(record, dict) and "layout" in record:
-            raise TuChoi("hồ sơ đầu vào đã có layout. Hãy dùng bản tự khai trước khi giao Word")
+        if isinstance(record, dict):
+            for key in ("layout", "document") if co_khung else ("layout",):
+                if key in record:
+                    raise TuChoi(f"hồ sơ đầu vào đã có {key}. Hãy dùng bản tự khai trước khi giao Word")
         ly_do = _ly_do_bo_provenance_xem_truoc(record)
         if ly_do is None:
             return data
@@ -1063,7 +1077,9 @@ def xuat(nguon, out, provenance=None, quy_cach=None, *, thong_bao=None, layout_d
     van_ban = nguon.read_text(encoding="utf-8")
     layout = (quy_cach or {}).get("layout", QUY_CACH["layout"])
     frame = _doc_du_lieu_khung(layout_data, layout, preview=True) if layout_data is not None else None
-    data = _provenance_xem_truoc(provenance, thong_bao=thong_bao) if layout == "nd30" else None
+    data = None
+    if layout == "nd30":
+        data = _provenance_xem_truoc(provenance, thong_bao=thong_bao, co_khung=frame is not None)
     khoi = _khoi_bai(van_ban, layout, frame)
     word_da_kiem = None
     if layout == "nd30":
@@ -1117,8 +1133,8 @@ def main(argv=None):
     bo_doc.add_argument(
         "--out",
         default=None,
-        help="thư mục dự án (ghi thêm dòng DELIVERY vào PROJECT.md), hoặc đường dẫn .docx cụ thể; "
-             "bỏ trống → out/ của trạm",
+        help="thư mục dự án (ghi DELIVERY vào PROJECT.md trừ bản xem trước có khung), "
+             "hoặc đường dẫn .docx cụ thể; bỏ trống → out/ của trạm",
     )
     bo_doc.add_argument(
         "--provenance",
@@ -1167,6 +1183,8 @@ def main(argv=None):
         print("Chuyển định dạng, chưa xác nhận phản biện bản này.")
     if dong:
         print(f"Đã ghi vào {(dich.parent / 'PROJECT.md').resolve()}:\n  {dong}")
+    elif tham_so.layout_data is not None and tham_so.out:
+        print("Bản xem trước có khung không ghi dòng DELIVERY vào PROJECT.md.")
     elif tham_so.out:
         print("Không ghi dòng DELIVERY: thư mục này không phải thư mục dự án (chưa có PROJECT.md, "
               "ngoài cây trạm chung).")
