@@ -20,6 +20,7 @@ import shlex
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import yaml
 
@@ -1071,7 +1072,11 @@ class NumberEditTests(unittest.TestCase):
                 }), encoding="utf-8")
                 args.extend(["--diff", str(diff)])
             buffer = io.StringIO()
-            with contextlib.redirect_stdout(buffer):
+            # Máy trần không có underthesea nên có thêm đúng một cảnh báo về bộ tách từ, không thuộc phép so số.
+            check_flags = self.module.check_flags
+            with contextlib.redirect_stdout(buffer), mock.patch.object(
+                    self.module, "check_flags",
+                    lambda after: [flag for flag in check_flags(after) if "tokenizer=syllable" not in flag]):
                 code = self.module.main(args)
             output = buffer.getvalue()
             if edits is not None:

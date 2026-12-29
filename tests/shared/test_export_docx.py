@@ -1380,6 +1380,7 @@ class FrameWordTests(unittest.TestCase):
                 self.assertIsNone(result.word)
 
 
+@unittest.skipUnless(CO_DOCX, "cần python-docx (thư viện tuỳ chọn)")
 class ChayThatTests(unittest.TestCase):
     def test_xuat_ra_file_that_va_chep_sidecar_provenance(self):
         with tempfile.TemporaryDirectory() as tam:
