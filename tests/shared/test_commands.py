@@ -92,7 +92,7 @@ class HopDongThanBaiTests(unittest.TestCase):
 
     def test_lenh_cham_chi_mo_dung_ban_va_tra_nguyen_van_gioi_han(self):
         command = doc("03-critique")
-        self.assertIn("Trước khi khóa điểm, chỉ mở bản được chọn để chấm và chỉ mục câu của chính bản đó.", command)
+        self.assertIn("Về bản thảo và chỉ mục câu, trước khi khóa điểm chỉ mở bản được chọn để chấm và chỉ mục của chính bản đó.", command)
         self.assertIn("Chép nguyên văn từng mục trong `limitations[]`", command)
 
     def test_lenh_viet_cap_nhat_dan_y_truoc_khi_viet(self):

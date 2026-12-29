@@ -33,7 +33,7 @@ Từ thư mục ca:
 Thiếu tệp được chỉ định thì báo đúng đường dẫn tệp đó và dừng. Chỉ báo thiếu `draft.md` khi cần
 bản mặc định mà không có tệp này. Kèm lệnh sinh ra nó (`/agent-writing-studio:02-draft <slug>`).
 
-Trước khi khóa điểm, chỉ mở bản được chọn để chấm và chỉ mục câu của chính bản đó. Theo
+Về bản thảo và chỉ mục câu, trước khi khóa điểm chỉ mở bản được chọn để chấm và chỉ mục của chính bản đó. Theo
 [cách lấy và bàn giao chỉ mục của đúng bản](../shared/references/sentence-index.md).
 
 Không nhận được barem thật thì vẫn chấm theo §3 và ghi vào `limitations[]`. Mở phong bì mới thấy barem thì không

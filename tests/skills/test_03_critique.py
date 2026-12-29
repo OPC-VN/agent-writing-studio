@@ -548,7 +548,7 @@ class BlindPinsTests(unittest.TestCase):
                 (self.REFEREE, "Khai `true` khi thực tế không mù là hỏng thứ duy nhất mà trường đó dùng để bảo đảm."),
                 (self.REFEREE, "Vị trí neo bằng `sentence_id` của `sentences.json` **do studio sinh** (`extract.py`), "
                                "**không tự đếm câu**."),
-                ("commands/03-critique.md", "Trước khi khóa điểm, chỉ mở bản được chọn để chấm và chỉ mục câu của chính bản đó."),
+                ("commands/03-critique.md", "Về bản thảo và chỉ mục câu, trước khi khóa điểm chỉ mở bản được chọn để chấm và chỉ mục của chính bản đó."),
                 ("skills/03-critique/references/06-source-check.md",
                  "4. Không được cấp tư liệu để đối chiếu thì **không suy đoán** — ghi vào `limitations[]`."),
                 ("skills/03-critique/references/04-rubric-samples.md",
