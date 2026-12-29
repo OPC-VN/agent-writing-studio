@@ -9,7 +9,9 @@ Người dùng muốn **giao bản docx**: **$ARGUMENTS**
 
 Đọc [hướng dẫn hồ sơ phiên bản](../GUIDE.vi.md#kiểm-tra-bản-giao). Bản hoàn chỉnh bắt buộc dùng
 `--review` với `--provenance`. Sau biên tập, chấm lại và đọc độc lập bản cuối, rồi giám định trước khi giao. Thiếu phiếu, khác phiên bản hoặc hết lượt mà còn việc cần sửa thì
-chỉ xuất bản xem trước theo yêu cầu và ghi rõ giới hạn. Không tự làm phiếu phản biện thay người đọc.
+chỉ xuất bản xem trước theo yêu cầu và ghi rõ giới hạn. Phiếu đọc còn câu hỏi chưa có thông tin trả lời
+cũng vậy, kể cả khi người dùng muốn để ngỏ. Chưa có ca dùng thử nào đi trọn từ lời giao đến bản Word
+có biên nhận. Không tự làm phiếu phản biện thay người đọc.
 Giữ bản gốc và chọn tên mới nếu đã có tệp. Chỉ dùng `document-only` theo yêu cầu khi được phép.
 Nếu đã kiểm lại, dùng [phiếu mới của đúng bản giao](../shared/references/review-followup.md#lưu-phiếu-khi-kiểm-lại).
 Chế độ `author-original` phải có `--original`, giữ nguyên cả ký hiệu văn bản. Không xóa công bố bắt buộc.

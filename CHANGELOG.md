@@ -3,6 +3,30 @@
 Chỉ ghi thứ **người dùng repo nhìn thấy**: tên lệnh, tên file, hợp đồng dữ liệu, hành vi mặc định.
 Chi tiết thiết kế và lý do nằm ở tài liệu tương ứng, không chép lại ở đây.
 
+## [0.10.0] — 2026-12-29
+
+- Bản Word mặc định và bản Word hành chính đều dùng khổ A4. Trước đây tệp theo khổ Letter có sẵn của thư viện tạo Word.
+- Thêm thể loại văn bản hành chính cho công văn, tờ trình, quyết định cá biệt và biên bản. Bước 01 hỏi loại văn bản, bên ban hành, người ký, quyền ký, nơi nhận và căn cứ khi cần. Thiếu mục bắt buộc thì dừng trước khi viết.
+- Xuất Word có thêm `--layout nd30` theo cách trình bày của Nghị định 30/2020/NĐ-CP và `--layout-data` nhận tệp JSON chứa dữ liệu khung theo loại văn bản, như tên cơ quan, số, trích yếu, người ký và nơi nhận. Xưởng tự in Quốc hiệu và Tiêu ngữ. Tệp khung theo `shared/schemas/layout-data.schema.json`. Bản xem trước có khung in «BẢN XEM TRƯỚC, CHƯA KIỂM» cuối mỗi trang.
+- Kiểu `nd30` nhận cú pháp Markdown hẹp hơn và từ chối thay vì bỏ chữ. Lệnh cũng từ chối khi thân bài lặp nhãn, số hoặc ngày của khung. Với dòng trùng chức vụ, họ tên, tên cơ quan, trích yếu, thẩm quyền hoặc tên loại, lệnh chỉ nhắc và nêu số dòng nếu nhận diện được dòng đó thuộc cùng một câu với chữ xung quanh. Phép nhận diện có thể nhầm. Bỏ qua lời nhắc thì dòng chép thừa có thể nằm trong Word.
+- Giao có kiểm đối chiếu cả phần khung. `reading.json` và `review-manifest.json` phải có cùng `layout_data_sha256` với tệp khung. Khi giao có khung, lệnh chặn một số ký tự điều khiển, khóa lặp trong dữ liệu khung và các dấu hiệu ẩn chữ Word đã nhận diện. Hồ sơ phải thuộc thể loại `administrative` với `structure_id` khớp loại văn bản. Chế độ `author-only` không giao kèm khung.
+- Biên nhận của kiểu `nd30` có `layout.name` và, khi có khung, `layout.data_sha256`. Không dùng lại hồ sơ đã có `layout` cho lần giao khác.
+- Khi biên tập, nếu có nhật ký sửa hợp lệ thì bộ kiểm tìm số mới trong từng nhát, đồng thời cảnh báo số tăng lần xuất hiện trên toàn bài. Phép so vẫn có thể bỏ sót hoặc báo nhầm, nên người viết phải đối chiếu số quan trọng.
+- Thêm hướng dẫn chọn chuẩn chữ cho dấu thanh, viết hoa, số và ngày, kèm bảng quy tắc có nguồn. Bài có sẵn giữ cách đặt dấu và i/y của tác giả. Chưa có lệnh tự soi lỗi khoảng trắng, dấu hay cách viết số và ngày, nên người viết phải tự soát.
+- Hồ sơ độc giả có `unconfirmed_fields` ghi các mục còn thiếu hoặc chưa được xác nhận, và chấp nhận giá trị chưa biết. Gọi lại bước 01, 02 hoặc 04 thì phải mở từng phiếu chấm, phiếu đọc hiện có rồi báo trạng thái từng việc. Việc thiếu người phụ trách được phân theo nội dung. Khi kiểm lại, giữ phiếu cũ, khóa phiếu mới rồi cập nhật hồ sơ giao.
+- Giám định chế độ `audit` cần đủ `draft.meta.json`, `draft.md` và chỉ mục câu của bản được đọc. Chỉ mục thiếu hoặc bài đã đổi thì sinh lại chỉ mục. Thiếu bản nháp hoặc bản tự khai thì chạy `blind` và ghi giới hạn.
+
+### Giới hạn đã biết
+
+- Chưa có ca dùng thử nào đi trọn từ lời giao đến bản Word có biên nhận. Hai lượt dùng thử ngày 2026-12-28 không đạt tiêu chí dùng được thật.
+- Phiếu đọc còn câu hỏi mà người dùng chưa trả lời được thì lệnh giao vẫn từ chối. Lúc đó chỉ có bản xem trước, chưa qua phép kiểm khi giao.
+- Phép kiểm khi giao so chữ và cấu trúc, không so màu hay cỡ chữ. Người giao cần mở Word xem lại.
+
+### Phải làm gì khi nâng từ 0.9.0
+
+- Nếu bạn dùng khổ giấy khác A4, đổi lại khổ và kiểm ngắt trang trong Word sau khi xuất.
+- Nếu phần mềm của bạn đọc hồ sơ độc giả, cập nhật để nhận `unconfirmed_fields`, trình độ `unknown` và giá trị «chưa có thông tin».
+
 ## [0.9.0] — 2026-12-27
 
 - Giám định có thêm nhãn `insufficient_calibration` khi chưa có căn cứ hiệu chỉnh cho cặp ngôn ngữ và thể loại. Báo cáo vẫn nêu nhận xét định tính. Với nhãn này, khuôn bắt buộc điểm dấu hiệu, độ phủ, các khoảng tương ứng và điểm từng câu là `null`, nghĩa là chưa tính. Công cụ dựng báo cáo từ chối điểm cho bài ngoài tiếng Việt vì chưa có hồ sơ hiệu chỉnh dạng máy đọc. Các khoảng được in phải có đủ hai cận, đúng thứ tự và chứa điểm tương ứng.
