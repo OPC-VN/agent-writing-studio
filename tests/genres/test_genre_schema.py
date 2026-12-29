@@ -57,7 +57,7 @@ LENS_CATALOGUE_FALLBACK = {
 
 # Hồ sơ đầy đủ (đủ §1–§5) và hồ sơ một phần (chỉ §5). Danh sách này là hợp đồng của Phase 1b:
 # thêm thể loại mới thì thêm vào đây, nhưng không được HẠ một hồ sơ full xuống partial mà không ai biết.
-FULL_GENRES = {"essay", "research", "novel", "journalism", "blog"}
+FULL_GENRES = {"administrative", "essay", "research", "novel", "journalism", "blog"}
 PARTIAL_GENRES = {
     "commentary",
     "thesis-proposal",
@@ -95,6 +95,28 @@ def split_sections(text):
 
 
 class GenreSchemaTests(unittest.TestCase):
+    def test_administrative_asks_both_signing_levels(self):
+        text = (GENRES_DIR / "administrative.md").read_text(encoding="utf-8")
+        intake = yaml.safe_load(YAML_BLOCK.findall(split_sections(text)[1][1])[0])
+        questions = "\n".join(intake["intent_questions"])
+        for term in ("signer_roles[]", "authority", "principal", "TM. rồi KT.", "TL. rồi KT.",
+                     "người đứng đầu đơn vị", "Chức vụ thực tế của người ký"):
+            self.assertIn(term, questions)
+        for term in ("`signer_authority`", "`signer_principal`", "Khung chỉ ghi một tư cách"):
+            self.assertNotIn(term, text)
+
+    def test_administrative_intake_and_sources_require_evidence_for_proposals(self):
+        text = (GENRES_DIR / "administrative.md").read_text(encoding="utf-8")
+        sections = split_sections(text)
+        intake = yaml.safe_load(YAML_BLOCK.findall(sections[1][1])[0])
+        questions = "\n".join(intake["intent_questions"])
+        self.assertIn("Tài liệu nào xác nhận từng căn cứ và đề nghị?", questions)
+        self.assertIn("căn cứ nào cho thẩm quyền ban hành?", questions)
+        criteria = yaml.safe_load(YAML_BLOCK.findall(sections[3][1])[0])["criteria"]
+        sources = next(item for item in criteria if item["id"] == "sources")
+        self.assertEqual(sources["evidence"], "Nguồn của từng dữ kiện chính, từng căn cứ, từng đề nghị, quyền ký và thẩm quyền ban hành của quyết định")
+        self.assertEqual(sources["question"], "Dữ kiện, căn cứ, đề nghị hay quyền ký nào thiếu nguồn, căn cứ nào chưa kiểm hiệu lực? Với quyết định, đã xác nhận thẩm quyền ban hành chưa?")
+
     def test_schema_doc_exists_and_lists_five_sections(self):
         self.assertTrue(SCHEMA_DOC.is_file(), "Thiếu shared/genres/_schema.md")
         doc = SCHEMA_DOC.read_text(encoding="utf-8")
@@ -248,7 +270,7 @@ class GenreSchemaTests(unittest.TestCase):
             self.assertIn("normal_signals", baseline)
             self.assertIsInstance(baseline["normal_signals"], list)
 
-    def test_the_nine_expected_profiles_exist_with_the_expected_shape(self):
+    def test_the_ten_expected_profiles_exist_with_the_expected_shape(self):
         """5 hồ sơ đầy đủ + 4 hồ sơ một phần. Đây là sản phẩm của Phase 1b."""
         present = {path.stem for path in genre_files()}
         missing = (FULL_GENRES | PARTIAL_GENRES) - present
@@ -271,10 +293,9 @@ class GenreSchemaTests(unittest.TestCase):
             sections = split_sections(path.read_text(encoding="utf-8"))
             for number, (_, body) in sections.items():
                 with self.subTest(genre=path.name, section=number):
-                    self.assertIn(
-                        f"Trục {number} đọc mục này để",
-                        body,
-                        f"{path.name} §{number}: thiếu câu 'Trục {number} đọc mục này để …'",
+                    self.assertTrue(
+                        body.lstrip().startswith(f"Trục {number} đọc mục này để"),
+                        f"{path.name} §{number}: mục phải mở bằng 'Trục {number} đọc mục này để …'",
                     )
 
     def test_every_genre_baseline_slug_in_the_tells_registry_has_a_profile(self):

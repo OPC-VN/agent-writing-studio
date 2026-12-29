@@ -76,7 +76,7 @@ còn thiếu vào danh sách "chỗ cần tác giả bổ sung".
 
 Sau lượt một, đọc lại bản mới và trả lời **thành văn** hai câu:
 
-**Câu 1 — "Còn chỗ nào nghe như máy?"**
+**Câu 1. Còn câu nào làm người đọc khựng hay lệch giọng tác giả?**
 Không hỏi "còn tell nào chưa gạch". Hỏi: chỗ nào người đọc thật sẽ dừng lại vì câu văn không do ai cụ
 thể nói ra? Thường là: câu không có chủ thể hành động, câu khen mà không kiểm được, câu chuyển đoạn
 báo trước điều mục tiếp theo sẽ nói, câu kết hứa hẹn không có người chịu trách nhiệm.
@@ -112,6 +112,15 @@ Không gộp/tách đoạn ở lượt hai. Đổi cấu trúc hai lần liên t
 Sau lượt hai, ghi `polish.diff.json` rồi chạy cổng ở bước 5 của `SKILL.md`. Cổng đó là script 0-token: nó đếm trước/sau và cảnh báo,
 **nó không quyết định bản nào tốt hơn**. Cảnh báo CV độ dài câu tăng vọt nghĩa là bản sửa đang chèn
 câu ngắn ngẫu nhiên cho "tự nhiên hơn" — đó là bơm burstiness giả, phải hoàn tác.
+
+Cổng báo số mới trong từng nhát đã ghi và số cũ xuất hiện nhiều lần hơn trong cả bài. Thiếu sổ, cổng
+vẫn so số lần. Hai số đổi chỗ trong cùng một nhát, hoặc đổi chỗ mà không ghi sổ, vẫn lọt vì tập số
+và số lần không đổi. Số đã có trong một nhát có thể tăng lần mà không bị báo nếu nhát khác bớt đi
+cùng số và số lần trong cả bài không tăng.
+
+Mất dấu `%` có khoảng trắng đứng trước (`15 %` → `15`) vẫn lọt. Ba kiểu đổi có thể báo nhầm:
+`15 %` → `15%`, `15/10/2026` → `15-10-2026` và `2.500,75` → `2 500,75`. Đối chiếu từng số
+với câu gốc.
 
 ---
 

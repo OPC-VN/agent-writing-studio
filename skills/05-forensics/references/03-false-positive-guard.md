@@ -100,10 +100,14 @@ Trục 5 vì thế chạy ở một trong hai chế độ, và phải nói rõ m
 
 | Chế độ | Đầu vào | Dùng cho |
 |---|---|---|
-| `blind` (thiếu bản tự khai, hoặc người dùng gõ `--blind`) | chỉ văn bản + `sentences.json` để neo finding; **không** nhận `draft.meta.json` | tài liệu từ ngoài, hiệu chuẩn, đối chứng độc lập |
-| `audit` | thêm `draft.meta.json`, đọc **sau** khi bản đọc mù đã khoá; đối chiếu ID bằng `shared/scripts/check_spans.py` (0 gọi mô hình) | văn từ chính studio — trả **báo cáo liêm chính**, không trả điểm |
+| `blind` (thiếu tệp đối chiếu, hoặc người dùng gõ `--blind`) | chỉ văn bản + `sentences.json` để neo finding; **không** nhận `draft.meta.json` | tài liệu từ ngoài, hiệu chuẩn, đối chứng độc lập |
+| `audit` | thêm `draft.meta.json` và `draft.md`, đọc để đối chiếu **sau** khi bản đọc mù đã khoá; đối chiếu ID bằng `shared/scripts/check_spans.py` (0 gọi mô hình) | văn từ chính studio — trả **báo cáo liêm chính**, không trả điểm |
 
 Thiếu `sentences.json` thì sinh lại **trước khi** chọn chế độ. Có bản tự khai mà vẫn chạy `blind` thì báo cáo ghi rõ «chưa đối chiếu bản tự khai» và lý do.
+Xem [chỉ mục của đúng bản đọc](../../../shared/references/sentence-index.md).
+
+Chỉ đối chiếu bản tự khai khi có đủ `draft.meta.json` và `draft.md`. Thiếu tệp nào thì bỏ phép đối
+chiếu, ghi tên tệp thiếu vào `limitations[]` và chạy `blind`.
 
 Bản tự khai thuộc `draft.md`. Ở `audit`, khi văn bản đọc là `polished.md` (index đã sinh lại từ nó), sau khi
 khoá bản đọc mù chạy `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md --out <ca>/doi-chieu.json`, **không** kèm `--sentences`.

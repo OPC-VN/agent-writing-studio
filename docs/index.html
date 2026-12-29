@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>agent-writing-studio — xưởng viết bằng AI agent cho chữ tiếng Việt</title>
-<meta name="description" content="Bộ hướng dẫn cho AI agent viết, phản biện, biên tập và giám định văn bản tiếng Việt: 5 trục quy trình × 9 hồ sơ thể loại, nối nhau bằng file, có ghi vết nguồn gốc. Mã nguồn mở, MIT.">
+<meta name="description" content="Bộ hướng dẫn cho AI agent viết, phản biện, biên tập và giám định văn bản tiếng Việt: 5 trục quy trình × 10 hồ sơ thể loại, nối nhau bằng file, có ghi vết nguồn gốc. Mã nguồn mở, MIT.">
 <meta name="theme-color" content="#2f6df6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0f13" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="agent-writing-studio · xưởng viết bằng AI agent cho chữ tiếng Việt">
-<meta property="og:description" content="5 trục quy trình × 9 hồ sơ thể loại. Viết, phản biện, biên tập và giám định nguồn gốc trong cùng một chuỗi có ghi vết. Mã nguồn mở, MIT.">
+<meta property="og:description" content="5 trục quy trình × 10 hồ sơ thể loại. Viết, phản biện, biên tập và giám định nguồn gốc trong cùng một chuỗi có ghi vết. Mã nguồn mở, MIT.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://opc-vn.github.io/agent-writing-studio/">
 <meta property="og:image" content="https://opc-vn.github.io/agent-writing-studio/media/social-preview.png">
@@ -412,7 +412,8 @@
       <h1 class="reveal" style="--d:60ms">Xưởng viết tiếng Việt,<br><span class="hl">từ trang trắng đến bản giao</span></h1>
       <p class="lead reveal" style="--d:120ms">Năm trục quy trình — bối cảnh, đồng viết, phản biện,
         biên tập, giám định — nối nhau bằng file chứ không bằng trí nhớ hội thoại. Đổi agent giữa
-        chừng, tắt máy rồi mở lại, chuỗi vẫn liền; và mỗi bản giao có kiểm đều có hồ sơ nguồn gốc lưu trong ca.</p>
+        chừng, tắt máy rồi mở lại, chuỗi vẫn liền; và mỗi bản giao có kiểm đều có hồ sơ nguồn gốc lưu trong ca.
+        Bản Word chính thức chỉ có khi mọi phép kiểm đều đạt.</p>
       <div class="hero-cta reveal" style="--d:180ms">
         <a class="btn btn-primary" href="#cai-dat">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
@@ -425,7 +426,7 @@
       </div>
       <ul class="facts reveal" style="--d:240ms">
         <li><b class="num" data-to="5">5</b> trục quy trình</li>
-        <li><b class="num" data-to="9">9</b> hồ sơ thể loại</li>
+        <li><b class="num" data-to="10">10</b> hồ sơ thể loại</li>
         <li><b class="num" data-to="9">9</b> skill · <b class="num" data-to="5">5</b> thư mục</li>
         <li><b class="num" data-to="7">7</b> lệnh chạy lẻ</li>
         <li class="m"><b class="num" data-to="2">2</b> hệ điều hành trong CI</li>
@@ -467,7 +468,7 @@
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="eyebrow"><span class="dot"></span>01 · Cơ chế</span>
-      <h2>Năm trục quy trình, chín hồ sơ thể loại</h2>
+      <h2>Năm trục quy trình, mười hồ sơ thể loại</h2>
       <p>Trục dọc là <strong>quy trình</strong> — năm việc phải làm để có một bài tử tế. Trục ngang là
         <strong>tham số</strong> — thể loại đang viết. Cách chấm một bài luận khác cách chấm một bài blog
         ở <em>tiêu chí</em>, không khác ở <em>quy trình</em>.</p>
@@ -513,13 +514,14 @@
       </article>
     </div>
 
-    <h3 class="sub reveal">Chín hồ sơ thể loại</h3>
+    <h3 class="sub reveal">Mười hồ sơ thể loại</h3>
     <ul class="genres reveal">
       <li>blog <span class="use">bài chia sẻ, quan điểm, hướng dẫn, bài mạng xã hội dài</span><span class="lv">đủ 5 mục</span></li>
       <li>essay <span class="use">bài luận, bài thi, nghị luận</span><span class="lv">đủ 5 mục</span></li>
       <li>research <span class="use">nghiên cứu, báo cáo khoa học</span><span class="lv">đủ 5 mục</span></li>
       <li>journalism <span class="use">tin, bài báo, phóng sự</span><span class="lv">đủ 5 mục</span></li>
       <li>novel <span class="use">truyện, tiểu thuyết</span><span class="lv">đủ 5 mục</span></li>
+      <li>administrative <span class="use">công văn, tờ trình, quyết định, biên bản</span><span class="lv">đủ 5 mục</span></li>
       <li class="partial">commentary <span class="use">chính luận, bảo vệ nền tảng tư tưởng</span><span class="lv">chỉ §5</span></li>
       <li class="partial">thesis-proposal <span class="use">thuyết minh đề tài</span><span class="lv">chỉ §5</span></li>
       <li class="partial">internship-report <span class="use">báo cáo thực tập, kiến tập</span><span class="lv">chỉ §5</span></li>
@@ -589,7 +591,7 @@
     <div class="gates">
       <div class="gate reveal">
         <span class="g">CỔNG 1 · Y1</span>
-        <p>Còn điều kiện chưa gỡ được thì <b>dừng và hỏi</b>, không chuyển sang Y2.</p>
+        <p>Còn điều kiện chưa gỡ được thì <b>dừng</b>, hỏi mục chưa hỏi, không chuyển sang Y2.</p>
       </div>
       <div class="gate reveal" style="--d:70ms">
         <span class="g">CỔNG 2 · Y2</span>
@@ -749,7 +751,7 @@
           <tr><td class="rule"><code>02-draft</code></td><td class="lbl">Y2</td><td>Dàn ý theo số tầng của thể loại → chờ duyệt → viết văn xuôi</td><td><code>context.json</code></td><td><code>draft.md</code> · <code>draft.meta.json</code> · <code>sentences.json</code></td></tr>
           <tr><td class="rule"><code>03-critique</code></td><td class="lbl">Y3</td><td>Chấm từng tiêu chí theo barem thể loại</td><td><code>draft.md</code> · <code>sentences.json</code></td><td><code>critique.json</code></td></tr>
           <tr><td class="rule"><code>04-humanize</code></td><td class="lbl m">Y4</td><td>Sửa về phía giọng tác giả, ba chế độ đầu ra</td><td><code>draft.md</code> · <code>sentences.json</code></td><td><code>polished.md</code> · <code>polish.diff.json</code> · sidecar khi có bản tự khai</td></tr>
-          <tr><td class="rule"><code>05-audit</code></td><td class="lbl m">Y5</td><td>Đọc mù → S/C → báo cáo; <code>audit</code> khi đủ hai file, còn lại <code>blind</code></td><td>văn bản · <code>sentences.json</code></td><td><code>evidence.json</code> · <code>report.md</code></td></tr>
+          <tr><td class="rule"><code>05-audit</code></td><td class="lbl m">Y5</td><td>Đọc mù → S/C → báo cáo; <code>audit</code> khi đủ ba file, còn lại <code>blind</code></td><td>văn bản · <code>sentences.json</code> · cho <code>audit</code>: <code>draft.meta.json</code>, <code>draft.md</code></td><td><code>evidence.json</code> · <code>report.md</code></td></tr>
           <tr><td class="rule"><code>deliver-docx</code></td><td class="lbl">giao</td><td>md → docx đúng quy cách Việt, đặt vào thư mục bạn chọn. Cột đầu ra mô tả chế độ giao đủ hồ sơ. Bản xem trước chỉ kèm hồ sơ đủ điều kiện.</td><td><code>polished.md</code></td><td><code>&lt;tên&gt;.docx</code> + sidecar khi có bản tự khai</td></tr>
           <tr><td class="rule"><code>list</code></td><td class="lbl">—</td><td>In chính bảng này, đọc động từ các file lệnh</td><td>—</td><td>—</td></tr>
         </tbody>
@@ -870,7 +872,7 @@
           </svg>
           agent-writing-studio
         </a>
-        <p class="foot-tag">Xưởng viết bằng AI agent cho chữ tiếng Việt: 5 trục quy trình × 9 hồ sơ thể
+        <p class="foot-tag">Xưởng viết bằng AI agent cho chữ tiếng Việt: 5 trục quy trình × 10 hồ sơ thể
           loại, nối nhau bằng file, có ghi vết nguồn gốc. Chạy hoàn toàn trên máy bạn.</p>
       </div>
       <div class="foot-links">

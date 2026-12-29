@@ -23,6 +23,9 @@ chối một lần.
 Từ điển tiếng Việt thường có hai biến thể: **kiểu cũ** (`hòa`, `thủy`, `úy`) và **kiểu mới** (`hoà`,
 `thuỷ`, `uý`). Cả hai đều đúng chính tả; khác nhau ở quy ước đặt dấu thanh, không ở đúng sai.
 
+Bài máy viết mới mặc định dùng «hòa, ủy». Bài có sẵn giữ kiểu của tác giả.
+Xem [hướng dẫn chọn chuẩn](../../../shared/references/vi-text-format.md) cho dấu, khoảng trắng, số và ngày.
+
 Luật cho trục 4:
 
 - **Không đổi kiểu đặt dấu của tác giả.** Đây là thói quen gõ, thuộc "chi tiết người phải giữ"

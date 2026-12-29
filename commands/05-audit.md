@@ -1,5 +1,5 @@
 ---
-description: Axis 5 — forensic review for AI-written passages; audit mode when both draft.meta.json and sentences.json exist, otherwise blind
+description: Axis 5 — forensic review for AI-written passages; audit mode requires draft.meta.json, draft.md and sentences.json, otherwise blind
 argument-hint: [slug ca hoặc đường dẫn tài liệu; thêm --blind để chấm mù]
 ---
 
@@ -16,12 +16,16 @@ trong thư mục đó**, đúng thứ tự:
 3. `skills/05-forensics/05c-reporting/SKILL.md` — báo cáo, phản chứng, câu hỏi xác minh.
 
 Chuẩn mực thể loại nằm ở **mục §5** của `shared/genres/<thể-loại>.md`.
+Khi đối chiếu cách trình bày, xem [hướng dẫn chọn chuẩn chữ](../shared/references/vi-text-format.md).
 
 ## Chọn chế độ — chọn sai là đọc sai kết quả
 
-- **`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`. Chỉ mở
+Chỉ đối chiếu bản tự khai khi có đủ `draft.meta.json` và `draft.md`. Thiếu tệp nào thì chạy `blind`,
+bỏ phép đối chiếu và ghi tên tệp thiếu vào `limitations[]`.
+
+- **`audit`** — cần đủ hai tệp trên và `sentences.json` của bản đọc. Chỉ mở
   `draft.meta.json` **sau** khi bản đọc mù đã khoá, đối chiếu với bản tự khai và **báo câu chưa khai** (không suy ra máy viết).
-  Phần đối chiếu ID chạy bằng `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md --sentences <ca>/sentences.json`, 0 gọi mô hình.
+  Khi đọc bản nháp, đối chiếu ID bằng `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md --sentences "<chỉ-mục-bản-nháp>"`, 0 gọi mô hình.
   Báo cáo nêu từng lệnh `check_spans.py` đã chạy và mã thoát thật của nó; lệnh chưa chạy thì ghi là chưa chạy. Mã khác 0 mà không in bảng đối chiếu là lệnh hỏng, không phải bản khai lệch.
   Bản tự khai thuộc `draft.md`. Văn bản đọc là `polished.md` (index đã sinh lại từ nó) thì sau khi khoá bản đọc mù chạy
   `python "<gốc_plugin>/shared/scripts/check_spans.py" --meta <ca>/draft.meta.json --text <ca>/draft.md --out <ca>/doi-chieu.json`, **không** kèm `--sentences`.
@@ -40,6 +44,7 @@ Chuẩn mực thể loại nằm ở **mục §5** của `shared/genres/<thể-l
 - **`blind`** — mọi trường hợp còn lại (tài liệu từ ngoài không có bản tự khai), hoặc khi người dùng gõ `--blind`.
   Dùng cho hiệu chuẩn và đối chứng độc lập.
 
+Chốt [chỉ mục của đúng bản đọc](../shared/references/sentence-index.md) **trước khi** chọn chế độ.
 Thiếu `sentences.json` thì sinh lại **trước khi** chọn chế độ. Có bản tự khai mà vẫn chạy `blind` thì báo cáo ghi rõ «chưa đối chiếu bản tự khai» và lý do.
 
 Báo cáo phải nói rõ: trên văn của studio, `low_signal` mù là **kết quả kỳ vọng, không phải bằng chứng**.
@@ -49,16 +54,15 @@ Báo cáo phải nói rõ: trên văn của studio, `low_signal` mù là **kết
 Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work` và thêm `<slug>/`
 vào đường trả về. Không có trạm thì dùng `./workspaces/<slug>/`. Cần đọc: văn bản (`polished.md`
 hoặc `draft.md`, hoặc file người dùng đưa), `sentences.json`, và — cho chế độ `audit` —
-`draft.meta.json`.
+`draft.meta.json` cùng `draft.md`, kể cả khi đọc bản cuối.
 
-Thiếu `sentences.json`, hoặc văn bản cần đọc khác bản đã sinh ra nó (như `polished.md` sau trục 4): sinh lại bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <ca>`
-rồi nói rõ đã sinh. Thiếu `draft.meta.json`: **không chạy `audit`**, nói rõ đang chạy `blind` vì
-không có bản tự khai (bài của studio thì `/agent-writing-studio:02-draft` là chỗ sinh ra nó), và
-đừng đọc điểm mù thành phán xét.
+Bài do studio viết lấy `draft.md` và `draft.meta.json` từ `/agent-writing-studio:02-draft`.
+Đừng đọc điểm mù thành phán xét.
 
 ## Đầu ra
 
 Với bản chuẩn bị giao, chấm lại ở phiên mới và khóa phiếu đọc độc lập theo [hướng dẫn đọc bản cuối](../skills/05-forensics/references/06-final-reading.md) trước bước 05. `critique.json` và `reading.json` ghi mã nội dung của đúng bản cuối. Bước 05 ghi nhãn câu vào `forensic-reading.json` và không ghi đè `reading.json`.
+Nếu bản giao cần khung hành chính, xem [bước soạn khung trước khi khóa phiếu đọc](../skills/05-forensics/references/06-final-reading.md#soạn-khung-trước-khi-khóa-phiếu-đọc). Nên giám định ở phiên khác phiên viết bài.
 
 `<thư-mục-ca>/evidence.json` (theo `skills/05-forensics/assets/result.schema.json`) và `report.md`.
 Mọi finding phải có vị trí, trích dẫn, **phản chứng** và cách kiểm tra. Không đầu ra nào đủ để kỷ
@@ -72,6 +76,6 @@ Không tự sửa bài sau khi giám định. Hiệu chuẩn ngưỡng và dựn
 ## Tóm tắt cho `/agent-writing-studio:list`
 
 - **Trục:** Y5 · Giám định
-- **Làm gì:** đọc mù → S/C → báo cáo; `audit` khi có cả `draft.meta.json` và `sentences.json`, còn lại `blind`; `--blind` ép chạy mù
-- **Cần đầu vào:** văn bản + `sentences.json` (thêm `draft.meta.json` cho `audit`)
+- **Làm gì:** đọc mù → S/C → báo cáo. `--blind` ép chạy mù.
+- **Cần đầu vào:** văn bản + `sentences.json` (thêm `draft.meta.json` và `draft.md` cho `audit`)
 - **Ra file:** `evidence.json` · `report.md`

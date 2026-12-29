@@ -22,8 +22,10 @@ một slug kebab-case từ đề bài và xác nhận với người dùng trư�
 
 ## Đầu vào
 
-Lệnh này là **bước đầu chuỗi** — không cần artifact nào có sẵn. Nếu thư mục ca đã có `context.json`,
-**không ghi đè im lặng**: nói rõ đã có, hỏi người dùng muốn bổ sung hay dựng lại từ đầu.
+Khi gọi lại một ca, đọc [luật xử lý phiếu](../shared/references/review-followup.md).
+
+Lệnh này là **bước đầu chuỗi**. Chưa có hồ sơ thì dựng mới. Ca đã có `context.json` theo luật xử lý
+phiếu ở trên.
 
 Tuỳ chọn có thì tốt: hồ sơ giọng người viết — trong kho tri thức cá nhân (`WRITING_STUDIO_KNOWLEDGE`) hoặc
 ô `writers` từ `python "<gốc_plugin>/scripts/station_resolve.py" slot writers`, tại `<slug>/profile.yaml`; dựng bằng
@@ -36,9 +38,9 @@ Tuỳ chọn có thì tốt: hồ sơ giọng người viết — trong kho tri 
 ## Chỉ làm đúng bước này
 
 Xong `context.json` thì **dừng**. Không tự dựng dàn ý, không tự viết nháp — đó là
-`/agent-writing-studio:02-draft`, và cổng cứng của trục 1 là *chưa gỡ hết điều kiện thì dừng và
-hỏi*, không phải *cứ viết rồi tính*. Cuối lượt in đường dẫn tuyệt đối của `context.json` và câu lệnh
-chạy bước kế tiếp.
+`/agent-writing-studio:02-draft`, và cổng cứng của trục 1 là *chưa gỡ hết điều kiện thì dừng*,
+không phải *cứ viết rồi tính*. Hỏi mục chưa hỏi, theo luật phỏng vấn. Cuối lượt in đường dẫn tuyệt đối của `context.json`. Chỉ nêu
+câu lệnh chạy bước kế tiếp khi đủ điều kiện theo hướng dẫn trên.
 
 ## Tóm tắt cho `/agent-writing-studio:list`
 

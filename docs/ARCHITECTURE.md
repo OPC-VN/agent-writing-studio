@@ -8,6 +8,8 @@
 > viết lại theo thực tế; các mục 2.x ghi thêm những thứ sinh ra trong lúc xây (`check_spans.py`,
 > sidecar provenance, hai chế độ của Y5). Bản đọc cho người không kỹ thuật là `README.md`.
 >
+> **Hiện tại:** trục X có **10 hồ sơ thể loại** (6 `full` + 4 `partial`), gồm hồ sơ `administrative`.
+>
 > Nguồn chân lý về tầm nhìn: ma trận 2 chiều 5 GIAI ĐOẠN × 5 LOẠI HÌNH của chủ repo
 > (Intent&Persona → Co-writer → Critique&Grading → Humanize&Polish → Forensics&Integrity ×
 > Blog · Bài luận/Thi cử · Nghiên cứu · Báo chí · Tiểu thuyết).
@@ -64,17 +66,19 @@ Ngoài 5 cột gốc, `shared/genres/` chứa thêm **thể loại Việt Nam đ
 là phôi của §5 các file này — v2 tách nó ra khỏi skill Y5 để cả Y2 (viết cho đủ) và Y3 (chấm cho đúng)
 cùng dùng.
 
-Bốn file đó ở trạng thái **`partial`**: chỉ có `## 5.`; trục 1–4 theo khoá `write_with` của nó. Đây là
+Cột thứ sáu có đủ năm mục là `administrative.md`: công văn, tờ trình, quyết định cá biệt, biên bản.
+
+Bốn file Việt Nam đặc thù nêu trên ở trạng thái **`partial`**: chỉ có `## 5.`; trục 1–4 theo khoá `write_with` của nó. Đây là
 trạng thái hợp lệ do `_schema.md` khai, không phải file viết dở. Cách soạn một hồ sơ mới:
 `docs/GENRES.md`.
 
-### Trạng thái 25 giao điểm
+### Trạng thái triển khai của ma trận
 
 - **Hàng Y5**: ✅ router + bốn skill con, thêm hai chế độ `blind` / `audit` (§2.5).
 - **Hàng Y1–Y4**: ✅ đã có `SKILL.md` + `references/`, mỗi trục có ≥1 kịch bản nghiệm thu trong
   `tests/skills/scenarios/`, và cả bốn đã chạy trên ca thật.
-- **Trục X**: 5 cột gốc `full` (đủ §1–§5) + 4 thể loại Việt Nam `partial` (chỉ §5) = **9 hồ sơ**.
-  Ma trận thực tế vì thế là **5 × 9**, trong đó 5 × 5 = 25 ô có dữ liệu cho cả năm trục và 4 cột
+- **Trục X**: 5 cột gốc và `administrative` ở mức `full` (đủ §1–§5) + 4 thể loại Việt Nam `partial` (chỉ §5) = **10 hồ sơ**.
+  Ma trận thực tế vì thế là **5 × 10**, trong đó 5 × 6 = 30 ô có dữ liệu cho cả năm trục và 4 cột
   `partial` chỉ có ô hàng Y5.
 - **Còn thiếu**: router `writing-studio`, và — quan trọng hơn nhiều — **corpus hiệu chuẩn**. 33 tell
   trong `vi-ai-tells.json` đang là 32 `candidate` + 1 `needs_corpus`, **0 `calibrated`**.
@@ -198,10 +202,10 @@ Thư mục ca chứa văn của người thật, nên **không bao giờ vào Gi
    cột B; sổ đo nội bộ của đợt xây giữ số liệu thô)*:
    - **`blind`** — chỉ thấy văn bản, kèm `sentences.json` để neo finding, **không** kèm
      `draft.meta.json`. Dùng cho tài liệu từ ngoài, cho hiệu chuẩn, cho đối chứng độc lập.
-   - **`audit`** — bật khi thư mục ca có **cả** `draft.meta.json` lẫn `sentences.json`. `sentences.json`
+   - **`audit`** cần đủ `draft.meta.json`, `draft.md` và `sentences.json`. `sentences.json`
      dùng ngay từ bản đọc mù; chỉ `draft.meta.json` mở **sau** khi `05a-reading` đã khoá bản đọc mù, rồi đối
      chiếu bản tự khai với văn bản và báo câu chưa khai; phần đối chiếu ID chạy bằng `check_spans.py`, 0 gọi mô hình. Kết quả là một
-     **báo cáo liêm chính, không phải điểm**.
+     **báo cáo liêm chính, không phải điểm**. Thiếu tệp đối chiếu thì chạy `blind` và ghi giới hạn.
 
    Lý do phải tách: bài 100% máy do chính studio viết, chấm mù, cho `S=2` · `C=2,0%` · `low_signal` ·
    **0 FLAG** · 2 NOTE (4,4% số câu). Số 4,4 % đo khi bộ tách câu còn bỏ câu < 15 ký tự (nay
@@ -299,12 +303,14 @@ agent-writing-studio/
 │  │  ├─ critique.schema.json         # ✅ (`must_fix[].owner` enum: 02-cowriter / 04-humanizer / author)
 │  │  ├─ polish.schema.json           # ✅ (`warnings[]` nhận object có `route_to`)
 │  │  └─ provenance.schema.json       # ✅ sidecar đi theo bản giao đủ hồ sơ
-│  ├─ genres/                         # ✅ 9 hồ sơ + _schema.md
+│  ├─ genres/                         # ✅ 10 hồ sơ + _schema.md
 │  │  ├─ blog.md · essay.md · research.md · journalism.md · novel.md          (full)
+│  │  ├─ administrative.md                                                  (full)
 │  │  └─ commentary.md · thesis-proposal.md · internship-report.md
 │  │     · teaching-initiative.md                                           (partial, chỉ §5)
 │  ├─ rules/                          # ✅ vi-ai-tells.json · forensics-scoring-v3.json
-│  │                                  #    · forensic-rule-registry.json
+│  │                                  #    · forensic-rule-registry.json · vi-text-rules.json
+│  ├─ references/                     # ✅ vi-text-format.md (chọn chuẩn chữ, viết hoa, số và ngày)
 │  └─ writers/                        # ✅ CHỈ schema + README; dữ liệu ở station ngoài repo
 │     └─ README.md                    # cách dựng profile, luật riêng tư, hợp đồng station
 │

@@ -9,12 +9,16 @@ Người dùng muốn **giao bản docx**: **$ARGUMENTS**
 
 Đọc [hướng dẫn hồ sơ phiên bản](../GUIDE.vi.md#kiểm-tra-bản-giao). Bản hoàn chỉnh bắt buộc dùng
 `--review` với `--provenance`. Sau biên tập, chấm lại và đọc độc lập bản cuối, rồi giám định trước khi giao. Thiếu phiếu, khác phiên bản hoặc hết lượt mà còn việc cần sửa thì
-chỉ xuất bản xem trước theo yêu cầu và ghi rõ giới hạn. Không tự làm phiếu phản biện thay người đọc.
+chỉ xuất bản xem trước theo yêu cầu và ghi rõ giới hạn. Phiếu đọc còn câu hỏi chưa có thông tin trả lời
+cũng vậy, kể cả khi người dùng muốn để ngỏ. Chưa có ca dùng thử nào đi trọn từ lời giao đến bản Word
+có biên nhận. Không tự làm phiếu phản biện thay người đọc.
 Giữ bản gốc và chọn tên mới nếu đã có tệp. Chỉ dùng `document-only` theo yêu cầu khi được phép.
+Nếu đã kiểm lại, dùng [phiếu mới của đúng bản giao](../shared/references/review-followup.md#lưu-phiếu-khi-kiểm-lại).
 Chế độ `author-original` phải có `--original`, giữ nguyên cả ký hiệu văn bản. Không xóa công bố bắt buộc.
 Với `author-only`, hỏi tác giả xác nhận không câu nào do máy viết hay sửa trên đúng bản giao. Sau đó mới ghi
 `author_confirmation` trong `review-manifest.json` với `no_machine_written_or_edited_sentences: true`
 và `source_sha256` của bản giao. Agent không xác nhận thay. Đổi nội dung thì hỏi lại.
+Về quy cách chữ, xem [hướng dẫn chọn chuẩn](../shared/references/vi-text-format.md).
 
 ## Việc của lệnh này
 
@@ -57,7 +61,17 @@ vào đường trả về. Chế độ mặc định của xưởng dùng `./wor
 Không có file `.md` nào để giao thì dừng và nói rõ thiếu gì cùng lệnh sinh ra nó. **Không tự viết
 lại bài** để có cái mà xuất.
 
-Bản kiểm tra thiếu hồ sơ sẽ dừng. Chuyển định dạng riêng để xem trước có thể xuất với cảnh báo.
+- Có `--review` mà thiếu `review-manifest.json` hoặc hồ sơ nguồn gốc `--provenance` thì lệnh dừng, không xuất Word.
+- Không có `--review` thì lệnh chỉ xuất bản xem trước và cảnh báo chưa xác nhận phản biện. Không coi tệp Word này là bản giao.
+
+Bản giao có khung Nghị định 30 dùng `--layout nd30 --layout-data <tệp.json>` với tệp khung đã khóa.
+Ở bước giao không soạn hay sửa tệp này. Thiếu tệp hoặc lệch mã thì quay lại [bước đọc duyệt khung](../skills/05-forensics/references/06-final-reading.md#soạn-khung-trước-khi-khóa-phiếu-đọc).
+Chế độ `author-only` không giao kèm khung.
+
+Nếu chỉ xuất bản xem trước, có thể soạn khung tại chỗ theo hướng dẫn trên. Bản xem trước có khung
+in `BẢN XEM TRƯỚC, CHƯA KIỂM` cuối mỗi trang và không ghi
+`DELIVERY` vào `PROJECT.md`. Nếu chọn `--provenance`, dùng hồ sơ tự khai chưa có ô `document` hay `layout`.
+
 Bản xem trước không cần xác nhận của tác giả. Lệnh vẫn xuất Word và nêu lý do bỏ hồ sơ khi hồ sơ khai toàn bộ do người viết, có JSON lỗi hoặc tỷ lệ không hợp lệ. Bỏ hồ sơ `author-only` kể cả khi không khai tỷ lệ. Hồ sơ khác không khai tỷ lệ được chép nguyên byte khi là đối tượng JSON hợp lệ và phần `origin`, nếu có, là đối tượng. Chỉ định `--provenance` thì tệp hồ sơ phải tồn tại và đọc được trước khi xuất Word. Bỏ tùy chọn này để chỉ xuất Word xem trước. Ghi rõ bản chưa kiểm.
 
 ## Đích giao — chỗ hay làm sai nhất

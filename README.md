@@ -62,8 +62,8 @@ Writing a decent piece takes five jobs, and four of them are **not typing**:
 
 The five stages are the **Y axis**, run in order. An exam essay and a novel chapter are not graded the
 same way, so the genre-specific part lives on the **X axis**: each genre is **one data file** in
-`shared/genres/`, not a separate skill. Nine genre profiles ship today (`essay`, `research`, `blog`,
-`journalism`, `novel` are `full`; `commentary`, `thesis-proposal`, `internship-report`,
+`shared/genres/`, not a separate skill. Ten genre profiles ship today (`essay`, `research`, `blog`,
+`journalism`, `novel`, `administrative` are `full`; `commentary`, `thesis-proposal`, `internship-report`,
 `teaching-initiative` are `partial` — only §5; axes 1–4 follow their `write_with` key). See [`docs/GENRES.md`](docs/GENRES.md).
 
 Axis 5 routes to four sub-skills inside `skills/05-forensics/`: `05a-reading` (blind sentence
@@ -165,8 +165,12 @@ missing it says which command produces it instead of re-running the chain.
 | `deliver-docx` | delivery | `polished.md` | `<name>.docx` + sidecar when allowed by the delivery mode |
 | `list` | — | — | prints this table, read live from `commands/` |
 
-Three hard gates: Y1 with open questions → stop and ask; Y2 without an approved outline → no prose;
+Three hard gates: Y1 with open questions → stop, ask what was not asked yet; Y2 without an approved outline → no prose;
 Y4 that added or dropped a fact → return the original.
+
+Official letters, submissions, individual decisions, and meeting minutes can be exported to Word with a Decree 30 layout.
+
+A checked Word delivery is issued only when every check passes; otherwise the command refuses. You can ask for a separate preview. A framed preview says “BẢN XEM TRƯỚC, CHƯA KIỂM” (preview, not checked) in its page footer. No trial has yet gone all the way from brief to checked delivery; see the known limits in [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
@@ -179,7 +183,7 @@ construction* — that is an identity, not evidence of human authorship. Integri
 A missing sidecar is a process error only in `full` mode, which requires a copy beside the Word document.
 Both `document-only` and `author-original` deliver just the Word document by design.
 A missing sidecar is never evidence of authorship. No output is enough to discipline a person; every finding carries a
-counter-explanation. `audit` runs only when the case has both `draft.meta.json` and `sentences.json`; otherwise `blind`. Full discussion, numbers and sources: [README.vi.md §5](README.vi.md).
+counter-explanation. `audit` requires `draft.meta.json`, `draft.md` and `sentences.json`; otherwise `blind`. Full discussion, numbers and sources: [README.vi.md §5](README.vi.md).
 
 ---
 

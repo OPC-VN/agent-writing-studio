@@ -77,7 +77,7 @@ thích vì sao đó là ranh giới cứng chứ không phải lời khuyên.
 
 ---
 
-## 2. Ma trận 5 trục × 9 hồ sơ thể loại — và trạng thái thật
+## 2. Ma trận 5 trục × 10 hồ sơ thể loại — và trạng thái thật
 
 Tài liệu tầm nhìn gốc của chủ repo ([`docs/VISION.md`](docs/VISION.md)) mô tả một ma trận **5 giai đoạn ×
 5 loại hình = 25 giao điểm**. Bản triển khai giữ nguyên ma trận đó nhưng **không đẻ ra 25 skill**.
@@ -119,7 +119,7 @@ bằng đường tương đối, không phụ thuộc việc agent có tự dò 
 
 Chín skill, **không có** router tổng — router chỉ nên xây khi năm trục đã ổn định, và hiện chưa tới lúc.
 
-### Chín hồ sơ thể loại
+### Mười hồ sơ thể loại
 
 `full` = có đủ năm mục, dùng được cho cả năm trục. `partial` = **chỉ có §5**; trục 1–4 theo khoá
 `write_with` của nó — đây là những thể loại đã phải giám định thật trước khi kịp soạn phần viết.
@@ -131,6 +131,7 @@ Chín skill, **không có** router tổng — router chỉ nên xây khi năm tr
 | `blog.md` — blog chia sẻ, thought leadership, bài mạng xã hội dạng dài | `full` | gộp blog kỹ thuật, blog kiến thức và blog chia sẻ vào một hồ sơ |
 | `journalism.md` — báo chí, phân tích chuyên luận | `full` | |
 | `novel.md` — tiểu thuyết, truyện dài kỳ | `full` | |
+| `administrative.md` — công văn, tờ trình, quyết định cá biệt, biên bản | `full` | theo Nghị định 30/2020; phần khung tách khỏi thân bài |
 | `commentary.md` — chính luận | `partial` | thể loại Việt Nam đặc thù |
 | `thesis-proposal.md` — đề cương nghiên cứu sinh | `partial` | |
 | `internship-report.md` — báo cáo thực tập | `partial` | |
@@ -191,7 +192,7 @@ Cách thường dùng: nói bằng tiếng Việt, agent tự chọn skill. Mu�
 | Biên tập | *"Biên tập bản nháp này, giữ nguyên số liệu và trích dẫn."* | Y4 |
 | Giám định | *"Bài nộp này có dấu hiệu AI viết không? Đọc và báo cáo."* | Y5 |
 
-Nói rõ **thể loại** thì tốt (`essay`, `research`, `blog`, `journalism`, `novel`, `commentary`,
+Nói rõ **thể loại** thì tốt (`essay`, `research`, `blog`, `journalism`, `novel`, `administrative`, `commentary`,
 `thesis-proposal`, `internship-report`, `teaching-initiative`); không nói thì agent sẽ hỏi.
 
 ### Chạy lẻ từng bước bằng lệnh
@@ -212,7 +213,7 @@ bước**: thiếu sản phẩm của bước trước thì nó nói rõ thiếu
 | `/agent-writing-studio:02-draft` | Y2 | dàn ý theo số tầng của thể loại → chờ duyệt → viết văn xuôi | `context.json` | `draft.md` · `draft.meta.json` · `sentences.json` |
 | `/agent-writing-studio:03-critique` | Y3 | chấm từng tiêu chí theo barem thể loại | `draft.md` · `sentences.json` | `critique.json` |
 | `/agent-writing-studio:04-humanize` | Y4 | sửa về phía giọng tác giả, 3 chế độ đầu ra | `draft.md` · `sentences.json` | `polished.md` · `polish.diff.json` · sidecar provenance khi có bản tự khai |
-| `/agent-writing-studio:05-audit` | Y5 | đọc mù → S/C → báo cáo; `audit` khi đủ hai file, còn lại `blind` | văn bản · `sentences.json` | `evidence.json` · `report.md` |
+| `/agent-writing-studio:05-audit` | Y5 | đọc mù → S/C → báo cáo; `audit` khi đủ ba file, còn lại `blind` | văn bản · `sentences.json` · cho `audit`: `draft.meta.json`, `draft.md` | `evidence.json` · `report.md` |
 | `/agent-writing-studio:deliver-docx` | giao hàng | md → docx đúng quy cách Việt, đặt vào thư mục bạn chọn. Cột đầu ra mô tả chế độ giao đủ hồ sơ. Bản xem trước chỉ kèm hồ sơ đủ điều kiện. | `polished.md` | `<tên>.docx` + sidecar khi có bản tự khai |
 | `/agent-writing-studio:list` | — | in chính bảng này, đọc động từ các file lệnh | — | — |
 
@@ -224,6 +225,10 @@ Bảng trên là bản chép cho người đọc README. **Nguồn thật là b�
 Bản giao hoàn chỉnh cho người đọc **mặc định là `.docx`**, không phải `.md`: giảng viên và biên tập
 viên nhận bài bằng Word. Bảo agent *"giao bản docx vào thư mục D:/thu-muc-cua-toi"*, hoặc gõ lệnh
 `/agent-writing-studio:deliver-docx` rồi đưa thư mục bạn muốn nhận bài.
+
+Công văn, tờ trình, quyết định cá biệt và biên bản xuất được Word có khung thể thức theo Nghị định 30.
+
+Bản Word giao chính thức chỉ có khi mọi phép kiểm đều đạt, còn không thì lệnh từ chối giao. Bạn có thể yêu cầu xuất riêng bản xem trước. Bản xem trước có khung ghi «BẢN XEM TRƯỚC, CHƯA KIỂM» ở chân trang. Chưa có ca dùng thử nào đi trọn từ lời giao đến bản giao chính thức; xem giới hạn trong [`CHANGELOG.md`](CHANGELOG.md).
 
 Quy cách mặc định là chuẩn văn bản Việt phổ thông: **Times New Roman 13pt · giãn dòng 1,5 · lề trên
 và dưới 2cm, trái 3cm, phải 2cm · heading đậm cỡ 14–16**. Bản tự khai nguồn gốc được chép sang **cạnh**
@@ -335,7 +340,7 @@ vẫn chặn `workspaces/`, `tests/fixtures/` và `shared/writers/**` làm lư�
 
 Ba cổng cứng trong chuỗi, qua được mới đi tiếp:
 
-1. Y1 còn điều kiện chưa gỡ được → **dừng và hỏi**, không chuyển sang Y2.
+1. Y1 còn điều kiện chưa gỡ được → **dừng**, hỏi mục chưa hỏi, không chuyển sang Y2.
 2. Y2 chưa được duyệt dàn ý → **không viết văn xuôi**.
 3. Y4 phát hiện mình đã thêm hoặc bớt một dữ kiện → **trả lại bản gốc**, không sửa tiếp.
 
@@ -378,9 +383,10 @@ agent-writing-studio/
 │                              số đầu tên lệnh = số trục; deliver-docx và list ngoài trục
 │
 ├─ shared/                      DỮ LIỆU DÙNG CHUNG — nhiều skill cùng đọc một nguồn
-│  ├─ genres/                     9 hồ sơ thể loại + _schema.md (hợp đồng hình dạng file)
+│  ├─ genres/                     10 hồ sơ thể loại + _schema.md (hợp đồng hình dạng file)
 │  ├─ schemas/                    context · draft · critique · polish · provenance · review-manifest
-│  ├─ rules/                      quy tắc máy đọc được: 33 dấu hiệu tiếng Việt, bảng chấm điểm
+│  ├─ rules/                      quy tắc máy đọc được: 33 dấu hiệu tiếng Việt, bảng chấm điểm, quy cách chữ
+│  ├─ references/                 hướng dẫn chọn chuẩn chữ cho bài tiếng Việt
 │  ├─ scripts/                    script dùng lại: đo, đối chiếu, dựng hồ sơ, xuất docx, tìm trạm
 │  └─ writers/                    CHỈ schema + hướng dẫn; hồ sơ người thật ở kho tri thức hoặc station
 │
@@ -462,13 +468,13 @@ Vậy nên hai luật:
 > Trong mọi trường hợp, việc thiếu hồ sơ cạnh bản Word không phải bằng chứng về nguồn gốc.
 
 Vì thế trục 5 có **hai chế độ**, và chọn nhầm chế độ là đọc nhầm kết quả. Chế độ không do người
-dùng nhớ mà do thư mục ca quyết: có **cả** `draft.meta.json` lẫn `sentences.json` thì lệnh `05-audit`
-tự chạy `audit`; thiếu bản tự khai (tài liệu từ ngoài) thì chạy `blind`; gõ `--blind` để ép chấm mù.
+dùng nhớ mà do thư mục ca quyết. Lệnh `05-audit` cần đủ `draft.meta.json`, `draft.md` và `sentences.json`
+để chạy `audit`. Thiếu tệp đối chiếu hoặc gõ `--blind` thì chạy `blind`.
 
 | Chế độ | Bật khi nào | Nhìn thấy gì | Dùng để làm gì |
 |---|---|---|---|
-| `blind` | không có bản tự khai, hoặc gõ `--blind` | chỉ bản văn và hệ đánh số câu | tài liệu **từ ngoài** vào; hiệu chuẩn; đối chứng độc lập |
-| `audit` | thư mục ca có cả `draft.meta.json` lẫn `sentences.json` | thêm `draft.meta.json` — **sau khi** bản đọc mù đã khoá | văn **từ chính studio**: đối chiếu bản tự khai với văn bản, báo câu chưa khai |
+| `blind` | thiếu tệp đối chiếu, hoặc gõ `--blind` | chỉ bản văn và hệ đánh số câu | tài liệu **từ ngoài** vào; hiệu chuẩn; đối chứng độc lập |
+| `audit` | đủ `draft.meta.json`, `draft.md` và `sentences.json` | thêm bản tự khai và bản nháp để đối chiếu **sau khi** khóa bản đọc mù | văn **từ chính studio**: đối chiếu bản tự khai với văn bản, báo câu chưa khai |
 
 Chế độ `audit` trả về **báo cáo liêm chính**, không trả về điểm. Đó mới là câu hỏi đúng: *bản tự khai
 có khớp với bản văn không*, chứ không phải *máy có đoán ra được không*.

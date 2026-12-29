@@ -27,9 +27,11 @@
     "shared/rules/forensic-rule-registry.json",
     "shared/rules/forensics-scoring-v3.json",
     "shared/rules/vi-ai-tells.json",
+    "shared/rules/vi-text-rules.json",
     "shared/schemas/context.schema.json",
     "shared/schemas/critique.schema.json",
     "shared/schemas/draft.schema.json",
+    "shared/schemas/layout-data.schema.json",
     "shared/schemas/polish.schema.json",
     "shared/schemas/provenance.schema.json",
     "shared/schemas/review-manifest.schema.json",
@@ -42,6 +44,7 @@
     "tests/shared/branch_samples/draft-author-only.json",
     "tests/shared/branch_samples/evidence-insufficient-calibration.json",
     "tests/shared/branch_samples/polish-external.json",
+    "tests/shared/fixtures/text_format/expected.json",
     "workspace.station.json"
   ],
   "runtime_optional": [

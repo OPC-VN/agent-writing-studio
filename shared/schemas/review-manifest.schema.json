@@ -19,6 +19,11 @@
     "inventory"
   ],
   "properties": {
+    "layout_data_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 của byte gốc tệp dữ liệu khung đã đọc duyệt. Chỉ có khi giao kèm khung."
+    },
     "writing_mode": {
       "enum": [
         "author-only",

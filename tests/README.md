@@ -10,7 +10,8 @@ Không kiểm "văn có hay không" — máy không làm được việc đó, v
 Nó kiểm **những thứ hỏng thì hỏng im lặng**. Cả repo là văn bản: skill nói một đằng, dữ liệu ghi một
 nẻo, mà mọi thứ vẫn "chạy" bình thường — chỉ có kết quả là sai. Ví dụ những câu hỏi được khoá ở đây:
 
-- Hồ sơ thể loại có đủ năm mục không, tên thể loại trong hồ sơ có khớp tên file không?
+- Hồ sơ thể loại đầy đủ có đủ năm mục không? Hồ sơ một phần có đúng mục 5 không? Tên thể loại
+  trong hồ sơ có khớp tên file không?
 - Bảy lệnh trong `commands/` có đúng bảy cái, mỗi cái có nói rõ nó cần file gì và ai sinh ra file đó?
 - Một liên kết trong tài liệu có trỏ vào chỗ không tồn tại không?
 - Danh mục dấu hiệu có mục nào thiếu **phản chứng** — câu người hoàn toàn hợp lệ chứa đúng dấu hiệu ấy?
@@ -30,8 +31,7 @@ python -m unittest discover -s tests -t .
 
 Hai lệnh phải cho **cùng một con số**. Con số đó đổi mỗi lần repo thêm luật mới, nên README chỉ ghi
 lại số của bản phát hành; muốn biết số hiện tại thì cứ chạy — đừng tin con số chép cứng ở đâu đó.
-Có test đỏ nghĩa là một luật trong tài liệu đã mất chỗ dựa; đọc tên test, nó nói bằng tiếng Việt luật
-nào vừa gãy.
+Khi một ca kiểm hỏng, đọc tên ca bằng tiếng Anh và thông báo lỗi để biết luật nào bị vi phạm.
 
 Máy chỉ có `requirements-dev.txt` (không `underthesea`, không `python-docx`) vẫn phải xanh: test cần
 thư viện tuỳ chọn thì tự bỏ qua kèm lý do, và cả hai runner đếm bỏ qua như nhau. CI

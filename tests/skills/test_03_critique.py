@@ -470,7 +470,15 @@ class BlindHandoverTests(unittest.TestCase):
         self.assertIn(
             "- `context.json` — nên có, nhưng **chỉ mở ở bước «mở phong bì»**, sau khi chấm xong (trừ hồ sơ khai "
             "`blind_referee: false`); barem thật của nhiệm vụ thì nhận riêng (`rubric_source`).", command)
+        self.assertIn(
+            "- `draft.meta.json` — cũng **chỉ mở sau khi chấm xong**. Đọc từng tệp theo tên, không in gộp cả thư "
+            "mục ca.", command)
         self.assertNotIn("Thiếu `context.json` thì vẫn chấm được", command)
+
+    def test_the_edit_command_looks_for_a_critique_from_another_session(self):
+        self.assertIn(
+            "Liệt kê thư mục ca trước khi sửa; phiên khác có thể vừa ghi `critique.json` vào đó.",
+            self.flat("commands/04-humanize.md"))
 
     def test_the_drafting_command_hands_over_to_a_fresh_session(self):
         self.assertIn(
@@ -540,8 +548,7 @@ class BlindPinsTests(unittest.TestCase):
                 (self.REFEREE, "Khai `true` khi thực tế không mù là hỏng thứ duy nhất mà trường đó dùng để bảo đảm."),
                 (self.REFEREE, "Vị trí neo bằng `sentence_id` của `sentences.json` **do studio sinh** (`extract.py`), "
                                "**không tự đếm câu**."),
-                ("commands/03-critique.md", "thì sinh lại bằng `python \"<gốc_plugin>/skills/05-forensics/scripts/"
-                                            "extract.py\" <file> --out <ca>` và **nói rõ đã sinh**; không tự đếm câu."),
+                ("commands/03-critique.md", "Về bản thảo và chỉ mục câu, trước khi khóa điểm chỉ mở bản được chọn để chấm và chỉ mục của chính bản đó."),
                 ("skills/03-critique/references/06-source-check.md",
                  "4. Không được cấp tư liệu để đối chiếu thì **không suy đoán** — ghi vào `limitations[]`."),
                 ("skills/03-critique/references/04-rubric-samples.md",

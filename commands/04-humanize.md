@@ -16,16 +16,22 @@ khi sửa chữ nào** theo `skills/04-humanizer/references/06-output-modes.md`:
 - lệnh này được một quy trình lớn hơn gọi vào → *nhúng-trong-task*.
 
 Quy tắc biên tập của thể loại nằm ở **mục §4** của `shared/genres/<thể-loại>.md`.
+Tự soát chữ theo [hướng dẫn chọn chuẩn](../shared/references/vi-text-format.md).
 
 ## Đầu vào
 
 Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work` và thêm `<slug>/`
-vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. Từ thư mục ca:
+vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. Liệt kê thư mục ca trước khi sửa;
+phiên khác có thể vừa ghi `critique.json` vào đó.
+
+Khi gọi lại một ca, đọc [luật xử lý phiếu](../shared/references/review-followup.md).
+
+Từ thư mục ca:
 
 - văn bản cần sửa — `draft.md`, hoặc file người dùng chỉ định, hoặc đoạn dán thẳng;
-- `sentences.json` — để mỗi nhát sửa neo được vào `sentence_id`; chưa có, hoặc văn bản cần đọc khác bản đã sinh ra nó, thì sinh lại bằng
-  `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py" <file> --out <ca>`;
-- `critique.json` — nên có: `must_fix[]` nào có `owner: 04-humanizer` là việc của lượt này;
+- `sentences.json` của bản trước khi sửa để neo từng nhát vào `sentence_id`. Theo
+  [cách lấy chỉ mục của đúng bản](../shared/references/sentence-index.md).
+- `critique.json` nên có. Nhận việc `must_fix[]` theo luật xử lý phiếu ở trên.
 - `draft.meta.json` — **ranh giới đạo đức**: trục 4 chỉ chạy trên bản thảo đã biết nguồn gốc. Trường
   `profile_used` khác `null` thì nạp hồ sơ giọng theo luật phân giải của
   [cầu kho tri thức](../skills/01-context-architect/references/03-knowledge-bridge.md): đường tương đối → kho
@@ -65,3 +71,6 @@ Không tự giám định, không tự xuất docx. Giao thành phẩm là `/age
 - **Làm gì:** sửa về phía giọng tác giả, có vùng cấm sửa; 3 chế độ đầu ra
 - **Cần đầu vào:** `draft.md` + `sentences.json` (nên có `critique.json`, `draft.meta.json`)
 - **Ra file:** `polished.md` · `polish.diff.json` · `polished.provenance.json` (chỉ khi có `draft.meta.json`)
+
+Với `administrative` cần giao có khung, khi bản đã sẵn sàng cho người đọc kiểm bản cuối thì chuyển
+sang [bước soạn khung trước khi khóa phiếu đọc](../skills/05-forensics/references/06-final-reading.md#soạn-khung-trước-khi-khóa-phiếu-đọc).

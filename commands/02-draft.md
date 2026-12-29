@@ -16,7 +16,11 @@ Khung viết của thể loại nằm ở **mục §2** của `shared/genres/<th
 ## Đầu vào bắt buộc
 
 Có trạm thì chạy `python "<gốc_plugin>/scripts/station_resolve.py" slot work` và thêm `<slug>/`
-vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`. Từ thư mục ca:
+vào đường trả về. Chế độ mặc định của xưởng dùng `./workspaces/<slug>/`.
+
+Khi gọi lại một ca, đọc [luật xử lý phiếu](../shared/references/review-followup.md).
+
+Từ thư mục ca:
 
 - `context.json` — đề bài, luận đề, độc giả, thể loại, ràng buộc.
 
@@ -26,8 +30,12 @@ tự bịa bối cảnh để viết cho xong — một bản nháp dựng trên
 
 ## Cổng cứng giữa lệnh
 
+Trước khi trình dàn ý, theo [cổng duyệt](../skills/02-cowriter/references/01-three-layer-outline.md#3-cổng-duyệt)
+để xử lý các trường độc giả chưa xác nhận.
+
 Dàn ý theo số tầng của thể loại (`outline_depth`) phải được **người dùng duyệt** rồi mới viết văn xuôi. Đây là cổng của chính trục 2,
 không phải nghi thức: trình dàn ý, chờ trả lời, rồi mới viết.
+Khi được duyệt, đổi trạng thái trong `outline.md` thành đã duyệt trước khi viết.
 
 ## Đầu ra
 
@@ -41,6 +49,7 @@ không phải nghi thức: trình dàn ý, chờ trả lời, rồi mới viết
 ## Chỉ làm đúng bước này
 
 Xong bản nháp thì dừng. Không tự chấm, không tự biên tập — đó là `03-critique` và `04-humanize`.
+Chỉ báo đi tiếp khi đủ điều kiện theo hướng dẫn trên.
 Khi báo xong, nhắc người dùng đưa thể loại, đề bài, barem và tư liệu nguồn lúc gọi bước 3, và gọi bước 3 ở phiên mới
 vì phiên đã viết bài thì không chấm mù được.
 
@@ -48,5 +57,5 @@ vì phiên đã viết bài thì không chấm mù được.
 
 - **Trục:** Y2 · Đồng viết
 - **Làm gì:** dàn ý theo số tầng của thể loại (`outline_depth`) → chờ duyệt → viết văn xuôi + tự khai phần máy viết
-- **Cần đầu vào:** `context.json` (từ `/01-context`)
+- **Cần đầu vào:** `context.json` (từ `/agent-writing-studio:01-context`)
 - **Ra file:** `draft.md` · `draft.meta.json` · `sentences.json`

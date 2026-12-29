@@ -153,6 +153,8 @@ Một lăng kính gồm đúng bốn phần, và phải đủ cả bốn mới �
 
 - **Đầu vào:** chân dung độc giả đọc được ở lượt này (`context.json` chỉ đọc khi hồ sơ khai
   `blind_referee: false`); không có thì giả định độc giả mặc định của thể loại.
+  Lọc `unconfirmed_fields` theo [luật dùng chân dung](../../01-context-architect/references/01-brief-interview.md#dùng-chân-dung).
+  Ghi các khóa đã bỏ qua vào `limitations[]`. Nếu không còn căn cứ thì dùng giả định mặc định và khai rõ.
 - **Câu hỏi:** Nếu độc giả này bỏ đọc, họ bỏ ở câu nào và vì sao?
 - **Bằng chứng cần:** vị trí cụ thể + lý do thuộc một trong bốn nhóm: chưa thấy lý do đọc tiếp · gặp
   thuật ngữ chưa được giải thích · đã đoán được phần còn lại · mất niềm tin vào tác giả.

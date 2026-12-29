@@ -354,17 +354,17 @@ class SentenceIndexLifecycleTests(unittest.TestCase):
         self.assertNotIn("Phase 5", text)
 
     def test_later_steps_generate_a_missing_index_with_extract(self):
-        for relative in ("skills/04-humanizer/references/06-output-modes.md", "commands/04-humanize.md"):
+        guide = "shared/references/sentence-index.md"
+        for relative in ("skills/04-humanizer/references/06-output-modes.md",
+                         "commands/03-critique.md", "commands/04-humanize.md", "commands/05-audit.md"):
             with self.subTest(file=relative):
-                self.assertIn('skills/05-forensics/scripts/extract.py"', self.read(relative))
-        command = r'sinh (lại )?bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract\.py"'
-        for relative in ("commands/03-critique.md", "commands/04-humanize.md", "commands/05-audit.md"):
-            with self.subTest(command=relative):
-                self.assertRegex(self.read(relative), command)
+                self.assertIn(guide, self.read(relative))
+        self.assertIn('skills/05-forensics/scripts/extract.py"', self.read(guide))
 
     def test_audit_regenerates_a_stale_index_and_reconciles_against_the_draft(self):
         command = self.read("commands/05-audit.md")
-        self.assertRegex(command, r'văn bản cần đọc khác bản đã sinh ra nó[^:]*: sinh lại bằng `python "<gốc_plugin>/skills/05-forensics/scripts/extract.py"')
+        self.assertIn("**trước khi** chọn chế độ", command)
+        self.assertIn("--sentences \"<chỉ-mục-bản-nháp>\"", command)
         for relative in ("commands/05-audit.md", "skills/05-forensics/references/03-false-positive-guard.md"):
             with self.subTest(file=relative):
                 text = self.read(relative)
@@ -380,10 +380,12 @@ class SentenceIndexLifecycleTests(unittest.TestCase):
                         self.assertIn(needle, flat)
                 self.assertNotIn("theo `quote`", flat)
 
-    def test_every_reader_regenerates_an_index_of_another_text(self):
-        for relative in ("commands/03-critique.md", "commands/04-humanize.md", "commands/05-audit.md"):
-            with self.subTest(file=relative):
-                self.assertIn("hoặc văn bản cần đọc khác bản đã sinh ra nó", " ".join(self.read(relative).split()))
+    def test_shared_guide_requires_a_new_index_when_the_text_changes(self):
+        guide = " ".join(self.read("shared/references/sentence-index.md").split())
+        self.assertIn("nếu bản đã đổi, sinh lại từ tệp đang đọc", guide)
+        self.assertIn("Lượt sau đọc lại chỉ mục đó nếu cùng bản.", guide)
+        self.assertIn("Nói rõ khi đã sinh", guide)
+        self.assertIn("không tự đếm câu", guide)
 
     def test_every_statement_of_the_no_script_rule_names_the_extract_exception(self):
         protocol = self.read("skills/05-forensics/references/08-sentence-reading-protocol.md")
@@ -430,7 +432,7 @@ class AntiTemplateReferenceTests(unittest.TestCase):
                 with self.subTest(genre=path.stem, default=item[:40]):
                     self.assertTrue(str(item).strip(), "khuôn rỗng")
         self.assertGreaterEqual(
-            collected, 33, "Năm hồ sơ đầy đủ khai 33 khuôn; thiếu là lỗi"
+            collected, 36, "Sáu hồ sơ đầy đủ khai 36 khuôn; thiếu là lỗi"
         )
 
     def test_reference_sends_the_writer_to_the_profile_list_before_writing(self):

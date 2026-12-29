@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dữ liệu khung thể thức văn bản",
+  "description": "Cấu trúc dữ liệu giao. Xem trước cho phép thiếu ô bắt buộc. Trình đọc kiểm thêm khóa lặp, ký tự điều khiển, ngày có thật và các dòng nơi nhận theo nhóm áp dụng.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["document_type", "applies", "parent_org", "org", "symbol", "subject", "signer_name", "recipients"],
+  "properties": {
+    "document_type": {"enum": ["cong-van", "to-trinh", "quyet-dinh", "bien-ban"]},
+    "applies": {"enum": ["mandatory", "adapted", "voluntary"]},
+    "parent_org": {"anyOf": [{"$ref": "#/$defs/line"}, {"type": "null"}]},
+    "org": {"$ref": "#/$defs/line"},
+    "number": {"type": "string", "pattern": "^(?:0[1-9]|[1-9][0-9]+)?(?![\\s\\S])"},
+    "symbol": {"$ref": "#/$defs/line"},
+    "place": {"$ref": "#/$defs/line"},
+    "date": {"type": "string", "pattern": "^(?:[0-9]{4}-[0-9]{2}-[0-9]{2})?(?![\\s\\S])"},
+    "subject": {"$ref": "#/$defs/line"},
+    "signer_roles": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {"$ref": "#/$defs/role"},
+      "if": {"minItems": 2},
+      "then": {
+        "prefixItems": [
+          {"properties": {"authority": {"enum": ["TM.", "TL."]}}},
+          {"properties": {"authority": {"const": "KT."}}}
+        ]
+      }
+    },
+    "signer_title": {"$ref": "#/$defs/line"},
+    "signer_name": {"$ref": "#/$defs/line"},
+    "recorder_name": {"$ref": "#/$defs/line"},
+    "to_superior": {"type": "boolean"},
+    "addressees": {"$ref": "#/$defs/places"},
+    "issuing_authority": {"$ref": "#/$defs/line"},
+    "recipients": {"$ref": "#/$defs/places"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"document_type": {"const": "cong-van"}}},
+      "then": {
+        "required": ["place", "signer_roles", "signer_title", "addressees"],
+        "properties": {"to_superior": false, "issuing_authority": false, "recorder_name": false}
+      }
+    },
+    {
+      "if": {"properties": {"document_type": {"const": "to-trinh"}}},
+      "then": {
+        "required": ["place", "signer_roles", "signer_title", "to_superior"],
+        "properties": {"issuing_authority": false, "recorder_name": false},
+        "if": {"properties": {"to_superior": {"const": true}}},
+        "then": {"required": ["addressees"]},
+        "else": {"properties": {"addressees": false}}
+      }
+    },
+    {
+      "if": {"properties": {"document_type": {"const": "quyet-dinh"}}},
+      "then": {
+        "required": ["place", "signer_roles", "signer_title", "issuing_authority"],
+        "properties": {"to_superior": false, "addressees": false, "recorder_name": false}
+      }
+    },
+    {
+      "if": {"properties": {"document_type": {"const": "bien-ban"}}},
+      "then": {
+        "required": ["recorder_name"],
+        "properties": {"to_superior": false, "addressees": false, "issuing_authority": false, "place": false, "date": false}
+      }
+    }
+  ],
+  "$defs": {
+    "line": {
+      "type": "string",
+      "pattern": "\\S",
+      "not": {"pattern": "[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\ud800-\\udfff]"}
+    },
+    "role": {
+      "type": "object",
+      "required": ["authority", "principal"],
+      "additionalProperties": false,
+      "properties": {
+        "authority": {"enum": ["TM.", "Q.", "KT.", "TL.", "TUQ."]},
+        "principal": {"$ref": "#/$defs/line"}
+      }
+    },
+    "places": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/line"}}
+  }
+}

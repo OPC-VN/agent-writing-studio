@@ -192,6 +192,68 @@ SAMPLES = {
 
 
 class SchemaTests(unittest.TestCase):
+    def test_one_context_with_known_and_unknown_readers_fits_both_schemas(self):
+        context = json.loads((ROOT / "docs/samples/context.json").read_bytes())
+        context_validator = Draft202012Validator(load("context"))
+        audience_validator = Draft202012Validator(
+            json.loads((ROOT / "shared/writers/audience.schema.json").read_bytes())
+        )
+        audience = context["audience"]
+        # Kiểm mẫu cũ trước khi thêm giá trị chưa biết.
+        context_validator.validate(context)
+        audience_validator.validate({**audience, "id": "doc-gia-mau"})
+        audience["id"] = "doc-gia-mau"
+        unknown = "chưa có thông tin"
+        audience.update(
+            expertise_level="unknown",
+            already_knows=[unknown],
+            does_not_know=[unknown],
+            pains=[unknown],
+            expectations=[unknown],
+            drop_off_triggers=[unknown],
+            reading_channel=unknown,
+            time_budget_minutes=unknown,
+            evidence_bar=unknown,
+            unconfirmed_fields=[
+                "expertise_level", "already_knows", "does_not_know", "pains",
+                "expectations", "drop_off_triggers", "reading_channel",
+                "time_budget_minutes", "evidence_bar",
+            ],
+        )
+        context_validator.validate(context)
+        audience_validator.validate(audience)
+        for field in audience_validator.schema["required"]:
+            with self.subTest(field=field):
+                self.assertFalse(audience_validator.is_valid({**audience, field: None}))
+        self.assertFalse(audience_validator.is_valid({**audience, "time_budget_minutes": -1}))
+        self.assertFalse(audience_validator.is_valid({**audience, "time_budget_minutes": "sớm"}))
+
+    def test_audience_unconfirmed_fields_are_optional_unique_field_names(self):
+        for path, record in (
+            (SCHEMA_DIR / "context.schema.json", CONTEXT_SAMPLE),
+            (ROOT / "shared/writers/audience.schema.json", {
+                "id": "ban-bien-tap",
+                "expertise_level": "expert",
+                "already_knows": [],
+                "does_not_know": [],
+                "pains": ["Mất thời gian tra lại mục lục."],
+                "expectations": ["Tìm được hồ sơ theo chủ đề."],
+                "drop_off_triggers": ["Mục lục thiếu chủ đề."],
+                "reading_channel": "Trang nội bộ",
+            }),
+        ):
+            validator = Draft202012Validator(json.loads(path.read_bytes()))
+            sample = deepcopy(record)
+            audience = sample.get("audience", sample)
+            with self.subTest(schema=path.name):
+                validator.validate(sample)
+                for fields in ([], ["reading_channel", "expectations"]):
+                    audience["unconfirmed_fields"] = fields
+                    validator.validate(sample)
+                for fields in ("expectations", [False], [""], ["pains", "pains"]):
+                    audience["unconfirmed_fields"] = fields
+                    self.assertFalse(validator.is_valid(sample), fields)
+
     def test_every_schema_exists_and_is_draft_2020_12(self):
         for name in NAMES:
             with self.subTest(schema=name):

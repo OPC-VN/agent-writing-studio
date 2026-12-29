@@ -60,6 +60,11 @@ Tầng này là chỗ dàn ý thường chết, nên nó là tầng cuối cùng
 
 ## 3. Cổng duyệt
 
+Trước khi dựng dàn ý, xử lý `unconfirmed_fields` theo
+[luật ghi chân dung](../../01-context-architect/references/01-brief-interview.md#chân-dung-độc-giả).
+Khi trình, kèm một dòng giới hạn nêu các khóa chưa biết đã bỏ qua. Lưu bản trình ở
+`outline.md` với trạng thái chờ duyệt.
+
 Trục 2 **dừng lại và chờ người dùng** sau khi trình đủ `outline_depth` tầng. Không có ngoại lệ "viết thử một
 đoạn cho dễ hình dung": một đoạn prose đủ hay sẽ khoá luôn dàn ý trong đầu người duyệt.
 
@@ -76,6 +81,12 @@ Người dùng duyệt → ghi `outline_approved: true` và `outline_depth_reach
 (schema bắt `outline_depth_reached ≥ 1` khi `outline_approved: true`). Chưa duyệt mà vẫn cần một bản
 thăm dò thì `outline_approved: false`, và bản đó **không được nộp** — chữ này nằm trong chính
 `draft.schema.json`.
+
+Khi nhận lời duyệt, đổi trạng thái trong `outline.md` thành đã duyệt. Ghi số tin hoặc dẫn chiếu
+đến lời duyệt nếu có. Lưu xong mới viết văn xuôi. Đặt `approved_outline_ref` trỏ tới bản đã lưu.
+Tính `outline_sha256` trên byte gốc của tệp sau khi đổi trạng thái và lưu lời duyệt. Lệnh giao
+đối chiếu đúng byte của tệp đó, nên mã tính trên bản chờ duyệt sẽ lệch. Đổi nội dung dàn ý thì
+xin duyệt lại, lưu lại và tính mã mới trên bản đã duyệt.
 
 ## 4. Cái outline này KHÔNG làm
 

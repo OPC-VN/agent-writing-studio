@@ -14,6 +14,7 @@ Phụ thuộc: chỉ thư viện chuẩn. `underthesea` là TÙY CHỌN — có 
 không có thì rơi về mức âm tiết và gắn cờ hạ độ tin cậy.
 """
 import argparse, importlib.util, json, re, statistics as st, sys, unicodedata
+from itertools import accumulate
 from pathlib import Path
 
 _SPEC = importlib.util.spec_from_file_location("editorial", Path(__file__).resolve().parents[3] / "shared/scripts/editorial.py")
@@ -289,6 +290,23 @@ def assembly_marks(text):
             marks["lone_summary"] = {"summaries": len(summaries), "chapters": len(set(chapters))}
     return marks
 
+def _nfc_boundaries(text: str, normalized: str) -> list[int]:
+    # Đếm theo ký tự phân rã để đổi vị trí NFC về vị trí trong chuỗi gốc.
+    def offsets(value):
+        return accumulate((len(unicodedata.normalize("NFD", char)) for char in value), initial=0)
+
+    original_offsets = offsets(text)
+    original_index = 0
+    original_offset = next(original_offsets)
+    boundaries = []
+    for offset in offsets(normalized):
+        while original_offset < offset:
+            original_offset = next(original_offsets)
+            original_index += 1
+        boundaries.append(original_index)
+    return boundaries
+
+
 # KIỂU BỎ DẤU. Một phép đếm chung cho trục 5 và hồ sơ giọng (profile_build.py gọi lại hàm này).
 #   kiểu CŨ  đặt dấu lên nguyên âm ĐẦU:  hòa · khỏe · thủy
 #   kiểu MỚI đặt dấu lên nguyên âm CHÍNH: hoà · khoẻ · thuỷ
@@ -298,12 +316,32 @@ def assembly_marks(text):
 # Giới hạn đã biết: tên nước ngoài như Chloé, Zoé, Noé hay chữ boá bị tính là kiểu mới, và năm lượt
 # như vậy đủ để profile_build.py gán nhãn «new» cho bài không có bằng chứng nào khác.
 _HET_VAN = r"(?![0-9A-Za-zÀ-ỹĐđ])"
-_DAU_CU = re.compile(rf"(?<!q)(?:[òóỏõọ][ae]|[ùúủũụ]y){_HET_VAN}", re.I)
-_DAU_MOI = re.compile(rf"(?<!q)(?:o[àáảãạèéẻẽẹ]|u[ỳýỷỹỵ]){_HET_VAN}", re.I)
+_DAU_THANH = re.compile(
+    rf"(?<!q)(?:(?P<old>[òóỏõọ][ae]|[ùúủũụ]y)|(?P<new>o[àáảãạèéẻẽẹ]|u[ỳýỷỹỵ])){_HET_VAN}",
+    re.I,
+)
+_CHU_AM_TIET = re.compile(r"[A-Za-zÀ-ỹĐđ]", re.I)
+
+
+def tone_mark_spans(text: str) -> list[tuple[int, int, str]]:
+    """Trả vị trí đầu và vị trí ngay sau âm tiết trên chuỗi gốc."""
+    normalized = unicodedata.normalize("NFC", text)
+    boundaries = _nfc_boundaries(text, normalized) if normalized != text else None
+    spans = []
+    for match in _DAU_THANH.finditer(normalized):
+        start, end = match.span()
+        while start and _CHU_AM_TIET.fullmatch(normalized[start - 1]):
+            start -= 1
+        if boundaries is not None:
+            start, end = boundaries[start], boundaries[end]
+        spans.append((start, end, match.lastgroup))
+    return spans
 
 def tone_marks(text):
-    text = unicodedata.normalize("NFC", text)
-    return {"old": len(_DAU_CU.findall(text)), "new": len(_DAU_MOI.findall(text))}
+    counts = {"old": 0, "new": 0}
+    for _, _, kind in tone_mark_spans(text):
+        counts[kind] += 1
+    return counts
 
 def unicode_scan(text):
     hidden = {n: text.count(c) for n, c in

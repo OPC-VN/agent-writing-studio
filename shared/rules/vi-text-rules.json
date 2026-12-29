@@ -1,0 +1,292 @@
+{
+  "review_after_days": 180,
+  "sources": [
+    {
+      "id": "nd30",
+      "number": "30/2020/NĐ-CP",
+      "title": "Nghị định về công tác văn thư, bản Công báo",
+      "url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-30-2020-nd-cp-30858.htm",
+      "scope": "Điều 2 khoản 1 áp dụng Nghị định này đối với cơ quan, tổ chức nhà nước và doanh nghiệp nhà nước.\nĐiều 2 khoản 2 yêu cầu tổ chức chính trị, tổ chức chính trị - xã hội, tổ chức xã hội và tổ chức xã hội - nghề nghiệp căn cứ Nghị định này cùng các quy định của Đảng và pháp luật có liên quan để áp dụng cho phù hợp.\nDiễn giải của repo: Đơn vị khác không được Điều 2 nêu có thể tự chọn áp dụng.",
+      "status": "in_force",
+      "effective_from": "2020-03-05",
+      "checked_at": "2026-12-27",
+      "confidence": "official"
+    },
+    {
+      "id": "nd30-status",
+      "number": "30/2020/NĐ-CP",
+      "title": "Hồ sơ hiệu lực Nghị định 30 trên Cổng Pháp luật quốc gia",
+      "url": "https://phapluat.gov.vn/legal-documents/141142?tabName=noidung",
+      "scope": "Dùng hồ sơ này để tra tình trạng hiệu lực và dùng bản Công báo để đối chiếu toàn văn.",
+      "status": "in_force",
+      "effective_from": "2020-03-05",
+      "checked_at": "2026-12-27",
+      "confidence": "official"
+    },
+    {
+      "id": "qd2279",
+      "number": "2279/QĐ-TTg",
+      "title": "Quyết định 2279/QĐ-TTg ngày 18/11/2026, phụ lục nhiệm vụ",
+      "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/2279_qdttg_18112026_3-signed.pdf",
+      "scope": "Phụ lục giao Bộ Nội vụ trình dự thảo sửa Nghị định 30, với hạn tháng 3/2028.",
+      "status": "task_assignment",
+      "effective_from": null,
+      "checked_at": "2026-12-27",
+      "confidence": "official"
+    },
+    {
+      "id": "nd187",
+      "number": "187/2025/NĐ-CP",
+      "title": "Nghị định sửa đổi, bổ sung một số điều của Nghị định 78/2025/NĐ-CP",
+      "url": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-187-2025-nd-cp-45623.htm",
+      "scope": "Các phụ lục thay thế quy định về thể thức và kỹ thuật trình bày văn bản quy phạm pháp luật.",
+      "status": "amending_instrument",
+      "effective_from": null,
+      "checked_at": "2026-12-27",
+      "confidence": "official"
+    },
+    {
+      "id": "nd78",
+      "number": "78/2025/NĐ-CP",
+      "title": "Nghị định quy định chi tiết một số điều và biện pháp để tổ chức, hướng dẫn thi hành Luật Ban hành văn bản quy phạm pháp luật",
+      "url": "https://phapluat.gov.vn/legal-documents/176696",
+      "scope": "Văn bản quy phạm pháp luật, với Phụ lục I đến IV đã được thay bằng phụ lục của Nghị định 187/2025/NĐ-CP.",
+      "status": "amended",
+      "effective_from": null,
+      "checked_at": "2026-12-27",
+      "confidence": "official"
+    },
+    {
+      "id": "nd86",
+      "number": "86/2012/NĐ-CP",
+      "title": "Nghị định quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đo lường",
+      "url": "https://cdn.haiphong.gov.vn/gov-hpg/upload/hpgov/old/2020/04/86-2012-NĐ%20CP230467.doc",
+      "scope": "Điều 6 gắn việc dùng đơn vị đo pháp định với các trường hợp của Luật Đo lường. Phụ lục V hướng dẫn trình bày, riêng ký hiệu góc viết liền số.",
+      "status": "partially_expired",
+      "effective_from": null,
+      "checked_at": "2026-12-27",
+      "confidence": "unconfirmed"
+    },
+    {
+      "id": "accounting-law",
+      "number": "88/2015/QH13",
+      "title": "Luật Kế toán, bản hợp nhất đăng Công báo số 172 ngày 31/3/2026",
+      "url": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/31/469126-1774925150_v1_1774926294_signed.pdf",
+      "scope": "Điều 11 quy định cách ghi dấu phân cách phần nghìn và phần thập phân trong tài liệu kế toán.",
+      "status": "consolidated_text",
+      "effective_from": null,
+      "checked_at": "2026-12-27",
+      "confidence": "official"
+    },
+    {
+      "id": "nd55",
+      "number": "55/2024/NĐ-CP",
+      "title": "Nghị định quy định chi tiết một số điều của Luật Bảo vệ quyền lợi người tiêu dùng",
+      "url": "https://phapluat.gov.vn/legal-documents/167051",
+      "scope": "Điều 6 quy định cách trình bày hợp đồng giấy với người tiêu dùng và hợp đồng theo mẫu.",
+      "status": "in_force",
+      "effective_from": null,
+      "checked_at": "2026-12-27",
+      "confidence": "official"
+    },
+    {
+      "id": "intellectual-property-law",
+      "number": "67/VBHN-VPQH",
+      "title": "Luật Sở hữu trí tuệ, bản hợp nhất đăng Công báo số 197 ngày 10/4/2026",
+      "url": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-67-vbhn-vpqh-469197.htm",
+      "scope": "Điều 15 khoản 2 xác định các loại văn bản nằm ngoài phạm vi bảo hộ quyền tác giả.",
+      "status": "consolidated_text",
+      "effective_from": null,
+      "checked_at": "2026-12-27",
+      "confidence": "official"
+    },
+    {
+      "id": "qd1989",
+      "number": "1989/QĐ-BGDĐT",
+      "title": "Quyết định quy định về chính tả trong chương trình, sách giáo khoa giáo dục phổ thông",
+      "url": "https://hoatieu.vn/phap-luat/quyet-dinh-1989-qd-bgddt-2018-quy-dinh-chinh-ta-chuong-trinh-sach-giao-khoa-giao-duc-pho-thong-214530",
+      "scope": "Theo Điều 1 của bản chép, phạm vi gồm chương trình, sách giáo khoa và tài liệu sử dụng trong cơ sở giáo dục phổ thông.",
+      "status": "unconfirmed",
+      "effective_from": null,
+      "checked_at": "2026-12-27",
+      "confidence": "unconfirmed"
+    },
+    {
+      "id": "party-documents",
+      "number": "05-HD/VPTW và 399-QĐ/TW",
+      "title": "Hướng dẫn và quy định về thể thức văn bản của Đảng",
+      "url": null,
+      "scope": "Thông tin về văn bản của Đảng mới ghi nhận qua kết quả tìm kiếm, phạm vi cụ thể còn chờ đối chiếu bản gốc.",
+      "status": "unconfirmed",
+      "effective_from": null,
+      "checked_at": "2026-12-27",
+      "confidence": "unconfirmed"
+    },
+    {
+      "id": "studio-text-format",
+      "number": null,
+      "title": "Quy cách chữ Việt của xưởng viết",
+      "url": null,
+      "scope": "Quy ước của xưởng viết về khoảng trắng, dấu câu, tính nhất quán trong cách ghi chữ và số, cùng cách lưu chữ có dấu trong văn bản tiếng Việt.",
+      "status": "project_convention",
+      "effective_from": null,
+      "checked_at": "2026-12-27",
+      "confidence": "secondary"
+    }
+  ],
+  "rules": [
+    {
+      "id": "space-before-punctuation",
+      "profile": "general",
+      "basis": "convention",
+      "source": "studio-text-format",
+      "locator": "Trong lời văn, dấu phẩy, dấu chấm, chấm phẩy, hai chấm, chấm than và chấm hỏi viết sát phần chữ đứng trước.",
+      "message": "Theo thông lệ, hãy bỏ khoảng trắng thừa ngay trước dấu câu.",
+      "checkable": true
+    },
+    {
+      "id": "missing-space-after-punctuation",
+      "profile": "general",
+      "basis": "convention",
+      "source": "studio-text-format",
+      "locator": "Dùng một khoảng trắng sau dấu phẩy, chấm phẩy, chấm than và chấm hỏi giữa hai chữ, cũng như sau dấu chấm kết câu khi văn bản còn tiếp.",
+      "message": "Theo thông lệ, hãy thêm khoảng trắng còn thiếu ngay sau dấu câu.",
+      "checkable": true
+    },
+    {
+      "id": "double-space",
+      "profile": "general",
+      "basis": "convention",
+      "source": "studio-text-format",
+      "locator": "Dùng một khoảng trắng giữa các từ trong dòng văn xuôi và giữ các chỗ trống dành để điền.",
+      "message": "Theo thông lệ, hãy rút dãy khoảng trắng thừa giữa dòng còn một khoảng trắng.",
+      "checkable": true
+    },
+    {
+      "id": "unbalanced-pair",
+      "profile": "general",
+      "basis": "convention",
+      "source": "studio-text-format",
+      "locator": "Ngoặc và nháy kép cong trong lời văn dùng theo cặp mở và đóng, với ký hiệu thứ tự như «a)» được miễn kiểm.",
+      "message": "Theo thông lệ, hãy thêm dấu mở hoặc đóng còn thiếu để ngoặc hoặc nháy kép cong đủ cặp.",
+      "checkable": true
+    },
+    {
+      "id": "decomposed-diacritics",
+      "profile": "general",
+      "basis": "technical",
+      "source": "studio-text-format",
+      "locator": "Chuẩn hóa chữ và dấu đang lưu tách rời về dạng dựng sẵn để phép tìm kiếm và so sánh chuỗi cho kết quả nhất quán.",
+      "message": "Vì lý do kỹ thuật, hãy chuẩn hóa chữ có dấu đang lưu ở dạng tách rời về dạng dựng sẵn.",
+      "checkable": true
+    },
+    {
+      "id": "mixed-tone-placement",
+      "profile": "general",
+      "basis": "convention",
+      "source": "studio-text-format",
+      "locator": "Cả hai kiểu đặt dấu thanh đều dùng được và lời văn trong một bài nên thống nhất theo kiểu tác giả chọn.",
+      "message": "Theo thông lệ, hãy thống nhất hai kiểu đặt dấu thanh đang dùng trong bài theo lựa chọn của tác giả.",
+      "checkable": true
+    },
+    {
+      "id": "mixed-thousands-separator",
+      "profile": "general",
+      "basis": "convention",
+      "source": "studio-text-format",
+      "locator": "Khi ghi các số có phần nghìn, dùng cùng một kiểu phân nhóm chữ số trong cả bài.",
+      "message": "Theo thông lệ, hãy thống nhất các dấu phân nhóm hàng nghìn đang dùng và giữ nguyên giá trị số.",
+      "checkable": true
+    },
+    {
+      "id": "mixed-date-format",
+      "profile": "general",
+      "basis": "convention",
+      "source": "studio-text-format",
+      "locator": "Ngày viết gọn theo dạng dd/mm/yyyy hoặc dd-mm-yyyy và dùng nhất quán một dạng trong cả bài.",
+      "message": "Theo thông lệ, hãy thống nhất những ngày đang viết lẫn dấu gạch chéo và dấu gạch nối.",
+      "checkable": true
+    },
+    {
+      "id": "unit-spacing",
+      "profile": "general",
+      "basis": "convention",
+      "source": "nd86",
+      "locator": "Theo Phụ lục V của Nghị định 86/2012/NĐ-CP, dùng một khoảng trắng giữa số và ký hiệu đơn vị, riêng ký hiệu góc viết liền (chưa xác nhận hiệu lực của phụ lục).",
+      "message": "Theo thông lệ, hãy tách số và ký hiệu đơn vị viết liền bằng một khoảng trắng (Phụ lục V Nghị định 86/2012/NĐ-CP chưa xác nhận còn hiệu lực).",
+      "checkable": true
+    },
+    {
+      "id": "nd30-number-leading-zero",
+      "profile": "administrative",
+      "basis": "law",
+      "source": "nd30",
+      "locator": "Điều 8 khoản 4 và Điều 9 / Phụ lục I, Phần I, Mục II, điểm c khoản 3",
+      "message": "Theo quy định của Nghị định 30, hãy thêm số 0 vào trước số văn bản nhỏ hơn 10 đang viết bằng một chữ số.",
+      "checkable": true
+    },
+    {
+      "id": "nd30-date-leading-zero",
+      "profile": "administrative",
+      "basis": "law",
+      "source": "nd30",
+      "locator": "Điều 8 khoản 4 và Điều 9 / Phụ lục I, Phần I, Mục II, điểm b khoản 4",
+      "message": "Theo quy định của Nghị định 30, hãy bổ sung số 0 còn thiếu trước ngày nhỏ hơn 10 hoặc tháng 1, tháng 2 trên dòng ghi ngày ban hành.",
+      "checkable": true
+    },
+    {
+      "id": "nd30-basis-paragraph",
+      "profile": "administrative",
+      "basis": "law",
+      "source": "nd30",
+      "locator": "Điều 8 khoản 4 và Điều 9 / Phụ lục I, Phần I, Mục II, điểm a khoản 6",
+      "message": "Theo Nghị định 30, sau mỗi căn cứ phải xuống dòng, hãy tách hai căn cứ đang viết chung thành hai đoạn Markdown.",
+      "checkable": true
+    },
+    {
+      "id": "nd30-basis-ending",
+      "profile": "administrative",
+      "basis": "law",
+      "source": "nd30",
+      "locator": "Phụ lục I, Phần I, Mục II, điểm a khoản 6",
+      "message": "Theo Nghị định 30, mỗi căn cứ kết bằng dấu chấm phẩy, còn dòng cuối cùng trong phần căn cứ kết bằng dấu chấm. Hãy sửa dấu cuối theo vị trí trong khối, để các dòng trước kết bằng dấu chấm phẩy và dòng cuối cùng của khối kết bằng dấu chấm.",
+      "checkable": true
+    },
+    {
+      "id": "basis-proposal-ending",
+      "profile": "administrative",
+      "basis": "convention",
+      "source": "nd30",
+      "locator": "Mẫu 1.2 tại Phụ lục III, Mục II của Nghị định 30 đặt dòng «Theo đề nghị của» sau các căn cứ và trước dòng «QUYẾT ĐỊNH:».",
+      "message": "Xưởng viết xếp dòng «Theo đề nghị của» vào khối căn cứ theo mẫu quyết định 1.2, nên theo quy ước này hãy sửa dấu cuối bị sai hoặc thiếu thành dấu chấm phẩy ở các dòng trước và dấu chấm ở dòng cuối.",
+      "checkable": true
+    },
+    {
+      "id": "nd30-decision-line",
+      "profile": "administrative",
+      "basis": "convention",
+      "source": "nd30",
+      "locator": "Mẫu 1.2 và 1.3 ở Phụ lục III, Mục II, đặt dòng «QUYẾT ĐỊNH:» riêng giữa khối căn cứ và phần điều khoản.",
+      "message": "Theo thông lệ trình bày trong mẫu, hãy đưa dòng «QUYẾT ĐỊNH:» đang dính vào đoạn khác ra một đoạn riêng.",
+      "checkable": true
+    },
+    {
+      "id": "nd30-missing-colon",
+      "profile": "administrative",
+      "basis": "law",
+      "source": "nd30",
+      "locator": "Điều 8 khoản 4 và Điều 9 / Phụ lục I, Phần I, Mục II, điểm c khoản 3 và điểm d khoản 9",
+      "message": "Theo quy định của Nghị định 30, hãy thêm dấu hai chấm còn thiếu sau nhãn «Số», «Kính gửi» hoặc «Nơi nhận» ở phần thể thức.",
+      "checkable": true
+    },
+    {
+      "id": "nd30-article-lowercase",
+      "profile": "administrative",
+      "basis": "law",
+      "source": "nd30",
+      "locator": "Điều 9 / Phụ lục II, Mục V, số 7",
+      "message": "Khi viện dẫn điều có số của một văn bản cụ thể, hãy sửa «điều» viết thường thành «Điều» theo quy định của Nghị định 30.",
+      "checkable": true
+    }
+  ]
+}

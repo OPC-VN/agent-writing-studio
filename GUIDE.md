@@ -4,7 +4,11 @@
 
 Install python-docx and jsonschema for this path. Choose `author-only`, `co-writing` or `ai-drafting`. Preserve the author’s original text and separate comments in author-only mode. After humanizing, have a fresh session critique the final revision and lock a separate independent reading of that same text. Both records must carry its content hash. During the audit, lock the blind reading in `forensic-reading.json` and keep the locked delivery record `reading.json` intact. Open a new session for every new critique round. Then attach the contribution statement and follow the [manifest instructions](GUIDE.vi.md#kiểm-tra-bản-giao). Run `shared/scripts/export_docx.py` with `--review` and `--provenance` on the final text. Without review the script only converts a file.
 
-For `author-only` delivery, ask the author to confirm that AI wrote or edited none of the sentences in the final text. Record `author_confirmation` with `no_machine_written_or_edited_sentences: true` and the final text’s `source_sha256`. The agent cannot confirm on the author’s behalf. Ask again if the text changes. Previews need no confirmation. The Word preview still exports when its provenance declares fully human authorship, cannot be read as JSON or has invalid shares. The CLI explains why it omitted the provenance. `author-only` records are left out even without shares. Other records with no declared shares are copied byte for byte when they are valid JSON objects and `origin`, if present, is an object. A file passed with `--provenance` must exist and be readable. Leave out this option for a Word-only preview.
+For checked delivery with `--layout nd30 --layout-data`, the independent reader reviews the body and the frame together. Both `reading.json` and `review-manifest.json` must carry the same `layout_data_sha256` computed from the original bytes of the approved frame data file. Omit the field for delivery without a frame. The body content hash uses UTF-8 with CRLF and CR normalized to LF, preserving any BOM. Adding a number or date to the frame data file after delivery changes the frame and requires a fresh review and a new delivery version. You can fill in a printed copy by hand. The hash detects a mismatch with the approved frame when the review records are intact. `author-only` delivery cannot include a frame.
+
+Follow the [frame preparation step](skills/05-forensics/references/06-final-reading.md#soạn-khung-trước-khi-khóa-phiếu-đọc) before locking the independent reading. Use the approved frame file for delivery.
+
+For `author-only` delivery, ask the author to confirm that AI wrote or edited none of the sentences in the final text. Record `author_confirmation` with `no_machine_written_or_edited_sentences: true` and the final text’s `source_sha256`. The agent cannot confirm on the author’s behalf. Ask again if the text changes. Previews need no confirmation. If the independent reading still has a question you cannot answer, checked delivery refuses the document. There is no way yet to accept the open question, and a preview does not replace checked delivery. No trial has yet demonstrated the full workflow from the initial brief to a Word document with a receipt. The Word preview still exports when its provenance declares fully human authorship, cannot be read as JSON or has invalid shares. The CLI explains why it omitted the provenance. `author-only` records are left out even without shares. Other records with no declared shares are copied byte for byte when they are valid JSON objects and `origin`, if present, is an object. Preview export rejects provenance with a `layout` field. A framed preview also rejects provenance with a `document` field. A file passed with `--provenance` must exist and be readable. Leave out this option for a Word-only preview.
 
 The default `--delivery full` includes a provenance receipt. On explicit request, use `document-only` when permitted, or `author-original --original original.md` in author-only mode. Both retain an internal receipt. Required disclosure must appear as its own paragraph. Choose a new filename for each delivery. Older examples below describe the default packaging.
 
@@ -101,10 +105,10 @@ follow them if the user agrees.
 - **Codex:** open the `~/agent-writing-studio` folder itself — desktop app: *Open folder* and trust it;
   CLI: run `codex` inside that folder. Codex reads `AGENTS.md` at the repository root; no plugin needed.
 - **Antigravity:** open that same folder; the agent reads `AGENTS.md` at the repository root.
-- An old checkout (before 0.4.0) still has the workspace under its old name? `install` leaves it alone
+- An old checkout still uses a legacy workspace name? `install` leaves it alone
   and does not create `workspaces/`. Run `python studio.py migrate` to preview the move, then `--yes`
   **after** the user agrees — see
-  [`docs/troubleshooting.md`](docs/troubleshooting.md#dời-work-sang-workspace).
+  [`docs/troubleshooting.md`](docs/troubleshooting.md#dời-workspace-cũ-sang-workspaces).
 
 ### Step 4 — A separate station (optional)
 
@@ -146,7 +150,7 @@ the user verbatim, then open a new session in the host and do the
   `claude plugin update agent-writing-studio@agent-writing-studio`.
 - Clone: `python studio.py update --yes` — only `git pull --ff-only`; a checkout with local edits is
   refused, never reset or stashed for the user.
-- Upgrading to 0.4.0 from an older version: if `doctor` reports `data WARN` about the old workspace name,
+- If `doctor` reports `data WARN` about a legacy workspace name,
   run `python studio.py migrate` (preview), then `python studio.py migrate --yes` once the user agrees;
   undo with `python studio.py migrate --undo --yes`.
 - Uninstall: `python studio.py uninstall --host <host>` prints the removal commands; it **never** deletes
@@ -276,6 +280,8 @@ the axis. Each step lists a sample request and the equivalent single-step comman
 (`/agent-writing-studio:<command>` in Claude Code; in other hosts, ask the agent to *read
 `commands/<command>.md` and follow it*).
 
+The last step issues a checked Word file only when every check passes; otherwise the command refuses. You can ask for a separate preview. See the known limits in [`CHANGELOG.md`](CHANGELOG.md).
+
 ## 0. The case folder
 
 Each piece gets a **case folder** with a short ASCII name, e.g. `bai-luan-ai`. It lives in:
@@ -299,7 +305,7 @@ The agent interviews you: the real brief, your thesis, the reader, the grader an
 at hand. It reads section §1 of the genre profile (`shared/genres/essay.md`). With a personal knowledge
 base (`WRITING_STUDIO_KNOWLEDGE`) it **points** to relevant documents; it never copies them.
 
-**Writes:** `context.json`. **Gate:** open questions → the agent **stops and asks**; no step 2.
+**Writes:** `context.json`. **Gate:** an unresolved required condition → the agent **stops**, asks what it has not asked yet; no step 2.
 
 ## 2. Draft — `02-draft` (axis Y2)
 
@@ -336,7 +342,7 @@ is returned.
 
 > *"Giám định ca `bai-luan-ai`."*
 
-When the case has both `draft.meta.json` and `sentences.json`, **`audit`** runs: blind reading first,
+When the case has `draft.meta.json`, `draft.md` and `sentences.json`, **`audit`** runs: blind reading first,
 locked, then the `draft.meta.json` self-declaration is checked against the draft; otherwise, or with `--blind`, **`blind`** runs. Regenerate the sentence index for edited text and map final sentences back to draft sentences by exact wording or via the edit log. For delivery, critique and independently read the final revision before auditing it.
 
 **Writes:** `evidence.json`, `report.md` — every finding with a counter-explanation and a verification
@@ -357,7 +363,7 @@ converted to Word tables.
   your own draft: start at axis 3.
 - **Missing input file:** the command says which file is missing and which command produces it; it does
   not re-run the chain on its own.
-- **Genres:** `essay`, `research`, `blog`, `journalism`, `novel` (all five axes); `commentary`,
+- **Genres:** `essay`, `research`, `blog`, `journalism`, `novel`, `administrative` (all five axes); `commentary`,
   `thesis-proposal`, `internship-report`, `teaching-initiative` (only §5; axes 1–4 follow `write_with`). New genre: [`docs/GENRES.md`](docs/GENRES.md).
 - **Trouble:** `python studio.py doctor` (macOS: `python3.12`), then [`docs/troubleshooting.md`](docs/troubleshooting.md).
 - List every command any time: `/agent-writing-studio:list`.
