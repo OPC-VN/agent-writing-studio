@@ -228,6 +228,8 @@ viên nhận bài bằng Word. Bảo agent *"giao bản docx vào thư mục D:/
 
 Công văn, tờ trình, quyết định cá biệt và biên bản xuất được Word có khung thể thức theo Nghị định 30.
 
+Bản Word giao chính thức chỉ có khi mọi phép kiểm đều đạt. Người đọc độc lập còn câu hỏi mở thì bạn chỉ có bản xem trước, có ghi chưa kiểm. Chưa có ca dùng thử nào đi trọn từ lời giao đến bản giao chính thức; xem giới hạn trong [`CHANGELOG.md`](CHANGELOG.md).
+
 Quy cách mặc định là chuẩn văn bản Việt phổ thông: **Times New Roman 13pt · giãn dòng 1,5 · lề trên
 và dưới 2cm, trái 3cm, phải 2cm · heading đậm cỡ 14–16**. Bản tự khai nguồn gốc được chép sang **cạnh**
 file docx khi có bản tự khai và chế độ giao cho phép. Bản xem trước chỉ kèm hồ sơ đủ điều kiện.

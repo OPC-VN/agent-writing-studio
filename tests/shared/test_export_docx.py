@@ -927,7 +927,7 @@ class FrameWordTests(unittest.TestCase):
 
     def test_spacing_around_frame_header_and_minutes_recipients(self):
         for kind, sent_up, last_text in (
-            ("cong-van", False, "Kính gửi: Ban Cây Xanh."),
+            ("cong-van", False, "Kính gửi: Ban Cây Xanh"),
             ("to-trinh", True, "- Ban Hoa Đồi."),
             ("to-trinh", False, ""),
             ("quyet-dinh", False, "GIÁM ĐỐC TRUNG TÂM SUỐI MÂY"),
@@ -956,6 +956,18 @@ class FrameWordTests(unittest.TestCase):
             self.assertEqual(recipients.text, "Nơi nhận:")
             with self.subTest(kind=kind, position="trước nơi nhận"):
                 self.assertEqual(recipients.paragraph_format.space_before.pt, 12 if kind == "bien-ban" else 0)
+
+    def test_minutes_signer_names_share_one_row(self):
+        for title in ("Chủ tọa", "Trưởng phòng Kho và Quản lý tư liệu lưu trữ khu vực Suối Mây"):
+            with self.subTest(title=title):
+                result = self.export("Một đoạn.", dict(sample("bien-ban"), signer_title=title))
+                self.assertEqual(result.code, 0, result.message)
+                footer = _docx.Document(io.BytesIO(result.word)).tables[1]
+                names = [[p for p in cell.paragraphs] for cell in footer.rows[1].cells]
+                self.assertEqual([[p.text for p in cell] for cell in names], [["Lâm Minh Vân"], ["Mai Thanh Trúc"]])
+                self.assertEqual({cell[0].paragraph_format.space_before.pt for cell in names}, {60})
+                self.assertTrue(all(p.paragraph_format.keep_with_next
+                                    for row in footer.rows[:2] for cell in row.cells for p in cell.paragraphs))
 
     def test_frame_cli_failure_order_and_preview_warnings(self):
         data = sample()

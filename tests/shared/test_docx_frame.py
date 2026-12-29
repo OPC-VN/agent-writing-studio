@@ -94,7 +94,8 @@ class TestLayoutData(unittest.TestCase):
                                 ("#> Chủ toạ*", ["#> CHỦ TOẠ*"]), ("Chủ tọa*", ["CHỦ TỌA*"])):
             with self.subTest(title=title):
                 values = data if title is None else dict(data, signer_title=title)
-                chair = [line.text for line in read(values).footer[0][1]]
+                footer = read(values).footer
+                chair = [line.text for row in footer[:2] for line in row[1]]
                 self.assertEqual(chair, [expected[0], "TM. HỘI ĐỒNG", "KT. TRƯỞNG BAN",
                                          *expected[1:], "Mai Thanh Trúc"])
 
@@ -139,8 +140,8 @@ class TestLayoutData(unittest.TestCase):
             if kind == "bien-ban":
                 data["signer_title"] = "Chủ toạ"
                 data["recipients"].insert(0, "Ban Cây Xanh")
-                footer = ((("recorder_title", "THƯ KÝ"), ("recorder_name", "Lâm Minh Vân")),
-                          (("signer_title", "CHỦ TOẠ"), *signature, name),
+                footer = ((("recorder_title", "THƯ KÝ"),), (("signer_title", "CHỦ TOẠ"), *signature),
+                          (("recorder_name", "Lâm Minh Vân"),), (name,),
                           (recipients, ("recipient", "- Ban Cây Xanh;"), ("recipient", "- Lưu: VT, Hồ sơ, HC (02).")))
             else:
                 first_recipient = "- Như Điều 3;" if kind == "quyet-dinh" else "- Như trên;"
@@ -207,7 +208,7 @@ class TestLayoutData(unittest.TestCase):
                                 if kind == "bien-ban" and key == "signer_title" and suffix != "*":
                                     # Các dấu còn lại làm chức danh khác khóa của nhãn chủ tọa mặc định.
                                     expected[cell][offset] = frame.FrameLine(field, "CHỦ TỌA")
-                                    expected[cell].insert(-1, frame.FrameLine(field, printed))
+                                    expected[cell].append(frame.FrameLine(field, printed))
                                 if key == "recipients" and value == "Như trên":
                                     expected[cell].insert(offset, frame.FrameLine(field, "[CẦN ĐIỀN: Như trên]"))
                             lines = assert_layout(read(modified, preview=preview), expected)
@@ -330,7 +331,7 @@ class TestLayoutData(unittest.TestCase):
         data.update(addressees=["Ban Cây Xanh"], recipients=["Như trên", "Lưu: VT, HC (02)"])
         lines = frame.expected_lines(read(data, preview=True))
         self.assertIn("[CẦN ĐIỀN: tờ trình gửi cấp trên]", lines)
-        self.assertIn("Kính gửi: Ban Cây Xanh.", lines)
+        self.assertIn("Kính gửi: Ban Cây Xanh", lines)
 
     def test_number_and_date(self):
         for number, date, date_line in (("05", "2026-02-01", "ngày 01 tháng 02 năm 2026"),
@@ -391,7 +392,7 @@ class TestLayoutData(unittest.TestCase):
         self.assertEqual(lines[7:13], ["Kính gửi:", "- Ban Cây Xanh;", "- Xưởng A.B.-Tây.",
                                       "Nơi nhận:", "- Như trên;", "- Phòng C;"])
         self.assertIn("- Lưu: VT, HC (02).", lines)
-        self.assertIn("Kính gửi: Ban Cây Xanh.", frame.expected_lines(read(sample())))
+        self.assertIn("Kính gửi: Ban Cây Xanh", frame.expected_lines(read(sample())))
 
     def test_recipient_rules_by_applies(self):
         for recipients in (["Phòng G"], ["Lưu: VT, HC (02)", "Như trên", "Phòng G"]):
@@ -426,13 +427,13 @@ class TestLayoutData(unittest.TestCase):
                 self.assertEqual(frame.expected_lines(data), header + footer)
                 if kind == "bien-ban":
                     self.assertEqual(header[5:], ["BIÊN BẢN", "Lịch sinh hoạt"])
-                    self.assertEqual(footer[:5], ["THƯ KÝ", "Lâm Minh Vân", "CHỦ TỌA",
+                    self.assertEqual(footer[:5], ["THƯ KÝ", "CHỦ TỌA", "Lâm Minh Vân",
                                                   "Mai Thanh Trúc", "Nơi nhận:"])
                 else:
                     self.assertEqual(header[5], "Hà Nội, ngày 01 tháng 02 năm 2026")
                     self.assertEqual(footer[0], "Nơi nhận:")
                     if kind == "cong-van":
-                        self.assertEqual(header[6:8], ["V/v Lịch sinh hoạt", "Kính gửi: Ban Cây Xanh."])
+                        self.assertEqual(header[6:8], ["V/v Lịch sinh hoạt", "Kính gửi: Ban Cây Xanh"])
                     elif kind == "quyet-dinh":
                         self.assertEqual(header[6:], ["QUYẾT ĐỊNH", "Lịch sinh hoạt",
                                                       "GIÁM ĐỐC TRUNG TÂM SUỐI MÂY"])

@@ -283,7 +283,7 @@ def _header(data, missing):
         rows.append(((_field_line(data, "issuing_authority", uppercase=True),),))
     addresses = data.get("addressees", [])
     if len(addresses) == 1:
-        rows.append(((FrameLine("addressees", f"Kính gửi: {addresses[0]}."),),))
+        rows.append(((FrameLine("addressees", f"Kính gửi: {addresses[0]}"),),))
     elif addresses:
         rows.append(((FrameLine("addressees", "Kính gửi:"), *_bullet_lines("addressee", addresses)),))
     elif "addressees" in missing:
@@ -318,13 +318,15 @@ def _footer(data, missing, marked):
     if "Lưu: VT" in marked:
         recipients.append(FrameLine("recipient", _placeholder("Lưu: VT")))
     if data.get("document_type") == "bien-ban":
-        recorder = (FrameLine("recorder_title", "THƯ KÝ"), _field_line(data, "recorder_name"))
+        recorder_title = FrameLine("recorder_title", "THƯ KÝ")
         label = "CHỦ TỌA"
         title = data.get("signer_title", "")
         chair_title = title if _comparison_key(title) == _comparison_key(label) else None
         chair = (FrameLine("signer_title", (chair_title or label).upper()),
                  *_signature(data, missing, chair_title=chair_title))
-        return ((recorder, chair), (tuple(recipients),))
+        # Họ tên nằm ở hàng riêng để hai bên ngang nhau dù khối chức vụ dài khác nhau.
+        return (((recorder_title,), chair[:-1]), ((_field_line(data, "recorder_name"),), chair[-1:]),
+                (tuple(recipients),))
     return ((tuple(recipients), _signature(data, missing)),)
 
 

@@ -101,6 +101,8 @@ Trục 2 đọc mục này để chọn các phần của thân bài và biết 
 | Quyết định cá biệt | Căn cứ đầu tiên, sau dòng thẩm quyền ban hành. | Điều cuối, kể cả nội dung thi hành đã xác nhận. |
 | Biên bản | «Thời gian bắt đầu» sau tên cuộc họp. | Câu ghi giờ và ngày tháng năm kết thúc cuộc họp. |
 
+Kết thúc thân bài bằng dấu «./.» ngay sau chữ cuối, theo mẫu của cả bốn loại ở Phụ lục III. Phần chữ của Nghị định không nêu dấu này, nên bỏ nếu người dùng nói cơ quan họ không dùng. Bản chỉ nhận biên tập thì nhắc, không tự thêm.
+
 Thân bài dừng trước khối ký và «Nơi nhận». Khung giữ Quốc hiệu, Tiêu ngữ, tên cơ quan, số và ký hiệu, địa danh và ngày ban hành, tên loại hoặc «V/v» kèm trích yếu, «Kính gửi», thẩm quyền ban hành của quyết định, khối ký và «Nơi nhận», theo loại. Giữ dữ kiện cuộc họp trong thân biên bản.
 
 Trong thân quyết định, mỗi căn cứ là một đoạn Markdown cách nhau bằng dòng trống. Đặt «Theo đề nghị của» ở đoạn riêng nếu có dữ kiện, rồi đặt «QUYẾT ĐỊNH:» thành một đoạn riêng ngay trước các điều. Bảy phần biên bản theo mẫu 1.9. Cách chia ý công văn và tờ trình là gợi ý.

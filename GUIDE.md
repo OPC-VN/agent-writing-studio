@@ -280,6 +280,8 @@ the axis. Each step lists a sample request and the equivalent single-step comman
 (`/agent-writing-studio:<command>` in Claude Code; in other hosts, ask the agent to *read
 `commands/<command>.md` and follow it*).
 
+The last step issues a checked Word file only when every check passes; otherwise you get a preview. See the known limits in [`CHANGELOG.md`](CHANGELOG.md).
+
 ## 0. The case folder
 
 Each piece gets a **case folder** with a short ASCII name, e.g. `bai-luan-ai`. It lives in:
