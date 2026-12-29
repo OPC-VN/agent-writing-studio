@@ -295,7 +295,7 @@ Bạn **nói tiếng Việt bình thường** với agent; agent tự chọn tr�
 lẫn lệnh chạy lẻ tương đương (`/agent-writing-studio:<lệnh>` trong Claude Code; host khác thì bảo agent
 *"đọc `commands/<lệnh>.md` rồi làm theo"*).
 
-Bước cuối chỉ ra bản Word giao chính thức khi mọi phép kiểm đều đạt, còn không thì có bản xem trước. Xem giới hạn trong [`CHANGELOG.md`](CHANGELOG.md).
+Bước cuối chỉ ra bản Word giao chính thức khi mọi phép kiểm đều đạt, còn không thì lệnh từ chối giao. Bạn có thể yêu cầu xuất riêng bản xem trước. Xem giới hạn trong [`CHANGELOG.md`](CHANGELOG.md).
 
 ## 0. Thư mục ca
 

@@ -969,6 +969,34 @@ class FrameWordTests(unittest.TestCase):
                 self.assertTrue(all(p.paragraph_format.keep_with_next
                                     for row in footer.rows[:2] for cell in row.cells for p in cell.paragraphs))
 
+    def test_minutes_two_level_signature_and_missing_names_keep_rows(self):
+        roles = [dict(authority="TM.", principal="Hội đồng"), dict(authority="KT.", principal="Trưởng ban")]
+        full = dict(sample("bien-ban"), signer_roles=roles)
+        for missing, expected in ((None, ["Lâm Minh Vân", "Mai Thanh Trúc"]),
+                                  ("recorder_name", [None, "Mai Thanh Trúc"]), ("signer_name", ["Lâm Minh Vân", None])):
+            with self.subTest(missing=missing):
+                result = self.export("Một đoạn.", {key: value for key, value in full.items() if key != missing})
+                self.assertEqual(result.code, 0, result.message)
+                rows = _docx.Document(io.BytesIO(result.word)).tables[1].rows
+                self.assertEqual(len(rows), 3)
+                self.assertEqual([p.text for p in rows[0].cells[0].paragraphs], ["THƯ KÝ"])
+                self.assertEqual([p.text for p in rows[0].cells[1].paragraphs],
+                                 ["CHỦ TỌA", "TM. HỘI ĐỒNG", "KT. TRƯỞNG BAN"])
+                for cell, name in zip(rows[1].cells, expected):
+                    text, = [p.text for p in cell.paragraphs]
+                    self.assertTrue(text.startswith("[CẦN ĐIỀN:") if name is None else text == name, text)
+                self.assertTrue(all(row._tr.xpath("./w:trPr/w:cantSplit") for row in rows))
+                self.assertTrue(all(p.paragraph_format.keep_with_next
+                                    for row in rows[:2] for cell in row.cells for p in cell.paragraphs))
+
+    def test_submission_to_one_superior_has_no_final_period(self):
+        data = dict(sample("to-trinh"), to_superior=True, addressees=["Ban Cây Xanh"],
+                    recipients=["Như trên", "Lưu: VT, HC (02)"])
+        result = self.export("Một đoạn.", data)
+        self.assertEqual(result.code, 0, result.message)
+        header = _docx.Document(io.BytesIO(result.word)).tables[0]
+        self.assertEqual(header.rows[-1].cells[0].paragraphs[-1].text, "Kính gửi: Ban Cây Xanh")
+
     def test_frame_cli_failure_order_and_preview_warnings(self):
         data = sample()
         for options, bai, value, message, reads in (

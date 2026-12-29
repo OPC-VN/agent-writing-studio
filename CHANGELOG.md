@@ -20,7 +20,7 @@ Chi tiết thiết kế và lý do nằm ở tài liệu tương ứng, không c
 
 - Chưa có ca dùng thử nào đi trọn từ lời giao đến bản Word có biên nhận. Hai lượt dùng thử ngày 2026-12-28 không đạt tiêu chí dùng được thật.
 - Phiếu đọc còn câu hỏi mà người dùng chưa trả lời được thì lệnh giao vẫn từ chối. Lúc đó chỉ có bản xem trước, chưa qua phép kiểm khi giao.
-- Bảng viết bằng Markdown bị dồn thành một đoạn chữ khi xuất Word, lệnh không cảnh báo. Văn bản có bảng thì dựng bảng trong Word sau khi xuất.
+- Bảng viết bằng Markdown bị dồn thành một đoạn chữ khi xuất Word, lệnh không cảnh báo riêng. Nếu dựng lại bảng trong Word, bản đã sửa không còn khớp biên nhận ban đầu.
 - Phép kiểm khi giao so chữ và cấu trúc, không so màu hay cỡ chữ. Người giao cần mở Word xem lại.
 
 ### Phải làm gì khi nâng từ 0.9.0

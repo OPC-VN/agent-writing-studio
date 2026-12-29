@@ -170,7 +170,7 @@ Y4 that added or dropped a fact → return the original.
 
 Official letters, submissions, individual decisions, and meeting minutes can be exported to Word with a Decree 30 layout.
 
-A checked Word delivery is issued only when every check passes. While the independent reader still has open questions, you get a preview marked as unchecked. No trial has yet gone all the way from brief to checked delivery; see the known limits in [`CHANGELOG.md`](CHANGELOG.md).
+A checked Word delivery is issued only when every check passes; otherwise the command refuses. You can ask for a separate preview. A framed preview says “BẢN XEM TRƯỚC, CHƯA KIỂM” (preview, not checked) in its page footer. No trial has yet gone all the way from brief to checked delivery; see the known limits in [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
